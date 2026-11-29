@@ -624,3 +624,5 @@ service cloud.firestore {
 - v237: 옛 「기기 연동」(cloud.js, 시각이 최신인 쪽이 통째로 덮어씀)이 폰을 열기만 해도 컴 내용을 지우던 원인으로 의심되어, 옛 연동 암호(tf.cloudPass)가 있는 기기는 같은 암호로 pwsync(항목별 합치기·삭제 반영)로 자동 이전. 2대 시뮬레이션(시각이 더 최신인 폰, 삭제 반영)에서 유실 없음. 고칠 곳: js/pwsync.js 맨 끝 v237 블록.
 
 - v238: 「단정」 화면 스타일 신설(기본). 크림 바탕·흰 카드·초록 포인트 한 가지. 색은 style.css 끝쪽 `html[data-skin="clean"]` 맨 위 변수(--cl-*)만 바꾸면 전체가 바뀜. 스킨 선택은 js/memo.js(memoApply·skinToggle): 단정→플래너→옛 수첩 순환. 처음 한 번만 자동으로 단정으로 바뀌고(S.profile.cleanV) 옛 수첩을 쓰던 분은 그대로.
+
+- v239: 그림 배경 5종(bg/*.webp 마을·놀이동산·교실·도서관·운동장, 썸네일 *-s.webp). 단정 스타일에서만 보이고 기본은 마을. 선택은 js/memo.js 의 BGS·A.bgPick(S.profile.bgImg, 연동됨), 꾸미기 바로가기의 「🖼 그림 배경」 버튼. 그림을 더하려면 bg/ 에 넣고 BGS 와 style.css v239 블록 한 줄씩 추가.

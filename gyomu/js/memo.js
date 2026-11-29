@@ -24,10 +24,12 @@ const MSEL = ':is(.pmemo textarea,.dmemo textarea,#nbody)';
 const MEMO_DEF = 5; /* 기본: 포스트잇 · 레몬 (나중에 바꾸면 됩니다) */
 const memoId = () => { const v = S && S.profile && S.profile.memo; return Number.isInteger(v) && v >= 0 && v < 100 ? v : MEMO_DEF; };
 const memoName = () => { const v = memoId(); return MSHP[Math.floor(v / 10)] + ' · ' + MPAL[v % 10][0]; };
+const BGS = [['village', '마을과 열기구'], ['carnival', '놀이동산'], ['classroom', '교실'], ['library', '도서관'], ['playground', '운동장']];
 function memoApply() {
   const v = memoId(), r = document.documentElement;
   if (S && S.profile && !S.profile.cleanV) { S.profile.cleanV = 1; if (S.profile.skin !== 'classic') S.profile.skin = 'clean'; } /* v238: 처음 한 번 단정 스타일로 바꿈 (옛 수첩을 쓰던 분은 그대로) */
   r.dataset.skin = (S && S.profile && S.profile.skin === 'classic') ? 'classic' : (S && S.profile && S.profile.skin === 'planner') ? 'planner' : 'clean';
+  { const b = S && S.profile ? (S.profile.bgImg === undefined ? 'village' : S.profile.bgImg) : ''; if (BGS.some(x => x[0] === b)) r.dataset.bgimg = b; else delete r.dataset.bgimg; } /* v239: 그림 배경(단정 스타일에서만 보임) */
   r.dataset.msh = String(Math.floor(v / 10)); r.style.setProperty('--mbg', MPAL[v % 10][1]); r.style.setProperty('--mac', MPAL[v % 10][2]);
 }
 A.memoPick = () => {
@@ -47,3 +49,11 @@ A.memoPick = () => {
 { const _r = render; render = function () { memoApply(); _r.apply(this, arguments); }; if (typeof TF !== 'undefined') TF.render = render; }
 
 A.skinToggle = () => { const c = S.profile.skin; S.profile.skin = c === 'classic' ? 'clean' : c === 'planner' ? 'classic' : 'planner'; commit(); }; /* 단정 → 플래너 → 옛 수첩 → 단정 */
+
+A.bgPick = () => {
+  const d = document.createElement('dialog'); d.className = 'dlg wide'; const cur = S.profile.bgImg === undefined ? 'village' : S.profile.bgImg;
+  d.innerHTML = `<form method="dialog"><h3>🖼 그림 배경</h3><p class="mu">누르면 바로 적용됩니다. 「단정」 화면 스타일에서 보입니다.</p><div class="bgg">${[['', '없음']].concat(BGS).map(([k, n]) => `<button type="button" class="bgc ${cur === k ? 'on' : ''}" data-bgp="${k}">${k ? `<img src="bg/${k}-s.webp" alt="">` : '<i>없음</i>'}<span>${n}</span></button>`).join('')}</div><div class="btns"><button value="x">닫기</button></div></form>`;
+  document.body.appendChild(d);
+  d.addEventListener('click', e => { const b = e.target.closest('[data-bgp]'); if (!b) return; S.profile.bgImg = b.dataset.bgp; memoApply(); save(); d.querySelectorAll('.bgc.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); });
+  d.addEventListener('close', () => d.remove()); d.showModal();
+};

@@ -1548,6 +1548,15 @@ html[data-skin="clean"] .mast2 .dt{margin:0!important;font-size:13px!important}
 html[data-skin="clean"] .bh,html[data-skin="clean"] main h2{border-bottom-color:var(--cl-line)!important}
 html[data-skin="clean"] .bh{border-bottom:1px solid var(--cl-line)!important;padding-bottom:8px}
 html[data-skin="clean"] main h2::after,html[data-skin="clean"] main h2::before{border-color:var(--cl-line)!important}
+
+/* v239 그림 배경: 화면 뒤에 수채화 그림을 깔고, 카드는 흰색 그대로 두어 글씨가 잘 보이게 합니다 */
+html[data-skin="clean"][data-bgimg]::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(244,241,231,.28),rgba(244,241,231,.28)),var(--bgurl) center bottom/cover no-repeat;pointer-events:none}
+html[data-skin="clean"][data-bgimg=village]{--bgurl:url(bg/village.webp)}html[data-skin="clean"][data-bgimg=carnival]{--bgurl:url(bg/carnival.webp)}html[data-skin="clean"][data-bgimg=classroom]{--bgurl:url(bg/classroom.webp)}html[data-skin="clean"][data-bgimg=library]{--bgurl:url(bg/library.webp)}html[data-skin="clean"][data-bgimg=playground]{--bgurl:url(bg/playground.webp)}
+html[data-skin="clean"][data-bgimg] body{background:transparent!important}
+html[data-skin="clean"][data-bgimg] .mast h1,html[data-skin="clean"][data-bgimg] .mast .fr{text-shadow:0 1px 8px rgba(255,255,255,.8)}
+html[data-skin="clean"][data-bgimg] .nav{background:rgba(255,255,255,.6)!important;border-radius:999px!important;border:0!important;padding:6px 8px!important;backdrop-filter:blur(6px)}
+html[data-skin="clean"][data-bgimg] .bh{border-bottom-color:rgba(35,49,43,.15)!important}
+.bgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0}.bgc{border:2px solid transparent;border-radius:12px;background:#fff;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center}.bgc.on{border-color:#3F6A51}.bgc img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.bgc i{display:flex;width:100%;aspect-ratio:16/9;align-items:center;justify-content:center;background:#F4F1E7;border-radius:8px;font-style:normal;color:#6B7A72}.bgc span{font-size:13px;font-weight:600}
 </style>
 </head>
 <body>
@@ -2420,7 +2429,7 @@ function archView(id) {
 function setView() {
   const p = S.profile, sy = TF.sync.info, rowsT = [['r1', '일과'], ['r2', '할 일'], ['r3', '공문'], ['r4', '수업'], ['r5', '평가'], ['r6', '예산'], ['r7', '연수'], ['r8', '기록'], ['r9', '업무 분장표'], ['r10', '교내 연락망'], ['r11', '내 업무'], ['r12', '급식'], ['r13', '디데이·기한 알림'], ['sb', '학교 배너']];
   return `<div class="bh"><h2>설정</h2></div>
-  <div class="qk"><b>꾸미기 바로가기</b><button class="btn" data-act="skinToggle">화면 스타일: ${S.profile.skin === 'classic' ? '기존 수첩 → 단정으로' : S.profile.skin === 'planner' ? '플래너 → 기존 수첩으로' : '단정 → 플래너로'}</button><button class="btn" data-act="ordPick">↕ 화면 순서</button><a class="btn" href="#fontsec" data-go="fontsec">글씨체 바꾸기 ↓</a><a class="btn" href="#fontsec" data-go="themesec">디자인·색 ↓</a></div>
+  <div class="qk"><b>꾸미기 바로가기</b><button class="btn" data-act="skinToggle">화면 스타일: ${S.profile.skin === 'classic' ? '기존 수첩 → 단정으로' : S.profile.skin === 'planner' ? '플래너 → 기존 수첩으로' : '단정 → 플래너로'}</button><button class="btn" data-act="bgPick">🖼 그림 배경</button><button class="btn" data-act="ordPick">↕ 화면 순서</button><a class="btn" href="#fontsec" data-go="fontsec">글씨체 바꾸기 ↓</a><a class="btn" href="#fontsec" data-go="themesec">디자인·색 ↓</a></div>
   <form data-form="profile" class="fm"><h3 class="h3">내 정보</h3><label>이름<input name="name" value="${esc(p.name)}"></label><label>학교<input name="school" value="${esc(p.school)}"></label><label>교과<input name="subject" value="${esc(p.subject)}"></label><label>담당 반 (쉼표로)<input name="classes" value="${esc(p.classes.join(', '))}"></label><label>1교시 시작<input name="start" type="time" value="${p.start}"></label><label>수업 시간(분)<input name="classMin" type="number" value="${p.classMin}"></label><label>쉬는 시간(분)<input name="breakMin" type="number" value="${p.breakMin}"></label><label>개발 연수 목표(시간)<input name="devTarget" type="number" value="${p.devTarget}"></label><label>챗봇 이름<input name="botName" value="${esc(p.botName || '꿈송이 · 업무파탈 줍줍')}" placeholder="꿈송이 · 업무파탈 줍줍"></label><button class="btn pri">저장</button></form>
   <h3 class="h3">오늘 게시판에 보일 줄</h3><div class="hides">${rowsT.map(([k, v]) => `<label class="chk"><input type="checkbox" data-hide="${k}" ${S.hide[k] ? '' : 'checked'}> ${v}</label>`).join('')}</div>
   <h3 class="h3">꿈송이</h3><div class="tools"><div class="mas"><img src="${mas()}" alt="꿈송이"></div><label class="btn file">챗봇 꿈송이 그림 바꾸기<input type="file" id="masUp" accept="image/*" hidden></label>${MASCOT ? '<button class="btn" data-act="masDel">기본 꿈송이로</button>' : ''}</div>
@@ -3995,10 +4004,12 @@ const MSEL = ':is(.pmemo textarea,.dmemo textarea,#nbody)';
 const MEMO_DEF = 5; /* 기본: 포스트잇 · 레몬 (나중에 바꾸면 됩니다) */
 const memoId = () => { const v = S && S.profile && S.profile.memo; return Number.isInteger(v) && v >= 0 && v < 100 ? v : MEMO_DEF; };
 const memoName = () => { const v = memoId(); return MSHP[Math.floor(v / 10)] + ' · ' + MPAL[v % 10][0]; };
+const BGS = [['village', '마을과 열기구'], ['carnival', '놀이동산'], ['classroom', '교실'], ['library', '도서관'], ['playground', '운동장']];
 function memoApply() {
   const v = memoId(), r = document.documentElement;
   if (S && S.profile && !S.profile.cleanV) { S.profile.cleanV = 1; if (S.profile.skin !== 'classic') S.profile.skin = 'clean'; } /* v238: 처음 한 번 단정 스타일로 바꿈 (옛 수첩을 쓰던 분은 그대로) */
   r.dataset.skin = (S && S.profile && S.profile.skin === 'classic') ? 'classic' : (S && S.profile && S.profile.skin === 'planner') ? 'planner' : 'clean';
+  { const b = S && S.profile ? (S.profile.bgImg === undefined ? 'village' : S.profile.bgImg) : ''; if (BGS.some(x => x[0] === b)) r.dataset.bgimg = b; else delete r.dataset.bgimg; } /* v239: 그림 배경(단정 스타일에서만 보임) */
   r.dataset.msh = String(Math.floor(v / 10)); r.style.setProperty('--mbg', MPAL[v % 10][1]); r.style.setProperty('--mac', MPAL[v % 10][2]);
 }
 A.memoPick = () => {
@@ -4018,6 +4029,14 @@ A.memoPick = () => {
 { const _r = render; render = function () { memoApply(); _r.apply(this, arguments); }; if (typeof TF !== 'undefined') TF.render = render; }
 
 A.skinToggle = () => { const c = S.profile.skin; S.profile.skin = c === 'classic' ? 'clean' : c === 'planner' ? 'classic' : 'planner'; commit(); }; /* 단정 → 플래너 → 옛 수첩 → 단정 */
+
+A.bgPick = () => {
+  const d = document.createElement('dialog'); d.className = 'dlg wide'; const cur = S.profile.bgImg === undefined ? 'village' : S.profile.bgImg;
+  d.innerHTML = `<form method="dialog"><h3>🖼 그림 배경</h3><p class="mu">누르면 바로 적용됩니다. 「단정」 화면 스타일에서 보입니다.</p><div class="bgg">${[['', '없음']].concat(BGS).map(([k, n]) => `<button type="button" class="bgc ${cur === k ? 'on' : ''}" data-bgp="${k}">${k ? `<img src="bg/${k}-s.webp" alt="">` : '<i>없음</i>'}<span>${n}</span></button>`).join('')}</div><div class="btns"><button value="x">닫기</button></div></form>`;
+  document.body.appendChild(d);
+  d.addEventListener('click', e => { const b = e.target.closest('[data-bgp]'); if (!b) return; S.profile.bgImg = b.dataset.bgp; memoApply(); save(); d.querySelectorAll('.bgc.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); });
+  d.addEventListener('close', () => d.remove()); d.showModal();
+};
 
 /* school.js — 학교 홈페이지·급식·학교 정보 (나이스 교육정보 개방포털 자료)
    - 급식: 나이스(open.neis.go.kr) 공개 자료를 받아 옵니다. 먼저 이 기기에서 바로 받고(최신), 안 되면 깃허브가 매일 새벽 받아 둔 neis.json 을 씁니다.
@@ -6598,7 +6617,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v238', _cmFt = footer;
+const TF_VER = 'v239', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span> · <span class="mu" id="tfSyInfo">${window.TF_SYINFO ? TF_SYINFO() : ''}</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */

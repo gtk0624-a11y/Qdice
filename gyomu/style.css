@@ -1539,3 +1539,12 @@ html[data-skin="clean"] .mast2 .dt{margin:0!important;font-size:13px!important}
 html[data-skin="clean"] .bh,html[data-skin="clean"] main h2{border-bottom-color:var(--cl-line)!important}
 html[data-skin="clean"] .bh{border-bottom:1px solid var(--cl-line)!important;padding-bottom:8px}
 html[data-skin="clean"] main h2::after,html[data-skin="clean"] main h2::before{border-color:var(--cl-line)!important}
+
+/* v239 그림 배경: 화면 뒤에 수채화 그림을 깔고, 카드는 흰색 그대로 두어 글씨가 잘 보이게 합니다 */
+html[data-skin="clean"][data-bgimg]::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(244,241,231,.28),rgba(244,241,231,.28)),var(--bgurl) center bottom/cover no-repeat;pointer-events:none}
+html[data-skin="clean"][data-bgimg=village]{--bgurl:url(bg/village.webp)}html[data-skin="clean"][data-bgimg=carnival]{--bgurl:url(bg/carnival.webp)}html[data-skin="clean"][data-bgimg=classroom]{--bgurl:url(bg/classroom.webp)}html[data-skin="clean"][data-bgimg=library]{--bgurl:url(bg/library.webp)}html[data-skin="clean"][data-bgimg=playground]{--bgurl:url(bg/playground.webp)}
+html[data-skin="clean"][data-bgimg] body{background:transparent!important}
+html[data-skin="clean"][data-bgimg] .mast h1,html[data-skin="clean"][data-bgimg] .mast .fr{text-shadow:0 1px 8px rgba(255,255,255,.8)}
+html[data-skin="clean"][data-bgimg] .nav{background:rgba(255,255,255,.6)!important;border-radius:999px!important;border:0!important;padding:6px 8px!important;backdrop-filter:blur(6px)}
+html[data-skin="clean"][data-bgimg] .bh{border-bottom-color:rgba(35,49,43,.15)!important}
+.bgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0}.bgc{border:2px solid transparent;border-radius:12px;background:#fff;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center}.bgc.on{border-color:#3F6A51}.bgc img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.bgc i{display:flex;width:100%;aspect-ratio:16/9;align-items:center;justify-content:center;background:#F4F1E7;border-radius:8px;font-style:normal;color:#6B7A72}.bgc span{font-size:13px;font-weight:600}
