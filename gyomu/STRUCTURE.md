@@ -593,3 +593,4 @@ service cloud.firestore {
 - v209: 꿈송이 대화 기록(S.chatLog, js/chatsync.js 신설 — build.py·index.html·sw.js 등록)과 비서 열쇠·모델(tf.claudeKey·tf.botModel)을 비밀번호 연동에 포함(pwsync.js payload()의 __sec, 받을 때 localStorage로 풀고 S에는 남기지 않음). ⚠ 개인정보: 열쇠는 암호화되어 연동 저장소에 올라감
 - v210: 포스트잇이 달력 일정과 따로 남던 문제 — postit.js pstSync(): item 연결 포스트잇은 일정이 없어지면 함께 삭제, 제목·날짜 변경을 따라감(pstDraw 때마다 실행, 연동으로 지워진 경우 포함). item 연결이 없는 포스트잇(직접 쓴 것)은 그대로
 - v211: 연동이 서버 변경 시각을 '더 크다(>)'로 비교해 기기 시계가 어긋나면 새 내용을 못 받던 문제 → '다르다(!==)'로 변경(pwsync.js tick). 입력 중 불러오기 보류는 글자가 든 입력칸일 때만 최대 20초(열린 창 때문에 영영 못 받는 일 방지)
+- v212: 올리기 직전 서버 변경 시각 재확인(pwsync.js push) — 그새 다른 기기가 바꿨으면 덮어쓰지 않고 다시 받아 합침(race 오류는 화면에 ⚠ 없이 0.8초 뒤 재시도). 컴 새 일정이 폰의 🔄로 덮여 사라진 사고의 안전장치
