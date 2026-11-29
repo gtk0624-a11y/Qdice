@@ -1422,3 +1422,10 @@ dialog.ncpeek::backdrop{background:rgba(20,22,40,.5);backdrop-filter:blur(2px)}
  html body details.row2 table.tbl td:first-child{white-space:nowrap;font-size:12px!important;width:38px}
  html body details.row2 table.tbl td .x{font-size:12px!important;padding:2px 4px!important;text-decoration:none!important}
 }
+/* v224 컴: 시간표 교시 시각·일과표 시각 칸이 잘리지 않게 넓힘 */
+@media(min-width:901px){
+ html body .tt .tti{flex-wrap:nowrap}
+ html body .tt .tti input{width:118px!important;min-width:118px!important;padding:4px 6px!important;font-size:13px!important}
+ html body .tt .ttp{min-width:290px!important}
+ html body details.row2 table.tbl input[type=time]{min-width:128px!important;width:auto!important;padding:6px 8px!important}
+}
