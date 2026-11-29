@@ -176,7 +176,6 @@ dialog input:focus,dialog select:focus,dialog textarea:focus{outline:2px solid c
   <div class="seg" id="seg"><button data-v="month">월간</button><button data-v="list">다가오는 일정</button></div>
   <input class="q" id="q" type="search" placeholder="🔍 일정 찾기"></div>
  <div id="main"></div>
- <div id="soon"><b>🔒 업무파탈, 곧 열리는 칸</b><div class="sg"><span>📅<i>일정줍줍</i><em>열림</em></span><span class="lk">?<i>○○○○</i></span><span class="lk">?<i>○○○○</i></span><span class="lk">?<i>○○○</i></span><span class="lk">?<i>○○○</i></span><span class="lk">?<i>○○○○</i></span></div><p>일정줍줍은 <b>업무파탈(Travail Fatal)</b>의 첫 번째 조각입니다. 다음 조각이 열리면 알려 드려요 — 도디쌤 인스타그램 댓글에 <b>「다음」</b>이라고 남겨 주세요.</p></div>
 </div>
 <input type="file" id="fin" hidden accept=".hwp,.hwpx,.xlsx,.xls,.csv,.pdf,.docx,.txt">
 <div id="drop"><div>📅 여기에 놓으세요<small>학사일정 파일 (한글·엑셀·PDF·워드·텍스트)</small></div></div>
@@ -919,7 +918,6 @@ function introDlg() {
   <div class="ibody"><div class="feat"><div><b>📋 메신저 붙여넣기</b>경기도 메신저 글이나 공문 내용을 통째로 붙여넣으면 날짜별 일정과 마감으로 나눠 정리합니다. 줄바꿈 없는 긴 글도 괜찮아요.</div><div><b>📅 학사일정 끌어넣기</b>학사일정 파일(한글·엑셀·PDF)을 화면에 끌어다 놓으면 1년치가 한 번에 들어갑니다.</div><div><b>🗓 노션 스타일 캘린더</b>날짜 칸 안에 카드가 보이고, 누르면 바로 고칩니다. 완료 체크도 한 번에.</div><div><b>🎨 내 마음대로 디자인</b>색 테마 8종·글꼴·종류별 색을 취향대로 바꿉니다.</div></div>
   <h4>📌 작업표시줄·홈 화면에 두고 쓰기</h4><ol class="steps"><li><b>PC 크롬</b> — 주소창 오른쪽 ⋮ → <b>저장 및 공유 → 바로가기 만들기</b> → <b>창으로 열기</b> 체크 → 만들어진 앱 아이콘을 <b>작업표시줄에 고정</b>. 작은 창으로 화면 한쪽에 띄워 두면 위젯처럼 쓸 수 있어요.</li><li><b>PC 엣지</b> — ⋯ → <b>앱 → 이 사이트를 앱으로 설치</b> → 작업표시줄에 고정.</li><li><b>폰</b> — 크롬 ⋮ → <b>홈 화면에 추가</b> (아이폰은 사파리 공유 → 홈 화면에 추가). 카카오톡에서 링크를 열었다면 먼저 <b>다른 브라우저로 열기</b>를 누르세요.</li></ol>
   <h4>이렇게 쓰세요</h4><ol class="steps"><li><b>📋 붙여넣기</b>를 누르고 메신저 내용을 붙여넣습니다.</li><li>정리된 목록에서 <b>필요한 것만 체크</b>하고 날짜를 확인합니다.</li><li><b>캘린더에 넣기</b>를 누르면 끝. 잘못 넣어도 <b>되돌리기</b>가 있어요.</li></ol>
-  <div class="note">🔒 <b>업무파탈은 조각이 하나씩 열립니다.</b> 일정줍줍이 첫 번째이고, 2월에 완전 공개됩니다. 다음 조각 소식은 도디쌤 인스타그램 댓글에 「다음」이라고 남기시면 먼저 알려 드려요.</div>
   <div class="note" style="margin-top:10px">🔒 <b>내 일정은 내 기기(브라우저)에만 저장됩니다.</b> 서버로 보내지 않고, 로그인도 없습니다. 학생 이름·성적처럼 민감한 내용은 붙여넣지 마세요. 파일은 이 화면 안에서만 읽습니다.<br>✔ 한글(hwp·hwpx)·엑셀·PDF·워드·텍스트를 읽습니다. ✔ 구글·아이폰 캘린더로 내보내기(.ics) 가능.</div></div>
   <div class="ibtn"><button class="y" value="sample">✨ 예시로 먼저 체험하기</button><button class="pri" value="ok">빈 캘린더로 시작</button></div></div>`, d => { S.seen = 1; save(); if (d.returnValue === 'sample') loadSample(); }, 'intro');
   d.querySelectorAll('.ibtn button').forEach(b => b.onclick = () => d.close(b.value));
