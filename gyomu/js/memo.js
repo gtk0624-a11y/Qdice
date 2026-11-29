@@ -26,7 +26,8 @@ const memoId = () => { const v = S && S.profile && S.profile.memo; return Number
 const memoName = () => { const v = memoId(); return MSHP[Math.floor(v / 10)] + ' · ' + MPAL[v % 10][0]; };
 function memoApply() {
   const v = memoId(), r = document.documentElement;
-  r.dataset.skin = (S && S.profile && S.profile.skin === 'classic') ? 'classic' : 'planner';
+  if (S && S.profile && !S.profile.cleanV) { S.profile.cleanV = 1; if (S.profile.skin !== 'classic') S.profile.skin = 'clean'; } /* v238: 처음 한 번 단정 스타일로 바꿈 (옛 수첩을 쓰던 분은 그대로) */
+  r.dataset.skin = (S && S.profile && S.profile.skin === 'classic') ? 'classic' : (S && S.profile && S.profile.skin === 'planner') ? 'planner' : 'clean';
   r.dataset.msh = String(Math.floor(v / 10)); r.style.setProperty('--mbg', MPAL[v % 10][1]); r.style.setProperty('--mac', MPAL[v % 10][2]);
 }
 A.memoPick = () => {
@@ -45,4 +46,4 @@ A.memoPick = () => {
 };
 { const _r = render; render = function () { memoApply(); _r.apply(this, arguments); }; if (typeof TF !== 'undefined') TF.render = render; }
 
-A.skinToggle = () => { S.profile.skin = S.profile.skin === 'classic' ? 'planner' : 'classic'; commit(); };
+A.skinToggle = () => { const c = S.profile.skin; S.profile.skin = c === 'classic' ? 'clean' : c === 'planner' ? 'classic' : 'planner'; commit(); }; /* 단정 → 플래너 → 옛 수첩 → 단정 */
