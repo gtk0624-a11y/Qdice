@@ -58,7 +58,9 @@
   async function remoteU() { try { const r = await fetch(`${dbUrl()}/rooms/tfsync_${key().id}/u.json`, { cache: 'no-store' }); if (!r.ok) return undefined; const v = await r.json(); return typeof v === 'number' ? v : (v === null ? null : undefined); } catch (e) { return undefined; } }
   const syLabel = () => !on() ? '🔄 연동 꺼짐' : st.err ? '🔄 연동 ⚠' : !st.done ? '🔄 연동…' : '🔄 연동 ✓';
   window.TF_SYLABEL = syLabel;
-  function paintSy() { const b = document.getElementById('tfSy'); if (b) { b.textContent = syLabel(); b.title = st.msg || ''; b.dataset.s = !on() ? 'off' : st.err ? 'err' : 'ok'; } }
+  /* v236: 어느 기기가 같은 연동 방에 있는지 눈으로 비교하도록 방 번호(끝 4자)와 마지막 맞춤 시각을 맨 아래 버전 줄에 보여 줍니다 */
+  window.TF_SYINFO = () => window.TF_DEMO ? '체험판(연동 안 됨)' : !on() ? '연동 꺼짐(이 기기에만 저장)' : (st.err ? '연동 ⚠ ' : '연동 ✓ ') + '방 ' + key().id.slice(-4) + (st.msg ? ' · ' + st.msg : '');
+  function paintSy() { const fi = document.getElementById('tfSyInfo'); if (fi && window.TF_SYINFO) fi.textContent = TF_SYINFO(); const b = document.getElementById('tfSy'); if (b) { b.textContent = syLabel(); b.title = st.msg || ''; b.dataset.s = !on() ? 'off' : st.err ? 'err' : 'ok'; } }
   async function tick(force) {
     if (!on() || st.busy || applying || window.TF_SYNC_HOLD) { paintSy(); return; } st.busy = true;
     try {
