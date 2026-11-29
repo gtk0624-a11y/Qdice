@@ -592,3 +592,4 @@ service cloud.firestore {
 - v208: 맨 위 제목·부제 글씨 크기 설정(S.profile.titleSz·subSz, 제목 눌러 고치기 창의 선택칸, app.js masthead/editTitle). 폰·PC 공통
 - v209: 꿈송이 대화 기록(S.chatLog, js/chatsync.js 신설 — build.py·index.html·sw.js 등록)과 비서 열쇠·모델(tf.claudeKey·tf.botModel)을 비밀번호 연동에 포함(pwsync.js payload()의 __sec, 받을 때 localStorage로 풀고 S에는 남기지 않음). ⚠ 개인정보: 열쇠는 암호화되어 연동 저장소에 올라감
 - v210: 포스트잇이 달력 일정과 따로 남던 문제 — postit.js pstSync(): item 연결 포스트잇은 일정이 없어지면 함께 삭제, 제목·날짜 변경을 따라감(pstDraw 때마다 실행, 연동으로 지워진 경우 포함). item 연결이 없는 포스트잇(직접 쓴 것)은 그대로
+- v211: 연동이 서버 변경 시각을 '더 크다(>)'로 비교해 기기 시계가 어긋나면 새 내용을 못 받던 문제 → '다르다(!==)'로 변경(pwsync.js tick). 입력 중 불러오기 보류는 글자가 든 입력칸일 때만 최대 20초(열린 창 때문에 영영 못 받는 일 방지)
