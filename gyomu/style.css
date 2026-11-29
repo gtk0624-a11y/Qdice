@@ -1414,3 +1414,11 @@ dialog.ncpeek::backdrop{background:rgba(20,22,40,.5);backdrop-filter:blur(2px)}
  html body .tt td input{text-align:center!important;font-weight:700!important}
  html body .tt .ttp{width:62px!important}
 }
+/* v223 폰·태블릿 일과표 직접 고치기: 시각 칸이 잘리지 않게(글자 크기·칸 폭 조정) */
+@media(max-width:900px){
+ html body details.row2 table.tbl{table-layout:auto!important;width:100%!important}
+ html body details.row2 table.tbl td:nth-child(2),html body details.row2 table.tbl td:nth-child(3){width:34%!important}
+ html body details.row2 table.tbl input[type=time]{min-width:96px!important;font-size:13px!important;letter-spacing:-.3px;padding:0 4px!important;height:36px!important}
+ html body details.row2 table.tbl td:first-child{white-space:nowrap;font-size:12px!important;width:38px}
+ html body details.row2 table.tbl td .x{font-size:12px!important;padding:2px 4px!important;text-decoration:none!important}
+}

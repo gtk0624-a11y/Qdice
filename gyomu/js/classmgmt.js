@@ -489,13 +489,25 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v222', _cmFt = footer;
+const TF_VER = 'v223', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */
 (function () {
   if (DEMO || !/^https?:/.test(location.protocol)) return;
-  setTimeout(() => fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /VERSION = 'tf-(v\d+)'/.exec(t); if (m && m[1] !== TF_VER && +m[1].slice(1) > +TF_VER.slice(1)) { const b = document.createElement('div'); b.className = 'cmlock'; b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:90;text-align:center'; b.innerHTML = '🔄 새 버전(' + m[1] + ')이 있어요. <button class="btn sm pri" id="cmnew">지금 새로 받기</button>'; document.body.appendChild(b); b.querySelector('#cmnew').onclick = async () => { try { (await navigator.serviceWorker.getRegistrations()).forEach(r => r.unregister()); (await caches.keys()).forEach(k => caches.delete(k)); } catch (e) { } location.reload(); }; } }).catch(() => { }), 3000);
+  /* 새 버전이 올라오면 입력 중이 아닐 때 자동으로 새로 받아 다시 엽니다(같은 버전은 한 번만 시도 → 무한 반복 방지) */
+  let busy = false;
+  const purge = async () => { try { (await navigator.serviceWorker.getRegistrations()).forEach(r => r.unregister()); (await caches.keys()).forEach(k => caches.delete(k)); } catch (e) { } location.reload(); };
+  const chk = () => { if (busy) return; busy = true; fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
+    const m = /VERSION = 'tf-(v\d+)'/.exec(t); busy = false; if (!m || m[1] === TF_VER || +m[1].slice(1) <= +TF_VER.slice(1)) return;
+    const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || document.querySelector('dialog[open]');
+    let tried = ''; try { tried = sessionStorage.getItem('tf.autoNew') || ''; } catch (e) { }
+    if (!typing && tried !== m[1]) { try { sessionStorage.setItem('tf.autoNew', m[1]); } catch (e) { } return purge(); }
+    if (document.getElementById('cmnewbar')) return;
+    const b = document.createElement('div'); b.id = 'cmnewbar'; b.className = 'cmlock'; b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:90;text-align:center'; b.innerHTML = '🔄 새 버전(' + m[1] + ')이 있어요. <button class="btn sm pri" id="cmnew">지금 새로 받기</button>'; document.body.appendChild(b); b.querySelector('#cmnew').onclick = purge;
+  }).catch(() => { busy = false; }); };
+  setTimeout(chk, 3000); setInterval(chk, 180000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(chk, 500); });
 })();
 
 /* 어떤 화면 틀에서도 보이는 떠 있는 「학급 관리」 버튼 */
