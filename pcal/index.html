@@ -1377,23 +1377,23 @@ async function clKeys() {
 }
 async function clSeal(o) { const iv = crypto.getRandomValues(new Uint8Array(12)); return b64(iv) + '.' + b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, CL.key, _enc.encode(JSON.stringify(o))))); }
 async function clOpen(s) { const [a, b] = s.split('.'); return JSON.parse(_dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(a) }, CL.key, unb64(b)))); }
-const clMsg = m => { CL.msg = m; const el = document.getElementById('clst'); if (el) el.textContent = m; };
+const clMsg = m => { CL.msg = m; const el = document.getElementById('clst'); if (el) el.textContent = m; const b = document.getElementById('bSy'); if (b) { b.textContent = !CL.pass ? '🔄 연동 꺼짐' : /^(연결됨|✅)/.test(m) ? '🔄 연동 ✓' : /❌|막고|못했|달라서|확인해/.test(m) ? '🔄 연동 ⚠' : '🔄 연동…'; b.title = m; } };
 async function clGet(p) { const r = await fetch(`${CLOUD_URL}/rooms/pcal_${CL.id}${p}.json`, { cache: 'no-store' }); if (r.status === 401 || r.status === 403) throw new Error('perm'); if (!r.ok) throw new Error('net'); return r.json(); }
 async function clPush() { await clKeys(); const r = await fetch(`${CLOUD_URL}/rooms/pcal_${CL.id}.json`, { method: 'PUT', body: JSON.stringify({ t: S.updatedAt || Date.now(), s: await clSeal(S) }) }); if (r.status === 401 || r.status === 403) throw new Error('perm'); if (!r.ok) throw new Error('net'); }
 async function clPull() { await clKeys(); const d = await clGet(''); let s; try { s = await clOpen(d.s); } catch (e) { throw new Error('pass'); } const d0 = defState(); S = { ...d0, ...s, set: { ...d0.set, ...(s.set || {}) }, seen: 1, updatedAt: d.t }; save(true); render(); }
 async function clTick(force) {
   if (!CL.pass || CL.busy || !navigator.onLine) return;
-  const ae = document.activeElement; if (!force && ae && /INPUT|TEXTAREA/.test(ae.tagName)) { CL.again = true; return; }
+  const ae = document.activeElement; if (!force && ae && /INPUT|TEXTAREA/.test(ae.tagName)) { CL.again = true; setTimeout(() => clTick(), 2000); return; }
   CL.busy = true;
   try {
     await clKeys(); clMsg('맞추는 중…'); const r = await clGet('/t'), local = S.updatedAt || 0;
     const has = S.items.length || S.notes.length || Object.keys(S.days).length;
-    if (r == null) { if (has) await clPush(); } else if (r > local || !has) await clPull(); else if (local > r) await clPush();
-    clMsg('연결됨 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ' 마지막 확인');
+    if (r == null) { if (has) await clPush(); } else if (r > local || (!has && !localStorage.getItem('tfcal.sy'))) await clPull(); else if (local > r) await clPush();
+    localStorage.setItem('tfcal.sy', '1'); clMsg('연결됨 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ' 마지막 확인');
   } catch (e) { clMsg(e.message === 'perm' ? '서버가 쓰기를 막고 있습니다 (파이어베이스 규칙 설정이 필요합니다)' : e.message === 'pass' ? '연동 암호가 달라서 내용을 열지 못했습니다' : '인터넷 연결을 확인해 주세요'); } finally { CL.busy = false; }
 }
 let _clp; function clPing() { if (!CL.pass) return; clearTimeout(_clp); _clp = setTimeout(() => clTick(), 2500); }
-setInterval(() => clTick(), 20000); addEventListener('focus', () => clTick()); addEventListener('online', () => clTick());
+setInterval(() => clTick(), 8000); addEventListener('focus', () => clTick()); addEventListener('online', () => clTick());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) clTick(); });
 function syncDlgRefresh(d) { d.close(); setTimeout(syncDlg, 50); }
 function syncDlg() {
@@ -1416,7 +1416,7 @@ function syncDlg() {
   } else $('#cOn', d).onclick = async () => {
     const p = $('#cpw', d).value.trim(); if (p.length < 8) return clMsg('❌ 암호를 8자 이상으로 입력해 주세요.');
     CL.pass = p; CL.key = null; clMsg('확인 중…');
-    const done = msg => { localStorage.setItem('tfcal.pass', p); clMsg(msg); toast('✅ 기기 연동이 적용됐습니다.'); render(); setTimeout(() => d.open && syncDlgRefresh(d), 900); };
+    const done = msg => { localStorage.setItem('tfcal.pass', p); localStorage.setItem('tfcal.sy', '1'); clMsg(msg); toast('✅ 기기 연동이 적용됐습니다.'); render(); setTimeout(() => d.open && syncDlgRefresh(d), 900); };
     try {
       await clKeys(); const r = await clGet('/t'), has = S.items.length || S.notes.length || Object.keys(S.days).length;
       if (r == null) { await clPush(); return done('✅ 적용됨 — 이 기기 내용을 서버에 올렸습니다. 다른 기기에도 같은 암호로 적용하기를 누르세요.'); }
@@ -1465,7 +1465,7 @@ function init() {
   addEventListener('storage', e => { if (e.key === KEY && !document.querySelector('dialog[open]')) { S = loadS(); render(); } });
   let lastDay = ymd(new Date()); setInterval(() => { const n = ymd(new Date()); if (n !== lastDay) { lastDay = n; render(); } }, 30000);
   render(); setInterval(guard, 2500); setTimeout(renderAlarm, 600);
-  if (CL.pass) setTimeout(() => clTick(true), 900);
+  if (CL.pass) setTimeout(() => clTick(true), 900); else clMsg('꺼져 있음');
   new MutationObserver(() => { if (!$('#wm') || !$('#cp')) guard(); }).observe(document.body, { childList: true });
   if (!S.seen) setTimeout(introDlg, 250);
 }
