@@ -6,6 +6,7 @@
   const keep = () => { try { localStorage.setItem(K, JSON.stringify([...SET].slice(-500))); } catch (e) { } };
   const SKIP = /^#\/(pages?|page\/)/;
   function wrap(nodes, title, key, cls) {
+    if (/① 시간표/.test(key) && !localStorage.getItem('tf.ttopen')) { try { localStorage.setItem('tf.ttopen', '1'); } catch (e) { } SET.add(key); keep(); } /* 시간표는 처음부터 펼쳐 보이게(이후 접으면 기억) */
     const d = document.createElement('details'); d.className = 'afold ' + (cls || ''); d.dataset.fk = key; if (SET.has(key)) d.open = true;
     const s = document.createElement('summary'); s.innerHTML = title; d.appendChild(s);
     const b = document.createElement('div'); b.className = 'afb'; d.appendChild(b);
