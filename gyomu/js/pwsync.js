@@ -89,7 +89,7 @@
     async pwTest() { const u = dbUrl(); if (!u) { toast('연동 주소를 먼저 넣으세요.'); return; } try { const r = await fetch(`${u}/rooms/tfsync__probe.json`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: Date.now() }) }); if (r.ok) { fetch(`${u}/rooms/tfsync__probe.json`, { method: "DELETE" }); toast('✅ 저장소에 쓸 수 있습니다.'); } else toast(`⚠ 저장소가 막았습니다(${r.status}). 저장소 쓰기 규칙을 확인해야 합니다.`); } catch (e) { toast('⚠ 저장소에 닿지 못했습니다: ' + e.message); } }
   });
   { const _m = masthead; masthead = function () { const h = _m.apply(this, arguments); return window.TF_DEMO ? h : h.replace('</div><div class="mast2">', `<button class="btn sm" id="tfSy" data-act="syBtn" data-s="${!on() ? 'off' : st.err ? 'err' : 'ok'}">${syLabel()}</button></div><div class="mast2">`); }; }
-  Object.assign(A, { syBtn() { if (on()) tick(true).then(() => toast(st.msg || '완료')); else { toast('이 기기는 연동이 꺼져 있습니다. 설정에서 비밀번호로 연동을 켜 주세요.'); location.hash = '#/set'; } } });
+  Object.assign(A, { syBtn() { if (on()) tick(true).then(() => toast(st.msg || '완료')); else A.pwPaste(); } });
   { const _s = setView; setView = function () {
     const h = _s.apply(this, arguments), mark = '<h3 class="h3">여러 기기 동기화</h3>'; if (h.indexOf(mark) < 0) return h; const k = key();
     return h.replace(mark, `<h3 class="h3">📱 비밀번호로 폰·PC 연동</h3><p class="mu">같은 비밀번호를 넣은 기기끼리 일정·예산·업무가 같아집니다(암호화되어 올라갑니다).</p><p>${!dbUrl() ? '연동 주소가 없습니다.' : !k ? '주소 준비됨 · 비밀번호를 정하면 켜집니다.' : '✅ 연동 켜짐'} ${esc(st.msg)}</p><div class="tools">${k ? '<button class="btn pri" data-act="pwNow">지금 동기화</button><button class="btn" data-act="pwOff">연동 끄기</button>' : '<button class="btn pri" data-act="pwOn">비밀번호 정하고 연동 켜기</button>'}<button class="btn sm" data-act="pwUrl">연동 주소 넣기</button><button class="btn sm" data-act="pwTest">연결 시험</button></div>${mark}`);
@@ -106,6 +106,14 @@
     } catch (e) { localStorage.removeItem(K_KEY); toast('연동 실패: ' + e.message); }
   }
   Object.assign(A, {
+    /* v215: 태블릿 등 새 기기 — 컴에서 만든 「연결 링크」를 카톡 등으로 받아 여기에 붙여 넣으면 비밀번호·저장소 주소를 따로 안 넣어도 바로 연동됩니다 */
+    pwPaste() {
+      ask('이 기기 연동하기', [{ k: 'l', label: '컴에서 만든 「연결 링크」를 붙여 넣으세요 (컴: 설정 → 🔗 다른 기기 연결 링크). 링크 속에 ‘#join=’이 있어야 합니다', req: 1 }], o => {
+        const m = /#join=([\w-]+)/.exec(o.l); if (!m) { toast('연결 링크가 아닙니다. 컴에서 「🔗 다른 기기 연결 링크」를 눌러 복사한 글을 붙여 넣어 주세요.'); return; }
+        let j; try { j = JSON.parse(unb64u(m[1])); if (!/^https:\/\/[\w.-]+\.(firebasedatabase\.app|firebaseio\.com)\/?$/.test(j.db) || !j.k || !j.k.id || !j.k.k) throw 0; } catch (e) { toast('연결 링크가 중간에 잘렸습니다. 다시 복사해 주세요.'); return; }
+        joinWith(j);
+      }, '연결하기');
+    },
     pwLink() {
       if (!on()) { toast('먼저 이 기기에서 비밀번호로 연동을 켜 주세요.'); return; }
       const link = location.href.split('#')[0].split('?')[0] + '#join=' + b64u(JSON.stringify({ db: dbUrl(), k: key() })), msg = '업무파탈 연결 링크입니다. 다른 기기에서 열면 바로 연동됩니다(남에게 보내지 마세요).\n' + link;
