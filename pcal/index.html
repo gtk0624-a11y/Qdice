@@ -217,6 +217,22 @@ body.wd .dlb{flex-direction:column;align-items:flex-start}
 .chip{position:relative}.cx{position:absolute;right:2px;top:50%;transform:translateY(-50%);background:var(--paper);box-shadow:0 0 0 1px var(--line)}
 .cell .chip .tt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cell .chip .db{font-size:10px;padding:1px 5px}.cell .chip.dlc{align-items:flex-start}.cell .chip.dlc .ck{margin-top:2px}
+
+/* 주간 · 하루 */
+.wk{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper);min-height:420px}
+.wc{border-right:1px solid var(--line);padding:6px 6px 10px;min-width:0;cursor:pointer}.wc:last-child{border-right:0}.wc:hover{background:color-mix(in srgb,var(--acc) 4%,var(--paper))}
+.wc.td{background:color-mix(in srgb,var(--acc2) 16%,var(--paper))}
+.wch{display:flex;align-items:center;gap:4px;margin-bottom:6px;flex-wrap:wrap}.wdn{display:flex;align-items:baseline;gap:5px;border:0;background:transparent;padding:2px 4px;border-radius:8px;color:var(--ink)}.wdn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.wdw{font-size:12px;font-weight:700;color:var(--mu)}.wdd{font-size:22px;font-weight:800}.wc.su .wdw,.wc.su .wdd{color:var(--sun)}.wc.td .wdd{background:var(--acc);color:var(--accink);border-radius:99px;padding:0 8px}
+.wch .h{font-size:10.5px;color:var(--sun);font-weight:700}.wch .pb{opacity:.7;margin-left:auto}.wch .dmb{opacity:.6;margin-left:0}.wc:hover .pb,.wc:hover .dmb{opacity:1}
+.wnone{font-size:11.5px;color:var(--mu);opacity:.6;margin:8px 4px}.wc .chip{font-size:13px;padding:5px 6px 5px 4px}.wc .chip .tt{-webkit-line-clamp:3}
+.dv{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:14px 16px 18px}.dvh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.dvh b{font-size:24px}.dvh .h{margin-left:8px;color:var(--sun);font-size:13px;font-weight:700}.dvh .dd{margin-left:8px}
+.dvg{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}.dv h4{margin:12px 0 8px;font-size:13px;color:var(--mu)}
+.dr{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}.dr .dt{flex:none;width:92px;font-size:13px;font-weight:800;color:var(--mu);padding-top:9px;text-align:right}.dr .chip{flex:1;font-size:15px;padding:8px 10px 8px 7px}.dr .chip .tt{-webkit-line-clamp:4}
+#dvmemo{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.55;background:color-mix(in srgb,var(--dm) 50%,var(--paper));color:#3a3200;resize:vertical}
+@media(max-width:900px){.wk{grid-template-columns:1fr}.wc{border-right:0;border-bottom:1px solid var(--line)}.wc:last-child{border-bottom:0}.wch{flex-wrap:nowrap}.dvg{grid-template-columns:1fr}.dr .dt{width:64px;font-size:12px}}
+@media(max-width:720px){.seg button{padding:8px 9px;font-size:12.5px}}
 </style></head>
 <body>
 <div class="wrap">
@@ -229,7 +245,7 @@ body.wd .dlb{flex-direction:column;align-items:flex-start}
   <button class="big b" id="bFile"><span class="ic">📅</span><span>학사일정 파일 끌어넣기<em>한글·엑셀·PDF를 화면에 끌어다 놓기</em></span></button>
  </div>
  <div class="bar"><span id="nav" style="display:contents"><button class="nb" id="prev" aria-label="이전 달">◀</button><h2 id="ymt"></h2><button class="nb" id="next" aria-label="다음 달">▶</button><button class="nb t" id="today">오늘</button></span>
-  <div class="seg" id="seg"><button data-v="month">월간</button><button data-v="list">다가오는 일정</button><button data-v="note">📌 포스트잇</button></div>
+  <div class="seg" id="seg"><button data-v="month">월간</button><button data-v="week">주간</button><button data-v="day">하루</button><button data-v="list">다가오는 일정</button><button data-v="note">📌 포스트잇</button></div>
   <input class="q" id="q" type="search" placeholder="🔍 일정 찾기"></div>
  <div id="dlbar"></div>
  <div id="main"></div>
@@ -676,7 +692,7 @@ function defState() { return { items: [], kinds: DEFKINDS.map(k => ({ ...k })), 
 function loadS() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.items)) { const d = defState(); return { ...d, ...j, set: { ...d.set, ...(j.set || {}) } }; } } catch (e) { } return defState(); }
 let S = loadS();
 function save(sk) { if (!sk) S.updatedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } clPing(); }
-const UI = { ym: ymd(new Date()).slice(0, 7), view: 'month', q: '' };
+const UI = { ym: ymd(new Date()).slice(0, 7), view: 'month', q: '', day: ymd(new Date()) };
 const URLRE = /https?:\/\/[^\s<>"'\]）)」]+/g;
 const urlsIn = s => [...new Set(String(s || '').match(URLRE) || [])].map(u => u.replace(/[.,;:!?]+$/, ''));
 const linkRow = s => urlsIn(s).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 34))}${u.length > 44 ? '…' : ''}</a>`).join('');
@@ -744,11 +760,12 @@ function renderDl() {
   if (!L.length) { el.innerHTML = ''; return; }
   el.innerHTML = `<div class="dlb"><b>⏰ 기한</b><div class="dls">${L.slice(0, 8).map(i => `<button class="dlp" data-id="${i.id}" type="button"><span>${esc(i.title)}</span>${dlBadge(i)}</button>`).join('')}${L.length > 8 ? `<span class="more">+${L.length - 8}개</span>` : ''}</div></div>`;
 }
+function weekStart(iso) { return dAdd(iso, -((wdOf(iso) - +S.set.week + 7) % 7)); }
 function renderTop() {
-  const [y, m] = UI.ym.split('-').map(Number);
-  $('#ymt').textContent = UI.view === 'month' ? `${y}년 ${m}월` : UI.view === 'widget' ? '오늘' : UI.view === 'note' ? '포스트잇' : '다가오는 일정';
+  const [y, m] = UI.ym.split('-').map(Number), ws = weekStart(UI.day), we = dAdd(ws, 6);
+  $('#ymt').textContent = UI.view === 'month' ? `${y}년 ${m}월` : UI.view === 'week' ? `${+ws.slice(5, 7)}/${+ws.slice(8)} ~ ${+we.slice(5, 7)}/${+we.slice(8)}` : UI.view === 'day' ? fmtD(UI.day) : UI.view === 'widget' ? '오늘' : UI.view === 'note' ? '포스트잇' : '다가오는 일정';
   $$('#seg button').forEach(b => b.classList.toggle('on', b.dataset.v === UI.view));
-  $('#nav').style.visibility = UI.view === 'month' ? 'visible' : 'hidden';
+  $('#nav').style.visibility = ['month', 'week', 'day'].includes(UI.view) ? 'visible' : 'hidden';
 }
 function renderMonth() {
   const [y, m] = UI.ym.split('-').map(Number), ws = +S.set.week, first = new Date(y, m - 1, 1), lead = (first.getDay() - ws + 7) % 7;
@@ -761,6 +778,25 @@ function renderMonth() {
     h += `<div class="${cls}" data-d="${iso}"><div class="dn1"><span class="n">${d.getDate()}</span>${hol ? `<span class="h">${hol}</span>` : ''}<button class="pb" data-add="${iso}" type="button" title="이 날 일정 추가" aria-label="일정 추가">＋</button><button class="dmb ${S.days[iso] ? 'on' : ''}" data-dm="${iso}" type="button" title="이 날 메모" aria-label="일별 메모">📝</button></div>${S.days[iso] ? `<div class="dmo" data-dm="${iso}">${esc(S.days[iso].split('\n')[0])}</div>` : ''}${ev.slice(0, maxc).map(e => chip(e, iso)).join('')}${ev.length > maxc ? `<span class="more" data-more="${iso}">+${ev.length - maxc}개 더</span>` : ''}</div>`;
   }
   $('#main').innerHTML = h + '</div>';
+}
+function renderWeek() {
+  const ws = weekStart(UI.day), td = ymd(new Date());
+  let h = '<div class="wk">';
+  for (let k = 0; k < 7; k++) {
+    const iso = dAdd(ws, k), ev = evsOn(iso), hol = HOL[iso.slice(5)], dw = wdOf(iso);
+    h += `<div class="wc ${iso === td ? 'td' : ''} ${dw === 0 || hol ? 'su' : ''}" data-d="${iso}"><div class="wch"><button class="wdn" data-go="${iso}" type="button" title="이 날 하루 보기"><span class="wdw">${DOW[dw]}</span><span class="wdd">${+iso.slice(8)}</span></button>${hol ? `<span class="h">${hol}</span>` : ''}<button class="pb on" data-add="${iso}" type="button" title="일정 추가" aria-label="일정 추가">＋</button><button class="dmb ${S.days[iso] ? 'on' : ''}" data-dm="${iso}" type="button" title="이 날 메모">📝</button></div>${S.days[iso] ? `<div class="dmo" data-dm="${iso}">${esc(S.days[iso].split('\n')[0])}</div>` : ''}${ev.map(e => chip(e, iso)).join('') || '<p class="wnone">일정 없음</p>'}</div>`;
+  }
+  $('#main').innerHTML = h + '</div>';
+}
+function renderDay() {
+  const iso = UI.day, td = ymd(new Date()), ev = evsOn(iso), hol = HOL[iso.slice(5)], n = dDiff(td, iso);
+  const timed = ev.filter(i => i.time), plain = ev.filter(i => !i.time);
+  const row = i => `<div class="dr"><span class="dt">${esc((i.time || '').replace('~', ' ~ ') || '종일')}</span>${chip(i, iso)}</div>`;
+  $('#main').innerHTML = `<div class="dv"><div class="dvh"><div><b>${fmtD(iso)}</b>${hol ? `<span class="h">${hol}</span>` : ''}<span class="dd ${n === 0 ? 't' : ''}">${n === 0 ? '오늘' : n > 0 ? 'D-' + n : 'D+' + (-n)}</span></div><button class="tb" id="dvAdd" type="button">＋ 일정 추가</button></div>
+  <div class="dvg"><div class="dvl"><h4>일정 ${ev.length}건</h4>${plain.map(row).join('')}${timed.map(row).join('')}${ev.length ? '' : '<p class="hint">이 날은 일정이 없습니다. ＋ 일정 추가를 눌러 보세요.</p>'}</div>
+  <div class="dvm"><h4>📝 이 날 메모</h4><textarea id="dvmemo" rows="8" placeholder="기억할 것, 준비물, 링크 등 (자동 저장)">${esc(S.days[iso] || '')}</textarea><div class="lks" id="dvlk">${linkRow(S.days[iso])}</div></div></div></div>`;
+  $('#dvAdd').onclick = () => quickDlg(iso);
+  $('#dvmemo').oninput = e => { const v = e.target.value.trim(); if (v) S.days[iso] = v; else delete S.days[iso]; save(); $('#dvlk').innerHTML = linkRow(v); };
 }
 function renderList() {
   const td = ymd(new Date()), q = UI.q.trim().toLowerCase(), ok = i => !q || (i.title + ' ' + (i.memo || '')).toLowerCase().includes(q);
@@ -776,7 +812,7 @@ function renderList() {
   if (past.length) h += `<details class="past"><summary>지난 일정 ${past.length}건 (최근 45일)</summary>${past.map(i => `<h3>${fmtD(i.date)}</h3>` + chip(i, i.date)).join('')}</details>`;
   $('#main').innerHTML = h + '</div>';
 }
-function render() { applyTheme(); document.body.classList.toggle('wd', UI.view === 'widget'); renderTop(); renderDl(); UI.view === 'month' ? renderMonth() : UI.view === 'note' ? renderNotes() : UI.view === 'widget' ? renderWidget() : renderList(); guard(); }
+function render() { applyTheme(); document.body.classList.toggle('wd', UI.view === 'widget'); renderTop(); renderDl(); UI.view === 'month' ? renderMonth() : UI.view === 'week' ? renderWeek() : UI.view === 'day' ? renderDay() : UI.view === 'note' ? renderNotes() : UI.view === 'widget' ? renderWidget() : renderList(); guard(); }
 
 /* ---------- 대화상자 공통 ---------- */
 function openDlg(html, onClose, cls) {
@@ -1182,21 +1218,22 @@ document.addEventListener('click', e => {
   const ck = t.closest('#main [data-ck]'); if (ck) { e.stopPropagation(); const it = S.items.find(x => x.id === ck.dataset.ck); if (it) { it.done = !it.done; save(); render(); } return; }
   const cx = t.closest('#main [data-x]'); if (cx) { e.stopPropagation(); return delItem(cx.dataset.x); }
   const dp = t.closest('#dlbar .dlp'); if (dp) { const it = S.items.find(x => x.id === dp.dataset.id); if (it && it.date) { UI.ym = it.date.slice(0, 7); if (UI.view !== 'month') UI.view = 'month'; render(); } return editDlg(dp.dataset.id); }
+  const go = t.closest('#main [data-go]'); if (go) { e.stopPropagation(); UI.day = go.dataset.go; UI.ym = UI.day.slice(0, 7); UI.view = 'day'; return render(); }
   const ad = t.closest('#main [data-add]'); if (ad) { e.stopPropagation(); return quickDlg(ad.dataset.add); }
   const dm = t.closest('#main [data-dm]'); if (dm) { e.stopPropagation(); return dayDlg(dm.dataset.dm); }
   const ch = t.closest('#main .chip'); if (ch) return editDlg(ch.dataset.id);
   const mo = t.closest('#main [data-more]'); if (mo) return dayDlg(mo.dataset.more);
-  const ce = t.closest('#main .cell'); if (ce) return narrowTap(ce.dataset.d);
+  const ce = t.closest('#main .cell, #main .wc'); if (ce) return narrowTap(ce.dataset.d);
 });
 function narrowTap(iso) { innerWidth <= 720 && evsOn(iso).length ? dayDlg(iso) : quickDlg(iso); }
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('chip')) { e.preventDefault(); editDlg(e.target.dataset.id); } });
-function nav(n) { let [y, m] = UI.ym.split('-').map(Number); m += n; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } UI.ym = y + '-' + pad(m); render(); }
+function nav(n) { if (UI.view === 'week') { UI.day = dAdd(UI.day, 7 * n); UI.ym = UI.day.slice(0, 7); return render(); } if (UI.view === 'day') { UI.day = dAdd(UI.day, n); UI.ym = UI.day.slice(0, 7); return render(); } let [y, m] = UI.ym.split('-').map(Number); m += n; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } UI.ym = y + '-' + pad(m); render(); }
 function init() {
   $('#bPaste').onclick = () => pasteDlg(); $('#bFile').onclick = () => $('#fin').click();
   $('#fin').onchange = e => { handleFile(e.target.files[0]); e.target.value = ''; };
   $('#bAdd').onclick = () => editDlg(null, UI.ym === ymd(new Date()).slice(0, 7) ? ymd(new Date()) : UI.ym + '-01');
   $('#bAl').onclick = alertDlg; $('#bSy').onclick = syncDlg; $('#bWid').onclick = openWidget; $('#bDes').onclick = designDlg; $('#bExp').onclick = exportDlg; $('#bInfo').onclick = introDlg;
-  $('#prev').onclick = () => nav(-1); $('#next').onclick = () => nav(1); $('#today').onclick = () => { UI.ym = ymd(new Date()).slice(0, 7); render(); };
+  $('#prev').onclick = () => nav(-1); $('#next').onclick = () => nav(1); $('#today').onclick = () => { UI.ym = ymd(new Date()).slice(0, 7); UI.day = ymd(new Date()); render(); };
   $('#seg').onclick = e => { const b = e.target.closest('button'); if (b) { UI.view = b.dataset.v; render(); } };
   $('#q').oninput = e => { UI.q = e.target.value; render(); };
   /* 끌어다 놓기 */
