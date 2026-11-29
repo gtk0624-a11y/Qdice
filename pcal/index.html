@@ -213,6 +213,10 @@ body.wd .dlb{flex-direction:column;align-items:flex-start}
 #alb{position:fixed;right:14px;top:14px;z-index:99999;display:flex;flex-direction:column;gap:8px;max-width:min(360px,92vw)}
 .alx{display:flex;gap:10px;align-items:center;background:var(--paper);color:var(--ink);border:2px solid var(--dl);border-radius:14px;padding:11px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer}
 .alx>div{flex:1;min-width:0}.alx b{display:block;font-size:14.5px}.alx small{color:var(--mu);font-size:12.5px}.alx button{border:0;background:transparent;font-size:14px;color:var(--mu)}
+/* 기한 카드: 제목이 잘리지 않게 */
+.chip{position:relative}.cx{position:absolute;right:2px;top:50%;transform:translateY(-50%);background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+.cell .chip .tt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cell .chip .db{font-size:10px;padding:1px 5px}.cell .chip.dlc{align-items:flex-start}.cell .chip.dlc .ck{margin-top:2px}
 </style></head>
 <body>
 <div class="wrap">
@@ -1174,7 +1178,7 @@ document.addEventListener('click', e => {
   const t = e.target;
   const ck = t.closest('#main [data-ck]'); if (ck) { e.stopPropagation(); const it = S.items.find(x => x.id === ck.dataset.ck); if (it) { it.done = !it.done; save(); render(); } return; }
   const cx = t.closest('#main [data-x]'); if (cx) { e.stopPropagation(); return delItem(cx.dataset.x); }
-  const dp = t.closest('#dlbar .dlp'); if (dp) return editDlg(dp.dataset.id);
+  const dp = t.closest('#dlbar .dlp'); if (dp) { const it = S.items.find(x => x.id === dp.dataset.id); if (it && it.date) { UI.ym = it.date.slice(0, 7); if (UI.view !== 'month') UI.view = 'month'; render(); } return editDlg(dp.dataset.id); }
   const ad = t.closest('#main [data-add]'); if (ad) { e.stopPropagation(); return quickDlg(ad.dataset.add); }
   const dm = t.closest('#main [data-dm]'); if (dm) { e.stopPropagation(); return dayDlg(dm.dataset.dm); }
   const ch = t.closest('#main .chip'); if (ch) return editDlg(ch.dataset.id);
