@@ -1348,3 +1348,16 @@ dialog.ncpeek::backdrop{background:rgba(20,22,40,.5);backdrop-filter:blur(2px)}
  html body .ncc.tdy .ncn .n{min-width:20px!important;height:20px;line-height:20px;text-align:center;border-radius:99px;padding:0!important}
  html body .ncc .ncn .ncplus{min-width:16px!important;width:16px;padding:0!important;font-size:16px!important;margin-left:auto;flex:0 0 16px}
 }
+/* v213 폰 머리글·달력 정리: 제목 한 줄, 연동 버튼 작게, 포스트잇 아닌 메뉴줄은 겹치지 않게, 칸당 일정 3개까지+더보기 */
+.ncmore{display:none}
+@media(max-width:600px){
+ html body .mast1{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important}
+ html body .mast1 .logo{width:42px!important;height:42px!important;flex:0 0 auto}
+ html body .mast1 h1{flex:0 0 auto!important;white-space:nowrap!important;word-break:keep-all!important;font-size:clamp(22px,6.6vw,28px)!important;line-height:1.15!important;margin:0!important;min-width:0}
+ html body .mast1 .fr{display:none!important}
+ html body .mast1 .x{flex:0 0 auto;min-width:30px}
+ html body #tfSy{margin-left:auto!important;flex:0 0 auto;font-size:11px!important;padding:4px 8px!important;white-space:nowrap!important;line-height:1.2;border-radius:99px}
+ html body nav.nav{position:static!important}
+ html body .ncc .ncard:nth-of-type(n+5){display:none!important}
+ html body .ncc .ncmore{display:block!important;font-size:10px;font-weight:700;color:#8a8478;text-align:center;line-height:1.2}
+}

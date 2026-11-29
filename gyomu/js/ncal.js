@@ -29,7 +29,7 @@ function ncMonth() {
   const ws = typeof tfWs === 'function' ? tfWs() : 1, off = (first.getDay() - ws + 7) % 7;
   const cellH = (dt, om) => {
     const ds = ymd(dt), d = dt.getDate(), e = by[ds] || [], wd = dt.getDay(), mm = dt.getMonth() + 1;
-    return `<div class="ncc ${om ? 'om' : ''} ${ds === today() ? 'tdy' : ''} ${ds === UI.day ? 'sel' : ''} ${wd === 0 ? 'su' : wd === 6 ? 'sa' : ''}" data-act="calDay" data-d="${ds}"><div class="ncn"><span class="n">${om && d === 1 || om && dt.getTime() === lead0 ? mm + '/' : ''}${d}</span>${(S.dayMemo || {})[ds] ? '<span title="날짜 메모">📝</span>' : ''}${UI.ncclip ? `<button class="ncplus ncpaste" data-act="ncPaste" data-d="${ds}" title="복사한 일정 붙여넣기">📋</button>` : ''}<button class="ncplus" data-act="ncAdd" data-d="${ds}" aria-label="${mm}월 ${d}일에 추가">＋</button></div>${e.map(ncCard).join('')}</div>`;
+    return `<div class="ncc ${om ? 'om' : ''} ${ds === today() ? 'tdy' : ''} ${ds === UI.day ? 'sel' : ''} ${wd === 0 ? 'su' : wd === 6 ? 'sa' : ''}" data-act="calDay" data-d="${ds}"><div class="ncn"><span class="n">${om && d === 1 || om && dt.getTime() === lead0 ? mm + '/' : ''}${d}</span>${(S.dayMemo || {})[ds] ? '<span title="날짜 메모">📝</span>' : ''}${UI.ncclip ? `<button class="ncplus ncpaste" data-act="ncPaste" data-d="${ds}" title="복사한 일정 붙여넣기">📋</button>` : ''}<button class="ncplus" data-act="ncAdd" data-d="${ds}" aria-label="${mm}월 ${d}일에 추가">＋</button></div>${e.map(ncCard).join('')}${e.length > 3 ? `<span class="ncmore">+${e.length - 3}</span>` : ''}</div>`;
   };
   const lead0 = off ? new Date(Y, M - 1, 1 - off).getTime() : 0;
   for (let i = off; i > 0; i--) cells += cellH(new Date(Y, M - 1, 1 - i), true);
