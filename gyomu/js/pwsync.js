@@ -140,4 +140,13 @@
     history.replaceState(null, '', location.pathname + location.search + '#/today');
     sure('이 기기를 연동할까요? 이 기기의 내용과 연동된 내용을 합칩니다(양쪽 자료를 모두 살립니다).', () => joinWith(j), '연동하기');
   }, 1200);
+  /* v237: 옛 「기기 연동」(cloud.js)은 통째로 덮어쓰는 방식이라 폰이 열리기만 해도 컴 내용을 지울 수 있었습니다.
+     옛 연동 암호가 있는 기기는 같은 암호로 이 새 방식(항목별 합치기 · 지운 것도 반영)으로 자동 이전합니다. 같은 암호를 쓴 기기끼리는 같은 방으로 모입니다. */
+  (async () => {
+    try {
+      if (window.TF_DEMO || on()) return; const cp = localStorage.getItem('tf.cloudPass'); if (!cp || typeof CLOUD_URL !== 'string' || !CLOUD_URL) return;
+      const d = await derive(cp); localStorage.setItem(K_DB, CLOUD_URL); localStorage.setItem(K_KEY, JSON.stringify(d)); setMk({ base: 0, rseen: 0, h: null });
+      st.msg = '옛 연동을 새 합치기 방식으로 옮겼습니다'; paintSy(); setTimeout(() => tick(true), 1500);
+    } catch (e) { }
+  })();
 })();
