@@ -498,7 +498,7 @@ let chatOpen = false, busy = false;
 function openChat() { if (chatOpen) return; chatOpen = true; renderChat(); setTimeout(() => { const q = $('#chq'); q && q.focus(); }, 50); }
 function closeChat(viaLink) { if (!chatOpen) return; chatOpen = false; renderChat(); }
 /* 뒤로가기는 채팅창에 가로채이지 않고 바로 이전 화면으로 간다(채팅창은 history에 넣지 않음) */
-window.addEventListener('popstate', () => { if (chatOpen) { chatOpen = false; renderChat(); } });
+/* 뒤로가기 처리는 js/backnav.js 에서 합니다 */
 function renderChatFab() {
   const b = $('#chatfab'); if (!b) return; b.innerHTML = `<img src="${mas()}" alt="꿈송이">`;
   if (!$('#chatbub')) { const u = document.createElement('button'); u.id = 'chatbub'; u.textContent = '궁금하면 눌러보세요.'; u.addEventListener('click', () => $('#chatfab').click()); b.parentNode.insertBefore(u, b); }
