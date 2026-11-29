@@ -582,3 +582,4 @@ service cloud.firestore {
 - v198: 꿈송이 챗봇의 규정줍줍 탭·가로채기 삭제, 규정 질문은 비서가 find_rule로 직접(rulefix.js, bot2.js B2_SYS). 메뉴의 규정줍줍 페이지는 그대로
 - v199: 메신저 붙여넣기의 링크를 일정 memo에 자동 연결(inbox.js ibxLinks, 미리보기에 링크 줄, 제목에서는 URL 제거). 달력 카드엔 ncLinks가 🔗로 표시
 - v200: 일정 추가/수정 창을 일정줍줍 스타일로(ncal.js ncPeek), 반복 기능 삭제, 기한(dl)·알림일(al) 필드 추가 → 오늘 화면 디데이 칩(dday.js ddayStrip)과 하단 알림 막대(alarmItems)에 연결
+- v201: 기한 알림 시각 설정(S.profile.alarmTime, 기본 09:00) — dday.js alarmReady/ddAlarm, 1분마다 막대 갱신

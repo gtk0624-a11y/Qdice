@@ -3876,6 +3876,8 @@ function ddList() { return (S.dday = S.dday || []); }
 const ALARM_KINDS = ['할 일', '평가', '예산', '연수', '디데이'];
 const alarmOff = () => parseInt((S.profile || {}).alarmDays, 10) === -1;
 const alarmDays = () => { const n = parseInt((S.profile || {}).alarmDays, 10); return n >= 0 && n <= 14 ? n : 2; };
+const alarmTime = () => { const t = (S.profile || {}).alarmTime; return /^\d{2}:\d{2}$/.test(t || '') ? t : '09:00'; };
+const alarmReady = () => { const n = new Date(); return (String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0')) >= alarmTime(); };
 const ddBadge = n => n === 0 ? 'D-Day' : n > 0 ? 'D-' + n : 'D+' + (-n);
 
 /* 알림에 올릴 항목: 오늘부터 N일 안의 기한 */
@@ -3898,7 +3900,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 function renderAlarm() {
   let bar = document.getElementById('alarmbar');
   if (!bar) { bar = document.createElement('div'); bar.id = 'alarmbar'; bar.setAttribute('role', 'status'); bar.setAttribute('aria-live', 'polite'); document.body.appendChild(bar); }
-  const items = (S.setup && !alarmOff()) ? alarmItems() : [];
+  const items = (S.setup && !alarmOff() && alarmReady()) ? alarmItems() : [];
   const sig = items.map(i => i.date + i.t).join('|'), st = lsGet(ALK);
   if (!items.length || (st.day === today() && st.sig === sig)) { bar.hidden = true; document.body.classList.remove('hasalarm'); return; }
   const open = bar.dataset.open === '1', f = items[0];
@@ -3934,7 +3936,7 @@ function ddayRow() {
   const perm = ('Notification' in window) ? Notification.permission : 'none', N = alarmDays();
   const st = nx ? `${esc(nx.title)} <b>${ddBadge(dd(nx.date))}</b>` : '기다리는 날을 추가해 보세요';
   const body = (L.length ? L.map(x => `<div class="td"><span class="ddn ${dd(x.date) < 0 ? 'past' : ''} ${dd(x.date) >= 0 && dd(x.date) <= 1 ? 'cute d' + dd(x.date) : ''}">${ddBadge(dd(x.date))}</span><span class="tl">${esc(x.title)}</span><span class="mu">${md(x.date)}</span><button class="btn sm" data-act="ddEdit" data-id="${x.id}" aria-label="고치기">✎ 고치기</button>${xbtn('ddDel', x.id)}</div>`).join('') : '<p class="mu">수능·시험·행사처럼 기다리는 날을 추가하면 오늘 화면 위쪽에 작게 보입니다.</p>')
-    + `<div class="tools"><button class="btn sm pri" data-act="ddAdd">+ 디데이 추가</button><button class="btn sm" data-act="ddAlarm">알림 설정 (${alarmOff() ? '꺼짐' : N === 0 ? '당일만' : N + '일 전부터'})</button>${perm === 'default' ? '<button class="btn sm" data-act="ddPerm">브라우저 알림 켜기</button>' : ''}</div>`
+    + `<div class="tools"><button class="btn sm pri" data-act="ddAdd">+ 디데이 추가</button><button class="btn sm" data-act="ddAlarm">알림 설정 (${alarmOff() ? '꺼짐' : (N === 0 ? '당일만' : N + '일 전부터') + ' · ' + alarmTime()})</button>${perm === 'default' ? '<button class="btn sm" data-act="ddPerm">브라우저 알림 켜기</button>' : ''}</div>`
     + `<p class="mu">할 일·수행평가·예산·연수 기한이 ${N}일 안으로 다가오면 화면 아래에 작은 막대로 알려 드립니다.${perm === 'granted' ? ' 브라우저 알림도 함께 받습니다.' : ''} 앱을 열어 둔 동안 알려 주며, 닫아 둔 동안에는 보낼 수 없습니다.</p>`;
   return row('r13', '일정', '디데이·기한 알림', st, '', body);
 }
@@ -3943,7 +3945,7 @@ Object.assign(A, {
   ddAdd() { ask('디데이 추가', [{ k: 'title', label: '이름 (예: 수능, 기말고사, 체육대회)', req: 1 }, { k: 'date', label: '날짜', type: 'date', req: 1 }], o => { ddList().push({ id: uid(), title: o.title.trim(), date: o.date }); OPEN.add('r13'); try { localStorage.setItem('tf.open', JSON.stringify([...OPEN])); } catch (e) { } commit(); toast('디데이를 추가했습니다.'); }); },
   ddEdit(el) { const x = ddList().find(z => z.id === el.dataset.id); if (!x) { if ((S.items || []).some(i => i.id === el.dataset.id) && typeof ncPeek === 'function') ncPeek(el.dataset.id); return; } ask('디데이 고치기', [{ k: 'title', label: '이름', val: x.title, req: 1 }, { k: 'date', label: '날짜', type: 'date', val: x.date, req: 1 }], o => { x.title = o.title.trim(); x.date = o.date; commit(); toast('고쳤습니다.'); }); },
   ddDel(el) { S.dday = ddList().filter(x => x.id !== el.dataset.id); commit(); },
-  ddAlarm() { ask('기한 알림 설정', [{ k: 'n', label: '기한 며칠 전부터 알릴까요? (0=당일만, 최대 14, 끄려면 -1)', type: 'number', val: alarmOff() ? -1 : alarmDays() }], o => { const n = parseInt(o.n, 10); S.profile.alarmDays = isNaN(n) ? 2 : Math.max(-1, Math.min(14, n)); lsSet(ALK, {}); commit(); toast(alarmOff() ? '기한 알림을 껐습니다.' : '기한 ' + alarmDays() + '일 전부터 화면 아래에 알려 드립니다.'); }); },
+  ddAlarm() { ask('기한 알림 설정', [{ k: 'n', label: '기한 며칠 전부터 알릴까요? (0=당일만, 최대 14, 끄려면 -1)', type: 'number', val: alarmOff() ? -1 : alarmDays() }, { k: 't', label: '알림이 뜨는 시각 (이 시각이 지나면 화면 아래에 알려 드립니다)', type: 'time', val: alarmTime() }], o => { const n = parseInt(o.n, 10); S.profile.alarmDays = isNaN(n) ? 2 : Math.max(-1, Math.min(14, n)); S.profile.alarmTime = /^\d{2}:\d{2}$/.test(o.t || '') ? o.t : '09:00'; lsSet(ALK, {}); commit(); toast(alarmOff() ? '기한 알림을 껐습니다.' : '기한 ' + alarmDays() + '일 전부터, ' + alarmTime() + ' 이후 화면 아래에 알려 드립니다.'); }); },
   ddPerm() { if (!('Notification' in window)) return toast('이 브라우저는 알림을 지원하지 않습니다.'); Notification.requestPermission().then(p => { toast(p === 'granted' ? '브라우저 알림을 켰습니다.' : '알림이 허용되지 않았습니다.'); lsSet(ALN, {}); commit(); }); },
   alToggle() { const b = document.getElementById('alarmbar'); if (b) { b.dataset.open = b.dataset.open === '1' ? '0' : '1'; renderAlarm(); } },
   alClose() { lsSet(ALK, { day: today(), sig: alarmItems().map(i => i.date + i.t).join('|') }); renderAlarm(); }
@@ -3956,6 +3958,9 @@ setInterval(renderAlarm, 5 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAlarm(); });
 window.addEventListener('hashchange', () => setTimeout(renderAlarm, 50));
 setTimeout(renderAlarm, 300);
+
+/* 알림 시각이 되면 화면 아래 막대가 저절로 나타나도록 1분마다 확인 */
+setInterval(() => { try { if (S.setup && !alarmOff()) renderAlarm(); } catch (e) { } }, 60000);
 
 /* 자료 아카이브 · 어디서든 붙여넣기/끌어놓기(한글·엑셀·PDF·글) · 올린 문서를 일정·업무·예산에 반영할지 묻기 */
 const ARCH_PAGES = { today: '오늘', cal: '캘린더', class: '수업', eval: '평가', budget: '예산', notes: '기록', lib: '자료·연락', files: '아카이브', pages: '페이지', set: '설정', cm: '학급 관리', yp: '연간 교육·훈련', work: '내 업무' };
@@ -6336,7 +6341,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v200', _cmFt = footer;
+const TF_VER = 'v201', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */
