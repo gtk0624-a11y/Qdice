@@ -285,6 +285,20 @@ body.wd #alarmbar{width:94vw}
 
 /* 앱으로 설치했을 때: 제목줄(주소 없음)을 화면과 하나로 */
 @media(display-mode:window-controls-overlay){.top{padding-top:env(titlebar-area-height,0);-webkit-app-region:drag;app-region:drag}.top button,.top a,.top input{-webkit-app-region:no-drag;app-region:no-drag}}
+
+body.pitm{background:var(--bg);margin:0}body.pitm .wrap,body.pitm #alarmbar,body.pitm #pstLayer{display:none!important}
+body.pitm #pitRoot{position:relative;width:176px;margin:0;padding:14px 20px 22px}
+body.pitm .pgo{position:absolute;right:6px;bottom:4px;border:0;background:transparent;font-size:13px;opacity:.55;cursor:pointer}
+
+/* 폰 월간: 점 + 선택한 날 목록 (글씨가 작아 뭉개지던 칸 안 글자 대신) */
+.dots{display:flex;flex-wrap:wrap;gap:3px;padding:2px 3px;min-height:12px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--k)}.dots i.dl{border-radius:2px;outline:2px solid var(--dl);outline-offset:0}.dots .dmk{font-size:10px;color:var(--mu);line-height:8px}
+.cell.sel{outline:2px solid var(--acc);outline-offset:-2px;background:color-mix(in srgb,var(--acc) 8%,var(--paper))}
+.selp{margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 10px 6px}
+.selh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:16px}.selh span{display:flex;gap:6px}.selh button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:7px 11px;font-size:13.5px;font-weight:700;color:var(--ink)}
+.selm{background:var(--dm);border-radius:8px;padding:7px 9px;margin-bottom:8px;font-size:14px;white-space:pre-wrap}
+.selp .chip{font-size:15.5px;padding:9px 9px 9px 6px;margin-bottom:6px;gap:8px;letter-spacing:0}.selp .chip .tm{display:inline;font-weight:800}.selp .chip .tt{white-space:normal;font-weight:700}.selp .chip .ck{display:inline-block!important;width:20px;height:20px}
+@media(max-width:720px){.cell{min-height:58px}.dn1{height:22px}.dn1 .n{font-size:14px}.cell .pb,.cell .dmb{display:none}}
+body.pitm .foot,body.pitm footer,body.pitm .cr{display:none!important}
 </style></head>
 <body>
 <div class="wrap">
@@ -823,15 +837,18 @@ function renderTop() {
 }
 function renderMonth() {
   const [y, m] = UI.ym.split('-').map(Number), ws = +S.set.week, first = new Date(y, m - 1, 1), lead = (first.getDay() - ws + 7) % 7;
-  const dim = new Date(y, m, 0).getDate(), rows = Math.ceil((lead + dim) / 7), start = new Date(y, m - 1, 1 - lead), td = ymd(new Date()), narrow = innerWidth <= 720, maxc = narrow ? 2 : 4;
+  const dim = new Date(y, m, 0).getDate(), rows = Math.ceil((lead + dim) / 7), start = new Date(y, m - 1, 1 - lead), td = ymd(new Date()), narrow = innerWidth <= 720, maxc = narrow ? 2 : 4, sel = UI.sel && UI.sel.slice(0, 7) === UI.ym ? UI.sel : (td.slice(0, 7) === UI.ym ? td : UI.ym + '-01');
   const dow = [...Array(7)].map((_, i) => (i + ws) % 7);
   let h = `<div class="cal"><div class="dow">${dow.map(d => `<div class="${d === 0 ? 's' : ''}">${DOW[d]}</div>`).join('')}</div><div class="grid">`;
   for (let i = 0; i < rows * 7; i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), iso = ymd(d), ev = evsOn(iso), hol = HOL[iso.slice(5)];
     const cls = ['cell', d.getMonth() !== m - 1 ? 'o' : '', iso === td ? 'td' : '', d.getDay() === 0 ? 'su' : '', hol ? 'ho' : ''].join(' ');
+    if (narrow) { h += `<div class="${cls} ${iso === sel ? 'sel' : ''}" data-d="${iso}"><div class="dn1"><span class="n">${d.getDate()}</span></div><div class="dots">${ev.slice(0, 6).map(e => `<i style="--k:${kcolor(e.kind)}" class="${e.dl ? 'dl' : ''}"></i>`).join('')}${S.days[iso] ? '<b class="dmk">✎</b>' : ''}</div></div>`; continue; }
     h += `<div class="${cls}" data-d="${iso}"><div class="dn1"><span class="n">${d.getDate()}</span>${hol ? `<span class="h">${hol}</span>` : ''}<button class="pb" data-add="${iso}" type="button" title="이 날 일정 추가" aria-label="일정 추가">＋</button><button class="dmb ${S.days[iso] ? 'on' : ''}" data-dm="${iso}" type="button" title="이 날 메모" aria-label="일별 메모">📝</button></div>${S.days[iso] ? `<div class="dmo" data-dm="${iso}">${esc(S.days[iso].split('\n')[0])}</div>` : ''}${ev.slice(0, maxc).map(e => chip(e, iso)).join('')}${ev.length > maxc ? `<span class="more" data-more="${iso}">+${ev.length - maxc}개 더</span>` : ''}</div>`;
   }
-  $('#main').innerHTML = h + '</div>';
+  h += '</div>';
+  if (narrow) { const ev = evsOn(sel); h += `<div class="selp"><div class="selh"><b>${fmtD(sel)}</b><span><button type="button" data-add="${sel}">＋ 일정</button><button type="button" data-dm="${sel}">📝 메모</button></span></div>${S.days[sel] ? `<div class="selm" data-dm="${sel}">${esc(S.days[sel])}</div>` : ''}${ev.length ? ev.map(e => chip(e, sel, true)).join('') : '<p class="hint">이 날은 일정이 없어요.</p>'}</div>`; }
+  $('#main').innerHTML = h;
 }
 function renderWeek() {
   const ws = weekStart(UI.day), td = ymd(new Date());
@@ -866,7 +883,14 @@ function renderList() {
   if (past.length) h += `<details class="past"><summary>지난 일정 ${past.length}건 (최근 45일)</summary>${past.map(i => `<h3>${fmtD(i.date)}</h3>` + chip(i, i.date)).join('')}</details>`;
   $('#main').innerHTML = h + '</div>';
 }
-function render() { applyTheme(); renderPins(); renderAlarm(); document.body.classList.toggle('wd', UI.view === 'widget'); renderTop(); renderDl(); UI.view === 'month' ? renderMonth() : UI.view === 'week' ? renderWeek() : UI.view === 'day' ? renderDay() : UI.view === 'note' ? renderNotes() : UI.view === 'widget' ? renderWidget() : renderList(); guard(); }
+const POSTIT = location.hash === '#postit';
+function renderPostit() {
+  applyTheme(); document.body.classList.add('pitm');
+  let r = $('#pitRoot'); if (!r) { r = document.createElement('div'); r.id = 'pitRoot'; document.body.appendChild(r); }
+  const c = pinCards(); r.innerHTML = c ? `<div class="pcs1">${c}</div><button type="button" class="pgo" data-pfull title="일정줍줍 달력 열기">📅</button>` : '<p class="hint" style="width:170px">달력에서 포스트잇의 🖥를 눌러 붙여 주세요.</p><button type="button" class="pgo" data-pfull>📅</button>';
+  try { resizeTo(176 + 40, Math.min(screen.availHeight - 60, Math.max(120, r.scrollHeight + 56))); } catch (e) { }
+}
+function render() { if (POSTIT) return renderPostit(); applyTheme(); renderPins(); renderAlarm(); document.body.classList.toggle('wd', UI.view === 'widget'); renderTop(); renderDl(); UI.view === 'month' ? renderMonth() : UI.view === 'week' ? renderWeek() : UI.view === 'day' ? renderDay() : UI.view === 'note' ? renderNotes() : UI.view === 'widget' ? renderWidget() : renderList(); guard(); }
 
 /* ---------- 대화상자 공통 ---------- */
 function openDlg(html, onClose, cls) {
@@ -942,7 +966,7 @@ function renderWidget() {
 }
 function openWidget(force) {
   if (!force && 'documentPictureInPicture' in window && !isApp()) return openDesk();
-  const w = open(location.href.split('#')[0] + '#widget', 'jjwidget', 'popup=yes,width=380,height=700');
+  const w = isApp() && force ? open(location.href.split('#')[0] + '#postit', 'jjpostit', 'popup=yes,width=216,height=200') : open(location.href.split('#')[0] + '#widget', 'jjwidget', 'popup=yes,width=380,height=700');
   if (!w) { UI.view = 'widget'; render(); toast('새 창이 막혀서 이 화면을 위젯 모양으로 바꿨습니다.'); } else w.focus();
 }
 /* 빠른 추가 — 날짜 칸의 ＋ */
@@ -1198,8 +1222,9 @@ function pinItem(id) {
 /* ---------- 바탕화면 포스트잇 (항상 위에 떠 있는 작은 창: 크롬·엣지 Document Picture-in-Picture) ---------- */
 let PIP = null, ACK = false;
 const BCH = 'BroadcastChannel' in window ? new BroadcastChannel('tfcal') : null;
-if (BCH) BCH.onmessage = e => { const m = e.data || {}; if (m.ack) ACK = true; if (m.go && UI.view !== 'widget') { goEvent(m.go); BCH.postMessage({ ack: 1 }); } if (m.sync && !document.querySelector('dialog[open]')) { S = loadS(); render(); } };
+if (BCH) BCH.onmessage = e => { const m = e.data || {}; if (m.ack) ACK = true; if (m.go && !POSTIT && UI.view !== 'widget') { goEvent(m.go); BCH.postMessage({ ack: 1 }); } if (m.sync && !document.querySelector('dialog[open]')) { S = loadS(); render(); } };
 function goEvent(id) {
+  if (POSTIT) { open(location.href.split('#')[0], 'jjmain'); return; }
   const it = S.items.find(x => x.id === id); if (!it) return toast('그 일정은 이미 없습니다.');
   if (it.date) { UI.ym = it.date.slice(0, 7); UI.day = it.date; } UI.view = 'month';
   if (location.hash === '#widget') history.replaceState(null, '', location.pathname + location.search);
@@ -1225,7 +1250,7 @@ function deskClick(e) {
   if (e.target.closest('[data-pck]')) { const it = S.items.find(x => x.id === p.item); if (it) { it.done = !it.done; save(); render(); } return; }
   const g = e.target.closest('[data-pgo]'); if (g) openEvent(g.dataset.pgo);
 }
-document.addEventListener('click', deskClick);
+document.addEventListener('click', e => { if (POSTIT && e.target.closest('[data-pfull]')) return void open(location.href.split('#')[0], 'jjmain'); deskClick(e); });
 function renderPip() {
   document.body.classList.toggle('deskon', !!PIP); if (!PIP) return;
   const root = PIP.document.getElementById('pipRoot'); if (!root) return;
@@ -1369,10 +1394,11 @@ async function clTick(force) {
 let _clp; function clPing() { if (!CL.pass) return; clearTimeout(_clp); _clp = setTimeout(() => clTick(), 2500); }
 setInterval(() => clTick(), 20000); addEventListener('focus', () => clTick()); addEventListener('online', () => clTick());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) clTick(); });
+function syncDlgRefresh(d) { d.close(); setTimeout(syncDlg, 50); }
 function syncDlg() {
   const on = !!CL.pass;
   const d = openDlg(`<div class="in"><h3>🔄 기기 연동 (컴·폰·태블릿)</h3><p class="sub">같은 <b>연동 암호</b>를 모든 기기에 입력하면 같은 일정·메모·포스트잇이 열립니다. 로그인은 필요 없어요. 내용은 <b>이 기기에서 암호로 잠근 뒤</b> 올라가서 서버에는 읽을 수 없는 글자만 남습니다. 암호를 잊으면 복구할 수 없습니다.</p>
-  ${on ? `<p>상태: <b id="clst">${esc(CL.msg)}</b></p><div class="btns" style="justify-content:flex-start"><button type="button" id="cNow">지금 맞추기</button><button type="button" id="cOff">이 기기 연동 끄기</button></div>` : `<label>연동 암호 (8자 이상)<input type="password" id="cpw" autocomplete="new-password" placeholder="폰·태블릿·컴에 똑같이 입력"></label><div class="btns" style="justify-content:flex-start"><button type="button" id="cOn" class="pri">연동 켜기</button></div><p class="hint" id="clst"></p>`}
+  ${on ? `<p>상태: <b id="clst">${esc(CL.msg)}</b></p><div class="btns" style="justify-content:flex-start"><button type="button" id="cNow">지금 맞추기</button><button type="button" id="cOff">이 기기 연동 끄기</button></div>` : `<label>연동 암호 (8자 이상)<input type="password" id="cpw" autocomplete="new-password" placeholder="폰·태블릿·컴에 똑같이 입력"></label><div class="btns" style="justify-content:flex-start"><button type="button" id="cOn" class="pri">✅ 적용하기</button></div><p class="hint" id="clst" style="font-size:14px">암호를 입력하고 <b>적용하기</b>를 눌러야 연동됩니다.</p>`}
   <p class="hint">⚠ 학생 이름·성적처럼 민감한 내용은 일정·메모에 적지 마세요. 가장 나중에 고친 기기의 내용이 이깁니다.</p><div class="btns"><button value="ok" class="pri">닫기</button></div></div>`);
   if (on) { $('#cNow', d).onclick = () => clTick(true).then(() => toast(CL.msg)); $('#cOff', d).onclick = () => { if (confirm('이 기기의 연동을 끌까요? (이 기기 내용과 서버 내용은 그대로 남습니다)')) { CL.pass = ''; localStorage.removeItem('tfcal.pass'); clMsg('꺼져 있음'); d.close(); toast('연동을 껐습니다.'); } }; }
   else $('#cOn', d).onclick = async () => {
@@ -1384,7 +1410,7 @@ function syncDlg() {
       else if (!has) await clPull();
       else if (confirm('이 암호로 올라간 내용이 이미 있습니다.\n\n[확인] 서버 내용을 이 기기로 가져오기 (이 기기 내용은 백업 파일로 먼저 저장)\n[취소] 이 기기 내용을 서버에 덮어쓰기')) { download('일정줍줍_연동전_백업_' + ymd(new Date()) + '.json', JSON.stringify(S), 'application/json'); await clPull(); }
       else { S.updatedAt = Date.now(); await clPush(); }
-      localStorage.setItem('tfcal.pass', p); clMsg('연결됨'); toast('기기 연동을 켰습니다. 다른 기기에서도 같은 암호를 입력하세요.'); d.close();
+      localStorage.setItem('tfcal.pass', p); clMsg('✅ 연동이 적용됐습니다 (일정 ' + S.items.length + '개). 다른 기기에서도 같은 암호로 적용하기를 누르세요.'); toast('✅ 기기 연동이 적용됐습니다.'); render(); setTimeout(() => d.open && syncDlgRefresh(d), 0);
     } catch (e) { CL.pass = ''; clMsg(e.message === 'perm' ? '서버가 쓰기를 막고 있습니다 (파이어베이스 규칙 설정이 필요합니다)' : e.message === 'pass' ? '연동 암호가 달라서 열지 못했습니다' : '인터넷 연결을 확인해 주세요'); }
   };
 }
@@ -1402,7 +1428,7 @@ document.addEventListener('click', e => {
   const mo = t.closest('#main [data-more]'); if (mo) return dayDlg(mo.dataset.more);
   const ce = t.closest('#main .cell, #main .wc'); if (ce) return narrowTap(ce.dataset.d);
 });
-function narrowTap(iso) { innerWidth <= 720 && evsOn(iso).length ? dayDlg(iso) : quickDlg(iso); }
+function narrowTap(iso) { if (innerWidth <= 720) { UI.sel = iso; UI.day = iso; return render(); } quickDlg(iso); }
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('chip')) { e.preventDefault(); editDlg(e.target.dataset.id); } });
 function nav(n) { if (UI.view === 'week') { UI.day = dAdd(UI.day, 7 * n); UI.ym = UI.day.slice(0, 7); return render(); } if (UI.view === 'day') { UI.day = dAdd(UI.day, n); UI.ym = UI.day.slice(0, 7); return render(); } let [y, m] = UI.ym.split('-').map(Number); m += n; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } UI.ym = y + '-' + pad(m); render(); }
 function init() {

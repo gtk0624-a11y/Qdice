@@ -94,3 +94,8 @@ reader_hwp.js    한글(hwp·hwpx)·워드(docx) 읽기 template.html 뼈대 / b
 - 크롬의 항상 위 창(Document PiP)은 보안상 주소(출처) 줄이 항상 붙고 페이지가 숨길 수 없음.
 - 해결: `manifest.webmanifest`+`icon-192/512.png` 추가(설치형 앱, `display_override: window-controls-overlay`). 앱으로 설치해 열면 `isApp()`이 true → `openDesk()`가 PiP 대신 작은 앱 창(`openWidget(true)`, 주소 없음)을 띄움.
 - 설치 버튼 `#bInst`(beforeinstallprompt 캡처, 설치 가능할 때만 표시).
+
+## 폰 월간·연동 버튼·포스트잇 앱창 (11-29)
+- 폰(≤720px) 월간: 칸에는 날짜+종류색 점(⏰는 네모)만, 칸을 누르면 `UI.sel`이 바뀌고 아래 `.selp`에 그날 일정·메모를 큰 글씨로 표시(`renderMonth` narrow 분기, `narrowTap`). 칸 안 작은 글씨·＋·📝 버튼 제거(뭉개짐 해결).
+- 🔄 연동: 버튼 "✅ 적용하기", 적용 후 상태 문구 표시(`syncDlgRefresh`).
+- `#postit` 해시: 설치형 앱 안에서 열리는 주소 없는 포스트잇 창(`renderPostit`, `POSTIT`), manifest `shortcuts`에 "바탕화면 포스트잇".
