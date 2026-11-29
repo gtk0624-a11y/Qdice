@@ -1377,6 +1377,18 @@ dialog.ncpeek::backdrop{background:rgba(20,22,40,.5);backdrop-filter:blur(2px)}
 }
 /* v216 태블릿·터치 화면도 링크 덧칠 끔 */
 @media(max-width:1100px),(pointer:coarse){html body .ncmir{display:none!important}}
+/* v219 폰·태블릿 하루 화면 입력 줄: 오른쪽으로 삐져나가던 것을 2칸 격자로 */
+@media(max-width:900px){
+ html body #daypg{max-width:100%;overflow-x:hidden}
+ html body .dpf{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;align-items:center!important;width:100%!important;box-sizing:border-box!important}
+ html body .dpf>*{min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important;margin:0!important}
+ html body .dpf input[name=title]{grid-column:1/-1!important}
+ html body .dpf .dppst{grid-column:1/-1!important;display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:nowrap!important;width:auto!important;font-size:15px}
+ html body .dpf .dppst .mu{display:none!important}
+ html body .dpf .dppst input{width:22px!important;height:22px!important;min-height:0!important;flex:0 0 auto}
+ html body .dpf .btn.pri{grid-column:1/-1!important}
+ html body .dpf select,html body .dpf input[type=time]{height:44px!important;min-height:44px!important}
+}
 </style>
 </head>
 <body>
@@ -4723,7 +4735,7 @@ function dpDraw(full) {
   const d = document.getElementById('daypg'); if (!d || !DP) return; const ds = DP;
   if (full) {
     d.innerHTML = `<div class="dph"><button class="btn sm" data-act="dpMove" data-n="-1" aria-label="전날">‹</button><b>${md(ds)} (${dpWeek(ds)})${ds === today() ? ' · 오늘' : ''}</b><button class="btn sm" data-act="dpMove" data-n="1" aria-label="다음날">›</button><button class="btn sm dpclose" data-act="dpClose" aria-label="닫기">✕ 닫기</button></div>
-    <form class="dpf"><input name="title" placeholder="일정·할 일·업무 (예: 7교시 도박예방교육) Enter" required aria-label="내용"><input type="time" name="time" aria-label="시각(선택)"><select name="kind" aria-label="종류" data-cus="kind" data-work="1">${cusKindOpts(true, 'event')}</select><select name="per" aria-label="교시(선택)"><option value="">교시 없음</option>${[1,2,3,4,5,6,7].map(n => `<option value="${n}">${n}교시</option>`).join('')}</select><label class="chk dppst"><input type="checkbox" name="pst"> 📌 포스트잇으로도 붙이기 <span class="mu">(화면 오른쪽에 쪽지로 떠요 · 선택)</span></label><button class="btn pri">추가</button></form>
+    <form class="dpf"><input name="title" placeholder="일정·할 일·업무 (예: 7교시 도박예방교육)" required aria-label="내용"><input type="time" name="time" aria-label="시각(선택)"><select name="kind" aria-label="종류" data-cus="kind" data-work="1">${cusKindOpts(true, 'event')}</select><select name="per" aria-label="교시(선택)"><option value="">교시 없음</option>${[1,2,3,4,5,6,7].map(n => `<option value="${n}">${n}교시</option>`).join('')}</select><label class="chk dppst"><input type="checkbox" name="pst"> 📌 포스트잇으로도 붙이기 <span class="mu">(화면 오른쪽에 쪽지로 떠요 · 선택)</span></label><button class="btn pri">추가</button></form>
     <div id="dpList"></div>
     <label class="dmemo">📝 메모<textarea data-dmemo="${ds}" rows="4" placeholder="이 날 기억할 것·준비물·회의 내용 (쓰면 바로 저장됩니다)">${esc((S.dayMemo || {})[ds] || '')}</textarea></label><button class="btn sm" data-act="memoPick">🎨 메모 디자인</button>${typeof penBar === 'function' ? penBar('d:' + ds) : ''}
     <h4 class="dph4">📷 사진</h4><div id="dpStk"></div><div class="tools"><label class="btn sm file">📸 바로 찍기<input type="file" id="dpCam" accept="image/*" capture="environment" hidden></label><label class="btn sm file">🖼 사진·이미지 올리기<input type="file" id="dpUp" accept="image/*" multiple hidden></label></div><p class="mu dpsc">📷 손글씨 사진으로 일정 추가</p><div class="tools"><label class="btn sm file">📸 바로 찍기<input type="file" id="scCam" accept="image/*" capture="environment" hidden></label><label class="btn sm file">🖼 앨범에서 고르기<input type="file" id="scUp" accept="image/*" hidden></label></div><div id="dpImg" class="dpimg"></div><p class="mu">사진은 이 기기에만 저장되고 클라우드 동기화에는 들어가지 않습니다.</p>`;
@@ -6425,7 +6437,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v218', _cmFt = footer;
+const TF_VER = 'v219', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */

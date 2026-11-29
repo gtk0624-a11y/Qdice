@@ -1368,3 +1368,15 @@ dialog.ncpeek::backdrop{background:rgba(20,22,40,.5);backdrop-filter:blur(2px)}
 }
 /* v216 태블릿·터치 화면도 링크 덧칠 끔 */
 @media(max-width:1100px),(pointer:coarse){html body .ncmir{display:none!important}}
+/* v219 폰·태블릿 하루 화면 입력 줄: 오른쪽으로 삐져나가던 것을 2칸 격자로 */
+@media(max-width:900px){
+ html body #daypg{max-width:100%;overflow-x:hidden}
+ html body .dpf{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;align-items:center!important;width:100%!important;box-sizing:border-box!important}
+ html body .dpf>*{min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important;margin:0!important}
+ html body .dpf input[name=title]{grid-column:1/-1!important}
+ html body .dpf .dppst{grid-column:1/-1!important;display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:nowrap!important;width:auto!important;font-size:15px}
+ html body .dpf .dppst .mu{display:none!important}
+ html body .dpf .dppst input{width:22px!important;height:22px!important;min-height:0!important;flex:0 0 auto}
+ html body .dpf .btn.pri{grid-column:1/-1!important}
+ html body .dpf select,html body .dpf input[type=time]{height:44px!important;min-height:44px!important}
+}
