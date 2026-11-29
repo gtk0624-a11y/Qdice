@@ -23,3 +23,13 @@
 })();
 /* 접고 펼친 상태를 기억(화면이 다시 그려져도 유지) */
 document.addEventListener('toggle', e => { const d = e.target; if (d && d.tagName === 'DETAILS' && d.dataset && (d.dataset.open === 'clsHelp' || d.dataset.open === 'tchSec' || d.dataset.open === 'ttTools')) { if (d.open) OPEN.add(d.dataset.open); else OPEN.delete(d.dataset.open); } }, true);
+
+/* 폰: 포스트잇은 아래 띠에 있다가, 윗줄(제목줄)을 끌어 옮기면 그 자리에 떠 있게 됨(이 폰에만 기억) */
+(() => {
+  const _p = pstDraw;
+  pstDraw = function () {
+    const r = _p.apply(this, arguments);
+    if (innerWidth <= 600) { try { const m = JSON.parse(localStorage.getItem('tf.pstm') || '{}'); document.querySelectorAll('#pstLayer .pst').forEach(n => { const p = m[n.dataset.id]; if (p) { n.classList.add('free'); n.style.right = 'auto'; n.style.left = Math.max(0, Math.min(innerWidth - 150, p[0])) + 'px'; n.style.top = Math.max(0, Math.min(innerHeight - 60, p[1])) + 'px'; } }); } catch (e) { } }
+    return r;
+  };
+})();
