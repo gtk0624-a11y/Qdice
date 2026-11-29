@@ -1387,7 +1387,8 @@ async function clTick(force) {
   CL.busy = true;
   try {
     await clKeys(); clMsg('맞추는 중…'); const r = await clGet('/t'), local = S.updatedAt || 0;
-    if (r == null) { if (S.items.length || S.notes.length || Object.keys(S.days).length) await clPush(); } else if (r > local) await clPull(); else if (local > r) await clPush();
+    const has = S.items.length || S.notes.length || Object.keys(S.days).length;
+    if (r == null) { if (has) await clPush(); } else if (r > local || !has) await clPull(); else if (local > r) await clPush();
     clMsg('연결됨 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ' 마지막 확인');
   } catch (e) { clMsg(e.message === 'perm' ? '서버가 쓰기를 막고 있습니다 (파이어베이스 규칙 설정이 필요합니다)' : e.message === 'pass' ? '연동 암호가 달라서 내용을 열지 못했습니다' : '인터넷 연결을 확인해 주세요'); } finally { CL.busy = false; }
 }
@@ -1398,20 +1399,33 @@ function syncDlgRefresh(d) { d.close(); setTimeout(syncDlg, 50); }
 function syncDlg() {
   const on = !!CL.pass;
   const d = openDlg(`<div class="in"><h3>🔄 기기 연동 (컴·폰·태블릿)</h3><p class="sub">같은 <b>연동 암호</b>를 모든 기기에 입력하면 같은 일정·메모·포스트잇이 열립니다. 로그인은 필요 없어요. 내용은 <b>이 기기에서 암호로 잠근 뒤</b> 올라가서 서버에는 읽을 수 없는 글자만 남습니다. 암호를 잊으면 복구할 수 없습니다.</p>
-  ${on ? `<p>상태: <b id="clst">${esc(CL.msg)}</b></p><div class="btns" style="justify-content:flex-start"><button type="button" id="cNow">지금 맞추기</button><button type="button" id="cOff">이 기기 연동 끄기</button></div>` : `<label>연동 암호 (8자 이상)<input type="password" id="cpw" autocomplete="new-password" placeholder="폰·태블릿·컴에 똑같이 입력"></label><div class="btns" style="justify-content:flex-start"><button type="button" id="cOn" class="pri">✅ 적용하기</button></div><p class="hint" id="clst" style="font-size:14px">암호를 입력하고 <b>적용하기</b>를 눌러야 연동됩니다.</p>`}
+  ${on ? `<p>상태: <b id="clst">${esc(CL.msg)}</b></p><p class="hint" id="cinfo">이 기기: 일정 ${S.items.length}개 · 포스트잇 ${S.notes.length}개</p><div class="btns" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" id="cNow">지금 맞추기</button><button type="button" id="cDown">⬇ 서버 내용 가져오기</button><button type="button" id="cUp">⬆ 이 기기 내용 올리기</button><button type="button" id="cChk">🔍 연결 점검</button><button type="button" id="cOff">연동 끄기</button></div>` : `<label>연동 암호 (8자 이상)<input type="password" id="cpw" autocomplete="new-password" placeholder="폰·태블릿·컴에 똑같이 입력"></label><div class="btns" style="justify-content:flex-start"><button type="button" id="cOn" class="pri">✅ 적용하기</button></div><p class="hint" id="clst" style="font-size:14px">암호를 입력하고 <b>적용하기</b>를 눌러야 연동됩니다.</p>`}
   <p class="hint">⚠ 학생 이름·성적처럼 민감한 내용은 일정·메모에 적지 마세요. 가장 나중에 고친 기기의 내용이 이깁니다.</p><div class="btns"><button value="ok" class="pri">닫기</button></div></div>`);
-  if (on) { $('#cNow', d).onclick = () => clTick(true).then(() => toast(CL.msg)); $('#cOff', d).onclick = () => { if (confirm('이 기기의 연동을 끌까요? (이 기기 내용과 서버 내용은 그대로 남습니다)')) { CL.pass = ''; localStorage.removeItem('tfcal.pass'); clMsg('꺼져 있음'); d.close(); toast('연동을 껐습니다.'); } }; }
-  else $('#cOn', d).onclick = async () => {
-    const p = $('#cpw', d).value.trim(); if (p.length < 8) return clMsg('암호를 8자 이상으로 입력해 주세요.');
+  const errTxt = e => e.message === 'perm' ? '서버가 쓰기를 막고 있습니다 (파이어베이스 규칙 설정이 필요합니다)' : e.message === 'pass' ? '연동 암호가 달라서 내용을 열지 못했습니다. 암호를 다시 확인하세요.' : '서버에 연결하지 못했습니다. 인터넷(와이파이/데이터)을 확인해 주세요.';
+  const info = () => { const el = $('#cinfo', d); if (el) el.textContent = '이 기기: 일정 ' + S.items.length + '개 · 포스트잇 ' + S.notes.length + '개'; };
+  if (on) {
+    $('#cNow', d).onclick = () => clTick(true).then(() => { info(); toast(CL.msg); });
+    $('#cDown', d).onclick = async () => { try { clMsg('가져오는 중…'); await clPull(); clMsg('✅ 서버 내용을 가져왔습니다'); info(); toast('✅ 서버 내용을 가져왔습니다.'); } catch (e) { clMsg('❌ ' + errTxt(e)); } };
+    $('#cUp', d).onclick = async () => { try { clMsg('올리는 중…'); S.updatedAt = Date.now(); await clPush(); clMsg('✅ 이 기기 내용을 서버에 올렸습니다'); toast('✅ 올렸습니다.'); } catch (e) { clMsg('❌ ' + errTxt(e)); } };
+    $('#cChk', d).onclick = async () => {
+      clMsg('점검 중…'); const out = [];
+      try { await clKeys(); out.push('① 암호 계산 OK'); const r = await fetch(`${CLOUD_URL}/rooms/pcal_${CL.id}/t.json`, { cache: 'no-store' }); out.push(r.ok ? '② 서버 접속 OK' : '② 서버 응답 ' + r.status + (r.status === 401 || r.status === 403 ? ' (쓰기·읽기 규칙이 막고 있음)' : '')); const t = r.ok ? await r.json() : null; out.push(t == null ? '③ 서버에 내용 없음(아직 올린 기기가 없음)' : '③ 서버에 내용 있음 (' + new Date(t).toLocaleString('ko-KR') + ')'); } catch (e) { out.push('❌ ' + errTxt(e)); }
+      clMsg(out.join(' / '));
+    };
+    $('#cOff', d).onclick = () => { if (confirm('이 기기의 연동을 끌까요? (이 기기 내용과 서버 내용은 그대로 남습니다)')) { CL.pass = ''; localStorage.removeItem('tfcal.pass'); clMsg('꺼져 있음'); d.close(); toast('연동을 껐습니다.'); } };
+  } else $('#cOn', d).onclick = async () => {
+    const p = $('#cpw', d).value.trim(); if (p.length < 8) return clMsg('❌ 암호를 8자 이상으로 입력해 주세요.');
     CL.pass = p; CL.key = null; clMsg('확인 중…');
+    const done = msg => { localStorage.setItem('tfcal.pass', p); clMsg(msg); toast('✅ 기기 연동이 적용됐습니다.'); render(); setTimeout(() => d.open && syncDlgRefresh(d), 900); };
     try {
       await clKeys(); const r = await clGet('/t'), has = S.items.length || S.notes.length || Object.keys(S.days).length;
-      if (r == null) await clPush();
-      else if (!has) await clPull();
-      else if (confirm('이 암호로 올라간 내용이 이미 있습니다.\n\n[확인] 서버 내용을 이 기기로 가져오기 (이 기기 내용은 백업 파일로 먼저 저장)\n[취소] 이 기기 내용을 서버에 덮어쓰기')) { download('일정줍줍_연동전_백업_' + ymd(new Date()) + '.json', JSON.stringify(S), 'application/json'); await clPull(); }
-      else { S.updatedAt = Date.now(); await clPush(); }
-      localStorage.setItem('tfcal.pass', p); clMsg('✅ 연동이 적용됐습니다 (일정 ' + S.items.length + '개). 다른 기기에서도 같은 암호로 적용하기를 누르세요.'); toast('✅ 기기 연동이 적용됐습니다.'); render(); setTimeout(() => d.open && syncDlgRefresh(d), 0);
-    } catch (e) { CL.pass = ''; clMsg(e.message === 'perm' ? '서버가 쓰기를 막고 있습니다 (파이어베이스 규칙 설정이 필요합니다)' : e.message === 'pass' ? '연동 암호가 달라서 열지 못했습니다' : '인터넷 연결을 확인해 주세요'); }
+      if (r == null) { await clPush(); return done('✅ 적용됨 — 이 기기 내용을 서버에 올렸습니다. 다른 기기에도 같은 암호로 적용하기를 누르세요.'); }
+      if (!has) { await clPull(); return done('✅ 적용됨 — 서버 내용을 가져왔습니다 (일정 ' + S.items.length + '개).'); }
+      clMsg('이 암호로 올라간 내용이 이미 있습니다. 어느 쪽을 쓸까요?');
+      const box = document.createElement('div'); box.className = 'btns'; box.style.cssText = 'justify-content:flex-start;flex-wrap:wrap'; box.innerHTML = '<button type="button" id="cPick1" class="pri">⬇ 서버 내용 쓰기 (이 기기 내용은 백업 파일로 저장)</button><button type="button" id="cPick2">⬆ 이 기기 내용으로 덮어쓰기</button>'; $('#cOn', d).parentNode.after(box);
+      $('#cPick1', box).onclick = async () => { try { download('일정줍줍_연동전_백업_' + ymd(new Date()) + '.json', JSON.stringify(S)); await clPull(); done('✅ 적용됨 — 서버 내용을 가져왔습니다 (일정 ' + S.items.length + '개).'); } catch (e) { CL.pass = ''; clMsg('❌ ' + errTxt(e)); } };
+      $('#cPick2', box).onclick = async () => { try { S.updatedAt = Date.now(); await clPush(); done('✅ 적용됨 — 이 기기 내용을 서버에 올렸습니다.'); } catch (e) { CL.pass = ''; clMsg('❌ ' + errTxt(e)); } };
+    } catch (e) { CL.pass = ''; clMsg('❌ ' + errTxt(e)); }
   };
 }
 /* ---------- 이벤트 연결 ---------- */
