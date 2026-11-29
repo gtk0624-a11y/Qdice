@@ -1306,6 +1306,8 @@ dialog.ncpeek::backdrop{background:rgba(20,22,40,.5);backdrop-filter:blur(2px)}
 .ncpeek .btns .del{margin-right:auto;color:#c0392b!important}
 .ncpeek .btns .btn.pri{background:#2d6a4f!important;border-color:#2d6a4f!important}
 @media(max-width:520px){.ncpeek .ncf2{grid-template-columns:1fr}}
+/* v202 바탕화면 포스트잇: 화면 포스트잇 머리줄에 🖥 버튼 */
+#pstLayer .pst .ph button[data-act=pstDesk]{font-size:12px}
 </style>
 </head>
 <body>
@@ -4766,7 +4768,7 @@ function ncPeek(id, isNew) {
   <label class="ncck2"><input type="checkbox" name="dl" ${i.dl ? 'checked' : ''}> ⏰ 기한(마감)이에요 — D-day로 위에 모아 보여 줘요</label>
   <div class="ncf1 ncal"><span>🔔 알림 (며칠 전에 알려 드릴까요?)</span><div class="ncalr">${ALD.map(a => `<label class="ncalc"><input type="checkbox" name="al" value="${a[0]}" ${cur.includes(a[0]) ? 'checked' : ''}>${a[1]}</label>`).join('')}</div></div>
   <label class="ncck2"><input type="checkbox" name="done" ${i.done ? 'checked' : ''}> 완료했어요</label>
-  <div class="btns"><button class="btn del" data-ncdel="1">삭제</button><button class="btn" data-act="ncCopy" data-id="${i.id}" title="복사해서 다른 날 칸의 📋로 붙입니다">📋 복사</button><button class="btn" data-act="ncPin" data-id="${i.id}">📌 포스트잇</button><button class="btn" data-ncclose="1">닫기</button><button class="btn pri" data-act="ncSaveClose">저장</button></div>`;
+  <div class="btns"><button class="btn del" data-ncdel="1">삭제</button><button class="btn" data-act="ncCopy" data-id="${i.id}" title="복사해서 다른 날 칸의 📋로 붙입니다">📋 복사</button><button class="btn" data-act="ncPin" data-id="${i.id}">📌 포스트잇</button><button class="btn" data-act="ncDesk" data-id="${i.id}" title="크롬·엣지의 항상 위 작은 창으로 바탕화면에 붙입니다">🖥 바탕화면</button><button class="btn" data-ncclose="1">닫기</button><button class="btn pri" data-act="ncSaveClose">저장</button></div>`;
   d.onclick = e => { if (e.target === d) d.close(); if (e.target.closest('[data-ncclose]')) d.close(); if (e.target.closest('[data-ncdel]')) sure('이 일정을 삭제할까요?', () => { NCP = null; S.items = S.items.filter(x => x.id !== id); d.close(); commit(); }); };
   if (!d.open) d.showModal(); ncFit(d.querySelector('.nctitle')); if (isNew) { const t = d.querySelector('.nctitle'); t && t.focus(); }
 }
@@ -6340,7 +6342,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v201', _cmFt = footer;
+const TF_VER = 'v202', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */
@@ -8621,6 +8623,85 @@ if (S.setup && TF.render) TF.render();
   { const _g = render; render = function () { const v = _g.apply(this, arguments); try { foldPass(); } catch (e) { } return v; }; }
   setTimeout(() => { try { foldPass(); } catch (e) { } }, 0);
 })();
+
+/* 규정줍줍 — 도디쌤의 규정줍줍(gyujeong/)을 파탈 메뉴 안에 그대로 넣습니다. 같은 사이트 주소라 저장한 문서는 따로 올린 규정줍줍과도 함께 쓰입니다.
+   AI 키: 파탈 챗봇에 넣은 Claude 키(tf.claudeKey)를 규정줍줍 키(gj.aiKey)로 자동 맞춰 줍니다. 키가 없으면 AI 없이 원문 검색만 합니다. */
+function ruleView() {
+  try { const k = localStorage.getItem('tf.claudeKey'); if (k) localStorage.setItem('gj.aiKey', k); } catch (e) { }
+  const demo = !!window.TF_DEMO;
+  return `<div class="ruleWrap"><p class="mu">규정·지침 PDF를 올리면 질문에 맞는 조항을 <b>원문 그대로·쪽수와 함께</b> 찾고, 원본 PDF 화면에 형광펜을 칠해 인쇄할 수 있습니다. Claude 키를 넣으면(챗봇 창에서) 문장으로도 정리합니다.${demo ? ' <b>체험판은 연습용이라 올린 문서가 이 브라우저에만 남습니다.</b>' : ''}</p><iframe class="ruleframe" src="gyujeong/index.html" title="규정줍줍" allow="clipboard-write"></iframe></div>`;
+}
+
+/* v198: 챗봇 안의 「📜 규정줍줍」 탭은 없앴습니다. 규정 질문도 💬 꿈송이 비서가 find_rule 도구로 직접 찾습니다(bot2.js). 예전 iframe 이 남아 있으면 치웁니다. */
+window.__chTab = 'ai';
+(function () { const f = document.getElementById('ruleHold'); if (f) f.remove(); })();
+
+/* pstdesk.js — 바탕화면 포스트잇(선택식). 일정줍줍의 같은 기능을 업무파탈에 옮김.
+   - 📌(달력 카드)는 화면 포스트잇만. 포스트잇의 🖥(또는 일정 창의 「🖥 바탕화면」)를 누른 것만 크롬·엣지의 '항상 위' 작은 창에 같은 모양으로 붙는다.
+   - 데이터: S.postits[i].d = true  → 바탕화면 창에 표시(창이 열려 있는 동안 화면 포스트잇에서는 숨김)
+   - 바탕화면 카드: ↩ 화면으로 돌리기, ✓ 내리기, 글 누르면 그 일정/기록 열기, 📅 달력 열기
+   - 한계: 웹사이트는 진짜 바탕화면에 그릴 수 없고, 업무파탈 탭을 닫으면 창도 닫힘. 크롬·엣지 외엔 화면 포스트잇으로 대신. */
+let PIPW = null;
+const pipOk = () => 'documentPictureInPicture' in window;
+function pstDeskList() { return pstList().filter(x => x.d && !x.done); }
+function pstDeskCard(x) {
+  const late = x.date && dd(x.date) < 0, bg = PST_COL[x.color] || PST_COL['노랑'];
+  return `<div class="pst dsk ${late ? 'late' : ''}" data-id="${x.id}" style="background:${bg}"><div class="ph"><b>${x.date ? esc(md(x.date)) + ' · ' + pstDday(x) : '메모'}</b><span><button data-pback="${x.id}" type="button" title="화면 포스트잇으로 돌리기" aria-label="화면으로">↩</button><button data-pdone="${x.id}" type="button" title="내리기" aria-label="내리기">✓</button></span></div><div class="pt" data-pgo="${x.id}" style="cursor:pointer" title="누르면 그 일정으로 이동">${esc(x.text)}</div></div>`;
+}
+function pstDeskRender() {
+  if (!PIPW || PIPW.closed) return; const root = PIPW.document.getElementById('pipRoot'); if (!root) return;
+  const L = pstDeskList().sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
+  root.innerHTML = L.length ? `<div class="pcs1">${L.map(pstDeskCard).join('')}</div><button type="button" class="pgo" data-pfull title="업무파탈 달력 열기">📅 달력</button>` : '<p class="hint">화면 포스트잇의 🖥를 누르면 여기 바탕화면에 붙어요.</p><button type="button" class="pgo" data-pfull>📅 달력</button>';
+  try { const h = Math.min(screen.availHeight - 80, Math.max(90, root.scrollHeight + 24)); PIPW.resizeTo(176 + 36, h); } catch (e) { }
+}
+function pstGoX(x) {
+  try { window.focus(); } catch (e) { }
+  if (x && x.item && S.items.some(i => i.id === x.item)) { const i = S.items.find(i => i.id === x.item); if (i.date) { UI.cal = i.date.slice(0, 7); UI.day = i.date; } if (location.hash !== '#/cal') location.hash = '#/cal'; render(); setTimeout(() => { try { ncPeek(x.item); } catch (e) { } }, 150); }
+  else if (x && x.note) location.hash = '#/note/' + x.note;
+  else { UI.cal = today().slice(0, 7); UI.day = today(); location.hash = '#/cal'; render(); }
+}
+async function pstDeskOpen() {
+  if (!pipOk()) { toast('이 브라우저는 바탕화면(항상 위) 창을 지원하지 않습니다. 크롬·엣지에서 써 보세요. 화면 포스트잇으로 붙어 있습니다.'); return false; }
+  if (PIPW && !PIPW.closed) { try { PIPW.focus(); } catch (e) { } pstDeskRender(); return true; }
+  try { PIPW = await documentPictureInPicture.requestWindow({ width: 212, height: 140 }); } catch (e) { PIPW = null; toast('항상 위 창을 열지 못했습니다. 화면 포스트잇으로 남겨 둡니다.'); return false; }
+  document.querySelectorAll('style').forEach(st => PIPW.document.head.appendChild(st.cloneNode(true)));
+  document.querySelectorAll('link[rel=stylesheet]').forEach(l => PIPW.document.head.appendChild(l.cloneNode(true)));
+  const sx = PIPW.document.createElement('style'); sx.textContent = 'body{margin:0;background:#f4efe3;font-family:system-ui,sans-serif}#pipRoot{padding:8px}.pcs1{display:flex;flex-direction:column;gap:8px}.pst.dsk{position:relative!important;left:auto!important;top:auto!important;right:auto!important;transform:none!important;width:176px!important;margin:0!important;display:block!important}.pst.dsk .pt{padding:6px 8px 0}.pgo{margin-top:8px;border:1px solid #bbb;background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;width:176px}.hint{width:176px;font-size:12.5px;color:#555;line-height:1.5}'; PIPW.document.head.appendChild(sx);
+  PIPW.document.body.innerHTML = '<div id="pipRoot"></div>';
+  PIPW.document.addEventListener('click', e => {
+    const back = e.target.closest('[data-pback]'), dn = e.target.closest('[data-pdone]'), go = e.target.closest('[data-pgo]'), full = e.target.closest('[data-pfull]');
+    if (back) { const x = pstList().find(n => n.id === back.dataset.pback); if (x) { x.d = false; commit(); } return; }
+    if (dn) { const x = pstList().find(n => n.id === dn.dataset.pdone); if (x) { x.done = true; commit(); } return; }
+    if (go) { pstGoX(pstList().find(n => n.id === go.dataset.pgo)); return; }
+    if (full) pstGoX(null);
+  });
+  PIPW.addEventListener('pagehide', () => { PIPW = null; try { pstDraw(); } catch (e) { } });
+  pstDeskRender(); try { pstDraw(); } catch (e) { }
+  return true;
+}
+/* 화면 포스트잇: 🖥 버튼 달기 + 바탕화면 창에 가 있는 것은 숨기기 */
+(function () {
+  const _d = pstDraw;
+  pstDraw = function () {
+    const r = _d.apply(this, arguments); const L = document.getElementById('pstLayer'); if (!L) return r;
+    const open = PIPW && !PIPW.closed;
+    L.querySelectorAll('.pst').forEach(el => {
+      const x = pstList().find(n => n.id === el.dataset.id); if (!x) return;
+      if (x.d && open) { el.remove(); return; }
+      const sp = el.querySelector('.ph span'); if (sp && !sp.querySelector('[data-act=pstDesk]')) sp.insertAdjacentHTML('afterbegin', `<button data-act="pstDesk" data-id="${x.id}" aria-label="바탕화면에 붙이기" title="바탕화면에 붙이기(항상 위 창)">🖥</button>`);
+    });
+    pstDeskRender(); return r;
+  };
+  const _r = TF.render; TF.render = function () { const v = _r.apply(this, arguments); try { pstDeskRender(); } catch (e) { } return v; };
+})();
+Object.assign(A, {
+  async pstDesk(el) { const x = pstList().find(n => n.id === el.dataset.id); if (!x) return; x.d = true; save(); const ok = await pstDeskOpen(); if (!ok) { x.d = false; save(); } pstDraw(); if (ok) toast('바탕화면에 붙였습니다. 눌러서 일정으로 이동하고, ↩로 화면에 돌릴 수 있어요.'); },
+  async ncDesk(el) {
+    const i = S.items.find(z => z.id === el.dataset.id); if (!i) return; if (!i.title) return toast('제목을 먼저 적어 주세요.');
+    let x = pstList().find(n => n.item === i.id && !n.done); if (!x) { x = { id: pstId(), text: i.title, date: i.date, color: '노랑', done: false, item: i.id }; pstList().push(x); }
+    x.d = true; S.profile.pstDown = false; commit(); const ok = await pstDeskOpen(); if (!ok) { x.d = false; commit(); } else toast('바탕화면에 붙였습니다.');
+  }
+});
 </script>
 </body>
 </html>

@@ -79,7 +79,7 @@ function ncPeek(id, isNew) {
   <label class="ncck2"><input type="checkbox" name="dl" ${i.dl ? 'checked' : ''}> ⏰ 기한(마감)이에요 — D-day로 위에 모아 보여 줘요</label>
   <div class="ncf1 ncal"><span>🔔 알림 (며칠 전에 알려 드릴까요?)</span><div class="ncalr">${ALD.map(a => `<label class="ncalc"><input type="checkbox" name="al" value="${a[0]}" ${cur.includes(a[0]) ? 'checked' : ''}>${a[1]}</label>`).join('')}</div></div>
   <label class="ncck2"><input type="checkbox" name="done" ${i.done ? 'checked' : ''}> 완료했어요</label>
-  <div class="btns"><button class="btn del" data-ncdel="1">삭제</button><button class="btn" data-act="ncCopy" data-id="${i.id}" title="복사해서 다른 날 칸의 📋로 붙입니다">📋 복사</button><button class="btn" data-act="ncPin" data-id="${i.id}">📌 포스트잇</button><button class="btn" data-ncclose="1">닫기</button><button class="btn pri" data-act="ncSaveClose">저장</button></div>`;
+  <div class="btns"><button class="btn del" data-ncdel="1">삭제</button><button class="btn" data-act="ncCopy" data-id="${i.id}" title="복사해서 다른 날 칸의 📋로 붙입니다">📋 복사</button><button class="btn" data-act="ncPin" data-id="${i.id}">📌 포스트잇</button><button class="btn" data-act="ncDesk" data-id="${i.id}" title="크롬·엣지의 항상 위 작은 창으로 바탕화면에 붙입니다">🖥 바탕화면</button><button class="btn" data-ncclose="1">닫기</button><button class="btn pri" data-act="ncSaveClose">저장</button></div>`;
   d.onclick = e => { if (e.target === d) d.close(); if (e.target.closest('[data-ncclose]')) d.close(); if (e.target.closest('[data-ncdel]')) sure('이 일정을 삭제할까요?', () => { NCP = null; S.items = S.items.filter(x => x.id !== id); d.close(); commit(); }); };
   if (!d.open) d.showModal(); ncFit(d.querySelector('.nctitle')); if (isNew) { const t = d.querySelector('.nctitle'); t && t.focus(); }
 }

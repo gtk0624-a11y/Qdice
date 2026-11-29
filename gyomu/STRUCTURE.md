@@ -583,3 +583,4 @@ service cloud.firestore {
 - v199: 메신저 붙여넣기의 링크를 일정 memo에 자동 연결(inbox.js ibxLinks, 미리보기에 링크 줄, 제목에서는 URL 제거). 달력 카드엔 ncLinks가 🔗로 표시
 - v200: 일정 추가/수정 창을 일정줍줍 스타일로(ncal.js ncPeek), 반복 기능 삭제, 기한(dl)·알림일(al) 필드 추가 → 오늘 화면 디데이 칩(dday.js ddayStrip)과 하단 알림 막대(alarmItems)에 연결
 - v201: 기한 알림 시각 설정(S.profile.alarmTime, 기본 09:00) — dday.js alarmReady/ddAlarm, 1분마다 막대 갱신
+- v202: 바탕화면 포스트잇(선택식·항상 위 창) 이식 — js/pstdesk.js 신설(build.py·index.html·sw.js 등록), 화면 포스트잇 머리줄 🖥, 일정 창 「🖥 바탕화면」. rulefix.js도 단일 파일 묶음에 누락돼 있어 함께 추가
