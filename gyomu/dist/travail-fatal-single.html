@@ -1178,7 +1178,7 @@ body:has(#chatpan:not([hidden])) .scfab,body:has(#chatpan:not([hidden])) #chatbu
 .pc.done{background-image:none!important;opacity:.82}.pc.done b{text-decoration:line-through}
 /* v173 폰 화면 정리: 떠 있는 것들을 줄이고 본문을 넓게 */
 @media(max-width:600px){
-#pstLayer,.pst-tray,.pst,#ytfab,#chatbub,#scfab,#cmfab{display:none!important}
+#ytfab,#chatbub,#scfab,#cmfab{display:none!important}
 #chatfab{width:60px!important;height:60px!important;right:8px!important;bottom:10px!important}
 #chatfab img{width:100%!important;height:auto!important}
 #alarmbar{left:8px!important;right:76px!important;bottom:10px!important;width:auto!important;height:auto!important;min-height:0!important;padding:6px 10px!important;font-size:13px!important}
@@ -1445,6 +1445,17 @@ details.tchbox{margin-top:12px}
 .cqbox input{flex:1;min-width:0;box-sizing:border-box;font-size:16px;padding:10px 12px;border:2px solid var(--ink,#2a2a35);border-radius:12px;background:#fff}
 .cqres:empty{display:none}.cqres{margin:0 0 12px;max-height:60vh;overflow:auto}
 .cqrow.cqpast{opacity:.7}
+
+/* v230 폰: 포스트잇을 본문 위에 겹치지 않게 화면 아래 가로 띠로 보여 줌(옆으로 밀어서 보기) */
+@media(max-width:600px){
+ html body #pstLayer{position:fixed!important;inset:auto 0 52px 0!important;display:flex!important;flex-direction:row!important;align-items:flex-end!important;gap:8px!important;padding:4px 8px 6px!important;overflow-x:auto!important;overflow-y:hidden!important;z-index:55!important;pointer-events:none;-webkit-overflow-scrolling:touch}
+ html body #pstLayer>*{pointer-events:auto}
+ html body #pstLayer .pst-tray{position:static!important;flex:0 0 auto!important;align-self:flex-end!important;top:auto!important;right:auto!important;font-size:13px!important;padding:4px 10px!important}
+ html body #pstLayer .pst,html body #pstLayer .pst:not(.dsk){position:relative!important;left:auto!important;right:auto!important;top:auto!important;flex:0 0 150px!important;width:150px!important;max-width:150px!important;max-height:150px!important;overflow:hidden auto!important;touch-action:pan-x pan-y!important;transform:none!important}
+ html body #pstLayer .pst.min{max-height:40px!important}
+ html body #pstLayer .pst .pt{font-size:13px!important}
+ html body #pstLayer.down{pointer-events:none}
+}
 </style>
 </head>
 <body>
@@ -6493,7 +6504,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v229', _cmFt = footer;
+const TF_VER = 'v230', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */
