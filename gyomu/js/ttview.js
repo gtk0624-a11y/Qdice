@@ -16,7 +16,7 @@
       while ((mm = re.exec(h))) { if (mm[0] === '</div>') { depth--; if (depth === 0) { const e = mm.index + 6; h = h.slice(0, e) + '</details>' + h.slice(e); break; } } else depth++; }
     }
     /* 시간표 위의 버튼 줄·안내 글(컴시간 가져오기, 파일 올리기, 적용된 일과표)도 토글로 → 시간표가 바로 보임 */
-    const a = h.indexOf('<div class="tools"><button class="btn pri" data-act="comci">'), g = h.indexOf('<div class="gcrow">');
+    const a = h.indexOf('<div class="tools"><button class="btn pri" data-act="comci">'), g0 = h.indexOf('<div class="gcrow">'), g = g0 >= 0 ? g0 : h.indexOf('<table class="tbl tt"');
     if (a >= 0 && g > a) h = h.slice(0, a) + `<details class="row2" data-open="ttTools"${op('ttTools')}><summary><b>⚙️ 시간표 넣기 · 고치기</b> <span class="mu">컴시간 가져오기 · 파일 올리기 · 붙여넣기 · 안내</span></summary>` + h.slice(a, g) + '</details>' + h.slice(g);
     return h;
   };
