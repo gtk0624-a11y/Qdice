@@ -1380,3 +1380,27 @@ dialog.ncpeek::backdrop{background:rgba(20,22,40,.5);backdrop-filter:blur(2px)}
  html body .dpf .btn.pri{grid-column:1/-1!important}
  html body .dpf select,html body .dpf input[type=time]{height:44px!important;min-height:44px!important}
 }
+/* v221 폰·태블릿 시간표(수업 및 시간표)·일과표: 크기를 확 줄여 한 화면에 5요일이 다 보이게 */
+@media(max-width:900px){
+ html body table.tt{table-layout:fixed!important;width:100%!important;min-width:0!important;font-size:11px!important;border-spacing:0!important}
+ html body table.tt th,html body table.tt td{padding:3px 2px!important;min-width:0!important;font-size:11px!important}
+ html body table.tt thead th{font-size:12px!important;padding:4px 0!important}
+ html body table.tt thead th:first-child{width:66px!important}
+ html body .tt .ttp{width:66px!important;min-width:0!important;padding:3px 1px!important}
+ html body .tt .ttp b{font-size:11px!important;line-height:1.1!important}
+ html body .tt .tti{flex-direction:column!important;gap:1px!important;margin-top:2px!important;font-size:9px!important;line-height:1!important}
+ html body .tt .tti input{width:60px!important;max-width:100%!important;height:22px!important;min-height:0!important;font-size:10px!important;padding:0 1px!important;border-width:1px!important;border-radius:6px!important;box-shadow:none!important;background-image:none!important;-webkit-appearance:none;appearance:none;text-align:center}
+ html body .tt .tti input::-webkit-calendar-picker-indicator{display:none!important}
+ html body .tt .ttmv{gap:2px!important;margin-top:2px!important}
+ html body .tt .ttmv button{min-width:24px!important;min-height:20px!important;height:20px!important;padding:0!important;font-size:9px!important;border-radius:6px!important;box-shadow:none!important}
+ html body .tt td input{width:100%!important;min-width:0!important;box-sizing:border-box!important;height:34px!important;min-height:0!important;font-size:11px!important;padding:2px 3px!important;border-width:1px!important;border-radius:6px!important;box-shadow:none!important}
+ html body .tt td input::placeholder{font-size:9px}
+ html body .tt .ttlunch td{font-size:11px!important}
+ html body .tt .ttlunch td .mu{display:none!important}
+ /* 일과표 직접 고치기 표 */
+ html body details.row2 table.tbl{table-layout:fixed!important;width:100%!important;font-size:12px!important}
+ html body details.row2 table.tbl th,html body details.row2 table.tbl td{padding:3px 2px!important}
+ html body details.row2 table.tbl input[type=time]{width:100%!important;min-width:0!important;box-sizing:border-box!important;height:34px!important;min-height:0!important;font-size:12px!important;padding:0 2px!important;background-image:none!important;border-width:1px!important;border-radius:6px!important;box-shadow:none!important;text-align:center}
+ html body details.row2 table.tbl input[type=time]::-webkit-calendar-picker-indicator{display:none!important}
+ html body details.row2 .tools .btn{font-size:12px!important;padding:6px 8px!important}
+}
