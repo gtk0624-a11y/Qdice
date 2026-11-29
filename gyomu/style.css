@@ -1404,3 +1404,13 @@ dialog.ncpeek::backdrop{background:rgba(20,22,40,.5);backdrop-filter:blur(2px)}
  html body details.row2 table.tbl input[type=time]::-webkit-calendar-picker-indicator{display:none!important}
  html body details.row2 .tools .btn{font-size:12px!important;padding:6px 8px!important}
 }
+/* v222 시간표: 평소엔 시각을 글자로 한 줄(9:00~9:50), 빈 칸(공강)은 아무 글자도 안 보이게 */
+.tt .ttt{display:none}
+@media(max-width:900px){
+ html body .tt .tti input{display:none!important}
+ html body .tt .ttt{display:block!important;font-size:10px;font-weight:600;color:#6b6456;line-height:1.2;white-space:nowrap;letter-spacing:-.5px}
+ html body .tt .tti{flex-direction:column!important}
+ html body .tt td input::placeholder{color:transparent!important}
+ html body .tt td input{text-align:center!important;font-weight:700!important}
+ html body .tt .ttp{width:62px!important}
+}
