@@ -138,9 +138,11 @@ function ibxNorm(c) { /* 날짜 → 시간 → 내용 순: 제목 맨 앞에 시
 function ibxPreview(c) {
   c = ibxNorm(c);
   {
-    const d = document.createElement('dialog'); d.className = 'dlg';
-    d.innerHTML = `<form method="dialog"><h3>이렇게 정리했습니다</h3><p class="mu">체크한 것만 추가됩니다. 날짜·제목·종류는 여기서 고칠 수 있습니다.</p>${c.map((x, i) => `<div class="ibx"><label class="chk"><input type="checkbox" name="c${i}" ${x.on === false ? '' : 'checked'}> 추가</label><input type="date" name="d${i}" value="${x.date}"><input name="t${i}" value="${esc(x.title)}"><select name="k${i}">${[['event', '일정'], ['todo', '할 일'], ['mine', '내 업무']].map(([v, n]) => `<option value="${v}" ${x.kind === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`).join('')}<div class="btns"><button value="ok" class="pri">추가</button><button value="cancel" formnovalidate>취소</button></div></form>`;
+    const d = document.createElement('dialog'); d.className = 'dlg wide ibxd';
+    d.innerHTML = `<form method="dialog"><h3>이렇게 정리했습니다</h3><p class="mu">체크한 것만 추가됩니다. 날짜·제목·종류는 여기서 고칠 수 있습니다.</p>${c.map((x, i) => `<div class="ibx"><label class="chk"><input type="checkbox" name="c${i}" ${x.on === false ? '' : 'checked'}> 추가</label><input type="date" name="d${i}" value="${x.date}"><textarea name="t${i}" class="ibxt" rows="3" aria-label="내용">${esc(x.title)}</textarea><select name="k${i}">${[['event', '일정'], ['todo', '할 일'], ['mine', '내 업무']].map(([v, n]) => `<option value="${v}" ${x.kind === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`).join('')}<div class="btns"><button value="ok" class="pri">추가</button><button value="cancel" formnovalidate>취소</button></div></form>`;
     document.body.appendChild(d);
+    const fit = t => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 360) + 'px'; };
+    d.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('ibxt')) fit(e.target); });
     d.addEventListener('close', () => {
       if (d.returnValue === 'ok') {
         const f = new FormData(d.querySelector('form')); let n = 0, first = '';
@@ -157,7 +159,7 @@ function ibxPreview(c) {
       }
       d.remove();
     });
-    d.showModal();
+    d.showModal(); d.querySelectorAll('.ibxt').forEach(fit);
   }
 }
 A.ibx = ibxStart;

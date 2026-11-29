@@ -1261,3 +1261,18 @@ body{padding-bottom:52px!important}
 #dwbar details.dwd>summary{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #dwbar.dwdn details.dwd[open]>.dwb{bottom:auto!important;top:calc(100% + 8px)!important}
 #dwbar.dwrt details.dwd[open]>.dwb{left:auto!important;right:0!important}
+/* v195 메신저 정리 미리보기: 넓고 크게, 내용 칸은 여러 줄 */
+dialog.ibxd{width:min(760px,96vw)!important;max-height:92vh;overflow:auto}
+dialog.ibxd h3{font-size:22px}
+dialog.ibxd .ibx{display:grid!important;grid-template-columns:auto 170px minmax(0,1fr) 100px!important;gap:8px 10px!important;align-items:start!important;margin:12px 0!important;padding:12px!important;background:#fff;border:2px solid var(--ink,#222);border-radius:12px}
+dialog.ibxd .ibx .chk{padding-top:8px;white-space:nowrap}
+dialog.ibxd .ibx input[type=date],dialog.ibxd .ibx select{font-size:16px;padding:8px}
+dialog.ibxd .ibx textarea.ibxt{width:100%;min-height:76px;font-size:17px;line-height:1.6;padding:10px 12px;border:2px solid var(--ink,#222);border-radius:10px;resize:vertical;font-family:inherit;background:#fffef8;color:var(--ink,#222);box-sizing:border-box}
+@media(max-width:700px){
+ dialog.ibxd{padding:14px!important}
+ dialog.ibxd .ibx{grid-template-columns:auto 1fr 96px!important}
+ dialog.ibxd .ibx .chk{grid-column:1}
+ dialog.ibxd .ibx input[type=date]{grid-column:2}
+ dialog.ibxd .ibx select{grid-column:3}
+ dialog.ibxd .ibx textarea.ibxt{grid-column:1/-1!important;min-height:110px;font-size:17px}
+}
