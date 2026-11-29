@@ -15,38 +15,62 @@
   const url = (k = key()) => `${dbUrl()}/rooms/tfsync_${k.id}.json`;
   const hsh = () => { const t = payload().replace(/"updatedAt":\d+/, ''); let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return x; };
   const payload = () => { const c = JSON.parse(JSON.stringify(S)); c.notes = (c.notes || []).filter(n => !n.lock); c.pages = (c.pages || []).filter(n => !n.lock); return JSON.stringify(c); };
+  /* v205: 삭제가 되살아나지 않게 — 마지막으로 맞춘 시점의 항목 id 목록(mk.ids)을 기준으로 3자 합치기 */
+  const isO = x => x && typeof x === 'object' && !Array.isArray(x), SEP = '\u0001';
+  function idMap(o) { const m = {}, ids = v => v.filter(i => isO(i) && i.id != null).map(i => String(i.id)); Object.keys(o || {}).forEach(k => { const v = o[k]; if (Array.isArray(v)) { const a = ids(v); if (a.length) m[k] = a; } else if (isO(v)) Object.keys(v).forEach(j => { if (Array.isArray(v[j])) { const a = ids(v[j]); if (a.length) m[k + SEP + j] = a; } }); }); return m; }
+  const arrAt = (o, p) => { const q = p.split(SEP), v = q.length > 1 ? (o && o[q[0]] && o[q[0]][q[1]]) : (o && o[q[0]]); return Array.isArray(v) ? v : null; };
+  const nowIds = () => idMap(JSON.parse(payload()));
+  function pureDel(o) { const bs = mk().ids; if (!bs) return false; const lm = nowIds(), rm = idMap(o); return Object.keys(lm).every(p => { const rs = new Set(rm[p] || []), b = new Set(bs[p] || []); return lm[p].every(i => rs.has(i) || b.has(i)); }); }
+  function twMerge(o, loc, base) {
+    if (!base) return rsMerge(o, loc);
+    const rm = idMap(o), lm = idMap(loc), cut = (arr, gone) => { for (let i = arr.length - 1; i >= 0; i--) { const x = arr[i]; if (isO(x) && x.id != null && gone(String(x.id))) arr.splice(i, 1); } };
+    Object.keys(base).forEach(p => { const la = arrAt(loc, p), ra = arrAt(o, p); if (!la || !ra) return; const bs = new Set(base[p]), rs = new Set(rm[p] || []); cut(la, id => bs.has(id) && !rs.has(id)); }); /* 다른 기기에서 지운 것은 이 기기에서도 뺌 */
+    rsMerge(o, loc);
+    Object.keys(base).forEach(p => { const la = arrAt(loc, p), ra = arrAt(o, p); if (!la || !ra) return; const bs = new Set(base[p]), ls = new Set(lm[p] || []); cut(ra, id => bs.has(id) && !ls.has(id)); }); /* 이 기기에서 지운 것은 되살리지 않음 */
+    return o;
+  }
   async function seal() { const iv = crypto.getRandomValues(new Uint8Array(12)), d = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aes(), enc.encode(payload())); return { u: Date.now(), iv: b64(iv), d: b64(d) }; }
   async function open(r, k) { return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(r.iv) }, await aes(k), unb64(r.d)))); }
   async function remote(k) { const r = await fetch(url(k), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '저장소가 쓰기를 막았습니다(보안 규칙 확인)' : '저장소 응답 오류 ' + r.status); return r.json(); }
-  async function push() { const body = await seal(), r = await fetch(url(), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '저장소가 쓰기를 막았습니다(보안 규칙 확인)' : '올리기 실패 ' + r.status); setMk({ base: S.updatedAt || 0, rseen: body.u, h: hsh(), w: tfWeight(S) }); }
+  async function push() { const body = await seal(), r = await fetch(url(), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '저장소가 쓰기를 막았습니다(보안 규칙 확인)' : '올리기 실패 ' + r.status); setMk({ base: S.updatedAt || 0, rseen: body.u, h: hsh(), w: tfWeight(S), ids: nowIds() }); }
   async function applyRemote(r, k, merge) {
     const o = await open(r, k), keep = (S.notes || []).filter(n => n.lock), keepP = (S.pages || []).filter(n => n.lock);
-    { const lw = tfWeight(S), rw = tfWeight(o); if (lw >= 8 && rw < lw * 0.6) { const ch = await askLoss(lw, rw); if (ch === 'cancel') throw new Error('연동을 취소했습니다(이 기기 자료는 그대로입니다)'); if (ch === 'push') { await push(); return; } merge = ch !== 'replace'; } }
+    { const lw = tfWeight(S), rw = tfWeight(o); if (lw >= 8 && rw < lw * 0.6 && !pureDel(o)) { const ch = await askLoss(lw, rw); if (ch === 'cancel') throw new Error('연동을 취소했습니다(이 기기 자료는 그대로입니다)'); if (ch === 'push') { await push(); return; } merge = ch !== 'replace'; } }
     applying = true;
     try { if (typeof snapPush === 'function') snapPush(merge ? '연동 직전(이 기기 내용)' : '다른 기기 내용 불러오기 직전', JSON.stringify(snapPick())); if (typeof idb !== 'undefined') idb.set('prelink', { t: Date.now(), s: JSON.stringify(S) }).catch(() => { }); } catch (e) { }
     if (merge) { /* 처음 연결할 때는 이 기기에 있던 내용을 버리지 않고 합칩니다(같은 id는 연동된 쪽 기준) */
-      rsMerge(o, JSON.parse(JSON.stringify(S))); /* 모든 항목을 id 기준으로 합집합: 연동본 기준 + 이 기기에만 있던 것 추가 */
+      twMerge(o, JSON.parse(payload()), mk().ids); /* 모든 항목을 id 기준으로 합집합: 연동본 기준 + 이 기기에만 있던 것 추가 */
     }
-    Object.assign(S, o); S.notes = (o.notes || []).concat(keep); S.pages = (o.pages || []).concat(keepP); save(true); applying = false; setMk({ base: S.updatedAt || 0, rseen: r.u, h: hsh(), w: tfWeight(S) }); TF.render && TF.render(); toast('다른 기기의 최신 내용을 불러왔습니다.');
+    Object.assign(S, o); S.notes = (o.notes || []).concat(keep); S.pages = (o.pages || []).concat(keepP); save(true); applying = false; setMk({ base: S.updatedAt || 0, rseen: r.u, h: hsh(), w: tfWeight(S), ids: nowIds() }); TF.render && TF.render(); toast('다른 기기의 최신 내용을 불러왔습니다.');
   }
   async function bakRemote(r) { const d = today(); if (localStorage.getItem('tf.bakd') === d) return; localStorage.setItem('tf.bakd', d); try { await fetch(`${dbUrl()}/rooms/tfsync_${key().id}_bak${Math.floor(Date.now() / 864e5) % 7}.json`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r) }); } catch (e) { localStorage.removeItem('tf.bakd'); } }
   async function safePush(f) { const m = mk(), w = tfWeight(S); if (!f && m.w >= 15 && w < m.w * 0.4) throw new Error('이 기기 자료가 평소의 40% 미만이라 올리지 않았습니다. 설정의 「🛟 자료 복구」를 확인하세요(일부러 많이 지우셨다면 「지금 맞추기」를 누르세요)'); return push(); }
   window.tfPwBackups = async () => { const out = []; for (let n = 0; n < 7; n++) { try { const r = await (await fetch(`${dbUrl()}/rooms/tfsync_${key().id}_bak${n}.json`, { cache: 'no-store' })).json(); if (r && r.d) out.push({ u: r.u, o: await open(r) }); } catch (e) { } } return out.sort((a, b) => b.u - a.u); };
   function askLoss(lw, rw) { return new Promise(res => { const d = document.createElement('dialog'); d.className = 'dlg'; d.innerHTML = `<h3>⚠ 자료가 크게 줄어듭니다</h3><p>이 기기: <b>${lw}</b>건 · 연동본: <b>${rw}</b>건. 연동본이 훨씬 적습니다. 그대로 바꾸면 이 기기의 자료가 줄어듭니다.</p><div class="tfm"><button class="btn pri" data-c="merge">🔀 합치기 (추천 · 양쪽 자료를 모두 살립니다)</button><button class="btn" data-c="push">⬆ 이 기기 내용으로 연동본을 덮어쓰기</button><button class="btn" data-c="replace">⬇ 연동본으로 바꾸기 (이 기기 자료는 🛟 보관본에 남습니다)</button><button class="btn" data-c="cancel">취소</button></div>`; document.body.appendChild(d); d.addEventListener('click', e => { const c = e.target.closest('[data-c]'); if (!c) return; d.close(); d.remove(); res(c.dataset.c); }); d.addEventListener('cancel', () => { res('cancel'); d.remove(); }); d.showModal(); }); }
+  const busyUI = () => { const a = document.activeElement; return !!((a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) || document.querySelector('dialog[open]')); };
+  async function remoteU() { try { const r = await fetch(`${dbUrl()}/rooms/tfsync_${key().id}/u.json`, { cache: 'no-store' }); if (!r.ok) return undefined; const v = await r.json(); return typeof v === 'number' ? v : (v === null ? null : undefined); } catch (e) { return undefined; } }
+  const syLabel = () => !on() ? '🔄 연동 꺼짐' : st.err ? '🔄 연동 ⚠' : !st.done ? '🔄 연동…' : '🔄 연동 ✓';
+  window.TF_SYLABEL = syLabel;
+  function paintSy() { const b = document.getElementById('tfSy'); if (b) { b.textContent = syLabel(); b.title = st.msg || ''; b.dataset.s = !on() ? 'off' : st.err ? 'err' : 'ok'; } }
   async function tick(force) {
-    if (!on() || st.busy || applying || window.TF_SYNC_HOLD) return; st.busy = true;
+    if (!on() || st.busy || applying || window.TF_SYNC_HOLD) { paintSy(); return; } st.busy = true;
     try {
-      const r = await remote(), m = mk(), dirty = hsh() !== m.h, at = () => new Date().toLocaleTimeString('ko-KR'); if (r) bakRemote(r);
+      const m = mk(), dirty = hsh() !== m.h, at = () => new Date().toLocaleTimeString('ko-KR'), ru = await remoteU();
+      /* 8초마다 확인하므로 평소엔 변경 시각(숫자 하나)만 봅니다. 바뀐 게 있을 때만 전체를 받습니다 */
+      const need = force || ru === undefined || ru === null || ru > m.rseen || localStorage.getItem('tf.bakd') !== today(), r = need ? await remote() : { u: ru };
+      if (r && r.d) bakRemote(r);
       if (!r) { await push(); st.msg = '올렸습니다 ' + at(); }
-      else if (r.u > m.rseen && dirty) { await applyRemote(r, key(), true); await safePush(force); st.msg = '두 기기 내용을 합쳤습니다 ' + at(); } /* 양쪽 다 바뀐 경우: 어느 쪽도 버리지 않고 합침 */
+      else if (r.u > m.rseen && !force && busyUI()) { st.msg = '입력 중이라 잠시 뒤 맞춥니다'; setTimeout(() => tick(), 2500); }
+      else if (r.u > m.rseen && dirty) { await applyRemote(r, key(), true); await safePush(force); st.msg = '두 기기 내용을 합쳤습니다 ' + at(); } /* 양쪽 다 바뀐 경우: 삭제는 지키고 나머지는 합침 */
       else if (r.u > m.rseen) { await applyRemote(r, key()); st.msg = '불러왔습니다 ' + at(); }
       else if (dirty || force) { await safePush(force); st.msg = '올렸습니다 ' + at(); }
       else st.msg = '최신입니다 ' + at();
-    } catch (e) { st.msg = '⚠ ' + e.message; }
-    st.busy = false;
+      st.err = false; st.done = true;
+    } catch (e) { st.msg = '⚠ ' + e.message; st.err = true; }
+    st.busy = false; paintSy();
   }
   const _p = TF.sync && TF.sync.push; if (TF.sync) TF.sync.push = function () { if (_p) _p.apply(this, arguments); if (on()) { clearTimeout(timer); timer = setTimeout(() => tick(), 2000); } };
-  setInterval(() => { if (!document.hidden) tick(); }, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); }); window.addEventListener('online', () => tick()); setTimeout(() => tick(), 2500);
+  setInterval(() => { if (!document.hidden) tick(); }, 8000); window.addEventListener('focus', () => tick()); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); }); window.addEventListener('online', () => tick()); setTimeout(() => tick(), 2500);
   Object.assign(A, {
     pwOn() {
       if (!dbUrl()) { toast('연동 주소가 아직 없습니다. 아래 「연동 주소 넣기」를 먼저 하세요.'); return; }
@@ -64,6 +88,8 @@
     pwUrl() { ask('연동 주소 넣기', [{ k: 'u', label: 'Firebase 실시간 DB 주소 (https://….firebasedatabase.app)', val: dbUrl(), req: 1 }], o => { if (!/^https:\/\/[\w.-]+\.(firebasedatabase\.app|firebaseio\.com)\/?$/.test(o.u.trim())) { toast('주소 형식이 아닙니다.'); return; } localStorage.setItem(K_DB, o.u.trim()); render(); }); },
     async pwTest() { const u = dbUrl(); if (!u) { toast('연동 주소를 먼저 넣으세요.'); return; } try { const r = await fetch(`${u}/rooms/tfsync__probe.json`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: Date.now() }) }); if (r.ok) { fetch(`${u}/rooms/tfsync__probe.json`, { method: "DELETE" }); toast('✅ 저장소에 쓸 수 있습니다.'); } else toast(`⚠ 저장소가 막았습니다(${r.status}). 저장소 쓰기 규칙을 확인해야 합니다.`); } catch (e) { toast('⚠ 저장소에 닿지 못했습니다: ' + e.message); } }
   });
+  { const _m = masthead; masthead = function () { const h = _m.apply(this, arguments); return window.TF_DEMO ? h : h.replace('</div><div class="mast2">', `<button class="btn sm" id="tfSy" data-act="syBtn" data-s="${!on() ? 'off' : st.err ? 'err' : 'ok'}">${syLabel()}</button></div><div class="mast2">`); }; }
+  Object.assign(A, { syBtn() { if (on()) tick(true).then(() => toast(st.msg || '완료')); else { toast('이 기기는 연동이 꺼져 있습니다. 설정에서 비밀번호로 연동을 켜 주세요.'); location.hash = '#/set'; } } });
   { const _s = setView; setView = function () {
     const h = _s.apply(this, arguments), mark = '<h3 class="h3">여러 기기 동기화</h3>'; if (h.indexOf(mark) < 0) return h; const k = key();
     return h.replace(mark, `<h3 class="h3">📱 비밀번호로 폰·PC 연동</h3><p class="mu">같은 비밀번호를 넣은 기기끼리 일정·예산·업무가 같아집니다(암호화되어 올라갑니다).</p><p>${!dbUrl() ? '연동 주소가 없습니다.' : !k ? '주소 준비됨 · 비밀번호를 정하면 켜집니다.' : '✅ 연동 켜짐'} ${esc(st.msg)}</p><div class="tools">${k ? '<button class="btn pri" data-act="pwNow">지금 동기화</button><button class="btn" data-act="pwOff">연동 끄기</button>' : '<button class="btn pri" data-act="pwOn">비밀번호 정하고 연동 켜기</button>'}<button class="btn sm" data-act="pwUrl">연동 주소 넣기</button><button class="btn sm" data-act="pwTest">연결 시험</button></div>${mark}`);

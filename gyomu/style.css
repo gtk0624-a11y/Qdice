@@ -1307,3 +1307,34 @@ dialog.ncpeek::backdrop{background:rgba(20,22,40,.5);backdrop-filter:blur(2px)}
 #pstLayer .pst .ph button{min-width:22px!important;padding:0 3px!important;white-space:nowrap}
 .pst.dsk{width:176px!important}.pst.dsk .ph{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:4px}.pst.dsk .ph>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pst.dsk .ph>span{display:flex;gap:2px;flex:none}
 @media(max-width:560px){#pstLayer .pst:not(.dsk){width:176px!important}}
+
+/* v205 폰 월간 캘린더 = 일정줍줍 스타일: 큰 ◀ 달 ▶ 오늘, 알약 탭, 칸마다 날짜+＋, 일정은 색 띠 글자 */
+.tsh{display:none}
+#tfSy{font-size:12px;padding:3px 9px;white-space:nowrap}#tfSy[data-s=err]{color:#b3261e;border-color:#b3261e!important}#tfSy[data-s=off]{opacity:.6}
+@media(max-width:600px){
+ .mast1{flex-wrap:wrap}#tfSy{margin-left:auto}
+ html body .tlg{display:none}html body .tsh{display:inline}
+ html body .nctabs{gap:6px!important;border:0!important;padding:0!important;margin:6px 0!important}
+ html body .nctabs button:not(.btn){border:1.5px solid #d8d4c8!important;background:#fff!important;border-radius:99px!important;padding:8px 14px!important;font-size:14px!important;color:#444!important;font-weight:600}
+ html body .nctabs button.on:not(.btn){background:#2d3e6b!important;border-color:#2d3e6b!important;color:#fff!important}
+ html body .nctabs .grow,html body #ncLy{display:none!important}
+ html body .calh{gap:8px!important;margin:6px 0 8px!important}
+ html body .calh .btn{height:46px!important;min-width:46px!important;border-radius:14px!important;font-size:20px!important;border:1.5px solid #d8d4c8!important;background:#fff!important;padding:0 14px!important}
+ html body .calh .btn[data-d="0"]{font-size:15px!important;font-weight:700}
+ html body .calh .calt{font-size:22px!important;font-weight:800!important;flex:1!important;text-align:center}
+ html body .ncg,html body .ncw{background:#fff}
+ html body .ncg{border:1.5px solid #e3ded0;border-radius:0 0 18px 18px;overflow:hidden}
+ html body .ncw{background:#f4f6fa!important;border:1.5px solid #e3ded0;border-bottom:0;border-radius:18px 18px 0 0;overflow:hidden}
+ html body .ncc{display:flex!important;flex-direction:column!important;text-align:left!important;min-height:84px!important;padding:2px 2px 3px!important;gap:2px!important;overflow:hidden;border-color:#ece8dc!important}
+ html body .ncc .ncn{display:flex!important;justify-content:space-between!important;align-items:center!important;width:100%!important;gap:0!important}
+ html body .ncc .ncn .n{font-size:13px!important;font-weight:700!important;color:#222}
+ html body .ncc.su .ncn .n{color:#d24a3e}html body .ncc.sa .ncn .n{color:#3b6fc4}
+ html body .ncc.tdy .ncn .n{background:#e0584f!important;color:#fff!important}
+ html body .ncc .ncplus{opacity:1!important;font-size:18px!important;color:#a8a39a!important;padding:0 2px!important;margin-left:auto;line-height:1;min-width:22px;min-height:22px}
+ html body .ncc .ncpaste{display:none!important}
+ html body .ncc .ncard{display:block!important;position:static!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;margin:0!important;padding:1px 3px 1px 4px!important;border:0!important;border-left:3px solid var(--kc,#6b8cff)!important;border-radius:4px!important;background:color-mix(in srgb,var(--kc,#6b8cff) 22%,#fff)!important;box-shadow:none!important;overflow:hidden!important;opacity:1!important}
+ html body .ncc .ncard.dn{opacity:.45!important}
+ html body .ncc .ncard .nct{display:block!important}
+ html body .ncc .ncard .nct b{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10px!important;line-height:1.2!important;font-weight:600!important;word-break:break-all;color:#222!important}
+ html body .ncc .ncard .ncpin,html body .ncc .ncard .ncx,html body .ncc .ncard .ncdn,html body .ncc .ncard .ncm{display:none!important}
+}
