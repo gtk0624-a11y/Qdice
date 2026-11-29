@@ -1361,3 +1361,8 @@ dialog.ncpeek::backdrop{background:rgba(20,22,40,.5);backdrop-filter:blur(2px)}
  html body .ncc .ncard:nth-of-type(n+5){display:none!important}
  html body .ncc .ncmore{display:block!important;font-size:10px;font-weight:700;color:#8a8478;text-align:center;line-height:1.2}
 }
+/* v214 폰 일정 창: 메모 칸은 한 겹 글자만, 창이 키보드에 가리지 않게 */
+@media(max-width:600px){
+ html body .ncmir{display:none!important}
+ html body dialog.ncpeek textarea,html body dialog.ncpeek input,html body dialog.ncpeek select{font-size:16px!important}
+}
