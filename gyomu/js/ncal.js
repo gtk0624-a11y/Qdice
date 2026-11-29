@@ -27,12 +27,14 @@ function ncMonth() {
   if (v === 'up') return `${UI.view === 'cal' || location.hash.includes('cal') ? '<div class="bh"><h2>캘린더</h2></div>' : ''}${tabs}${ncUpcoming()}`;
   let cells = '';
   const ws = typeof tfWs === 'function' ? tfWs() : 1, off = (first.getDay() - ws + 7) % 7;
-  for (let i = 0; i < off; i++) cells += '<div class="ncc e"></div>';
-  for (let d = 1; d <= n; d++) {
-    const ds = `${Y}-${pad(M)}-${pad(d)}`, e = by[ds] || [], wd = new Date(Y, M - 1, d).getDay();
-    cells += `<div class="ncc ${ds === today() ? 'tdy' : ''} ${ds === UI.day ? 'sel' : ''} ${wd === 0 ? 'su' : wd === 6 ? 'sa' : ''}" data-act="calDay" data-d="${ds}"><div class="ncn"><span class="n">${d}</span>${(S.dayMemo || {})[ds] ? '<span title="날짜 메모">📝</span>' : ''}${UI.ncclip ? `<button class="ncplus ncpaste" data-act="ncPaste" data-d="${ds}" title="복사한 일정 붙여넣기">📋</button>` : ''}<button class="ncplus" data-act="ncAdd" data-d="${ds}" aria-label="${M}월 ${d}일에 추가">＋</button></div>${e.map(ncCard).join('')}</div>`;
-  }
-  const tail = (7 - ((off + n) % 7)) % 7; for (let i = 0; i < tail; i++) cells += '<div class="ncc e"></div>';
+  const cellH = (dt, om) => {
+    const ds = ymd(dt), d = dt.getDate(), e = by[ds] || [], wd = dt.getDay(), mm = dt.getMonth() + 1;
+    return `<div class="ncc ${om ? 'om' : ''} ${ds === today() ? 'tdy' : ''} ${ds === UI.day ? 'sel' : ''} ${wd === 0 ? 'su' : wd === 6 ? 'sa' : ''}" data-act="calDay" data-d="${ds}"><div class="ncn"><span class="n">${om && d === 1 || om && dt.getTime() === lead0 ? mm + '/' : ''}${d}</span>${(S.dayMemo || {})[ds] ? '<span title="날짜 메모">📝</span>' : ''}${UI.ncclip ? `<button class="ncplus ncpaste" data-act="ncPaste" data-d="${ds}" title="복사한 일정 붙여넣기">📋</button>` : ''}<button class="ncplus" data-act="ncAdd" data-d="${ds}" aria-label="${mm}월 ${d}일에 추가">＋</button></div>${e.map(ncCard).join('')}</div>`;
+  };
+  const lead0 = off ? new Date(Y, M - 1, 1 - off).getTime() : 0;
+  for (let i = off; i > 0; i--) cells += cellH(new Date(Y, M - 1, 1 - i), true);
+  for (let d = 1; d <= n; d++) cells += cellH(new Date(Y, M - 1, d), false);
+  const tail = (7 - ((off + n) % 7)) % 7; for (let i = 1; i <= tail; i++) cells += cellH(new Date(Y, M, i), true);
   const day = by[UI.day] || [];
   const list = day.map(e => e.note ? `<div class="td"><span class="ck off"></span><a class="tl" href="#/note/${e.note}" data-act="noteGo" data-id="${e.note}">${esc(e.t)}</a><span class="mu">기록 · 누르면 이동</span><button class="btn sm" data-act="ncPin" data-note="${e.note}">📌</button>${ncDelBtn(e, 'btn sm')}</div>` : e.id ? `<div class="td ${e.done ? 'dn' : ''}"><button class="ck" data-act="tog" data-id="${e.id}" aria-pressed="${!!e.done}" aria-label="완료 표시"></button><a class="tl" data-act="ncOpen" data-id="${e.id}" href="#">${esc(e.t)}</a><span class="mu">${e.kind}</span><button class="btn sm" data-act="ncPin" data-id="${e.id}">📌</button>${xbtn('delItem', e.id)}</div>` : `<div class="td"><span class="ck off"></span><span class="tl">${esc(e.t)}</span><span class="mu">${e.kind}</span>${ncDelBtn(e, 'btn sm')}</div>`).join('') || '<p class="mu">이 날은 비어 있습니다.</p>';
   return `<div class="bh"><h2>캘린더</h2><span class="mu">카드를 누르면 가운데 창에서 바로 고칩니다. 칸에 마우스를 올리면 ＋ 가 나옵니다.</span></div>${tabs}

@@ -578,3 +578,4 @@ service cloud.firestore {
 - v194: 폰 캘린더 점 위치 보정
 - v195: 서랍 버튼 드래그 이동(drawer.js 끝, localStorage tf.dwpos=기기별)
 - v196: 메신저 붙여넣기 미리보기 확대(내용=여러 줄 textarea, inbox.js ibxPreview + style.css 끝)
+- v197: 월간 캘린더·미니달력에 앞뒤 달 날짜+일정 표시(ncal.js ncMonth cellH, app.js miniCal mcH)
