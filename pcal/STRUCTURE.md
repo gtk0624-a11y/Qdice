@@ -86,3 +86,6 @@ reader_hwp.js    한글(hwp·hwpx)·워드(docx) 읽기 template.html 뼈대 / b
 ## 알림·바탕화면 포스트잇 보정 (11-29)
 - `alarmItems()`: 일반 일정(오늘·내일, 학사 제외)과 제목에 마감/제출/기한이 있는 일정도 알림 막대에 포함. 설정 `S.set.alall`.
 - 바탕화면 포스트잇은 **선택**: 📌는 화면 포스트잇만, 포스트잇의 🖥(또는 일정 편집창 "🖥 바탕화면에 붙이기")를 누른 것만 `pin.d=true`로 PiP 창에 표시. PiP 카드는 화면 포스트잇(`.pst`)과 같은 176px 모양, ↩로 화면으로 되돌림. `renderPip()`이 `resizeTo`로 창 크기 조정.
+
+## 제목·부제 변경 (11-29)
+- 🎨 디자인 맨 위 입력칸 `#ttl`(제목)·`#sbt`(부제) → `S.set.ttl/sub`, `applyTheme()`이 `.brand h1/small`·`document.title`에 반영. 사진(로고)은 그대로. 비우면 제목은 "일정줍줍", 부제는 사라짐.
