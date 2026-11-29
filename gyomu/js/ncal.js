@@ -216,7 +216,8 @@ function ncUrlAt(el) {
 }
 document.addEventListener('click', e => {
   const t = e.target; if (!t || t.tagName !== 'TEXTAREA' || t.closest('#ncpeek') && t.name === 'title') return;
-  const u = ncUrlAt(t); if (!u) return; window.open(/^www\./.test(u) ? 'https://' + u : u, '_blank', 'noopener'); toast('링크를 열었습니다. (글자를 고치려면 방향키로 옮겨 주세요)');
+  if (!(e.ctrlKey || e.metaKey)) return; /* v242: 그냥 누르면 글을 고치는 칸, 링크는 아래 🔗 칩이나 Ctrl+클릭으로만 엽니다 */
+  const u = ncUrlAt(t); if (!u) return; window.open(/^www\./.test(u) ? 'https://' + u : u, '_blank', 'noopener'); toast('링크를 열었습니다.');
 });
 function ncPageLinks() { const b = document.getElementById('ncpagelinks'); if (!b) return; const h = ncLinks([...document.querySelectorAll('#app textarea')].map(x => x.value).join('\n')); if (b.innerHTML !== h) b.innerHTML = h; }
 document.addEventListener('input', e => { if (e.target && e.target.tagName === 'TEXTAREA') ncPageLinks(); });
