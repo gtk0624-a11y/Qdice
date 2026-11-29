@@ -93,3 +93,4 @@ reader_hwp.js    한글(hwp·hwpx)·워드(docx) 읽기 template.html 뼈대 / b
 ## 바탕화면 포스트잇 주소줄 (11-29)
 - 크롬의 항상 위 창(Document PiP)은 보안상 주소(출처) 줄이 항상 붙고 페이지가 숨길 수 없음.
 - 해결: `manifest.webmanifest`+`icon-192/512.png` 추가(설치형 앱, `display_override: window-controls-overlay`). 앱으로 설치해 열면 `isApp()`이 true → `openDesk()`가 PiP 대신 작은 앱 창(`openWidget(true)`, 주소 없음)을 띄움.
+- 설치 버튼 `#bInst`(beforeinstallprompt 캡처, 설치 가능할 때만 표시).
