@@ -147,7 +147,7 @@ dialog input:focus,dialog select:focus,dialog textarea:focus{outline:2px solid c
 @media(max-width:720px){#soon .sg{grid-template-columns:repeat(3,1fr)}}
 #cp{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 10px 16px;color:var(--mu);font-size:12px;text-align:center;flex-wrap:wrap}
 #cp img{width:22px;height:22px;border-radius:50%}
-#wm{position:fixed;inset:0;pointer-events:none;z-index:9998;background-repeat:repeat}
+#wdm{position:fixed;inset:0;pointer-events:none;z-index:9998;background-repeat:repeat}
 @media(max-width:720px){
  .wrap{padding:8px 8px 4px}.brand h1{font-size:17px}.brand img{width:40px;height:40px}
  .tools{width:100%;margin:0}.tools .tb{flex:1;padding:8px 4px;font-size:12.5px}
@@ -186,12 +186,39 @@ dialog input:focus,dialog select:focus,dialog textarea:focus{outline:2px solid c
 @media print{#dlbar,.dmb{display:none}}
 @media(max-width:720px){.dlb{flex-direction:column;align-items:flex-start}.board{min-height:480px}.dmo{font-size:10.5px}}
 .sq .chip,.sq .dlb,.sq .dlp,.sq .tb,.sq .big,.sq .cal,.sq dialog,.sq .btns button,.sq .seg,.sq .board,.sq .dmo,.sq .q{border-radius:3px!important}.sq .pn{border-radius:2px!important}
+
+.pb{border:0;background:transparent;font-size:15px;font-weight:800;color:var(--mu);opacity:0;padding:0 5px;line-height:1;margin-left:auto;border-radius:6px}
+.pb+.dmb{margin-left:0}.cell:hover .pb{opacity:1}.pb:hover{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+@media(hover:none){.pb{opacity:.6}}
+.lks{display:flex;flex-direction:column;gap:3px;margin-top:5px}.lks:empty{display:none}
+.lks a{font-size:12.5px;font-weight:700;color:var(--acc);text-decoration:none;word-break:break-all}.lks a:hover{text-decoration:underline}
+.lki{flex:none;font-size:10.5px}.pn .lks{padding:0 9px 6px}.pn .lks a{color:#1d4ed8;font-size:11.5px}.pn textarea{min-height:60px}
+dialog.qkd{max-width:min(420px,94vw)}.qk{padding:18px 18px 14px}.qk h3{margin:0 0 8px}.qk input:not([type=checkbox]),.qk select{margin-top:8px!important}
+.qk .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qk .ckl{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:13.5px;color:var(--ink)}.qk .ckl input{width:18px;height:18px;margin:0}
+
+.cx{flex:none;border:0;background:transparent;color:var(--mu);font-size:11px;padding:0 3px;line-height:1;opacity:0;border-radius:5px}
+.chip:hover .cx{opacity:1}.cx:hover{background:#E0452B;color:#fff}@media(hover:none){.cx{opacity:.5}}
+body.wd .top .tools,body.wd .cta,body.wd .bar{display:none}body.wd .wrap{max-width:460px;padding:8px 10px 4px}body.wd .top{padding:2px 0 6px}body.wd .brand small{display:none}
+.wdg .wdh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.wdg .wdh b{font-size:24px}.wdg .wdh small{color:var(--mu);font-size:13px;font-weight:700}
+.wdg .wdh button{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:5px 11px;font-size:12px;font-weight:700;color:var(--mu)}
+.wdg h4{margin:14px 0 6px;font-size:12.5px;color:var(--mu)}.wdg .chip{font-size:14px;padding:6px 7px 6px 5px;margin-bottom:5px}.wdg .chip .tt{white-space:normal}
+#wq input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;background:var(--paper);color:var(--ink)}
+#wdm{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;font-size:14px;background:color-mix(in srgb,var(--dm) 55%,var(--paper));color:#3a3200;resize:vertical;line-height:1.5}
+.wu{display:flex;gap:8px;align-items:flex-start}.wu>span{flex:none;width:44px;font-size:12px;font-weight:800;color:var(--mu);padding-top:8px}.wu .chip{flex:1}
+.wns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wn{border-radius:4px 4px 12px 4px;padding:8px 9px;font-size:12.5px;line-height:1.4;color:#3a3200;box-shadow:0 3px 8px rgba(0,0,0,.14);max-height:92px;overflow:hidden;white-space:pre-wrap;word-break:break-all}
+body.wd .dlb{flex-direction:column;align-items:flex-start}
+
+.alr{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.alc{display:inline-flex!important;align-items:center;gap:5px;margin:0!important;padding:6px 10px;border:1.5px solid var(--line);border-radius:99px;font-size:13px!important;color:var(--ink)!important;cursor:pointer;background:var(--paper)}
+.alc input{width:16px!important;height:16px;margin:0!important;display:inline-block!important}.alc:has(input:checked){background:color-mix(in srgb,var(--acc) 14%,var(--paper));border-color:var(--acc)}.alc.big{font-size:15px!important;margin-top:8px!important}
+#alb{position:fixed;right:14px;top:14px;z-index:99999;display:flex;flex-direction:column;gap:8px;max-width:min(360px,92vw)}
+.alx{display:flex;gap:10px;align-items:center;background:var(--paper);color:var(--ink);border:2px solid var(--dl);border-radius:14px;padding:11px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer}
+.alx>div{flex:1;min-width:0}.alx b{display:block;font-size:14.5px}.alx small{color:var(--mu);font-size:12.5px}.alx button{border:0;background:transparent;font-size:14px;color:var(--mu)}
 </style></head>
 <body>
 <div class="wrap">
  <div class="top">
   <div class="brand"><img src="data:image/jpeg;base64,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" alt="도디쌤"><div><h1>일정줍줍</h1><small>업무파탈(Travail Fatal)의 첫 번째 조각 — 도디쌤</small></div></div>
-  <div class="tools"><button class="tb" id="bAdd">＋ 일정</button><button class="tb" id="bDes">🎨 디자인</button><button class="tb" id="bExp">⬇ 내보내기</button><button class="tb" id="bInfo">ℹ️ 소개</button></div>
+  <div class="tools"><button class="tb" id="bAdd">＋ 일정</button><button class="tb" id="bAl">🔔 알림</button><button class="tb" id="bSy">🔄 연동</button><button class="tb" id="bWid">🧩 위젯</button><button class="tb" id="bDes">🎨 디자인</button><button class="tb" id="bExp">⬇ 내보내기</button><button class="tb" id="bInfo">ℹ️ 소개</button></div>
  </div>
  <div class="cta">
   <button class="big a" id="bPaste"><span class="ic">📋</span><span>메신저 글 붙여넣기<em>공문 내용도 OK · 통째로 붙여넣으면 날짜별 정리</em></span></button>
@@ -641,11 +668,14 @@ const FONTS = [
   { id: 'serif', n: '명조', f: "'Noto Serif KR','Batang',serif", g: 'Noto+Serif+KR:wght@400;700' },
   { id: 'hand', n: '손글씨', f: "'Gaegu','Malgun Gothic',cursive", g: 'Gaegu:wght@400;700' }
 ];
-function defState() { return { items: [], kinds: DEFKINDS.map(k => ({ ...k })), set: { theme: 'ggum', font: 'sys', week: 0, dens: 'n', pset: 'pas', dlc: '#E0664E', dmc: '#FFF1A8', shape: 'rd' }, seen: 0, notes: [], days: {} }; }
+function defState() { return { items: [], kinds: DEFKINDS.map(k => ({ ...k })), set: { theme: 'ggum', font: 'sys', week: 0, dens: 'n', aon: false, atime: '09:00', aldef: [1, 0], pset: 'pas', dlc: '#E0664E', dmc: '#FFF1A8', shape: 'rd' }, seen: 0, notes: [], days: {} }; }
 function loadS() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.items)) { const d = defState(); return { ...d, ...j, set: { ...d.set, ...(j.set || {}) } }; } } catch (e) { } return defState(); }
 let S = loadS();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+function save(sk) { if (!sk) S.updatedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } clPing(); }
 const UI = { ym: ymd(new Date()).slice(0, 7), view: 'month', q: '' };
+const URLRE = /https?:\/\/[^\s<>"'\]）)」]+/g;
+const urlsIn = s => [...new Set(String(s || '').match(URLRE) || [])].map(u => u.replace(/[.,;:!?]+$/, ''));
+const linkRow = s => urlsIn(s).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 34))}${u.length > 44 ? '…' : ''}</a>`).join('');
 const kcolor = n => (S.kinds.find(k => k.n === n) || { c: '#9AA0A6' }).c;
 
 /* ---------- 알림 ---------- */
@@ -692,7 +722,11 @@ function evsOn(iso) {
 /* ---------- 그리기 ---------- */
 function chip(i, iso, big) {
   const cont = i.end && i.end > i.date && iso !== i.date;
-  return `<div class="chip ${i.done ? 'dn' : ''} ${cont ? 'ct' : ''} ${i.dl ? 'dlc' : ''}" data-id="${i.id}" style="--k:${kcolor(i.kind)}" role="button" tabindex="0" title="${esc(i.title)}"><button class="ck" data-ck="${i.id}" aria-label="완료 표시" type="button"></button>${i.time && !cont ? `<span class="tm">${esc(i.time.split('~')[0])}</span>` : ''}<span class="tt">${cont ? '↳ ' : ''}${i.dl ? '⏰ ' : ''}${esc(i.title)}</span>${dlBadge(i)}</div>`;
+  return `<div class="chip ${i.done ? 'dn' : ''} ${cont ? 'ct' : ''} ${i.dl ? 'dlc' : ''}" data-id="${i.id}" style="--k:${kcolor(i.kind)}" role="button" tabindex="0" title="${esc(i.title)}"><button class="ck" data-ck="${i.id}" aria-label="완료 표시" type="button"></button>${i.time && !cont ? `<span class="tm">${esc(i.time.split('~')[0])}</span>` : ''}<span class="tt">${cont ? '↳ ' : ''}${i.dl ? '⏰ ' : ''}${esc(i.title)}</span>${urlsIn(i.memo).length ? '<span class="lki" title="링크 있음">🔗</span>' : ''}${dlBadge(i)}<button class="cx" data-x="${i.id}" type="button" aria-label="삭제" title="삭제">✕</button></div>`;
+}
+function delItem(id) {
+  const k = S.items.findIndex(x => x.id === id); if (k < 0) return; const it = S.items[k]; S.items.splice(k, 1); save(); render();
+  toast(`「${it.title.slice(0, 16)}」 삭제했습니다.`, { label: '되돌리기', fn: () => { S.items.splice(Math.min(k, S.items.length), 0, it); save(); render(); } });
 }
 function dlBadge(i) {
   if (!i.dl || i.done || !i.date) return '';
@@ -708,7 +742,7 @@ function renderDl() {
 }
 function renderTop() {
   const [y, m] = UI.ym.split('-').map(Number);
-  $('#ymt').textContent = UI.view === 'month' ? `${y}년 ${m}월` : UI.view === 'note' ? '포스트잇' : '다가오는 일정';
+  $('#ymt').textContent = UI.view === 'month' ? `${y}년 ${m}월` : UI.view === 'widget' ? '오늘' : UI.view === 'note' ? '포스트잇' : '다가오는 일정';
   $$('#seg button').forEach(b => b.classList.toggle('on', b.dataset.v === UI.view));
   $('#nav').style.visibility = UI.view === 'month' ? 'visible' : 'hidden';
 }
@@ -720,7 +754,7 @@ function renderMonth() {
   for (let i = 0; i < rows * 7; i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), iso = ymd(d), ev = evsOn(iso), hol = HOL[iso.slice(5)];
     const cls = ['cell', d.getMonth() !== m - 1 ? 'o' : '', iso === td ? 'td' : '', d.getDay() === 0 ? 'su' : '', hol ? 'ho' : ''].join(' ');
-    h += `<div class="${cls}" data-d="${iso}"><div class="dn1"><span class="n">${d.getDate()}</span>${hol ? `<span class="h">${hol}</span>` : ''}<button class="dmb ${S.days[iso] ? 'on' : ''}" data-dm="${iso}" type="button" title="이 날 메모" aria-label="일별 메모">📝</button></div>${S.days[iso] ? `<div class="dmo" data-dm="${iso}">${esc(S.days[iso].split('\n')[0])}</div>` : ''}${ev.slice(0, maxc).map(e => chip(e, iso)).join('')}${ev.length > maxc ? `<span class="more" data-more="${iso}">+${ev.length - maxc}개 더</span>` : ''}</div>`;
+    h += `<div class="${cls}" data-d="${iso}"><div class="dn1"><span class="n">${d.getDate()}</span>${hol ? `<span class="h">${hol}</span>` : ''}<button class="pb" data-add="${iso}" type="button" title="이 날 일정 추가" aria-label="일정 추가">＋</button><button class="dmb ${S.days[iso] ? 'on' : ''}" data-dm="${iso}" type="button" title="이 날 메모" aria-label="일별 메모">📝</button></div>${S.days[iso] ? `<div class="dmo" data-dm="${iso}">${esc(S.days[iso].split('\n')[0])}</div>` : ''}${ev.slice(0, maxc).map(e => chip(e, iso)).join('')}${ev.length > maxc ? `<span class="more" data-more="${iso}">+${ev.length - maxc}개 더</span>` : ''}</div>`;
   }
   $('#main').innerHTML = h + '</div>';
 }
@@ -738,7 +772,7 @@ function renderList() {
   if (past.length) h += `<details class="past"><summary>지난 일정 ${past.length}건 (최근 45일)</summary>${past.map(i => `<h3>${fmtD(i.date)}</h3>` + chip(i, i.date)).join('')}</details>`;
   $('#main').innerHTML = h + '</div>';
 }
-function render() { applyTheme(); renderTop(); renderDl(); UI.view === 'month' ? renderMonth() : UI.view === 'note' ? renderNotes() : renderList(); guard(); }
+function render() { applyTheme(); document.body.classList.toggle('wd', UI.view === 'widget'); renderTop(); renderDl(); UI.view === 'month' ? renderMonth() : UI.view === 'note' ? renderNotes() : UI.view === 'widget' ? renderWidget() : renderList(); guard(); }
 
 /* ---------- 대화상자 공통 ---------- */
 function openDlg(html, onClose, cls) {
@@ -746,60 +780,100 @@ function openDlg(html, onClose, cls) {
   d.addEventListener('close', () => { try { onClose && onClose(d); } finally { d.remove(); } });
   d.addEventListener('click', e => { if (e.target === d) d.close('no'); });
   d.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[value]'); if (b && d.open && !b.closest('form')) d.close(b.value); });
+  d.querySelectorAll('button[value=no],button[value=del]').forEach(b => b.formNoValidate = true);
   d.showModal(); return d;
 }
 function kindOpts(sel) { return S.kinds.map(k => `<option ${k.n === sel ? 'selected' : ''}>${esc(k.n)}</option>`).join(''); }
 function ensureKind(n) { n = (n || '').trim().slice(0, 8) || '일정'; if (!S.kinds.some(k => k.n === n)) S.kinds.push({ n, c: KCOL[S.kinds.length % KCOL.length] }); return n; }
 
-function editDlg(id, preset) {
-  const it = id ? S.items.find(x => x.id === id) : null, v = it || { title: '', date: preset || ymd(new Date()), end: '', time: '', kind: '일정', memo: '', done: false, dl: false };
+function editDlg(id, preset, pre) {
+  const it = id ? S.items.find(x => x.id === id) : null, v = it || { title: '', date: preset || ymd(new Date()), end: '', time: '', kind: '일정', memo: '', done: false, dl: false, ...(pre || {}) };
   const dlg = openDlg(`<form method="dialog"><h3>${it ? '일정 고치기' : '일정 추가'}</h3>
   <label>제목<input name="title" value="${esc(v.title)}" required maxlength="80" placeholder="예) 교직원 연수"></label>
   <div class="row2"><label>날짜<input type="date" name="date" value="${v.date || ''}"></label><label>끝나는 날(기간일 때)<input type="date" name="end" value="${v.end || ''}"></label></div>
   <div class="row2"><label>시간(선택)<input name="time" value="${esc(v.time || '')}" placeholder="14:30~16:00"></label>
   <label>종류<select name="kind">${kindOpts(v.kind)}<option value="_new">＋ 새 종류 만들기…</option></select></label></div>
   <label id="nkl" style="display:none">새 종류 이름<input name="nk" maxlength="8" placeholder="예) 상담"></label>
-  <label>메모<textarea name="memo" rows="3" placeholder="장소, 준비물, 링크 등">${esc(v.memo || '')}</textarea></label>
+  <label>메모<textarea name="memo" rows="3" placeholder="장소, 준비물, 링크 등 (주소를 붙여넣으면 아래에 눌러 열 수 있게 나와요)">${esc(v.memo || '')}</textarea></label><div class="lks" id="lk">${linkRow(v.memo)}</div>
   <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" name="dl" ${v.dl ? 'checked' : ''} style="width:20px;height:20px;margin:0"> ⏰ 기한(마감)이에요 — D-day로 위에 모아 보여 줘요</label>
+  <label>🔔 알림 (며칠 전에 알려 드릴까요?)</label><div class="alr">${ALDAYS.map(a => `<label class="alc"><input type="checkbox" name="al" value="${a[0]}" ${alDays(v).includes(a[0]) ? 'checked' : ''}>${a[1]}</label>`).join('')}</div>
   <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" name="done" ${v.done ? 'checked' : ''} style="width:20px;height:20px;margin:0"> 완료했어요</label>
   <div class="btns">${it ? '<button value="del" class="del">삭제</button>' : ''}<button value="no">취소</button><button value="ok" class="pri">저장</button></div></form>`, d => {
     const f = new FormData(d.querySelector('form'));
     if (d.returnValue === 'del') { S.items = S.items.filter(x => x.id !== id); save(); render(); toast('삭제했습니다.'); return; }
     if (d.returnValue !== 'ok') return;
     let kind = f.get('kind'); if (kind === '_new') kind = ensureKind(f.get('nk'));
-    const o = { title: String(f.get('title')).trim(), date: f.get('date') || '', end: f.get('end') || '', time: String(f.get('time') || '').trim(), kind, memo: String(f.get('memo') || '').trim(), done: !!f.get('done'), dl: !!f.get('dl') };
+    const o = { title: String(f.get('title')).trim(), date: f.get('date') || '', end: f.get('end') || '', time: String(f.get('time') || '').trim(), kind, memo: String(f.get('memo') || '').trim(), done: !!f.get('done'), dl: !!f.get('dl'), al: f.getAll('al').map(Number) };
     if (o.end && o.end < o.date) o.end = '';
     if (!o.title) return;
     if (it) Object.assign(it, o); else { S.items.push({ id: uid(), ...o }); }
     if (o.date) UI.ym = o.date.slice(0, 7);
     save(); render();
   });
+  dlg.querySelector('[name=memo]').addEventListener('input', e => { $('#lk', dlg).innerHTML = linkRow(e.target.value); });
+  dlg.querySelector('[name=dl]').addEventListener('change', e => { if (e.target.checked && !dlg.querySelector('[name=al]:checked')) (S.set.aldef || [1, 0]).forEach(d => { const c = dlg.querySelector(`[name=al][value="${d}"]`); if (c) c.checked = true; }); });
   const sel = dlg.querySelector('[name=kind]'); sel.onchange = () => { $('#nkl', dlg).style.display = sel.value === '_new' ? 'block' : 'none'; };
   if (!it) dlg.querySelector('[name=title]').focus();
 }
 function dayDlg(iso) {
   const ev = S.items.filter(i => i.date && i.date <= iso && iso <= (i.end && i.end >= i.date ? i.end : i.date)).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
   const d = openDlg(`<div class="in"><h3>${fmtD(iso)}</h3><p class="sub">${HOL[iso.slice(5)] ? HOL[iso.slice(5)] + ' · ' : ''}일정 ${ev.length}건</p><div id="dl">${ev.map(i => chip(i, iso)).join('') || '<p class="hint">일정이 없습니다.</p>'}</div>
-  <label>📝 이 날 메모 (자동 저장)<textarea id="dm" rows="4" placeholder="오늘 할 말, 준비물, 기억할 것 등">${esc(S.days[iso] || '')}</textarea></label>
+  <label>📝 이 날 메모 (자동 저장)<textarea id="dm" rows="4" placeholder="오늘 할 말, 준비물, 기억할 것 등">${esc(S.days[iso] || '')}</textarea></label><div class="lks" id="dlk">${linkRow(S.days[iso])}</div>
   <div class="btns"><button value="no">닫기</button><button value="add" class="pri">＋ 이 날 일정 추가</button></div></div>`, d => {
     const v = $('#dm', d).value.trim(); if (v) S.days[iso] = v; else delete S.days[iso]; save(); render();
     if (d.returnValue === 'add') editDlg(null, iso);
   });
+  $('#dm', d).addEventListener('input', e => { $('#dlk', d).innerHTML = linkRow(e.target.value); });
   d.querySelector('#dl').addEventListener('click', e => {
+    const xx = e.target.closest('[data-x]'); if (xx) { delItem(xx.dataset.x); xx.closest('.chip').remove(); return; }
     const ck = e.target.closest('[data-ck]'); if (ck) { const it = S.items.find(x => x.id === ck.dataset.ck); if (it) { it.done = !it.done; save(); render(); ck.closest('.chip').classList.toggle('dn', it.done); } return; }
     const c = e.target.closest('.chip'); if (c) { d.close('no'); editDlg(c.dataset.id); }
   });
+}
+/* ---------- 위젯 (작은 창에 띄워 두는 오늘 화면) ---------- */
+function renderWidget() {
+  const td = ymd(new Date()), ev = evsOn(td), d = new Date();
+  const up = S.items.filter(i => i.date && i.date > td && i.date <= dAdd(td, 7)).sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || '')).slice(0, 6);
+  $('#main').innerHTML = `<div class="wdg"><div class="wdh"><div><b>${d.getMonth() + 1}월 ${d.getDate()}일</b> <small>${DOW[d.getDay()]}요일${HOL[td.slice(5)] ? ' · ' + HOL[td.slice(5)] : ''}</small></div><button type="button" id="wFull">↗ 전체 화면</button></div>
+  <form id="wq" autocomplete="off"><input placeholder="＋ 오늘 일정 바로 추가 (Enter)" maxlength="80"></form>
+  <h4>오늘 일정 ${ev.length}건</h4>${ev.map(i => chip(i, td)).join('') || '<p class="hint">오늘은 일정이 없습니다.</p>'}
+  <h4>📝 오늘 메모</h4><textarea id="wdm" rows="3" placeholder="오늘 기억할 것">${esc(S.days[td] || '')}</textarea><div class="lks" id="wlk">${linkRow(S.days[td])}</div>
+  ${up.length ? `<h4>이번 주 남은 일정</h4>${up.map(i => `<div class="wu"><span>${dDiff(td, i.date) === 1 ? '내일' : fmtD(i.date).replace(/^\d+월 /, '')}</span>${chip(i, i.date)}</div>`).join('')}` : ''}
+  ${S.notes.length ? `<h4>📌 포스트잇</h4><div class="wns">${S.notes.slice(-6).map(n => `<div class="wn" style="background:${n.c}">${esc(n.t || '(빈 포스트잇)')}</div>`).join('')}</div>` : ''}</div>`;
+  $('#wFull').onclick = () => { if (location.hash === '#widget') history.replaceState(null, '', location.pathname + location.search); UI.view = 'month'; render(); };
+  $('#wq').onsubmit = e => { e.preventDefault(); const v = $('#wq input').value.trim(); if (!v) return; S.items.push({ id: uid(), title: v, date: td, end: '', time: '', kind: '일정', memo: '', done: false, dl: false }); save(); render(); $('#wq input').focus(); };
+  $("#wdm").oninput = e => { const v = e.target.value.trim(); if (v) S.days[td] = v; else delete S.days[td]; save(); $('#wlk').innerHTML = linkRow(v); };
+}
+function openWidget() {
+  const w = open(location.href.split('#')[0] + '#widget', 'jjwidget', 'popup=yes,width=380,height=700');
+  if (!w) { UI.view = 'widget'; render(); toast('새 창이 막혀서 이 화면을 위젯 모양으로 바꿨습니다.'); } else w.focus();
+}
+/* 빠른 추가 — 날짜 칸의 ＋ */
+function quickDlg(iso) {
+  const d = openDlg(`<form method="dialog" class="qk"><h3>＋ ${fmtD(iso)}</h3><button value="ok" style="display:none" tabindex="-1" aria-hidden="true"></button>
+  <input name="title" required maxlength="80" placeholder="무엇을 하나요? (예: 교직원 연수)" autocomplete="off">
+  <div class="row2"><input name="time" placeholder="시간 (예: 14:30~16:00)"><select name="kind">${kindOpts('일정')}</select></div>
+  <input name="memo" maxlength="300" placeholder="메모·링크 (선택)" autocomplete="off">
+  <label class="ckl"><input type="checkbox" name="dl"> ⏰ 기한(마감)이에요</label>
+  <div class="btns"><button value="more" type="submit" formnovalidate>자세히…</button><button value="no" formnovalidate>취소</button><button value="ok" class="pri">추가</button></div></form>`, d => {
+    const f = new FormData(d.querySelector('form')), title = String(f.get('title') || '').trim();
+    if (d.returnValue === 'more') return editDlg(null, iso, { title, time: String(f.get('time') || '').trim(), kind: f.get('kind'), memo: String(f.get('memo') || '').trim(), dl: !!f.get('dl') });
+    if (d.returnValue !== 'ok' || !title) return;
+    S.items.push({ id: uid(), title, date: iso, end: '', time: String(f.get('time') || '').trim(), kind: f.get('kind'), memo: String(f.get('memo') || '').trim(), done: false, dl: !!f.get('dl'), al: f.get('dl') ? [...(S.set.aldef || [1, 0])] : [] });
+    UI.ym = iso.slice(0, 7); save(); render();
+  }, 'qkd');
+  d.querySelector('[name=title]').focus();
 }
 /* ---------- 포스트잇 보드 ---------- */
 const PSETS = { pas: ['파스텔', ['#FFF1A8', '#FFD0DC', '#C9ECFF', '#D3F5C8', '#E6D8FF', '#FFDDB5']], viv: ['선명한 색', ['#FFE14D', '#FF8FB1', '#6FD0FF', '#7FE08A', '#B69BFF', '#FFA94D']], mono: ['한 가지 색(노랑)', ['#FFF1A8', '#FFE680', '#FFF7C7', '#FFEB99', '#FFF1A8', '#FFE680']] };
 const pcol = () => (PSETS[S.set.pset] || PSETS.pas)[1];
 const DLCS = [['#E0664E', '빨강'], ['#F08A24', '주황'], ['#8B5CF6', '보라'], ['#2F7DE1', '파랑'], ['#1FA37A', '초록']], DMCS = [['#FFF1A8', '노랑'], ['#FFD0DC', '분홍'], ['#C9ECFF', '하늘'], ['#D3F5C8', '연두'], ['#E6D8FF', '연보라']];
 function renderNotes() {
-  const h = `<div class="nbw"><div class="nbh"><button class="tb" id="nAdd" type="button">＋ 포스트잇 붙이기</button><span class="hint">윗줄을 잡고 끌어서 옮기세요 · 🎨 색 바꾸기 · 글은 자동 저장</span></div><div class="board" id="board">${S.notes.length ? S.notes.map(n => `<div class="pn" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;background:${n.c}"><div class="ph"><span>⠿</span><button data-col type="button" aria-label="색 바꾸기">🎨</button><button data-del type="button" aria-label="삭제">✕</button></div><textarea maxlength="400" placeholder="메모를 적으세요">${esc(n.t)}</textarea></div>`).join('') : '<div class="empty"><b>붙여 둔 포스트잇이 없습니다.</b><br>위의 <b>＋ 포스트잇 붙이기</b>를 눌러 보세요. 날짜가 없는 할 일, 잊으면 안 되는 말을 적어 두기 좋아요.</div>'}</div></div>`;
+  const h = `<div class="nbw"><div class="nbh"><button class="tb" id="nAdd" type="button">＋ 포스트잇 붙이기</button><span class="hint">윗줄을 잡고 끌어서 옮기세요 · 🎨 색 바꾸기 · 글은 자동 저장</span></div><div class="board" id="board">${S.notes.length ? S.notes.map(n => `<div class="pn" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;background:${n.c}"><div class="ph"><span>⠿</span><button data-col type="button" aria-label="색 바꾸기">🎨</button><button data-del type="button" aria-label="삭제">✕</button></div><textarea maxlength="400" placeholder="메모를 적으세요">${esc(n.t)}</textarea><div class="lks">${linkRow(n.t)}</div></div>`).join('') : '<div class="empty"><b>붙여 둔 포스트잇이 없습니다.</b><br>위의 <b>＋ 포스트잇 붙이기</b>를 눌러 보세요. 날짜가 없는 할 일, 잊으면 안 되는 말을 적어 두기 좋아요.</div>'}</div></div>`;
   $('#main').innerHTML = h;
   const bd = $('#board'), find = el => S.notes.find(n => n.id === el.closest('.pn').dataset.n);
   $('#nAdd').onclick = () => { const k = S.notes.length, w = bd.clientWidth || 600; S.notes.push({ id: uid(), t: '', c: pcol()[k % pcol().length], x: Math.min(14 + (k % 6) * 26, Math.max(0, w - 176)), y: 14 + (k % 6) * 26 }); save(); renderNotes(); const ta = $$('.pn textarea').pop(); ta && ta.focus(); };
-  bd.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') { const n = find(e.target); if (n) { n.t = e.target.value; save(); } } });
+  bd.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') { const n = find(e.target); if (n) { n.t = e.target.value; save(); e.target.nextElementSibling.innerHTML = linkRow(n.t); } } });
   bd.addEventListener('click', e => {
     const n = e.target.closest('.pn') && find(e.target); if (!n) return;
     if (e.target.closest('[data-del]')) { if (!n.t.trim() || confirm('이 포스트잇을 뗄까요?')) { S.notes = S.notes.filter(x => x !== n); save(); renderNotes(); } }
@@ -878,7 +952,7 @@ function previewDlg(opt) {
    <div class="btns"><button value="no">취소</button><button value="ok" class="pri" id="pok">캘린더에 넣기</button></div></form>`, d => {
     if (d.returnValue !== 'ok') return;
     const f = new FormData(d.querySelector('form')), add = [];
-    cands.forEach((x, i) => { if (!f.get('c' + i)) return; const title = String(f.get('t' + i) || '').trim(); if (!title) return; add.push({ id: uid(), title, date: f.get('d' + i) || '', end: f.get('e' + i) || '', time: x.time, kind: ensureKind(f.get('k' + i)), memo: x.memo || '', done: false, dl: /마감|제출|기한/.test(title) && x.kind !== '학사' }); });
+    cands.forEach((x, i) => { if (!f.get('c' + i)) return; const title = String(f.get('t' + i) || '').trim(); if (!title) return; add.push({ id: uid(), title, date: f.get('d' + i) || '', end: f.get('e' + i) || '', time: x.time, kind: ensureKind(f.get('k' + i)), memo: x.memo || '', done: false, ...(() => { const dl = /마감|제출|기한/.test(title) && x.kind !== '학사'; return { dl, al: dl ? [...(S.set.aldef || [1, 0])] : [] }; })() }); });
     if (!add.length) return toast('선택한 일정이 없습니다.');
     add.forEach(a => { if (a.end && a.end < a.date) a.end = ''; });
     S.items.push(...add); save();
@@ -896,6 +970,18 @@ function previewDlg(opt) {
   $('#pn', d).onclick = () => $$('input[type=checkbox]', d).forEach(c => c.checked = false);
   if ($('#pm', d)) $('#pm', d).onchange = redo; if ($('#psy', d)) $('#psy', d).onchange = redo;
 }
+/* 붙여넣은 글의 주소(URL)를 가장 가까운 앞쪽 날짜 줄의 일정에 자동으로 붙인다 */
+function linkMap(raw) {
+  const out = {}, lines = raw.split(/\r?\n/); let cur = '', pend = [];
+  const put = (dt, us) => { (out[dt] = out[dt] || []).push(...us.filter(u => !(out[dt] || []).includes(u))); };
+  lines.forEach(l => {
+    const us = urlsIn(l), ds = ibxDates(l.replace(URLRE, ' '));
+    if (ds.length) { const d0 = ds.find(d => d.date >= today()) || ds[0]; cur = d0.date; if (pend.length) { put(cur, pend); pend = []; } }
+    if (us.length) { if (cur) put(cur, us); else pend.push(...us); }
+  });
+  if (pend.length) { const k = Object.keys(out)[0]; if (k) put(k, pend); }
+  return out;
+}
 /* ---------- 공문·메신저 붙여넣기 ---------- */
 function sampleMsg() {
   const t0 = ymd(new Date()), f = n => { const iso = dAdd(t0, n); return `${+iso.slice(5, 7)}월 ${+iso.slice(8)}일(${DOW[wdOf(iso)]})`; }, g = n => { const iso = dAdd(t0, n); return `${+iso.slice(5, 7)}월 ${+iso.slice(8)}일`; };
@@ -905,8 +991,9 @@ function pasteDlg(pre) {
   const d = openDlg(`<form method="dialog"><h3>📋 메신저 글·공문 내용 붙여넣기</h3><p class="sub">경기도 메신저 글이든 공문 내용이든 <b>통째로</b> 붙여넣으세요. 줄바꿈 없이 길게 이어진 글도, 인사말·연락처가 섞여 있어도 날짜가 있는 문장만 골라 날짜별 일정과 마감으로 정리합니다.</p>
   <textarea name="text" rows="11" placeholder="여기에 붙여넣기 (Ctrl+V / 길게 눌러 붙여넣기)" required>${esc(pre || '')}</textarea>
   <div class="btns"><button type="button" id="smp" style="margin-right:auto">예시 글 넣어 보기</button><button value="no">취소</button><button value="ok" class="pri">정리하기</button></div></form>`, d => {
-    if (d.returnValue !== 'ok') return; const txt = prep(new FormData(d.querySelector('form')).get('text'));
-    const c = fromMsg(ibxParse(txt)); if (!c.length) return toast('일정으로 읽을 날짜를 찾지 못했습니다. 날짜(예: 12월 3일)가 들어 있는지 확인해 주세요.');
+    if (d.returnValue !== 'ok') return; const rawTxt = String(new FormData(d.querySelector('form')).get('text') || '');
+    const lk = linkMap(rawTxt), txt = prep(rawTxt.replace(URLRE, ' ').split(/\r?\n/).filter(l => l.trim() && !(l.replace(/[^가-힣A-Za-z0-9]/g, '').length <= 6 && !/\d/.test(l) && rawTxt.includes('http'))).join('\n'));
+    const c = fromMsg(ibxParse(txt)); c.forEach(x => { const u = lk[x.date]; if (u && u.length) x.memo = (x.memo ? x.memo + '\n' : '') + u.join('\n'); }); if (!c.length) return toast('일정으로 읽을 날짜를 찾지 못했습니다. 날짜(예: 12월 3일)가 들어 있는지 확인해 주세요.');
     previewDlg({ title: '이렇게 정리했습니다', sub: '긴 글에서 날짜가 있는 문장만 골라 일정(파랑)과 마감(주황)으로 나눴습니다.', mode: 'msg', build: () => c.map(x => ({ ...x })) });
   });
   $('#smp', d).onclick = () => { d.querySelector('textarea').value = sampleMsg(); };
@@ -995,24 +1082,113 @@ function introDlg() {
   <div class="ibtn"><button class="y" value="sample">✨ 예시로 먼저 체험하기</button><button class="pri" value="ok">빈 캘린더로 시작</button></div></div>`, d => { S.seen = 1; save(); if (d.returnValue === 'sample') loadSample(); }, 'intro');
   d.querySelectorAll('.ibtn button').forEach(b => b.onclick = () => d.close(b.value));
 }
+/* ---------- 알림 (D-day) ---------- */
+const ALDAYS = [[0, '당일'], [1, '1일 전'], [2, '2일 전'], [3, '3일 전'], [7, '7일 전']], NTK = 'tfcal.nt';
+const ntGet = () => { try { return JSON.parse(localStorage.getItem(NTK)) || {}; } catch (e) { return {}; } };
+function alDays(i) { return Array.isArray(i.al) ? i.al : (i.dl ? (S.set.aldef || [1, 0]) : []); }
+function alertsDue() {
+  const n = new Date(), td = ymd(n), hm = pad(n.getHours()) + ':' + pad(n.getMinutes()), out = [];
+  if (hm < (S.set.atime || '09:00')) return out;
+  S.items.forEach(i => { if (i.done || !i.date) return; const base = i.dl && i.end && i.end >= i.date ? i.end : i.date; alDays(i).forEach(d => { if (dAdd(base, -d) === td) out.push({ i, d, base, key: `${i.id}|${d}|${td}` }); }); });
+  return out;
+}
+function banner(t, b, id) {
+  let box = $('#alb'); if (!box) { box = document.createElement('div'); box.id = 'alb'; document.body.appendChild(box); }
+  const el = document.createElement('div'); el.className = 'alx'; el.innerHTML = `<div><b>${esc(t)}</b><small>${esc(b)}</small></div><button type="button" aria-label="닫기">✕</button>`;
+  el.onclick = e => { if (e.target.closest('button')) el.remove(); else { el.remove(); id && editDlg(id); } }; box.appendChild(el);
+}
+function fireAlert(a, test) {
+  const t = (a.d === 0 ? '⏰ 오늘 ' : `⏰ D-${a.d} `) + a.i.title, b = fmtD(a.base) + (a.i.dl ? ' 기한' : '') + (a.i.time ? ' · ' + a.i.time : '');
+  if ('Notification' in window && Notification.permission === 'granted') { try { const n = new Notification(t, { body: b, tag: a.key || 'tf-test', icon: DODI }); n.onclick = () => { focus(); n.close(); }; } catch (e) { } }
+  banner(t, b, test ? '' : a.i.id);
+}
+function checkAlerts() {
+  if (!S.set.aon) return; const nt = ntGet(), td = ymd(new Date()); let ch = false;
+  alertsDue().forEach(a => { if (nt[a.key]) return; nt[a.key] = 1; ch = true; fireAlert(a); });
+  if (ch) { const lim = dAdd(td, -3); Object.keys(nt).forEach(k => { if (k.split('|')[2] < lim) delete nt[k]; }); try { localStorage.setItem(NTK, JSON.stringify(nt)); } catch (e) { } }
+}
+function alertDlg() {
+  const perm = () => !('Notification' in window) ? '이 브라우저는 알림을 지원하지 않아요(화면 안 알림만 나옵니다)' : Notification.permission === 'granted' ? '허용됨 ✅' : Notification.permission === 'denied' ? '차단됨 — 주소창 왼쪽 자물쇠에서 알림을 허용해 주세요' : '아직 허용 안 함';
+  const d = openDlg(`<div class="in"><h3>🔔 알림 설정</h3><p class="sub">기한·일정이 다가오면 <b>컴퓨터 화면 구석에 알림</b>을 띄워 드립니다. 일정줍줍 탭이나 <b>🧩 위젯 창이 열려 있는 동안</b> 작동합니다. 창을 닫으면 알림도 쉬어요. (서버가 없어서 앱을 닫은 뒤 알리는 것은 못 합니다.)</p>
+  <label class="alc big"><input type="checkbox" id="aon" ${S.set.aon ? 'checked' : ''}> 알림 사용하기</label>
+  <label>알림이 뜨는 시각 <input type="time" id="atm" value="${esc(S.set.atime || '09:00')}"></label>
+  <label>⏰ 기한 일정의 기본 알림 <span class="hint">(일정마다 따로 바꿀 수 있어요)</span></label><div class="alr" id="adf">${ALDAYS.map(a => `<label class="alc"><input type="checkbox" value="${a[0]}" ${(S.set.aldef || [1, 0]).includes(a[0]) ? 'checked' : ''}>${a[1]}</label>`).join('')}</div>
+  <p class="sub" style="margin-top:12px">컴퓨터 알림 권한: <b id="aperm">${perm()}</b></p>
+  <div class="btns" style="justify-content:flex-start"><button type="button" id="areq">알림 권한 허용하기</button><button type="button" id="atest">시험 알림 보기</button></div>
+  <div class="btns"><button value="ok" class="pri">닫기</button></div></div>`);
+  const upd = () => { S.set.aon = $('#aon', d).checked; S.set.atime = $('#atm', d).value || '09:00'; S.set.aldef = $$('#adf input:checked', d).map(x => +x.value); save(); };
+  d.addEventListener('change', e => { upd(); if (e.target.id === 'aon' && S.set.aon && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(() => $('#aperm', d).textContent = perm()); checkAlerts(); });
+  $('#areq', d).onclick = () => 'Notification' in window ? Notification.requestPermission().then(() => $('#aperm', d).textContent = perm()) : toast('이 브라우저는 알림을 지원하지 않습니다.');
+  $('#atest', d).onclick = () => fireAlert({ i: { title: '시험 알림입니다', time: '', dl: true }, d: 1, base: dAdd(ymd(new Date()), 1), key: 'tf-test' }, true);
+}
+/* ---------- 기기 연동 (업무파탈과 같은 방식: 연동 암호 → 이 기기에서 AES-256 잠금 → 서버) ---------- */
+const CLOUD_URL = (window.TF_CLOUD_URL || 'https://nation-game-cf684-default-rtdb.asia-southeast1.firebasedatabase.app').replace(/\/$/, '');
+const CL = { pass: localStorage.getItem('tfcal.pass') || '', key: null, id: '', busy: false, msg: '꺼져 있음' }, _enc = new TextEncoder(), _dec = new TextDecoder();
+const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function clKeys() {
+  if (CL.key && CL.kf === CL.pass) return;
+  const km = await crypto.subtle.importKey('raw', _enc.encode(CL.pass), 'PBKDF2', false, ['deriveKey']);
+  CL.key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: _enc.encode('pcal-key-v1'), iterations: 150000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  const h = await crypto.subtle.digest('SHA-256', _enc.encode('pcal-id-v1:' + CL.pass)); CL.id = [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 32); CL.kf = CL.pass;
+}
+async function clSeal(o) { const iv = crypto.getRandomValues(new Uint8Array(12)); return b64(iv) + '.' + b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, CL.key, _enc.encode(JSON.stringify(o))))); }
+async function clOpen(s) { const [a, b] = s.split('.'); return JSON.parse(_dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(a) }, CL.key, unb64(b)))); }
+const clMsg = m => { CL.msg = m; const el = document.getElementById('clst'); if (el) el.textContent = m; };
+async function clGet(p) { const r = await fetch(`${CLOUD_URL}/rooms/pcal_${CL.id}${p}.json`, { cache: 'no-store' }); if (r.status === 401 || r.status === 403) throw new Error('perm'); if (!r.ok) throw new Error('net'); return r.json(); }
+async function clPush() { await clKeys(); const r = await fetch(`${CLOUD_URL}/rooms/pcal_${CL.id}.json`, { method: 'PUT', body: JSON.stringify({ t: S.updatedAt || Date.now(), s: await clSeal(S) }) }); if (r.status === 401 || r.status === 403) throw new Error('perm'); if (!r.ok) throw new Error('net'); }
+async function clPull() { await clKeys(); const d = await clGet(''); let s; try { s = await clOpen(d.s); } catch (e) { throw new Error('pass'); } const d0 = defState(); S = { ...d0, ...s, set: { ...d0.set, ...(s.set || {}) }, seen: 1, updatedAt: d.t }; save(true); render(); }
+async function clTick(force) {
+  if (!CL.pass || CL.busy || !navigator.onLine) return;
+  const ae = document.activeElement; if (!force && ae && /INPUT|TEXTAREA/.test(ae.tagName)) { CL.again = true; return; }
+  CL.busy = true;
+  try {
+    await clKeys(); clMsg('맞추는 중…'); const r = await clGet('/t'), local = S.updatedAt || 0;
+    if (r == null) { if (S.items.length || S.notes.length || Object.keys(S.days).length) await clPush(); } else if (r > local) await clPull(); else if (local > r) await clPush();
+    clMsg('연결됨 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ' 마지막 확인');
+  } catch (e) { clMsg(e.message === 'perm' ? '서버가 쓰기를 막고 있습니다 (파이어베이스 규칙 설정이 필요합니다)' : e.message === 'pass' ? '연동 암호가 달라서 내용을 열지 못했습니다' : '인터넷 연결을 확인해 주세요'); } finally { CL.busy = false; }
+}
+let _clp; function clPing() { if (!CL.pass) return; clearTimeout(_clp); _clp = setTimeout(() => clTick(), 2500); }
+setInterval(() => clTick(), 20000); addEventListener('focus', () => clTick()); addEventListener('online', () => clTick());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) clTick(); });
+function syncDlg() {
+  const on = !!CL.pass;
+  const d = openDlg(`<div class="in"><h3>🔄 기기 연동 (컴·폰·태블릿)</h3><p class="sub">같은 <b>연동 암호</b>를 모든 기기에 입력하면 같은 일정·메모·포스트잇이 열립니다. 로그인은 필요 없어요. 내용은 <b>이 기기에서 암호로 잠근 뒤</b> 올라가서 서버에는 읽을 수 없는 글자만 남습니다. 암호를 잊으면 복구할 수 없습니다.</p>
+  ${on ? `<p>상태: <b id="clst">${esc(CL.msg)}</b></p><div class="btns" style="justify-content:flex-start"><button type="button" id="cNow">지금 맞추기</button><button type="button" id="cOff">이 기기 연동 끄기</button></div>` : `<label>연동 암호 (8자 이상)<input type="password" id="cpw" autocomplete="new-password" placeholder="폰·태블릿·컴에 똑같이 입력"></label><div class="btns" style="justify-content:flex-start"><button type="button" id="cOn" class="pri">연동 켜기</button></div><p class="hint" id="clst"></p>`}
+  <p class="hint">⚠ 학생 이름·성적처럼 민감한 내용은 일정·메모에 적지 마세요. 가장 나중에 고친 기기의 내용이 이깁니다.</p><div class="btns"><button value="ok" class="pri">닫기</button></div></div>`);
+  if (on) { $('#cNow', d).onclick = () => clTick(true).then(() => toast(CL.msg)); $('#cOff', d).onclick = () => { if (confirm('이 기기의 연동을 끌까요? (이 기기 내용과 서버 내용은 그대로 남습니다)')) { CL.pass = ''; localStorage.removeItem('tfcal.pass'); clMsg('꺼져 있음'); d.close(); toast('연동을 껐습니다.'); } }; }
+  else $('#cOn', d).onclick = async () => {
+    const p = $('#cpw', d).value.trim(); if (p.length < 8) return clMsg('암호를 8자 이상으로 입력해 주세요.');
+    CL.pass = p; CL.key = null; clMsg('확인 중…');
+    try {
+      await clKeys(); const r = await clGet('/t'), has = S.items.length || S.notes.length || Object.keys(S.days).length;
+      if (r == null) await clPush();
+      else if (!has) await clPull();
+      else if (confirm('이 암호로 올라간 내용이 이미 있습니다.\n\n[확인] 서버 내용을 이 기기로 가져오기 (이 기기 내용은 백업 파일로 먼저 저장)\n[취소] 이 기기 내용을 서버에 덮어쓰기')) { download('일정줍줍_연동전_백업_' + ymd(new Date()) + '.json', JSON.stringify(S), 'application/json'); await clPull(); }
+      else { S.updatedAt = Date.now(); await clPush(); }
+      localStorage.setItem('tfcal.pass', p); clMsg('연결됨'); toast('기기 연동을 켰습니다. 다른 기기에서도 같은 암호를 입력하세요.'); d.close();
+    } catch (e) { CL.pass = ''; clMsg(e.message === 'perm' ? '서버가 쓰기를 막고 있습니다 (파이어베이스 규칙 설정이 필요합니다)' : e.message === 'pass' ? '연동 암호가 달라서 열지 못했습니다' : '인터넷 연결을 확인해 주세요'); }
+  };
+}
 /* ---------- 이벤트 연결 ---------- */
 document.addEventListener('click', e => {
   const t = e.target;
   const ck = t.closest('#main [data-ck]'); if (ck) { e.stopPropagation(); const it = S.items.find(x => x.id === ck.dataset.ck); if (it) { it.done = !it.done; save(); render(); } return; }
+  const cx = t.closest('#main [data-x]'); if (cx) { e.stopPropagation(); return delItem(cx.dataset.x); }
   const dp = t.closest('#dlbar .dlp'); if (dp) return editDlg(dp.dataset.id);
+  const ad = t.closest('#main [data-add]'); if (ad) { e.stopPropagation(); return quickDlg(ad.dataset.add); }
   const dm = t.closest('#main [data-dm]'); if (dm) { e.stopPropagation(); return dayDlg(dm.dataset.dm); }
   const ch = t.closest('#main .chip'); if (ch) return editDlg(ch.dataset.id);
   const mo = t.closest('#main [data-more]'); if (mo) return dayDlg(mo.dataset.more);
   const ce = t.closest('#main .cell'); if (ce) return narrowTap(ce.dataset.d);
 });
-function narrowTap(iso) { innerWidth <= 720 && evsOn(iso).length ? dayDlg(iso) : editDlg(null, iso); }
+function narrowTap(iso) { innerWidth <= 720 && evsOn(iso).length ? dayDlg(iso) : quickDlg(iso); }
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('chip')) { e.preventDefault(); editDlg(e.target.dataset.id); } });
 function nav(n) { let [y, m] = UI.ym.split('-').map(Number); m += n; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } UI.ym = y + '-' + pad(m); render(); }
 function init() {
   $('#bPaste').onclick = () => pasteDlg(); $('#bFile').onclick = () => $('#fin').click();
   $('#fin').onchange = e => { handleFile(e.target.files[0]); e.target.value = ''; };
   $('#bAdd').onclick = () => editDlg(null, UI.ym === ymd(new Date()).slice(0, 7) ? ymd(new Date()) : UI.ym + '-01');
-  $('#bDes').onclick = designDlg; $('#bExp').onclick = exportDlg; $('#bInfo').onclick = introDlg;
+  $('#bAl').onclick = alertDlg; $('#bSy').onclick = syncDlg; $('#bWid').onclick = openWidget; $('#bDes').onclick = designDlg; $('#bExp').onclick = exportDlg; $('#bInfo').onclick = introDlg;
   $('#prev').onclick = () => nav(-1); $('#next').onclick = () => nav(1); $('#today').onclick = () => { UI.ym = ymd(new Date()).slice(0, 7); render(); };
   $('#seg').onclick = e => { const b = e.target.closest('button'); if (b) { UI.view = b.dataset.v; render(); } };
   $('#q').oninput = e => { UI.q = e.target.value; render(); };
@@ -1024,7 +1200,11 @@ function init() {
   addEventListener('drop', e => { e.preventDefault(); dc = 0; dz.classList.remove('on'); const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
   addEventListener('paste', e => { if (document.querySelector('dialog[open]')) return; const t = e.clipboardData && e.clipboardData.getData('text'); if (t && t.length > 15 && !/^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '')) { e.preventDefault(); pasteDlg(t); } });
   addEventListener('resize', () => { clearTimeout(init.rt); init.rt = setTimeout(render, 150); });
-  render(); setInterval(guard, 2500);
+  if (location.hash === '#widget') UI.view = 'widget';
+  addEventListener('storage', e => { if (e.key === KEY && !document.querySelector('dialog[open]')) { S = loadS(); render(); } });
+  let lastDay = ymd(new Date()); setInterval(() => { const n = ymd(new Date()); if (n !== lastDay) { lastDay = n; render(); } }, 30000);
+  render(); setInterval(guard, 2500); setTimeout(checkAlerts, 600); setInterval(checkAlerts, 30000);
+  if (CL.pass) setTimeout(() => clTick(true), 900);
   new MutationObserver(() => { if (!$('#wm') || !$('#cp')) guard(); }).observe(document.body, { childList: true });
   if (!S.seen) setTimeout(introDlg, 250);
 }
