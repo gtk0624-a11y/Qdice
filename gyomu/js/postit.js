@@ -4,7 +4,20 @@ const pstList = () => (S.postits = Array.isArray(S.postits) ? S.postits : []);
 const pstDown = () => !!S.profile.pstDown;
 function pstDday(x) { if (!x.date) return ''; const n = dd(x.date); return n === 0 ? '오늘' : n > 0 ? 'D-' + n : 'D+' + (-n); }
 function pstSorted() { return pstList().filter(x => !x.done).sort((a, b) => (a.date || '9').localeCompare(b.date || '9')); }
+/* v210: 달력 일정(item)에서 붙인 포스트잇은 그 일정과 함께 움직입니다 — 일정을 지우면(다른 기기에서 지워 연동돼 온 경우 포함) 포스트잇도 사라지고, 제목·날짜를 고치면 따라 바뀝니다 */
+function pstSync() {
+  const L = pstList(); let ch = false;
+  for (let i = L.length - 1; i >= 0; i--) {
+    const x = L[i]; if (!x.item) continue;
+    const it = (S.items || []).find(v => v.id === x.item);
+    if (!it) { L.splice(i, 1); ch = true; continue; }
+    if (it.title && x.text !== it.title) { x.text = it.title; ch = true; }
+    if (it.date && x.date !== it.date) { x.date = it.date; ch = true; }
+  }
+  if (ch) save();
+}
 function pstDraw() {
+  pstSync();
   let L = document.getElementById('pstLayer'); if (!S.setup) { if (L) L.remove(); return; }
   if (!L) { L = document.createElement('div'); L.id = 'pstLayer'; document.body.appendChild(L); }
   const N = pstSorted(), down = pstDown(); let _i = 0; L.className = down ? 'down' : '';
