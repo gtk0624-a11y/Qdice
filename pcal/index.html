@@ -233,6 +233,19 @@ body.wd .dlb{flex-direction:column;align-items:flex-start}
 #dvmemo{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.55;background:color-mix(in srgb,var(--dm) 50%,var(--paper));color:#3a3200;resize:vertical}
 @media(max-width:900px){.wk{grid-template-columns:1fr}.wc{border-right:0;border-bottom:1px solid var(--line)}.wc:last-child{border-bottom:0}.wch{flex-wrap:nowrap}.dvg{grid-template-columns:1fr}.dr .dt{width:64px;font-size:12px}}
 @media(max-width:720px){.seg button{padding:8px 9px;font-size:12.5px}}
+
+/* 일정 포스트잇(화면에 떠 있는 메모) */
+#pstLayer{position:fixed;inset:0;pointer-events:none;z-index:60}
+#pstLayer .pst{position:absolute;pointer-events:auto;width:176px;border-radius:4px 4px 14px 4px;box-shadow:0 8px 18px rgba(0,0,0,.26);color:#3a3200;transform:rotate(-1.2deg)}
+#pstLayer .pst:nth-child(even){transform:rotate(1.4deg)}
+#pstLayer .ph{display:flex;align-items:center;gap:2px;padding:3px 6px;background:rgba(0,0,0,.09);border-radius:4px 4px 0 0;cursor:grab;touch-action:none;font-size:12.5px;font-weight:800}
+#pstLayer .ph span{flex:1}#pstLayer .ph button{border:0;background:transparent;font-size:12.5px;padding:2px 4px;color:#3a3200}
+#pstLayer .pt{padding:7px 10px 10px;font-size:14.5px;font-weight:700;line-height:1.4;cursor:pointer;word-break:break-all}#pstLayer .pt small{display:block;font-weight:600;font-size:11.5px;opacity:.7;margin-top:3px}
+#pstLayer .pst.dn .pt{text-decoration:line-through;opacity:.55}
+.cp{position:absolute;right:22px;top:50%;transform:translateY(-50%);border:0;background:var(--paper);box-shadow:0 0 0 1px var(--line);font-size:11px;padding:1px 3px;border-radius:5px;line-height:1.2;opacity:0}.chip:hover .cp{opacity:1}@media(hover:none){.cp{opacity:.55}}
+@media(max-width:720px){#pstLayer .pst{width:150px}}
+@media print{#pstLayer{display:none}}
+body.wd #pstLayer .pst{width:150px}
 </style></head>
 <body>
 <div class="wrap">
@@ -688,7 +701,7 @@ const FONTS = [
   { id: 'serif', n: '명조', f: "'Noto Serif KR','Batang',serif", g: 'Noto+Serif+KR:wght@400;700' },
   { id: 'hand', n: '손글씨', f: "'Gaegu','Malgun Gothic',cursive", g: 'Gaegu:wght@400;700' }
 ];
-function defState() { return { items: [], kinds: DEFKINDS.map(k => ({ ...k })), set: { theme: 'ggum', font: 'sys', week: 0, dens: 'n', aon: false, atime: '09:00', aldef: [1, 0], pset: 'pas', dlc: '#E0664E', dmc: '#FFF1A8', shape: 'rd' }, seen: 0, notes: [], days: {} }; }
+function defState() { return { items: [], kinds: DEFKINDS.map(k => ({ ...k })), set: { theme: 'ggum', font: 'sys', week: 0, dens: 'n', aon: false, atime: '09:00', aldef: [1, 0], pset: 'pas', dlc: '#E0664E', dmc: '#FFF1A8', shape: 'rd' }, seen: 0, notes: [], days: {}, pins: [] }; }
 function loadS() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.items)) { const d = defState(); return { ...d, ...j, set: { ...d.set, ...(j.set || {}) } }; } } catch (e) { } return defState(); }
 let S = loadS();
 function save(sk) { if (!sk) S.updatedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } clPing(); }
@@ -742,7 +755,7 @@ function evsOn(iso) {
 /* ---------- 그리기 ---------- */
 function chip(i, iso, big) {
   const cont = i.end && i.end > i.date && iso !== i.date;
-  return `<div class="chip ${i.done ? 'dn' : ''} ${cont ? 'ct' : ''} ${i.dl ? 'dlc' : ''}" data-id="${i.id}" style="--k:${kcolor(i.kind)}" role="button" tabindex="0" title="${esc(i.title)}"><button class="ck" data-ck="${i.id}" aria-label="완료 표시" type="button"></button>${i.time && !cont ? `<span class="tm">${esc(i.time.split('~')[0])}</span>` : ''}<span class="tt">${cont ? '↳ ' : ''}${i.dl ? '⏰ ' : ''}${esc(i.title)}</span>${urlsIn(i.memo).length ? '<span class="lki" title="링크 있음">🔗</span>' : ''}${dlBadge(i)}<button class="cx" data-x="${i.id}" type="button" aria-label="삭제" title="삭제">✕</button></div>`;
+  return `<div class="chip ${i.done ? 'dn' : ''} ${cont ? 'ct' : ''} ${i.dl ? 'dlc' : ''}" data-id="${i.id}" style="--k:${kcolor(i.kind)}" role="button" tabindex="0" title="${esc(i.title)}"><button class="ck" data-ck="${i.id}" aria-label="완료 표시" type="button"></button>${i.time && !cont ? `<span class="tm">${esc(i.time.split('~')[0])}</span>` : ''}<span class="tt">${cont ? '↳ ' : ''}${i.dl ? '⏰ ' : ''}${esc(i.title)}</span>${urlsIn(i.memo).length ? '<span class="lki" title="링크 있음">🔗</span>' : ''}${dlBadge(i)}<button class="cp" data-pin="${i.id}" type="button" aria-label="포스트잇으로 붙이기" title="포스트잇으로 화면에 붙이기">📌</button><button class="cx" data-x="${i.id}" type="button" aria-label="삭제" title="삭제">✕</button></div>`;
 }
 function delItem(id) {
   const k = S.items.findIndex(x => x.id === id); if (k < 0) return; const it = S.items[k]; S.items.splice(k, 1); save(); render();
@@ -812,7 +825,7 @@ function renderList() {
   if (past.length) h += `<details class="past"><summary>지난 일정 ${past.length}건 (최근 45일)</summary>${past.map(i => `<h3>${fmtD(i.date)}</h3>` + chip(i, i.date)).join('')}</details>`;
   $('#main').innerHTML = h + '</div>';
 }
-function render() { applyTheme(); document.body.classList.toggle('wd', UI.view === 'widget'); renderTop(); renderDl(); UI.view === 'month' ? renderMonth() : UI.view === 'week' ? renderWeek() : UI.view === 'day' ? renderDay() : UI.view === 'note' ? renderNotes() : UI.view === 'widget' ? renderWidget() : renderList(); guard(); }
+function render() { applyTheme(); renderPins(); document.body.classList.toggle('wd', UI.view === 'widget'); renderTop(); renderDl(); UI.view === 'month' ? renderMonth() : UI.view === 'week' ? renderWeek() : UI.view === 'day' ? renderDay() : UI.view === 'note' ? renderNotes() : UI.view === 'widget' ? renderWidget() : renderList(); guard(); }
 
 /* ---------- 대화상자 공통 ---------- */
 function openDlg(html, onClose, cls) {
@@ -838,7 +851,7 @@ function editDlg(id, preset, pre) {
   <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" name="dl" ${v.dl ? 'checked' : ''} style="width:20px;height:20px;margin:0"> ⏰ 기한(마감)이에요 — D-day로 위에 모아 보여 줘요</label>
   <label>🔔 알림 (며칠 전에 알려 드릴까요?)</label><div class="alr">${ALDAYS.map(a => `<label class="alc"><input type="checkbox" name="al" value="${a[0]}" ${alDays(v).includes(a[0]) ? 'checked' : ''}>${a[1]}</label>`).join('')}</div>
   <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" name="done" ${v.done ? 'checked' : ''} style="width:20px;height:20px;margin:0"> 완료했어요</label>
-  <div class="btns">${it ? '<button value="del" class="del">삭제</button>' : ''}<button value="no">취소</button><button value="ok" class="pri">저장</button></div></form>`, d => {
+  <div class="btns">${it ? '<button value="del" class="del">삭제</button><button type="button" id="pinb">📌 포스트잇으로 붙이기</button>' : ''}<button value="no">취소</button><button value="ok" class="pri">저장</button></div></form>`, d => {
     const f = new FormData(d.querySelector('form'));
     if (d.returnValue === 'del') { S.items = S.items.filter(x => x.id !== id); save(); render(); toast('삭제했습니다.'); return; }
     if (d.returnValue !== 'ok') return;
@@ -850,6 +863,7 @@ function editDlg(id, preset, pre) {
     if (o.date) UI.ym = o.date.slice(0, 7);
     save(); render();
   });
+  if (it) $('#pinb', dlg).onclick = () => { pinItem(it.id); };
   dlg.querySelector('[name=memo]').addEventListener('input', e => { $('#lk', dlg).innerHTML = linkRow(e.target.value); });
   dlg.querySelector('[name=dl]').addEventListener('change', e => { if (e.target.checked && !dlg.querySelector('[name=al]:checked')) (S.set.aldef || [1, 0]).forEach(d => { const c = dlg.querySelector(`[name=al][value="${d}"]`); if (c) c.checked = true; }); });
   const sel = dlg.querySelector('[name=kind]'); sel.onchange = () => { $('#nkl', dlg).style.display = sel.value === '_new' ? 'block' : 'none'; };
@@ -895,12 +909,13 @@ function quickDlg(iso) {
   <div class="row2"><input name="time" placeholder="시간 (예: 14:30~16:00)"><select name="kind">${kindOpts('일정')}</select></div>
   <input name="memo" maxlength="300" placeholder="메모·링크 (선택)" autocomplete="off">
   <label class="ckl"><input type="checkbox" name="dl"> ⏰ 기한(마감)이에요</label>
+  <label class="ckl"><input type="checkbox" name="pin"> 📌 포스트잇으로 화면에 붙이기</label>
   <div class="btns"><button value="more" type="submit" formnovalidate>자세히…</button><button value="no" formnovalidate>취소</button><button value="ok" class="pri">추가</button></div></form>`, d => {
     const f = new FormData(d.querySelector('form')), title = String(f.get('title') || '').trim();
     if (d.returnValue === 'more') return editDlg(null, iso, { title, time: String(f.get('time') || '').trim(), kind: f.get('kind'), memo: String(f.get('memo') || '').trim(), dl: !!f.get('dl') });
     if (d.returnValue !== 'ok' || !title) return;
-    S.items.push({ id: uid(), title, date: iso, end: '', time: String(f.get('time') || '').trim(), kind: f.get('kind'), memo: String(f.get('memo') || '').trim(), done: false, dl: !!f.get('dl'), al: f.get('dl') ? [...(S.set.aldef || [1, 0])] : [] });
-    UI.ym = iso.slice(0, 7); save(); render();
+    const nid = uid(); S.items.push({ id: nid, title, date: iso, end: '', time: String(f.get('time') || '').trim(), kind: f.get('kind'), memo: String(f.get('memo') || '').trim(), done: false, dl: !!f.get('dl'), al: f.get('dl') ? [...(S.set.aldef || [1, 0])] : [] });
+    UI.ym = iso.slice(0, 7); save(); render(); if (f.get('pin')) pinItem(nid);
   }, 'qkd');
   d.querySelector('[name=title]').focus();
 }
@@ -1125,6 +1140,39 @@ function introDlg() {
   <div class="ibtn"><button class="y" value="sample">✨ 예시로 먼저 체험하기</button><button class="pri" value="ok">빈 캘린더로 시작</button></div></div>`, d => { S.seen = 1; save(); if (d.returnValue === 'sample') loadSample(); }, 'intro');
   d.querySelectorAll('.ibtn button').forEach(b => b.onclick = () => d.close(b.value));
 }
+/* ---------- 일정 포스트잇 (화면에 떠 있는 메모) — 업무파탈의 📌 포스트잇과 같은 방식 ---------- */
+function pinItem(id) {
+  const it = S.items.find(x => x.id === id); if (!it) return;
+  if ((S.pins || []).some(p => p.item === id)) return toast('이미 포스트잇으로 붙어 있습니다.');
+  const k = (S.pins || []).length, w = innerWidth;
+  S.pins = S.pins || []; S.pins.push({ id: uid(), item: id, c: pcol()[k % pcol().length], x: Math.max(8, w - 196 - (k % 4) * 24), y: 120 + (k % 6) * 40 });
+  save(); render(); toast('포스트잇으로 붙였습니다. 윗줄을 끌어 옮기세요.');
+}
+function renderPins() {
+  let L = $('#pstLayer'); if (!L) { L = document.createElement('div'); L.id = 'pstLayer'; document.body.appendChild(L); }
+  const td = ymd(new Date()), W = innerWidth, H = innerHeight;
+  L.innerHTML = (S.pins || []).map(p => {
+    const it = S.items.find(x => x.id === p.item); if (!it) return '';
+    const e = it.dl && it.end && it.end >= it.date ? it.end : it.date, n = it.date ? dDiff(td, e) : null;
+    const x = Math.max(0, Math.min(W - 180, p.x)), y = Math.max(0, Math.min(H - 80, p.y));
+    return `<div class="pst ${it.done ? 'dn' : ''}" data-pin-id="${p.id}" style="left:${x}px;top:${y}px;background:${p.c}"><div class="ph"><span>⠿ ${n === null ? '' : n === 0 ? '오늘' : n > 0 ? 'D-' + n : 'D+' + (-n)}</span><button data-pc type="button" aria-label="색">🎨</button><button data-pck type="button" aria-label="완료">${it.done ? '↩' : '✓'}</button><button data-px type="button" aria-label="떼기">✕</button></div><div class="pt" data-po="${it.id}">${esc(it.title)}<small>${it.date ? fmtD(it.date) : ''}${it.time ? ' · ' + esc(it.time) : ''}</small></div></div>`;
+  }).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('#pstLayer .pst'); if (!b) return; const p = S.pins.find(x => x.id === b.dataset.pinId); if (!p) return;
+  if (e.target.closest('[data-px]')) { S.pins = S.pins.filter(x => x !== p); save(); return renderPins(); }
+  if (e.target.closest('[data-pc]')) { const P = pcol(); p.c = P[(P.indexOf(p.c) + 1) % P.length]; save(); return renderPins(); }
+  if (e.target.closest('[data-pck]')) { const it = S.items.find(x => x.id === p.item); if (it) { it.done = !it.done; save(); render(); } return; }
+  if (e.target.closest('[data-po]') && !b.dataset.moved) { const it = S.items.find(x => x.id === p.item); if (it) editDlg(it.id); }
+});
+document.addEventListener('pointerdown', e => {
+  const ph = e.target.closest('#pstLayer .ph'); if (!ph || e.target.closest('button')) return;
+  const el = ph.closest('.pst'), p = S.pins.find(x => x.id === el.dataset.pinId); if (!p) return;
+  const sx = e.clientX, sy = e.clientY, ox = el.offsetLeft, oy = el.offsetTop; ph.setPointerCapture(e.pointerId);
+  const mv = ev => { p.x = Math.max(0, Math.min(innerWidth - el.offsetWidth, ox + ev.clientX - sx)); p.y = Math.max(0, Math.min(innerHeight - el.offsetHeight, oy + ev.clientY - sy)); el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; };
+  const up = () => { ph.removeEventListener('pointermove', mv); ph.removeEventListener('pointerup', up); ph.removeEventListener('pointercancel', up); save(); };
+  ph.addEventListener('pointermove', mv); ph.addEventListener('pointerup', up); ph.addEventListener('pointercancel', up);
+});
 /* ---------- 알림 (D-day) ---------- */
 const ALDAYS = [[0, '당일'], [1, '1일 전'], [2, '2일 전'], [3, '3일 전'], [7, '7일 전']], NTK = 'tfcal.nt';
 const ntGet = () => { try { return JSON.parse(localStorage.getItem(NTK)) || {}; } catch (e) { return {}; } };
@@ -1216,6 +1264,7 @@ function syncDlg() {
 document.addEventListener('click', e => {
   const t = e.target;
   const ck = t.closest('#main [data-ck]'); if (ck) { e.stopPropagation(); const it = S.items.find(x => x.id === ck.dataset.ck); if (it) { it.done = !it.done; save(); render(); } return; }
+  const cpn = t.closest('#main [data-pin]'); if (cpn) { e.stopPropagation(); return pinItem(cpn.dataset.pin); }
   const cx = t.closest('#main [data-x]'); if (cx) { e.stopPropagation(); return delItem(cx.dataset.x); }
   const dp = t.closest('#dlbar .dlp'); if (dp) { const it = S.items.find(x => x.id === dp.dataset.id); if (it && it.date) { UI.ym = it.date.slice(0, 7); if (UI.view !== 'month') UI.view = 'month'; render(); } return editDlg(dp.dataset.id); }
   const go = t.closest('#main [data-go]'); if (go) { e.stopPropagation(); UI.day = go.dataset.go; UI.ym = UI.day.slice(0, 7); UI.view = 'day'; return render(); }
