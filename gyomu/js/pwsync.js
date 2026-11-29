@@ -44,6 +44,13 @@
     if (sec) { if (sec.k) localStorage.setItem('tf.claudeKey', sec.k); if (sec.m) localStorage.setItem('tf.botModel', sec.m); } Object.assign(S, o); S.notes = (o.notes || []).concat(keep); S.pages = (o.pages || []).concat(keepP); save(true); applying = false; setMk({ base: S.updatedAt || 0, rseen: r.u, h: hsh(), w: tfWeight(S), ids: nowIds() }); TF.render && TF.render(); toast('다른 기기의 최신 내용을 불러왔습니다.');
   }
   async function bakRemote(r) { const d = today(); if (localStorage.getItem('tf.bakd') === d) return; localStorage.setItem('tf.bakd', d); try { await fetch(`${dbUrl()}/rooms/tfsync_${key().id}_bak${Math.floor(Date.now() / 864e5) % 7}.json`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r) }); } catch (e) { localStorage.removeItem('tf.bakd'); } }
+  /* v218: 이 기기에 꿈송이 열쇠가 없으면 서버 자료에서 열쇠만 꺼내 옵니다(다른 내용은 건드리지 않음). 컴이 열쇠를 올려 두었다면 폰·태블릿이 스스로 받습니다 */
+  let keyAt = 0;
+  window.tfKeyFetch = async function (force) {
+    if (!on() || localStorage.getItem('tf.claudeKey')) return false; if (!force && Date.now() - keyAt < 20000) return false; keyAt = Date.now();
+    try { const r = await remote(); if (!r || !r.d) return false; const sec = (await open(r, key())).__sec; if (sec && sec.k) { localStorage.setItem('tf.claudeKey', sec.k); if (sec.m) localStorage.setItem('tf.botModel', sec.m); toast('🔑 컴의 꿈송이 열쇠를 받았습니다.'); return true; } } catch (e) { }
+    return false;
+  };
   async function safePush(f) { const m = mk(), w = tfWeight(S); if (!f && m.w >= 15 && w < m.w * 0.4) throw new Error('이 기기 자료가 평소의 40% 미만이라 올리지 않았습니다. 설정의 「🛟 자료 복구」를 확인하세요(일부러 많이 지우셨다면 「지금 맞추기」를 누르세요)'); return push(); }
   window.tfPwBackups = async () => { const out = []; for (let n = 0; n < 7; n++) { try { const r = await (await fetch(`${dbUrl()}/rooms/tfsync_${key().id}_bak${n}.json`, { cache: 'no-store' })).json(); if (r && r.d) out.push({ u: r.u, o: await open(r) }); } catch (e) { } } return out.sort((a, b) => b.u - a.u); };
   function askLoss(lw, rw) { return new Promise(res => { const d = document.createElement('dialog'); d.className = 'dlg'; d.innerHTML = `<h3>⚠ 자료가 크게 줄어듭니다</h3><p>이 기기: <b>${lw}</b>건 · 연동본: <b>${rw}</b>건. 연동본이 훨씬 적습니다. 그대로 바꾸면 이 기기의 자료가 줄어듭니다.</p><div class="tfm"><button class="btn pri" data-c="merge">🔀 합치기 (추천 · 양쪽 자료를 모두 살립니다)</button><button class="btn" data-c="push">⬆ 이 기기 내용으로 연동본을 덮어쓰기</button><button class="btn" data-c="replace">⬇ 연동본으로 바꾸기 (이 기기 자료는 🛟 보관본에 남습니다)</button><button class="btn" data-c="cancel">취소</button></div>`; document.body.appendChild(d); d.addEventListener('click', e => { const c = e.target.closest('[data-c]'); if (!c) return; d.close(); d.remove(); res(c.dataset.c); }); d.addEventListener('cancel', () => { res('cancel'); d.remove(); }); d.showModal(); }); }
@@ -59,6 +66,7 @@
       /* 8초마다 확인하므로 평소엔 변경 시각(숫자 하나)만 봅니다. 바뀐 게 있을 때만 전체를 받습니다 */
       const need = force || ru === undefined || ru === null || ru !== m.rseen || localStorage.getItem('tf.bakd') !== today(), r = need ? await remote() : { u: ru };
       if (r && r.d) bakRemote(r);
+      if (!localStorage.getItem('tf.claudeKey')) window.tfKeyFetch().then(ok => { if (ok && typeof renderChat === 'function' && typeof chatOpen !== 'undefined' && chatOpen) renderChat(); });
       if (!r) { await push(); st.msg = '올렸습니다 ' + at(); }
       else if (r.u !== m.rseen && !force && busyUI()) { st.msg = '입력 중이라 잠시 뒤 맞춥니다'; setTimeout(() => tick(), 2500); }
       else if (r.u !== m.rseen && dirty) { await applyRemote(r, key(), true); await safePush(force); st.msg = '두 기기 내용을 합쳤습니다 ' + at(); } /* 양쪽 다 바뀐 경우: 삭제는 지키고 나머지는 합침 */
