@@ -576,3 +576,4 @@ service cloud.firestore {
 - v192: 폰(<=600px) 월간 캘린더 칸=날짜+색점, 상세는 아래 목록(style.css 끝)
 - v193: 폰 캘린더 점 가로 배치
 - v194: 폰 캘린더 점 위치 보정
+- v195: 서랍 버튼 드래그 이동(drawer.js 끝, localStorage tf.dwpos=기기별)

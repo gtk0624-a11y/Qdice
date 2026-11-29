@@ -1266,6 +1266,10 @@ body{padding-bottom:52px!important}
  html body .ncc .ncard{position:relative!important;box-sizing:border-box!important;width:10px!important;min-width:10px!important;max-width:10px!important;height:10px!important;padding:0!important;box-shadow:none!important;overflow:visible!important;border-radius:50%!important}
  html body .ncc .ncard .ncm{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important}
 }
+/* v195 끌어 옮기기 */
+#dwbar details.dwd>summary{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#dwbar.dwdn details.dwd[open]>.dwb{bottom:auto!important;top:calc(100% + 8px)!important}
+#dwbar.dwrt details.dwd[open]>.dwb{left:auto!important;right:0!important}
 </style>
 </head>
 <body>
@@ -3225,6 +3229,51 @@ Object.assign(A, { dwRestore() {
   const have = new Set((S.links || []).map(l => l.id || l.url)); S.links = (S.links || []).concat(best.filter(l => !have.has(l.id || l.url)));
   commit(); toast('서랍 사이트 ' + best.length + '개를 되살렸습니다.');
 } });
+
+/* v195 서랍 버튼 끌어서 옮기기(포스트잇처럼). 위치는 이 기기에만 저장 */
+(function () {
+  const KEY = 'tf.dwpos';
+  function bar() { return document.getElementById('dwbar'); }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function clamp(x, y, b) {
+    const w = b.offsetWidth || 80, h = b.offsetHeight || 40;
+    return [Math.max(4, Math.min(innerWidth - w - 4, x)), Math.max(4, Math.min(innerHeight - h - 4, y))];
+  }
+  function place() {
+    const b = bar(); if (!b) return;
+    const p = load();
+    if (p) { const c = clamp(p.x, p.y, b); b.style.setProperty('left', c[0] + 'px', 'important'); b.style.setProperty('top', c[1] + 'px', 'important'); b.style.setProperty('bottom', 'auto', 'important'); }
+    const r = b.getBoundingClientRect();
+    b.classList.toggle('dwdn', r.top < innerHeight / 2);
+    b.classList.toggle('dwrt', r.left + r.width / 2 > innerWidth / 2);
+  }
+  let st = null;
+  document.addEventListener('pointerdown', e => {
+    const s = e.target.closest && e.target.closest('#dwbar details.dwd>summary'); if (!s) return;
+    const b = bar(), r = b.getBoundingClientRect();
+    st = { sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, moved: false, id: e.pointerId };
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (!st) return; const b = bar(); if (!b) return;
+    const dx = e.clientX - st.sx, dy = e.clientY - st.sy;
+    if (!st.moved && Math.hypot(dx, dy) < 7) return;
+    st.moved = true; const c = clamp(st.ox + dx, st.oy + dy, b);
+    b.style.setProperty('left', c[0] + 'px', 'important'); b.style.setProperty('top', c[1] + 'px', 'important'); b.style.setProperty('bottom', 'auto', 'important');
+    const d = b.querySelector('details.dwd'); if (d && d.open) d.open = false;
+    e.preventDefault();
+  }, { passive: false });
+  function end() {
+    if (!st) return; const b = bar();
+    if (st.moved && b) { const r = b.getBoundingClientRect(); try { localStorage.setItem(KEY, JSON.stringify({ x: r.left, y: r.top })); } catch (e) { } window.__dwDragged = Date.now(); place(); }
+    st = null;
+  }
+  document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
+  document.addEventListener('click', e => { if (window.__dwDragged && Date.now() - window.__dwDragged < 400 && e.target.closest && e.target.closest('#dwbar summary')) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('toggle', e => { if (e.target && e.target.matches && e.target.matches('#dwbar details.dwd')) place(); }, true);
+  addEventListener('resize', place);
+  const _r = render; render = function () { const r = _r.apply(this, arguments); setTimeout(place, 0); return r; };
+  setTimeout(place, 300);
+})();
 
 /* 경기도 메신저 붙여넣기 → 일정·할 일·내 업무로 정리해서 추가 */
 const IBX = { kw: /(까지|마감|제출|기한|회신|신청|보고|입력|취합)/, ev: /(회의|연수|행사|협의회|평가|워크숍|설명회|간담회|공개수업|체육대회|시험|방문|점검|교육|조사기간|기간|실시|운영|개최|일시)/ };
@@ -6227,7 +6276,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v194', _cmFt = footer;
+const TF_VER = 'v195', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */

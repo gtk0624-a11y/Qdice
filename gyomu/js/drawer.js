@@ -110,3 +110,48 @@ Object.assign(A, { dwRestore() {
   const have = new Set((S.links || []).map(l => l.id || l.url)); S.links = (S.links || []).concat(best.filter(l => !have.has(l.id || l.url)));
   commit(); toast('서랍 사이트 ' + best.length + '개를 되살렸습니다.');
 } });
+
+/* v195 서랍 버튼 끌어서 옮기기(포스트잇처럼). 위치는 이 기기에만 저장 */
+(function () {
+  const KEY = 'tf.dwpos';
+  function bar() { return document.getElementById('dwbar'); }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function clamp(x, y, b) {
+    const w = b.offsetWidth || 80, h = b.offsetHeight || 40;
+    return [Math.max(4, Math.min(innerWidth - w - 4, x)), Math.max(4, Math.min(innerHeight - h - 4, y))];
+  }
+  function place() {
+    const b = bar(); if (!b) return;
+    const p = load();
+    if (p) { const c = clamp(p.x, p.y, b); b.style.setProperty('left', c[0] + 'px', 'important'); b.style.setProperty('top', c[1] + 'px', 'important'); b.style.setProperty('bottom', 'auto', 'important'); }
+    const r = b.getBoundingClientRect();
+    b.classList.toggle('dwdn', r.top < innerHeight / 2);
+    b.classList.toggle('dwrt', r.left + r.width / 2 > innerWidth / 2);
+  }
+  let st = null;
+  document.addEventListener('pointerdown', e => {
+    const s = e.target.closest && e.target.closest('#dwbar details.dwd>summary'); if (!s) return;
+    const b = bar(), r = b.getBoundingClientRect();
+    st = { sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, moved: false, id: e.pointerId };
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (!st) return; const b = bar(); if (!b) return;
+    const dx = e.clientX - st.sx, dy = e.clientY - st.sy;
+    if (!st.moved && Math.hypot(dx, dy) < 7) return;
+    st.moved = true; const c = clamp(st.ox + dx, st.oy + dy, b);
+    b.style.setProperty('left', c[0] + 'px', 'important'); b.style.setProperty('top', c[1] + 'px', 'important'); b.style.setProperty('bottom', 'auto', 'important');
+    const d = b.querySelector('details.dwd'); if (d && d.open) d.open = false;
+    e.preventDefault();
+  }, { passive: false });
+  function end() {
+    if (!st) return; const b = bar();
+    if (st.moved && b) { const r = b.getBoundingClientRect(); try { localStorage.setItem(KEY, JSON.stringify({ x: r.left, y: r.top })); } catch (e) { } window.__dwDragged = Date.now(); place(); }
+    st = null;
+  }
+  document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
+  document.addEventListener('click', e => { if (window.__dwDragged && Date.now() - window.__dwDragged < 400 && e.target.closest && e.target.closest('#dwbar summary')) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('toggle', e => { if (e.target && e.target.matches && e.target.matches('#dwbar details.dwd')) place(); }, true);
+  addEventListener('resize', place);
+  const _r = render; render = function () { const r = _r.apply(this, arguments); setTimeout(place, 0); return r; };
+  setTimeout(place, 300);
+})();
