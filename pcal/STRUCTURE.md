@@ -89,3 +89,7 @@ reader_hwp.js    한글(hwp·hwpx)·워드(docx) 읽기 template.html 뼈대 / b
 
 ## 제목·부제 변경 (11-29)
 - 🎨 디자인 맨 위 입력칸 `#ttl`(제목)·`#sbt`(부제) → `S.set.ttl/sub`, `applyTheme()`이 `.brand h1/small`·`document.title`에 반영. 사진(로고)은 그대로. 비우면 제목은 "일정줍줍", 부제는 사라짐.
+
+## 바탕화면 포스트잇 주소줄 (11-29)
+- 크롬의 항상 위 창(Document PiP)은 보안상 주소(출처) 줄이 항상 붙고 페이지가 숨길 수 없음.
+- 해결: `manifest.webmanifest`+`icon-192/512.png` 추가(설치형 앱, `display_override: window-controls-overlay`). 앱으로 설치해 열면 `isApp()`이 true → `openDesk()`가 PiP 대신 작은 앱 창(`openWidget(true)`, 주소 없음)을 띄움.

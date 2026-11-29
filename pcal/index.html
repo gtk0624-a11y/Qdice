@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="일정줍줍">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FBF7F0">
 <title>도디쌤의 일정줍줍 · 공문 붙여넣기 일정관리 — 도디쌤</title>
 <meta name="description" content="경기도 메신저 글이나 공문 내용을 붙여넣으면 일정과 마감이 자동으로 캘린더에. 학사일정 파일은 끌어다 놓기만. 현직 교사가 만든 노션 스타일 일정 캘린더.">
@@ -281,6 +282,9 @@ body.wd #alarmbar{width:94vw}
 .pcard .pch span{flex:1}.pcard .pch button{border:0;background:transparent;font-size:12.5px;padding:2px 4px;color:#3a3200;cursor:pointer}
 .pcard .pcb{padding:7px 10px 10px;font-size:14.5px;font-weight:700;line-height:1.4}
 .pcs .pcard{width:auto}
+
+/* 앱으로 설치했을 때: 제목줄(주소 없음)을 화면과 하나로 */
+@media(display-mode:window-controls-overlay){.top{padding-top:env(titlebar-area-height,0);-webkit-app-region:drag;app-region:drag}.top button,.top a,.top input{-webkit-app-region:no-drag;app-region:no-drag}}
 </style></head>
 <body>
 <div class="wrap">
@@ -937,7 +941,7 @@ function renderWidget() {
   $("#wdm").oninput = e => { const v = e.target.value.trim(); if (v) S.days[td] = v; else delete S.days[td]; save(); $('#wlk').innerHTML = linkRow(v); };
 }
 function openWidget(force) {
-  if (!force && 'documentPictureInPicture' in window) return openDesk();
+  if (!force && 'documentPictureInPicture' in window && !isApp()) return openDesk();
   const w = open(location.href.split('#')[0] + '#widget', 'jjwidget', 'popup=yes,width=380,height=700');
   if (!w) { UI.view = 'widget'; render(); toast('새 창이 막혀서 이 화면을 위젯 모양으로 바꿨습니다.'); } else w.focus();
 }
@@ -1229,8 +1233,9 @@ function renderPip() {
   root.innerHTML = cards ? `<div class="pcs1">${cards}</div><button type="button" class="pgo" data-pfull title="일정줍줍 달력 열기">📅</button>` : '<p class="hint" style="width:170px">화면의 포스트잇에서 🖥를 누르면 여기 바탕화면에 붙어요.</p><button type="button" class="pgo" data-pfull>📅</button>';
   try { const h = Math.min(screen.availHeight - 80, Math.max(90, root.scrollHeight + 24)), w = 176 + 24; PIP.resizeTo(w, h); } catch (e) { }
 }
+const isApp = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches;
 async function openDesk() {
-  if (!('documentPictureInPicture' in window)) { openWidget(true); return; }
+  if (!('documentPictureInPicture' in window) || isApp()) { openWidget(true); return; }
   if (PIP && !PIP.closed) { try { PIP.focus(); } catch (e) { } return renderPip(); }
   try { PIP = await documentPictureInPicture.requestWindow({ width: 200, height: 120 }); } catch (e) { PIP = null; return toast('항상 위 창을 열지 못했습니다. 작은 창으로 대신 엽니다.'), openWidget(true); }
   $$('style').forEach(st => PIP.document.head.appendChild(st.cloneNode(true)));
@@ -1255,7 +1260,7 @@ function renderPins() {
 document.addEventListener('click', e => {
   const b = e.target.closest('#pstLayer .pst'); if (!b) return; const p = S.pins.find(x => x.id === b.dataset.pinId); if (!p) return;
   if (e.target.closest('[data-px]')) { S.pins = S.pins.filter(x => x !== p); save(); return renderPins(); }
-  if (e.target.closest('[data-pdk]')) { p.d = true; save(); if ('documentPictureInPicture' in window) { openDesk(); toast('바탕화면에 붙였습니다. 누르면 일정줍줍 달력으로 들어가요.'); } else { openWidget(true); } return render(); }
+  if (e.target.closest('[data-pdk]')) { p.d = true; save(); if ('documentPictureInPicture' in window || isApp()) { openDesk(); toast(isApp() ? '바탕화면에 붙였습니다. 누르면 일정줍줍 달력으로 들어가요.' : '붙였습니다. 윗줄의 주소를 없애려면 크롬 ⋮ → 저장 및 공유 → 앱으로 설치 후 앱에서 열어 주세요.'); } else { openWidget(true); } return render(); }
   if (e.target.closest('[data-pc]')) { const P = pcol(); p.c = P[(P.indexOf(p.c) + 1) % P.length]; save(); return renderPins(); }
   if (e.target.closest('[data-pck]')) { const it = S.items.find(x => x.id === p.item); if (it) { it.done = !it.done; save(); render(); } return; }
   if (e.target.closest('[data-po]') && !b.dataset.moved) { const it = S.items.find(x => x.id === p.item); if (it) editDlg(it.id); }
