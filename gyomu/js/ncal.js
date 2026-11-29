@@ -268,7 +268,7 @@ setInterval(ncPageLinks, 2000);
   }
   function sync(t) {
     let mir = MIR.get(t);
-    if (matchMedia('(max-width:600px)').matches) { if (mir) { mir.remove(); MIR.delete(t); } return; } /* v214: 폰에선 글자가 겹쳐 보여 파란 링크 덧칠을 끄고, 칸 아래 🔗 칩으로 링크를 보여 줍니다 */
+    if (matchMedia('(max-width:1100px), (pointer:coarse)').matches) { if (mir) { mir.remove(); MIR.delete(t); } return; } /* v214·v216: 폰·태블릿(터치·좁은 화면)에선 글자가 겹쳐 보여 파란 링크 덧칠을 끄고, 칸 아래 🔗 칩으로 링크를 보여 줍니다 */
     if (!t.isConnected || !t.offsetParent && getComputedStyle(t).position !== 'fixed' || !has(t.value)) { if (mir) { mir.remove(); MIR.delete(t); } return; }
     const host = t.closest('dialog') || document.body;
     if (!mir) { mir = document.createElement('div'); mir.className = 'ncmir'; MIR.set(t, mir); }
