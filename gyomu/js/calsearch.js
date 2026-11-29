@@ -21,7 +21,7 @@
   const _nm = ncMonth;
   ncMonth = function () {
     const q = UI.cq || '';
-    return `<div class="cqbox"><input id="cqin" type="search" placeholder="🔎 일정 검색 (제목·구분·메모, 예: 회의, 연수, 시험)" value="${esc(q)}" aria-label="일정 검색" autocomplete="off"><button class="btn sm" data-act="cqClear" ${q ? '' : 'hidden'} id="cqx">지우기</button><button class="btn sm" data-act="clsTools" title="전광판 타이머·주사위·모둠 점수판">🏫 교실 도구</button></div><div id="cqres" class="cqres">${results(q)}</div>` + _nm.apply(this, arguments);
+    return `<div class="cqbox"><input id="cqin" type="search" placeholder="🔎 일정 검색 (제목·구분·메모, 예: 회의, 연수, 시험)" value="${esc(q)}" aria-label="일정 검색" autocomplete="off"><button class="btn sm" data-act="cqClear" ${q ? '' : 'hidden'} id="cqx">지우기</button></div><div id="cqres" class="cqres">${results(q)}</div>` + _nm.apply(this, arguments);
   };
   document.addEventListener('input', e => {
     if (!e.target || e.target.id !== 'cqin') return;
