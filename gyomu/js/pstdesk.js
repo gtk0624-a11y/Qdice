@@ -25,7 +25,7 @@ function pstGoX(x) {
 async function pstDeskOpen() {
   if (!pipOk()) { toast('이 브라우저는 바탕화면(항상 위) 창을 지원하지 않습니다. 크롬·엣지에서 써 보세요. 화면 포스트잇으로 붙어 있습니다.'); return false; }
   if (PIPW && !PIPW.closed) { try { PIPW.focus(); } catch (e) { } pstDeskRender(); return true; }
-  try { PIPW = await documentPictureInPicture.requestWindow({ width: 212, height: 140 }); } catch (e) { PIPW = null; toast('항상 위 창을 열지 못했습니다. 화면 포스트잇으로 남겨 둡니다.'); return false; }
+  try { PIPW = await documentPictureInPicture.requestWindow({ width: 212, height: 140, disallowReturnToOpener: true }); } catch (e) { PIPW = null; toast('항상 위 창을 열지 못했습니다. 화면 포스트잇으로 남겨 둡니다.'); return false; }
   document.querySelectorAll('style').forEach(st => PIPW.document.head.appendChild(st.cloneNode(true)));
   document.querySelectorAll('link[rel=stylesheet]').forEach(l => PIPW.document.head.appendChild(l.cloneNode(true)));
   const sx = PIPW.document.createElement('style'); sx.textContent = 'body{margin:0;background:#f4efe3;font-family:system-ui,sans-serif}#pipRoot{padding:8px}.pcs1{display:flex;flex-direction:column;gap:8px}.pst.dsk{position:relative!important;left:auto!important;top:auto!important;right:auto!important;transform:none!important;width:176px!important;margin:0!important;display:block!important}.pst.dsk .pt{padding:6px 8px 0}.pgo{margin-top:8px;border:1px solid #bbb;background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;width:176px}.hint{width:176px;font-size:12.5px;color:#555;line-height:1.5}'; PIPW.document.head.appendChild(sx);

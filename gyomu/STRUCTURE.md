@@ -585,3 +585,4 @@ service cloud.firestore {
 - v201: 기한 알림 시각 설정(S.profile.alarmTime, 기본 09:00) — dday.js alarmReady/ddAlarm, 1분마다 막대 갱신
 - v202: 바탕화면 포스트잇(선택식·항상 위 창) 이식 — js/pstdesk.js 신설(build.py·index.html·sw.js 등록), 화면 포스트잇 머리줄 🖥, 일정 창 「🖥 바탕화면」. rulefix.js도 단일 파일 묶음에 누락돼 있어 함께 추가
 - v203: 화면 포스트잇 폭 184px·머리줄 한 줄 고정(style.css 끝)
+- v204: 바탕화면 포스트잇 창에서 '탭으로 돌아가기' 버튼 제거(disallowReturnToOpener). 창 맨 위 주소 표시줄은 브라우저가 보안상 강제로 보여 주는 것이라 웹앱에서 숨길 수 없음
