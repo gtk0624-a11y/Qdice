@@ -16,6 +16,7 @@ function alarmItems() {
     const k = (e.id || '') + '|' + e.t + '|' + e.date; if (seen.has(k)) return; seen.add(k);
     out.push({ t: String(e.t).replace(/ \((수행평가|연수)\)$/, ''), date: e.date, n, kind: e.kind });
   });
+  (S.items || []).forEach(i => { if (!i.dl || i.done || !i.date) return; const base = i.end && i.end >= i.date ? i.end : i.date, n = dd(base), days = Array.isArray(i.al) ? i.al : [1, 0]; if (n === null || n < 0 || !days.some(x => n <= x)) return; const t = i.title || '기한'; if (out.some(o => o.t === t && o.date === base)) return; out.push({ t, date: base, n, kind: '기한' }); });
   return out.sort((a, b) => a.n - b.n || a.t.localeCompare(b.t));
 }
 
@@ -52,7 +53,8 @@ function ddNotify(items, sig) {
 
 /* ---- 오늘 화면: 위쪽 디데이 칩 + 관리용 줄(r13) ---- */
 function ddayStrip() {
-  const L = ddList().map(x => ({ ...x, n: dd(x.date) })).filter(x => x.n !== null && x.n >= 0).sort((a, b) => a.n - b.n).slice(0, 4);
+  const dli = (S.items || []).filter(i => i.dl && !i.done && i.date).map(i => ({ id: i.id, title: i.title || '기한', date: i.end && i.end >= i.date ? i.end : i.date, it: 1 }));
+  const L = ddList().concat(dli).map(x => ({ ...x, n: dd(x.date) })).filter(x => x.n !== null && x.n >= 0).sort((a, b) => a.n - b.n).slice(0, 4);
   if (!L.length) return '';
   return `<div class="ddstrip" aria-label="디데이">${L.map(x => `<span class="ddc ${x.n <= 1 ? 'hot cute d' + x.n : ''}" data-act="ddEdit" data-id="${x.id}" title="눌러서 고치기" style="cursor:pointer"><b>${ddBadge(x.n)}</b>${esc(x.title)}</span>`).join('')}</div>`;
 }
@@ -68,7 +70,7 @@ function ddayRow() {
 
 Object.assign(A, {
   ddAdd() { ask('디데이 추가', [{ k: 'title', label: '이름 (예: 수능, 기말고사, 체육대회)', req: 1 }, { k: 'date', label: '날짜', type: 'date', req: 1 }], o => { ddList().push({ id: uid(), title: o.title.trim(), date: o.date }); OPEN.add('r13'); try { localStorage.setItem('tf.open', JSON.stringify([...OPEN])); } catch (e) { } commit(); toast('디데이를 추가했습니다.'); }); },
-  ddEdit(el) { const x = ddList().find(z => z.id === el.dataset.id); if (!x) return; ask('디데이 고치기', [{ k: 'title', label: '이름', val: x.title, req: 1 }, { k: 'date', label: '날짜', type: 'date', val: x.date, req: 1 }], o => { x.title = o.title.trim(); x.date = o.date; commit(); toast('고쳤습니다.'); }); },
+  ddEdit(el) { const x = ddList().find(z => z.id === el.dataset.id); if (!x) { if ((S.items || []).some(i => i.id === el.dataset.id) && typeof ncPeek === 'function') ncPeek(el.dataset.id); return; } ask('디데이 고치기', [{ k: 'title', label: '이름', val: x.title, req: 1 }, { k: 'date', label: '날짜', type: 'date', val: x.date, req: 1 }], o => { x.title = o.title.trim(); x.date = o.date; commit(); toast('고쳤습니다.'); }); },
   ddDel(el) { S.dday = ddList().filter(x => x.id !== el.dataset.id); commit(); },
   ddAlarm() { ask('기한 알림 설정', [{ k: 'n', label: '기한 며칠 전부터 알릴까요? (0=당일만, 최대 14, 끄려면 -1)', type: 'number', val: alarmOff() ? -1 : alarmDays() }], o => { const n = parseInt(o.n, 10); S.profile.alarmDays = isNaN(n) ? 2 : Math.max(-1, Math.min(14, n)); lsSet(ALK, {}); commit(); toast(alarmOff() ? '기한 알림을 껐습니다.' : '기한 ' + alarmDays() + '일 전부터 화면 아래에 알려 드립니다.'); }); },
   ddPerm() { if (!('Notification' in window)) return toast('이 브라우저는 알림을 지원하지 않습니다.'); Notification.requestPermission().then(p => { toast(p === 'granted' ? '브라우저 알림을 켰습니다.' : '알림이 허용되지 않았습니다.'); lsSet(ALN, {}); commit(); }); },

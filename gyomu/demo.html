@@ -1290,6 +1290,23 @@ dialog.ibxd .ibx textarea.ibxt{width:100%;min-height:76px;font-size:17px;line-he
 .ncc.om{background:#f5f3ec!important}.ncc.om .ncn .n{opacity:.7;font-weight:600}.ncc.om .ncard{opacity:.85}
 .mc.om>span{opacity:.5}
 dialog.ibxd .ibx .ibxl{grid-column:1/-1;font-size:14px;line-height:1.6;word-break:break-all}dialog.ibxd .ibx .ibxl a{color:#0b47c9;text-decoration:underline}
+/* v200 일정 추가·수정 창: 일정줍줍 스타일(둥글고 큼직, 알림 칩) */
+dialog.ncpeek{border-radius:18px!important;padding:20px 20px 16px!important;width:min(600px,94vw)!important;background:#fffdf7!important;box-shadow:0 20px 60px rgba(0,0,0,.3)!important}
+dialog.ncpeek::backdrop{background:rgba(20,22,40,.5);backdrop-filter:blur(2px)}
+.ncpeek .ncph{margin-bottom:6px}.ncpeek textarea.nctitle{border:1.5px solid #d9d2bd!important;background:#fff!important;border-radius:10px!important;padding:10px 12px!important;font-size:18px!important}
+.ncpeek .ncf2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ncpeek label.ncf1,.ncpeek .ncf2 label,.ncpeek .ncf1>span{display:block;font-size:12.5px;font-weight:700;color:#6b6652;margin-top:10px}
+.ncpeek .ncf1 input,.ncpeek .ncf1 select,.ncpeek .ncf1 textarea,.ncpeek .ncf2 input{display:block;width:100%;box-sizing:border-box;margin-top:4px;border:1.5px solid #d9d2bd!important;border-radius:10px!important;padding:10px 11px!important;background:#fff!important;font-size:15px!important;color:var(--nt,#37352f);font-weight:400}
+.ncpeek textarea[name=memo]{resize:vertical;line-height:1.55}
+.ncpeek .nclinks:empty{display:none}.ncpeek .nclinks{margin-top:6px}
+.ncpeek .ncck2{display:flex!important;gap:8px;align-items:center;margin-top:12px;font-size:14px;font-weight:600}.ncpeek .ncck2 input{width:20px;height:20px;margin:0}
+.ncpeek .ncalr{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ncpeek .ncalc{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:1.5px solid #d9d2bd;border-radius:99px;font-size:13px;background:#fff;cursor:pointer}.ncpeek .ncalc input{width:16px;height:16px;margin:0}
+.ncpeek .ncalc:has(input:checked){background:#ffe9a8;border-color:#e0a800}
+.ncpeek .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}.ncpeek .btns .btn{border-radius:11px!important;padding:10px 14px!important;font-weight:700!important}
+.ncpeek .btns .del{margin-right:auto;color:#c0392b!important}
+.ncpeek .btns .btn.pri{background:#2d6a4f!important;border-color:#2d6a4f!important}
+@media(max-width:520px){.ncpeek .ncf2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -3870,6 +3887,7 @@ function alarmItems() {
     const k = (e.id || '') + '|' + e.t + '|' + e.date; if (seen.has(k)) return; seen.add(k);
     out.push({ t: String(e.t).replace(/ \((수행평가|연수)\)$/, ''), date: e.date, n, kind: e.kind });
   });
+  (S.items || []).forEach(i => { if (!i.dl || i.done || !i.date) return; const base = i.end && i.end >= i.date ? i.end : i.date, n = dd(base), days = Array.isArray(i.al) ? i.al : [1, 0]; if (n === null || n < 0 || !days.some(x => n <= x)) return; const t = i.title || '기한'; if (out.some(o => o.t === t && o.date === base)) return; out.push({ t, date: base, n, kind: '기한' }); });
   return out.sort((a, b) => a.n - b.n || a.t.localeCompare(b.t));
 }
 
@@ -3906,7 +3924,8 @@ function ddNotify(items, sig) {
 
 /* ---- 오늘 화면: 위쪽 디데이 칩 + 관리용 줄(r13) ---- */
 function ddayStrip() {
-  const L = ddList().map(x => ({ ...x, n: dd(x.date) })).filter(x => x.n !== null && x.n >= 0).sort((a, b) => a.n - b.n).slice(0, 4);
+  const dli = (S.items || []).filter(i => i.dl && !i.done && i.date).map(i => ({ id: i.id, title: i.title || '기한', date: i.end && i.end >= i.date ? i.end : i.date, it: 1 }));
+  const L = ddList().concat(dli).map(x => ({ ...x, n: dd(x.date) })).filter(x => x.n !== null && x.n >= 0).sort((a, b) => a.n - b.n).slice(0, 4);
   if (!L.length) return '';
   return `<div class="ddstrip" aria-label="디데이">${L.map(x => `<span class="ddc ${x.n <= 1 ? 'hot cute d' + x.n : ''}" data-act="ddEdit" data-id="${x.id}" title="눌러서 고치기" style="cursor:pointer"><b>${ddBadge(x.n)}</b>${esc(x.title)}</span>`).join('')}</div>`;
 }
@@ -3922,7 +3941,7 @@ function ddayRow() {
 
 Object.assign(A, {
   ddAdd() { ask('디데이 추가', [{ k: 'title', label: '이름 (예: 수능, 기말고사, 체육대회)', req: 1 }, { k: 'date', label: '날짜', type: 'date', req: 1 }], o => { ddList().push({ id: uid(), title: o.title.trim(), date: o.date }); OPEN.add('r13'); try { localStorage.setItem('tf.open', JSON.stringify([...OPEN])); } catch (e) { } commit(); toast('디데이를 추가했습니다.'); }); },
-  ddEdit(el) { const x = ddList().find(z => z.id === el.dataset.id); if (!x) return; ask('디데이 고치기', [{ k: 'title', label: '이름', val: x.title, req: 1 }, { k: 'date', label: '날짜', type: 'date', val: x.date, req: 1 }], o => { x.title = o.title.trim(); x.date = o.date; commit(); toast('고쳤습니다.'); }); },
+  ddEdit(el) { const x = ddList().find(z => z.id === el.dataset.id); if (!x) { if ((S.items || []).some(i => i.id === el.dataset.id) && typeof ncPeek === 'function') ncPeek(el.dataset.id); return; } ask('디데이 고치기', [{ k: 'title', label: '이름', val: x.title, req: 1 }, { k: 'date', label: '날짜', type: 'date', val: x.date, req: 1 }], o => { x.title = o.title.trim(); x.date = o.date; commit(); toast('고쳤습니다.'); }); },
   ddDel(el) { S.dday = ddList().filter(x => x.id !== el.dataset.id); commit(); },
   ddAlarm() { ask('기한 알림 설정', [{ k: 'n', label: '기한 며칠 전부터 알릴까요? (0=당일만, 최대 14, 끄려면 -1)', type: 'number', val: alarmOff() ? -1 : alarmDays() }], o => { const n = parseInt(o.n, 10); S.profile.alarmDays = isNaN(n) ? 2 : Math.max(-1, Math.min(14, n)); lsSet(ALK, {}); commit(); toast(alarmOff() ? '기한 알림을 껐습니다.' : '기한 ' + alarmDays() + '일 전부터 화면 아래에 알려 드립니다.'); }); },
   ddPerm() { if (!('Notification' in window)) return toast('이 브라우저는 알림을 지원하지 않습니다.'); Notification.requestPermission().then(p => { toast(p === 'granted' ? '브라우저 알림을 켰습니다.' : '알림이 허용되지 않았습니다.'); lsSet(ALN, {}); commit(); }); },
@@ -4734,14 +4753,16 @@ function ncPeek(id, isNew) {
   const i = S.items.find(x => x.id === id); if (!i) return;
   NCP = { id, isNew: !!isNew }; let d = document.getElementById('ncpeek');
   if (!d) { d = document.createElement('dialog'); d.id = 'ncpeek'; d.className = 'dlg ncpeek'; document.body.appendChild(d); d.addEventListener('close', ncClosed); d.addEventListener('change', ncSave); d.addEventListener('input', e => { if (e.target.classList.contains('nctitle')) ncFit(e.target); if (e.target.name === 'memo') { const b = d.querySelector('.nclinks'); if (b) b.innerHTML = ncLinks(e.target.value) || '<span class="mu">메모에 주소(https://…)를 쓰면 여기에 바로가기가 생깁니다.</span>'; } }); d.addEventListener('click', e => { if (e.target === d) d.close(); }); }
-  d.innerHTML = `<div class="ncph"><textarea name="title" class="nctitle" rows="1" placeholder="제목 없음" aria-label="제목">${esc(i.title)}</textarea><button class="btn sm" data-ncclose="1" aria-label="닫기">✕</button></div>
-  <div class="ncprop"><label>구분</label><select name="kind">${ncKindSel(i)}</select></div>
-  <div class="ncprop"><label>날짜</label><span><input type="date" name="date" value="${esc(i.date || '')}"> ~ <input type="date" name="end" value="${esc(i.end || '')}" aria-label="끝 날짜"></span></div>
-  <div class="ncprop"><label>완료</label><input type="checkbox" name="done" ${i.done ? 'checked' : ''} aria-label="완료"></div>
-  <div class="ncprop top"><label>메모</label><textarea name="memo" rows="5" placeholder="메모를 적으세요 (주소를 쓰면 아래에 바로가기가 생깁니다)">${esc(i.memo || '')}</textarea></div>
-  <div class="ncprop"><label>링크</label><div class="nclinks">${ncLinks(i.memo) || '<span class="mu">메모에 주소(https://…)를 쓰면 여기에 바로가기가 생깁니다.</span>'}</div></div>
-  <div class="ncrep"><button class="btn sm" data-act="ncCopy" data-id="${i.id}">📋 복사</button><span>매주 반복 복사: <input type="number" name="rep" min="1" max="40" value="4" style="width:52px"> 주</span><button class="btn sm" data-act="ncRepeat" data-id="${i.id}">🔁 반복 만들기</button></div>
-  <div class="btns"><button class="btn" data-act="ncPin" data-id="${i.id}">📌 포스트잇으로 붙이기</button><button class="btn" data-ncdel="1">🗑 삭제</button><button class="btn" data-ncclose="1">닫기</button><button class="btn pri" data-act="ncSaveClose">💾 저장</button></div>`;
+  const ALD = [[0,'당일'],[1,'1일 전'],[2,'2일 전'],[3,'3일 전'],[7,'7일 전']], cur = Array.isArray(i.al) ? i.al : (i.dl ? [1, 0] : []);
+  d.innerHTML = `<div class="ncph"><textarea name="title" class="nctitle" rows="1" placeholder="제목 (예: 교직원 연수)" aria-label="제목">${esc(i.title)}</textarea><button class="btn sm" data-ncclose="1" aria-label="닫기">✕</button></div>
+  <div class="ncf2"><label>날짜<input type="date" name="date" value="${esc(i.date || '')}"></label><label>끝나는 날 (기간일 때)<input type="date" name="end" value="${esc(i.end || '')}" aria-label="끝 날짜"></label></div>
+  <label class="ncf1">종류<select name="kind">${ncKindSel(i)}</select></label>
+  <label class="ncf1">메모<textarea name="memo" rows="4" placeholder="장소, 준비물, 링크 등 (주소를 붙여넣으면 아래에 눌러 열 수 있게 나와요)">${esc(i.memo || '')}</textarea></label>
+  <div class="nclinks">${ncLinks(i.memo) || ''}</div>
+  <label class="ncck2"><input type="checkbox" name="dl" ${i.dl ? 'checked' : ''}> ⏰ 기한(마감)이에요 — D-day로 위에 모아 보여 줘요</label>
+  <div class="ncf1 ncal"><span>🔔 알림 (며칠 전에 알려 드릴까요?)</span><div class="ncalr">${ALD.map(a => `<label class="ncalc"><input type="checkbox" name="al" value="${a[0]}" ${cur.includes(a[0]) ? 'checked' : ''}>${a[1]}</label>`).join('')}</div></div>
+  <label class="ncck2"><input type="checkbox" name="done" ${i.done ? 'checked' : ''}> 완료했어요</label>
+  <div class="btns"><button class="btn del" data-ncdel="1">삭제</button><button class="btn" data-act="ncCopy" data-id="${i.id}" title="복사해서 다른 날 칸의 📋로 붙입니다">📋 복사</button><button class="btn" data-act="ncPin" data-id="${i.id}">📌 포스트잇</button><button class="btn" data-ncclose="1">닫기</button><button class="btn pri" data-act="ncSaveClose">저장</button></div>`;
   d.onclick = e => { if (e.target === d) d.close(); if (e.target.closest('[data-ncclose]')) d.close(); if (e.target.closest('[data-ncdel]')) sure('이 일정을 삭제할까요?', () => { NCP = null; S.items = S.items.filter(x => x.id !== id); d.close(); commit(); }); };
   if (!d.open) d.showModal(); ncFit(d.querySelector('.nctitle')); if (isNew) { const t = d.querySelector('.nctitle'); t && t.focus(); }
 }
@@ -4757,6 +4778,8 @@ function ncSave(e) {
   else if (t.name === 'date') { if (t.value) { i.date = t.value; if (i.end && i.end < i.date) delete i.end; } }
   else if (t.name === 'end') { if (t.value && t.value > i.date) i.end = t.value; else delete i.end; }
   else if (t.name === 'done') i.done = t.checked;
+  else if (t.name === 'dl') { i.dl = t.checked; if (t.checked) { const dlg = document.getElementById('ncpeek'); const on = dlg ? [...dlg.querySelectorAll('[name=al]:checked')].length : 0; if (!on) { i.al = [1, 0]; if (dlg) dlg.querySelectorAll('[name=al]').forEach(c => { c.checked = (+c.value === 1 || +c.value === 0); }); } } else { delete i.al; if (document.getElementById('ncpeek')) document.querySelectorAll('#ncpeek [name=al]').forEach(c => { c.checked = false; }); } }
+  else if (t.name === 'al') { const dlg = document.getElementById('ncpeek'); i.al = dlg ? [...dlg.querySelectorAll('[name=al]:checked')].map(c => +c.value) : []; if (i.al.length && !i.dl) { i.dl = true; const c = dlg && dlg.querySelector('[name=dl]'); if (c) c.checked = true; } }
   else if (t.name === 'kind') {
     if (t.value === '_new') { const id = i.id; ask('구분 직접 입력', [{ k: 'n', label: '새 구분 이름 (예: 시험감독, 회의, 연수)', req: 1 }], o => { const n = o.n.trim(), it = S.items.find(x => x.id === id); if (!n || !it) return; ncSeed(); if (!cusKinds().some(k => k.n === n)) cusKinds().push({ n, b: 'event' }); it.tag = n; commit(); ncPeek(id); }); ncPeek(i.id); return; }
     if (!t.value) delete i.tag; else { i.tag = t.value; const k = cusKinds().find(x => x.n === t.value); if (k && k.b) i.cat = k.b; }
@@ -4780,12 +4803,6 @@ Object.assign(A, {
   ncNoteNew(el) { const n = { id: uid(), title: '', date: el.dataset.d || today(), kind: '회의', body: '', decisions: '', followups: '', lock: false }; S.notes.push(n); save(); location.hash = '#/note/' + n.id; },
   ncCopy(el) { const i = S.items.find(x => x.id === el.dataset.id); if (!i) return; UI.ncclip = { title: i.title, cat: i.cat, tag: i.tag, memo: i.memo, span: i.end && i.date ? Math.round((new Date(i.end + 'T00:00:00') - new Date(i.date + 'T00:00:00')) / 864e5) : 0 }; toast('복사했습니다. 달력 날짜 칸의 📋 를 누르면 붙습니다.'); render(); },
   ncPaste(el, e) { e && e.stopPropagation(); const c = UI.ncclip; if (!c) return; ncClone(c, el.dataset.d); commit(); toast(md(el.dataset.d) + ' 에 붙였습니다.'); },
-  ncRepeat(el) {
-    const i = S.items.find(x => x.id === el.dataset.id), d = document.getElementById('ncpeek'), n = Math.max(1, Math.min(40, +(d.querySelector('[name=rep]') || {}).value || 0)); if (!i || !i.date) return;
-    const c = { title: i.title, cat: i.cat, tag: i.tag, memo: i.memo, span: i.end ? Math.round((new Date(i.end + 'T00:00:00') - new Date(i.date + 'T00:00:00')) / 864e5) : 0 };
-    for (let k = 1; k <= n; k++) { const dt = new Date(i.date + 'T00:00:00'); dt.setDate(dt.getDate() + 7 * k); ncClone(c, ymd(dt)); }
-    commit(); toast(`매주 ${n}번 복사했습니다.`);
-  },
   ncNoteDel(el) { const n = (S.notes || []).find(x => x.id === el.dataset.id); if (!n) return; sure(`기록 「${n.title || '제목 없음'}」을 삭제할까요?`, () => { S.notes = S.notes.filter(x => x !== n); commit(); }); },
   ncNoteSave() { try { save(true); } catch (e) { save(); } toast('저장했습니다.'); },
   ncDel(el, e) {
@@ -6319,7 +6336,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v199', _cmFt = footer;
+const TF_VER = 'v200', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */
