@@ -17,6 +17,7 @@ function pstSync() {
   if (ch) save();
 }
 function pstDraw() {
+  if (window.__pstDrag) return;
   pstSync();
   let L = document.getElementById('pstLayer'); if (!S.setup) { if (L) L.remove(); return; }
   if (!L) { L = document.createElement('div'); L.id = 'pstLayer'; document.body.appendChild(L); }
@@ -57,9 +58,9 @@ document.addEventListener('submit', e => {
 }, true);
 /* 끌어서 옮기기 */
 let _pd = null;
-document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.pst'); if (!h || e.target.closest('button')) return; const PH = innerWidth <= 600; if (PH && !e.target.closest('.ph')) return; const n = h, r = n.getBoundingClientRect(); _pd = { n, dx: e.clientX - r.left, dy: e.clientY - r.top, PH }; n.setPointerCapture && n.setPointerCapture(e.pointerId); if (PH) n.classList.add('free'); n.style.right = 'auto'; n.style.left = r.left + 'px'; n.style.top = r.top + 'px'; e.preventDefault(); });
+document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.pst'); if (!h || e.target.closest('button')) return; const PH = innerWidth <= 600; if (PH && !e.target.closest('.ph')) return; const n = h, r = n.getBoundingClientRect(); _pd = { n, dx: e.clientX - r.left, dy: e.clientY - r.top, PH }; window.__pstDrag = true; n.setPointerCapture && n.setPointerCapture(e.pointerId); if (PH) n.classList.add('free'); n.style.right = 'auto'; n.style.left = r.left + 'px'; n.style.top = r.top + 'px'; e.preventDefault(); });
 document.addEventListener('pointermove', e => { if (!_pd) return; const w = _pd.n.offsetWidth, hh = _pd.n.offsetHeight; _pd.n.style.left = Math.max(0, Math.min(innerWidth - w, e.clientX - _pd.dx)) + 'px'; _pd.n.style.top = Math.max(0, Math.min(innerHeight - hh, e.clientY - _pd.dy)) + 'px'; });
-document.addEventListener('pointerup', () => { if (!_pd) return; if (_pd.PH) { try { const m = JSON.parse(localStorage.getItem('tf.pstm') || '{}'); m[_pd.n.dataset.id] = [parseInt(_pd.n.style.left), parseInt(_pd.n.style.top)]; localStorage.setItem('tf.pstm', JSON.stringify(m)); } catch (er) { } _pd = null; return; } const x = pstList().find(n => n.id === _pd.n.dataset.id); if (x) { x.x = parseInt(_pd.n.style.left); x.y = parseInt(_pd.n.style.top); save(true); } _pd = null; });
+document.addEventListener('pointerup', () => { if (!_pd) return; if (_pd.PH) { try { const m = JSON.parse(localStorage.getItem('tf.pstm') || '{}'); m[_pd.n.dataset.id] = [parseInt(_pd.n.style.left), parseInt(_pd.n.style.top)]; localStorage.setItem('tf.pstm', JSON.stringify(m)); } catch (er) { } window.__pstDrag = false; _pd = null; return; } const x = pstList().find(n => n.id === _pd.n.dataset.id); if (x) { x.x = parseInt(_pd.n.style.left); x.y = parseInt(_pd.n.style.top); save(); } window.__pstDrag = false; _pd = null; });
 const _r1 = TF.render; TF.render = function () { const v = _r1.apply(this, arguments); pstDraw(); return v; };
 if (S.setup) pstDraw();
 let _pstT; const pstLater = () => { clearTimeout(_pstT); _pstT = setTimeout(pstDraw, 250); }; window.addEventListener('resize', pstLater); window.addEventListener('load', pstLater); setTimeout(pstDraw, 900);
