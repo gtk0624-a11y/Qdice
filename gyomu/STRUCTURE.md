@@ -590,3 +590,4 @@ service cloud.firestore {
 - v206: 폰 칸의 ＋ 버튼이 다른 폰 규칙으로 숨겨져 있던 것 복구
 - v207: 폰 칸 날짜 숫자 줄바꿈 방지·＋ 폭 16px
 - v208: 맨 위 제목·부제 글씨 크기 설정(S.profile.titleSz·subSz, 제목 눌러 고치기 창의 선택칸, app.js masthead/editTitle). 폰·PC 공통
+- v209: 꿈송이 대화 기록(S.chatLog, js/chatsync.js 신설 — build.py·index.html·sw.js 등록)과 비서 열쇠·모델(tf.claudeKey·tf.botModel)을 비밀번호 연동에 포함(pwsync.js payload()의 __sec, 받을 때 localStorage로 풀고 S에는 남기지 않음). ⚠ 개인정보: 열쇠는 암호화되어 연동 저장소에 올라감

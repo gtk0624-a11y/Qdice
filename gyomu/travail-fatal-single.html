@@ -6391,7 +6391,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v208', _cmFt = footer;
+const TF_VER = 'v209', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */
@@ -7816,7 +7816,7 @@ try {
 
 /* 비밀번호 연동(v85): 구글 로그인 없이 「같은 비밀번호」를 넣은 기기끼리 폰·태블릿·PC가 같은 내용을 씁니다.
    내용은 이 기기에서 비밀번호로 암호화(AES-GCM)한 뒤 올라가므로 저장소에서는 읽을 수 없습니다. 비밀번호는 저장하지 않고 암호 열쇠 조각만 이 기기에 둡니다.
-   저장소 주소(Firebase 실시간 DB)는 코드에 넣지 않고 localStorage 'tf.db'에 둡니다(링크 ?sync=이름 으로 한 번 넣음). 대상: 일정·예산·수업·업무 등 S 전체(잠금 노트·올린 문서 원본·AI 키 제외). */
+   저장소 주소(Firebase 실시간 DB)는 코드에 넣지 않고 localStorage 'tf.db'에 둡니다(링크 ?sync=이름 으로 한 번 넣음). 대상: 일정·예산·수업·업무 등 S 전체와 꿈송이 대화 기록·비서 열쇠(잠금 노트·올린 문서 원본 제외). */
 (function () {
   const K_DB = 'tf.db', K_KEY = 'tf.pwk', K_MK = 'tf.pwm', enc = new TextEncoder(), dec = new TextDecoder();
   window.TF_PW_ON = () => on();
@@ -7830,7 +7830,7 @@ try {
   const aes = (k = key()) => crypto.subtle.importKey('raw', unb64(k.k), 'AES-GCM', false, ['encrypt', 'decrypt']);
   const url = (k = key()) => `${dbUrl()}/rooms/tfsync_${k.id}.json`;
   const hsh = () => { const t = payload().replace(/"updatedAt":\d+/, ''); let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return x; };
-  const payload = () => { const c = JSON.parse(JSON.stringify(S)); c.notes = (c.notes || []).filter(n => !n.lock); c.pages = (c.pages || []).filter(n => !n.lock); return JSON.stringify(c); };
+  const payload = () => { const c = JSON.parse(JSON.stringify(S)); c.notes = (c.notes || []).filter(n => !n.lock); c.pages = (c.pages || []).filter(n => !n.lock); const ck = localStorage.getItem('tf.claudeKey') || '', cm = localStorage.getItem('tf.botModel') || ''; if (ck || cm) c.__sec = { k: ck, m: cm }; /* v209: 꿈송이 비서 열쇠·모델도 같은 암호로 함께 맞춤(암호화되어 올라가며 S에는 저장되지 않음) */ return JSON.stringify(c); };
   /* v205: 삭제가 되살아나지 않게 — 마지막으로 맞춘 시점의 항목 id 목록(mk.ids)을 기준으로 3자 합치기 */
   const isO = x => x && typeof x === 'object' && !Array.isArray(x), SEP = '\u0001';
   function idMap(o) { const m = {}, ids = v => v.filter(i => isO(i) && i.id != null).map(i => String(i.id)); Object.keys(o || {}).forEach(k => { const v = o[k]; if (Array.isArray(v)) { const a = ids(v); if (a.length) m[k] = a; } else if (isO(v)) Object.keys(v).forEach(j => { if (Array.isArray(v[j])) { const a = ids(v[j]); if (a.length) m[k + SEP + j] = a; } }); }); return m; }
@@ -7850,14 +7850,14 @@ try {
   async function remote(k) { const r = await fetch(url(k), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '저장소가 쓰기를 막았습니다(보안 규칙 확인)' : '저장소 응답 오류 ' + r.status); return r.json(); }
   async function push() { const body = await seal(), r = await fetch(url(), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '저장소가 쓰기를 막았습니다(보안 규칙 확인)' : '올리기 실패 ' + r.status); setMk({ base: S.updatedAt || 0, rseen: body.u, h: hsh(), w: tfWeight(S), ids: nowIds() }); }
   async function applyRemote(r, k, merge) {
-    const o = await open(r, k), keep = (S.notes || []).filter(n => n.lock), keepP = (S.pages || []).filter(n => n.lock);
+    const o = await open(r, k), sec = o.__sec; delete o.__sec; const keep = (S.notes || []).filter(n => n.lock), keepP = (S.pages || []).filter(n => n.lock);
     { const lw = tfWeight(S), rw = tfWeight(o); if (lw >= 8 && rw < lw * 0.6 && !pureDel(o)) { const ch = await askLoss(lw, rw); if (ch === 'cancel') throw new Error('연동을 취소했습니다(이 기기 자료는 그대로입니다)'); if (ch === 'push') { await push(); return; } merge = ch !== 'replace'; } }
     applying = true;
     try { if (typeof snapPush === 'function') snapPush(merge ? '연동 직전(이 기기 내용)' : '다른 기기 내용 불러오기 직전', JSON.stringify(snapPick())); if (typeof idb !== 'undefined') idb.set('prelink', { t: Date.now(), s: JSON.stringify(S) }).catch(() => { }); } catch (e) { }
     if (merge) { /* 처음 연결할 때는 이 기기에 있던 내용을 버리지 않고 합칩니다(같은 id는 연동된 쪽 기준) */
-      twMerge(o, JSON.parse(payload()), mk().ids); /* 모든 항목을 id 기준으로 합집합: 연동본 기준 + 이 기기에만 있던 것 추가 */
+      { const lc = JSON.parse(payload()); delete lc.__sec; twMerge(o, lc, mk().ids); } /* 모든 항목을 id 기준으로 합집합: 연동본 기준 + 이 기기에만 있던 것 추가 */
     }
-    Object.assign(S, o); S.notes = (o.notes || []).concat(keep); S.pages = (o.pages || []).concat(keepP); save(true); applying = false; setMk({ base: S.updatedAt || 0, rseen: r.u, h: hsh(), w: tfWeight(S), ids: nowIds() }); TF.render && TF.render(); toast('다른 기기의 최신 내용을 불러왔습니다.');
+    if (sec) { if (sec.k) localStorage.setItem('tf.claudeKey', sec.k); if (sec.m) localStorage.setItem('tf.botModel', sec.m); } Object.assign(S, o); S.notes = (o.notes || []).concat(keep); S.pages = (o.pages || []).concat(keepP); save(true); applying = false; setMk({ base: S.updatedAt || 0, rseen: r.u, h: hsh(), w: tfWeight(S), ids: nowIds() }); TF.render && TF.render(); toast('다른 기기의 최신 내용을 불러왔습니다.');
   }
   async function bakRemote(r) { const d = today(); if (localStorage.getItem('tf.bakd') === d) return; localStorage.setItem('tf.bakd', d); try { await fetch(`${dbUrl()}/rooms/tfsync_${key().id}_bak${Math.floor(Date.now() / 864e5) % 7}.json`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r) }); } catch (e) { localStorage.removeItem('tf.bakd'); } }
   async function safePush(f) { const m = mk(), w = tfWeight(S); if (!f && m.w >= 15 && w < m.w * 0.4) throw new Error('이 기기 자료가 평소의 40% 미만이라 올리지 않았습니다. 설정의 「🛟 자료 복구」를 확인하세요(일부러 많이 지우셨다면 「지금 맞추기」를 누르세요)'); return push(); }
@@ -8777,6 +8777,18 @@ Object.assign(A, {
     x.d = true; S.profile.pstDown = false; commit(); const ok = await pstDeskOpen(); if (!ok) { x.d = false; commit(); } else toast('바탕화면에 붙였습니다.');
   }
 });
+
+/* v209 꿈송이 대화 기록 동기화: 대화(CH)는 원래 이 기기 메모리에만 있어 폰·PC가 따로였습니다.
+   마지막 40개를 S.chatLog(문자열 하나)에 담아 두면 비밀번호 연동(pwsync.js)이 다른 기기로 함께 옮깁니다. 충돌하면 서버 쪽이 이깁니다.
+   제안 카드(act)·큰 첨부는 옮기지 않고 글만 옮깁니다. 비서 열쇠·모델은 pwsync.js의 payload()가 따로 실어 나릅니다. */
+(function () {
+  let seen = '';
+  function pack() { return CH.slice(1).filter(m => m && (m.text || (m.blocks && m.blocks.length))).slice(-40).map(m => { const o = { role: m.role, text: String(m.text || '').slice(0, 3000) }; if (m.q) o.q = String(m.q).slice(0, 300); if (m.blocks && m.blocks.length) o.blocks = m.blocks.slice(0, 4).map(b => ({ src: b.src, text: String(b.text || '').slice(0, 400), ref: b.ref })); if (m.act) o.text = (o.text || '꿈송이 제안') + ' (다른 기기에서 만든 제안 — 적용은 그 기기에서)'; return o; }); }
+  function pull() { const s = S.chatLog || ''; if (!s || s === seen) return; try { const a = JSON.parse(s); if (Array.isArray(a)) { CH.length = 1; a.forEach(m => CH.push(Object.assign({ blocks: [] }, m))); seen = s; } } catch (e) { } }
+  function push() { const a = pack(); if (!a.length) return; const s = JSON.stringify(a); if (s !== seen) { seen = s; S.chatLog = s; save(); } }
+  const o = renderChat; renderChat = function () { pull(); const r = o.apply(this, arguments); push(); return r; };
+  setInterval(() => { if (typeof chatOpen !== 'undefined' && chatOpen && !busy && S.chatLog && S.chatLog !== seen) renderChat(); }, 3000);
+})();
 </script>
 </body>
 </html>
