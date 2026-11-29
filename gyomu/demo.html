@@ -2001,7 +2001,7 @@ const xbtn = (act, id, l) => `<button class="x" data-act="${act}" data-id="${id}
 function masthead() {
   const n = new Date(), M = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'], D = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
   const p = S.profile;
-  return `<header class="mast"><div class="mast1"><img class="logo" src="${LOGO || DEFLOGO}" alt="내 이미지"><h1 data-act="editTitle" title="눌러서 제목 고치기">${esc(titleOf())}</h1><span class="fr" data-act="editTitle">${esc(p.sub || 'Travail Fatal')}</span><button class="x" data-act="editTitle" aria-label="제목 고치기">✎</button></div><div class="mast2"><div class="dt">${n.getFullYear()}년 ${n.getMonth() + 1}월 ${n.getDate()}일 (${DOW[n.getDay()]})</div><div>${esc([p.school, p.name && p.name + ' 선생님'].filter(Boolean).join(' · '))}</div></div></header>`;
+  return `<header class="mast"><div class="mast1"><img class="logo" src="${LOGO || DEFLOGO}" alt="내 이미지"><h1 data-act="editTitle" title="눌러서 제목 고치기"${(+p.titleSz) ? ` style="font-size:${+p.titleSz}px!important;line-height:1.15"` : ''}>${esc(titleOf())}</h1><span class="fr" data-act="editTitle"${(+p.subSz) ? ` style="font-size:${+p.subSz}px!important"` : ''}>${esc(p.sub || 'Travail Fatal')}</span><button class="x" data-act="editTitle" aria-label="제목 고치기">✎</button></div><div class="mast2"><div class="dt">${n.getFullYear()}년 ${n.getMonth() + 1}월 ${n.getDate()}일 (${DOW[n.getDay()]})</div><div>${esc([p.school, p.name && p.name + ' 선생님'].filter(Boolean).join(' · '))}</div></div></header>`;
 }
 function nav(page) {
   const L0 = [['today', '오늘'], ['cal', '캘린더'], ['work', '내 업무'], ['hub', '총괄'], ['wlog', '업무일지'], ['class', '수업 및 시간표'], ['eval', '평가'], ['budget', '예산'], ['notes', '기록'], ['pages', '페이지'], ['lib', '자료·연락'], ['files', '자료 아카이브'], ['rule', '규정줍줍'], ['yp', '연간 교육·훈련'], ...(typeof cmCfg === 'function' && cmCfg().on ? [['cm', cmCfg().title || '학급 관리']] : []), ['set', '설정']];
@@ -2324,7 +2324,7 @@ const A = {
   masDel() { MASCOT = ''; idb.del('mascot'); render(); },
   login() { TF.sync.login(); }, logout() { TF.sync.logout(); },
   archDel(el) { sure('이 보관본을 지울까요?', async () => { ARCH = ARCH.filter(x => x.id !== el.dataset.id); await saveArch(); render(); toast('지웠습니다.'); }); },
-  editTitle() { ask('제목 고치기', [{ k: 'title', label: '제목', val: titleOf() }, { k: 'sub', label: '작은 글씨(부제)', val: S.profile.sub || 'Travail Fatal' }], o => { S.profile.title = (o.title || '').trim() || '업무파탈'; S.profile.sub = (o.sub || '').trim(); commit(); toast('제목을 바꿨습니다.'); }, '저장'); },
+  editTitle() { ask('제목 고치기', [{ k: 'title', label: '제목', val: titleOf() }, { k: 'titleSz', label: '제목 글씨 크기(px · 폰·PC 공통)', type: 'select', opts: ['기본', '16', '18', '20', '22', '24', '28', '32', '36', '42', '48'], val: S.profile.titleSz ? String(S.profile.titleSz) : '기본' }, { k: 'sub', label: '작은 글씨(부제)', val: S.profile.sub || 'Travail Fatal' }, { k: 'subSz', label: '부제 글씨 크기(px)', type: 'select', opts: ['기본', '10', '12', '14', '16', '18', '20'], val: S.profile.subSz ? String(S.profile.subSz) : '기본' }], o => { S.profile.title = (o.title || '').trim() || '업무파탈'; S.profile.sub = (o.sub || '').trim(); S.profile.titleSz = +o.titleSz || 0; S.profile.subSz = +o.subSz || 0; commit(); toast('제목을 바꿨습니다.'); }, '저장'); },
   bfont(el) { S.profile.bfont = el.dataset.n || ''; commit(); },
   hfont(el) { S.profile.hfont = el.dataset.n || ''; commit(); },
   frame(el) { S.profile.frame = el.dataset.id; commit(); },
@@ -6392,7 +6392,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v207', _cmFt = footer;
+const TF_VER = 'v208', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */
