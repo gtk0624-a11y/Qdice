@@ -580,3 +580,4 @@ service cloud.firestore {
 - v196: 메신저 붙여넣기 미리보기 확대(내용=여러 줄 textarea, inbox.js ibxPreview + style.css 끝)
 - v197: 월간 캘린더·미니달력에 앞뒤 달 날짜+일정 표시(ncal.js ncMonth cellH, app.js miniCal mcH)
 - v198: 꿈송이 챗봇의 규정줍줍 탭·가로채기 삭제, 규정 질문은 비서가 find_rule로 직접(rulefix.js, bot2.js B2_SYS). 메뉴의 규정줍줍 페이지는 그대로
+- v199: 메신저 붙여넣기의 링크를 일정 memo에 자동 연결(inbox.js ibxLinks, 미리보기에 링크 줄, 제목에서는 URL 제거). 달력 카드엔 ncLinks가 🔗로 표시

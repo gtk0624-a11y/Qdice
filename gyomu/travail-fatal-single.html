@@ -1288,6 +1288,7 @@ dialog.ibxd .ibx textarea.ibxt{width:100%;min-height:76px;font-size:17px;line-he
 /* v197 이웃 달 날짜도 일정과 함께 표시 */
 .ncc.om{background:#f5f3ec!important}.ncc.om .ncn .n{opacity:.7;font-weight:600}.ncc.om .ncard{opacity:.85}
 .mc.om>span{opacity:.5}
+dialog.ibxd .ibx .ibxl{grid-column:1/-1;font-size:14px;line-height:1.6;word-break:break-all}dialog.ibxd .ibx .ibxl a{color:#0b47c9;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -3366,7 +3367,7 @@ function ibxTitle(l, ds) {
   return t;
 }
 function ibxParse(text) {
-  const raw = text.split(/\r?\n/).map(s => s.trim().replace(/^[\s\-•▶▷□■○●※*◦·ㅇ]+/, '').replace(/^(\d{1,2}[.)]|[①-⑩]|[가-하][.)])\s*(?=[^\d\s])/, '')).filter(Boolean), norm = l => { let x = l.replace(/^(안녕하세요|안녕하십니까)[^.!~\n]{0,40}[.!~]+\s*/, ''); if (!ibxDates(x).length) return x; const org = ((x.match(/(?:주관|주최)\s*[:：]\s*([^\s,;]+)/) || [])[1]) || ''; x = x.replace(/\s+(주관|주최|담당|대상|문의|비고|장소)\s*[:：].*$/, '').replace(/\s*\S*(파이팅|화이팅|감사합니다|즐거운|되십시|되세요)[^\n]*$/, '').replace(/\s*:\)\s*$/, '').trim(); return org ? x + ' ‹주관 ' + org + '›' : x; },
+  const raw = text.split(/\r?\n/).map(s => s.trim().replace(/^[\s\-•▶▷□■○●※*◦·ㅇ]+/, '').replace(/^(\d{1,2}[.)]|[①-⑩]|[가-하][.)])\s*(?=[^\d\s])/, '')).filter(Boolean), norm = l => { let x = l.replace(/(?:https?:\/\/|www\.)\S+/g, ' ').replace(/\s{2,}/g, ' ').trim().replace(/^(안녕하세요|안녕하십니까)[^.!~\n]{0,40}[.!~]+\s*/, ''); if (!ibxDates(x).length) return x; const org = ((x.match(/(?:주관|주최)\s*[:：]\s*([^\s,;]+)/) || [])[1]) || ''; x = x.replace(/\s+(주관|주최|담당|대상|문의|비고|장소)\s*[:：].*$/, '').replace(/\s*\S*(파이팅|화이팅|감사합니다|즐거운|되십시|되세요)[^\n]*$/, '').replace(/\s*:\)\s*$/, '').trim(); return org ? x + ' ‹주관 ' + org + '›' : x; },
     lines = raw.map(norm).filter(Boolean).filter(l => !IBX_DROP.test(l));
   const head = lines.find(l => !IBX_META.test(l) && !ibxDates(l).length && l.length > 3) || '';
   const subject = /(요|니다|세요|까요|해\s*주[^\s]*)[.!~\s]*$/.test(head) ? '' : ibxClean(head).replace(/^\d{4}학년도\s*/, '').replace(/\s*(실시\s*)?(안내|알림|협조|요청|공문)\s*$/, '').slice(0, 30);
@@ -3417,13 +3418,30 @@ JSON만 출력하세요(설명·코드블록 금지): {"subject":"이 글의 업
   if (o.subject) out.push({ date: '', title: String(o.subject).slice(0, 30), kind: 'mine', on: out.length === 0 });
   return out;
 }
+/* v199 메신저 속 링크(줌·구글폼 등)를 일정에 붙입니다: 링크가 나온 자리 바로 앞의 날짜 일정에 연결 */
+function ibxLinks(text, items) {
+  const lines = String(text || '').split(/\r?\n/), urls = [];
+  lines.forEach((l, i) => { (typeof ncUrls === 'function' ? ncUrls(l) : (l.match(/https?:\/\/[^\s<>"'）)]+/g) || [])).forEach(u => urls.push({ i, u })); });
+  if (!urls.length) return items;
+  const dated = items.filter(x => x.date && x.kind !== 'mine');
+  if (!dated.length) return items;
+  const used = new Set(), anc = new Map();
+  dated.forEach(x => { for (let i = 0; i < lines.length; i++) { if (used.has(i)) continue; let ds = []; try { ds = ibxDates(lines[i].trim()); } catch (e) { } if (ds.some(d => d.date === x.date)) { anc.set(x, i); used.add(i); break; } } });
+  const pos = dated.map(x => [x, anc.has(x) ? anc.get(x) : -1]).filter(a => a[1] >= 0).sort((a, b) => a[1] - b[1]);
+  urls.forEach(({ i, u }) => {
+    let tgt = null; if (dated.length === 1 || !pos.length) tgt = dated[0]; else { tgt = pos[0][0]; pos.forEach(([x, ai]) => { if (ai <= i) tgt = x; }); }
+    tgt._u = tgt._u || []; if (!tgt._u.includes(u)) tgt._u.push(u);
+  });
+  dated.forEach(x => { if (x._u) x.memo = x._u.join('\n'); });
+  return items;
+}
 function ibxStart() {
   ask('경기도 메신저 내용 붙여넣기', [{ k: 'text', label: '메신저 내용을 통째로 붙여넣으세요(인사말·연락처가 섞여 있어도 일정만 골라냅니다)', type: 'textarea', rows: 10, req: 1 }], async o => {
     const txt = o.text || ''; let c = null;
     if (typeof agKey === 'function' && agKey()) { toast('꿈송이가 일정을 읽는 중입니다…'); try { c = await ibxAI(txt); } catch (e) { toast('AI가 읽지 못해 규칙으로 정리합니다(' + e.message + ')'); } }
     if (!c || !c.length) c = ibxParse(txt);
     if (!c.length) return toast('일정이나 업무로 읽을 내용을 찾지 못했습니다.');
-    ibxPreview(c);
+    c = ibxLinks(txt, c); ibxPreview(c);
   }, '정리하기');
 }
 /* 미리보기 창(메신저·문서 모두 여기로): 체크한 것만 일정·할 일·내 업무로 들어가고 캘린더에 반영됩니다 */
@@ -3436,7 +3454,7 @@ function ibxPreview(c) {
   c = ibxNorm(c);
   {
     const d = document.createElement('dialog'); d.className = 'dlg wide ibxd';
-    d.innerHTML = `<form method="dialog"><h3>이렇게 정리했습니다</h3><p class="mu">체크한 것만 추가됩니다. 날짜·제목·종류는 여기서 고칠 수 있습니다.</p>${c.map((x, i) => `<div class="ibx"><label class="chk"><input type="checkbox" name="c${i}" ${x.on === false ? '' : 'checked'}> 추가</label><input type="date" name="d${i}" value="${x.date}"><textarea name="t${i}" class="ibxt" rows="3" aria-label="내용">${esc(x.title)}</textarea><select name="k${i}">${[['event', '일정'], ['todo', '할 일'], ['mine', '내 업무']].map(([v, n]) => `<option value="${v}" ${x.kind === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`).join('')}<div class="btns"><button value="ok" class="pri">추가</button><button value="cancel" formnovalidate>취소</button></div></form>`;
+    d.innerHTML = `<form method="dialog"><h3>이렇게 정리했습니다</h3><p class="mu">체크한 것만 추가됩니다. 날짜·제목·종류는 여기서 고칠 수 있습니다.</p>${c.map((x, i) => `<div class="ibx"><label class="chk"><input type="checkbox" name="c${i}" ${x.on === false ? '' : 'checked'}> 추가</label><input type="date" name="d${i}" value="${x.date}"><textarea name="t${i}" class="ibxt" rows="3" aria-label="내용">${esc(x.title)}</textarea><select name="k${i}">${[['event', '일정'], ['todo', '할 일'], ['mine', '내 업무']].map(([v, n]) => `<option value="${v}" ${x.kind === v ? 'selected' : ''}>${n}</option>`).join('')}</select>${x.memo ? `<input type="hidden" name="m${i}" value="${esc(x.memo)}"><div class="ibxl">🔗 ${esc(x.memo).split('\n').map(u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 48)}</a>`).join(' · ')} <span class="mu">— 일정에 링크가 함께 붙습니다</span></div>` : ''}</div>`).join('')}<div class="btns"><button value="ok" class="pri">추가</button><button value="cancel" formnovalidate>취소</button></div></form>`;
     document.body.appendChild(d);
     const fit = t => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 360) + 'px'; };
     d.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('ibxt')) fit(e.target); });
@@ -3444,9 +3462,9 @@ function ibxPreview(c) {
       if (d.returnValue === 'ok') {
         const f = new FormData(d.querySelector('form')); let n = 0, first = '';
         c.forEach((x, i) => {
-          if (!f.get('c' + i)) return; const t = (f.get('t' + i) || '').trim(), dt = f.get('d' + i) || '', k = f.get('k' + i); if (!t) return;
-          if (k === 'mine') { S.mine.push({ id: uid(), cat: '메신저', title: t, memo: dt, done: false }); OPEN.add('r11'); if (dt) S.items.push({ id: uid(), title: '[업무] ' + t, date: dt, cat: 'todo', done: false }); } /* 날짜가 있는 내 업무는 캘린더에도 */
-          else S.items.push({ id: uid(), title: t, date: dt || today(), cat: k, done: false });
+          if (!f.get('c' + i)) return; const t = (f.get('t' + i) || '').trim(), dt = f.get('d' + i) || '', k = f.get('k' + i), mm = (f.get('m' + i) || '').trim(); if (!t) return;
+          if (k === 'mine') { S.mine.push({ id: uid(), cat: '메신저', title: t, memo: dt, done: false }); OPEN.add('r11'); if (dt) S.items.push(Object.assign({ id: uid(), title: '[업무] ' + t, date: dt, cat: 'todo', done: false }, mm ? { memo: mm } : {})); } /* 날짜가 있는 내 업무는 캘린더에도 */
+          else S.items.push(Object.assign({ id: uid(), title: t, date: dt || today(), cat: k, done: false }, mm ? { memo: mm } : {}));
           if (dt && (!first || dt < first)) first = dt;
           n++;
         });
@@ -6300,7 +6318,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v198', _cmFt = footer;
+const TF_VER = 'v199', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */
