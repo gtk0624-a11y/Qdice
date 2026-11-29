@@ -626,3 +626,4 @@ service cloud.firestore {
 - v238: 「단정」 화면 스타일 신설(기본). 크림 바탕·흰 카드·초록 포인트 한 가지. 색은 style.css 끝쪽 `html[data-skin="clean"]` 맨 위 변수(--cl-*)만 바꾸면 전체가 바뀜. 스킨 선택은 js/memo.js(memoApply·skinToggle): 단정→플래너→옛 수첩 순환. 처음 한 번만 자동으로 단정으로 바뀌고(S.profile.cleanV) 옛 수첩을 쓰던 분은 그대로.
 
 - v239: 그림 배경 5종(bg/*.webp 마을·놀이동산·교실·도서관·운동장, 썸네일 *-s.webp). 단정 스타일에서만 보이고 기본은 마을. 선택은 js/memo.js 의 BGS·A.bgPick(S.profile.bgImg, 연동됨), 꾸미기 바로가기의 「🖼 그림 배경」 버튼. 그림을 더하려면 bg/ 에 넣고 BGS 와 style.css v239 블록 한 줄씩 추가.
+- v240: 위쪽 메뉴 줄에 「🖼 그림 배경」 버튼 추가. 단정이 아닌 스타일에서 배경을 고르면 자동으로 단정으로 바꿈.

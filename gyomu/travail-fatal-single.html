@@ -2205,7 +2205,7 @@ function masthead() {
 function nav(page) {
   const L0 = [['today', '오늘'], ['cal', '캘린더'], ['work', '내 업무'], ['hub', '총괄'], ['wlog', '업무일지'], ['class', '수업 및 시간표'], ['eval', '평가'], ['budget', '예산'], ['notes', '기록'], ['pages', '페이지'], ['lib', '자료·연락'], ['files', '자료 아카이브'], ['rule', '규정줍줍'], ['yp', '연간 교육·훈련'], ...(typeof cmCfg === 'function' && cmCfg().on ? [['cm', cmCfg().title || '학급 관리']] : []), ['set', '설정']];
   const L = (typeof navOrder === 'function' ? navOrder(L0) : L0).filter(([k]) => k === 'today' || k === 'set' || k === (page === 'note' ? 'notes' : page === 'page' ? 'pages' : page) || !(S.navHide || []).includes(k));
-  return `<nav class="nav" aria-label="메뉴">${L.map(([k, v]) => `<a href="#/${k}" ${page === k || (k === 'notes' && page === 'note') || (k === 'pages' && page === 'page') ? 'aria-current="page"' : ''}>${v}</a>`).join('')}<button class="nvx" data-act="navPick" title="위쪽 메뉴 고르기">☰ 메뉴 고르기</button><button class="nvx" data-act="ibx">📨 메신저 붙여넣기</button></nav>`;
+  return `<nav class="nav" aria-label="메뉴">${L.map(([k, v]) => `<a href="#/${k}" ${page === k || (k === 'notes' && page === 'note') || (k === 'pages' && page === 'page') ? 'aria-current="page"' : ''}>${v}</a>`).join('')}<button class="nvx" data-act="navPick" title="위쪽 메뉴 고르기">☰ 메뉴 고르기</button><button class="nvx" data-act="ibx">📨 메신저 붙여넣기</button><button class="nvx" data-act="bgPick" title="그림 배경 고르기">🖼 그림 배경</button></nav>`;
 }
 function footer() {
   return `<footer class="cp">© 김정환 · M.A.D.T (Moral And Digital Teacher)</footer>`;
@@ -4034,7 +4034,7 @@ A.bgPick = () => {
   const d = document.createElement('dialog'); d.className = 'dlg wide'; const cur = S.profile.bgImg === undefined ? 'village' : S.profile.bgImg;
   d.innerHTML = `<form method="dialog"><h3>🖼 그림 배경</h3><p class="mu">누르면 바로 적용됩니다. 「단정」 화면 스타일에서 보입니다.</p><div class="bgg">${[['', '없음']].concat(BGS).map(([k, n]) => `<button type="button" class="bgc ${cur === k ? 'on' : ''}" data-bgp="${k}">${k ? `<img src="bg/${k}-s.webp" alt="">` : '<i>없음</i>'}<span>${n}</span></button>`).join('')}</div><div class="btns"><button value="x">닫기</button></div></form>`;
   document.body.appendChild(d);
-  d.addEventListener('click', e => { const b = e.target.closest('[data-bgp]'); if (!b) return; S.profile.bgImg = b.dataset.bgp; memoApply(); save(); d.querySelectorAll('.bgc.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); });
+  d.addEventListener('click', e => { const b = e.target.closest('[data-bgp]'); if (!b) return; S.profile.bgImg = b.dataset.bgp; if (S.profile.skin !== 'clean' && b.dataset.bgp) { S.profile.skin = 'clean'; toast('그림 배경은 「단정」 화면에서 보여서 단정으로 바꿨습니다.'); } memoApply(); save(); render(); d.querySelectorAll('.bgc.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); });
   d.addEventListener('close', () => d.remove()); d.showModal();
 };
 
@@ -6617,7 +6617,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v239', _cmFt = footer;
+const TF_VER = 'v240', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span> · <span class="mu" id="tfSyInfo">${window.TF_SYINFO ? TF_SYINFO() : ''}</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */

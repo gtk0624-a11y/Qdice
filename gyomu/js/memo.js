@@ -54,6 +54,6 @@ A.bgPick = () => {
   const d = document.createElement('dialog'); d.className = 'dlg wide'; const cur = S.profile.bgImg === undefined ? 'village' : S.profile.bgImg;
   d.innerHTML = `<form method="dialog"><h3>🖼 그림 배경</h3><p class="mu">누르면 바로 적용됩니다. 「단정」 화면 스타일에서 보입니다.</p><div class="bgg">${[['', '없음']].concat(BGS).map(([k, n]) => `<button type="button" class="bgc ${cur === k ? 'on' : ''}" data-bgp="${k}">${k ? `<img src="bg/${k}-s.webp" alt="">` : '<i>없음</i>'}<span>${n}</span></button>`).join('')}</div><div class="btns"><button value="x">닫기</button></div></form>`;
   document.body.appendChild(d);
-  d.addEventListener('click', e => { const b = e.target.closest('[data-bgp]'); if (!b) return; S.profile.bgImg = b.dataset.bgp; memoApply(); save(); d.querySelectorAll('.bgc.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); });
+  d.addEventListener('click', e => { const b = e.target.closest('[data-bgp]'); if (!b) return; S.profile.bgImg = b.dataset.bgp; if (S.profile.skin !== 'clean' && b.dataset.bgp) { S.profile.skin = 'clean'; toast('그림 배경은 「단정」 화면에서 보여서 단정으로 바꿨습니다.'); } memoApply(); save(); render(); d.querySelectorAll('.bgc.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); });
   d.addEventListener('close', () => d.remove()); d.showModal();
 };
