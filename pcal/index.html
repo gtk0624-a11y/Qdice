@@ -161,6 +161,31 @@ dialog input:focus,dialog select:focus,dialog textarea:focus{outline:2px solid c
  .sw{grid-template-columns:repeat(3,1fr)}.feat{grid-template-columns:1fr}.hero{padding:18px 16px}.hero img{width:64px;height:64px}.hero h2{font-size:18px}
 }
 @media print{.top .tools,.cta,.bar .nb,.bar .seg,.q,#toast,#drop{display:none!important}.cell{min-height:100px}body{background:#fff}}
+
+/* 기한·일별 메모·포스트잇 */
+#dlbar:empty{display:none}
+.dlb{display:flex;gap:10px;align-items:center;margin:0 0 10px;padding:9px 12px;border:1.5px solid color-mix(in srgb,var(--dl) 40%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--dl) 7%,var(--paper))}
+.dlb>b{font-size:13.5px;white-space:nowrap}.dls{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.dlp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:5px 6px 5px 11px;font-size:13px;font-weight:700;color:var(--ink);max-width:100%}
+.dlp>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.db{flex:none;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+.db.wm{background:#FFE2A8;color:#6b4a00}.db.hot{background:#FFC9C0;color:#9a1d0b}.db.ov{background:#E0452B;color:#fff}
+.chip.dlc{border-left-color:var(--dl)}
+.dmb{margin-left:auto;border:0;background:transparent;font-size:12px;opacity:0;padding:0 2px;line-height:1}.cell:hover .dmb,.dmb.on{opacity:1}
+@media(hover:none){.dmb{opacity:.55}.dmb.on{opacity:1}}
+.dmo{font-size:11.5px;line-height:1.3;margin:0 0 3px;padding:2px 5px;border-radius:6px;background:var(--dm);color:#3a3200;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.dmo::before{content:'📝 '}.dmo.big{white-space:pre-wrap;font-size:13.5px;padding:7px 9px;margin:2px 0 6px}.dmo.big::before{content:''}
+.nbw{padding:2px 0 8px}.nbh{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.board{position:relative;min-height:560px;border:2px dashed var(--line);border-radius:16px;background:color-mix(in srgb,var(--paper) 70%,var(--bg));overflow:hidden;touch-action:pan-y}
+.board .empty{padding:60px 20px;text-align:center;color:var(--mu);line-height:1.7}
+.pn{position:absolute;width:172px;height:160px;border-radius:4px 4px 14px 4px;box-shadow:0 6px 14px rgba(0,0,0,.18);display:flex;flex-direction:column;transform:rotate(-1deg);color:#3a3200}
+.pn:nth-child(even){transform:rotate(1.2deg)}.pn.up{box-shadow:0 14px 28px rgba(0,0,0,.28);z-index:5}
+.pn .ph{display:flex;align-items:center;gap:2px;padding:3px 6px;cursor:grab;touch-action:none;background:rgba(0,0,0,.07);border-radius:4px 4px 0 0;font-size:14px}
+.pn .ph span{flex:1;opacity:.5}.pn .ph button{border:0;background:transparent;font-size:13px;padding:2px 4px;color:#3a3200}
+.pn textarea{flex:1;border:0;background:transparent;resize:none;padding:6px 9px 8px;font:inherit;font-size:14.5px;line-height:1.45;color:#3a3200;outline:none;min-height:0}
+@media print{#dlbar,.dmb{display:none}}
+@media(max-width:720px){.dlb{flex-direction:column;align-items:flex-start}.board{min-height:480px}.dmo{font-size:10.5px}}
+.sq .chip,.sq .dlb,.sq .dlp,.sq .tb,.sq .big,.sq .cal,.sq dialog,.sq .btns button,.sq .seg,.sq .board,.sq .dmo,.sq .q{border-radius:3px!important}.sq .pn{border-radius:2px!important}
 </style></head>
 <body>
 <div class="wrap">
@@ -173,8 +198,9 @@ dialog input:focus,dialog select:focus,dialog textarea:focus{outline:2px solid c
   <button class="big b" id="bFile"><span class="ic">📅</span><span>학사일정 파일 끌어넣기<em>한글·엑셀·PDF를 화면에 끌어다 놓기</em></span></button>
  </div>
  <div class="bar"><span id="nav" style="display:contents"><button class="nb" id="prev" aria-label="이전 달">◀</button><h2 id="ymt"></h2><button class="nb" id="next" aria-label="다음 달">▶</button><button class="nb t" id="today">오늘</button></span>
-  <div class="seg" id="seg"><button data-v="month">월간</button><button data-v="list">다가오는 일정</button></div>
+  <div class="seg" id="seg"><button data-v="month">월간</button><button data-v="list">다가오는 일정</button><button data-v="note">📌 포스트잇</button></div>
   <input class="q" id="q" type="search" placeholder="🔍 일정 찾기"></div>
+ <div id="dlbar"></div>
  <div id="main"></div>
 </div>
 <input type="file" id="fin" hidden accept=".hwp,.hwpx,.xlsx,.xls,.csv,.pdf,.docx,.txt">
@@ -615,7 +641,7 @@ const FONTS = [
   { id: 'serif', n: '명조', f: "'Noto Serif KR','Batang',serif", g: 'Noto+Serif+KR:wght@400;700' },
   { id: 'hand', n: '손글씨', f: "'Gaegu','Malgun Gothic',cursive", g: 'Gaegu:wght@400;700' }
 ];
-function defState() { return { items: [], kinds: DEFKINDS.map(k => ({ ...k })), set: { theme: 'ggum', font: 'sys', week: 0, dens: 'n' }, seen: 0 }; }
+function defState() { return { items: [], kinds: DEFKINDS.map(k => ({ ...k })), set: { theme: 'ggum', font: 'sys', week: 0, dens: 'n', pset: 'pas', dlc: '#E0664E', dmc: '#FFF1A8', shape: 'rd' }, seen: 0, notes: [], days: {} }; }
 function loadS() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.items)) { const d = defState(); return { ...d, ...j, set: { ...d.set, ...(j.set || {}) } }; } } catch (e) { } return defState(); }
 let S = loadS();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
@@ -637,7 +663,7 @@ function applyTheme() {
   r.setProperty('--sun', th.id === 'dark' ? '#ff8a80' : '#d9534f');
   const fo = FONTS.find(x => x.id === S.set.font) || FONTS[0];
   if (fo.g && !document.getElementById('gf-' + fo.id)) { const l = document.createElement('link'); l.id = 'gf-' + fo.id; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + fo.g + '&display=swap'; document.head.appendChild(l); }
-  r.setProperty('--f', fo.f);
+  r.setProperty('--f', fo.f); r.setProperty('--dl', S.set.dlc || '#E0664E'); r.setProperty('--dm', S.set.dmc || '#FFF1A8'); document.body.classList.toggle('sq', S.set.shape === 'sq');
   document.body.style.fontSize = S.set.dens === 'l' ? '17px' : S.set.dens === 's' ? '14px' : '';
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = th.bg;
 }
@@ -666,11 +692,23 @@ function evsOn(iso) {
 /* ---------- 그리기 ---------- */
 function chip(i, iso, big) {
   const cont = i.end && i.end > i.date && iso !== i.date;
-  return `<div class="chip ${i.done ? 'dn' : ''} ${cont ? 'ct' : ''}" data-id="${i.id}" style="--k:${kcolor(i.kind)}" role="button" tabindex="0" title="${esc(i.title)}"><button class="ck" data-ck="${i.id}" aria-label="완료 표시" type="button"></button>${i.time && !cont ? `<span class="tm">${esc(i.time.split('~')[0])}</span>` : ''}<span class="tt">${cont ? '↳ ' : ''}${esc(i.title)}</span></div>`;
+  return `<div class="chip ${i.done ? 'dn' : ''} ${cont ? 'ct' : ''} ${i.dl ? 'dlc' : ''}" data-id="${i.id}" style="--k:${kcolor(i.kind)}" role="button" tabindex="0" title="${esc(i.title)}"><button class="ck" data-ck="${i.id}" aria-label="완료 표시" type="button"></button>${i.time && !cont ? `<span class="tm">${esc(i.time.split('~')[0])}</span>` : ''}<span class="tt">${cont ? '↳ ' : ''}${i.dl ? '⏰ ' : ''}${esc(i.title)}</span>${dlBadge(i)}</div>`;
+}
+function dlBadge(i) {
+  if (!i.dl || i.done || !i.date) return '';
+  const e = i.end && i.end >= i.date ? i.end : i.date, n = dDiff(ymd(new Date()), e);
+  return `<span class="db ${n < 0 ? 'ov' : n <= 1 ? 'hot' : n <= 3 ? 'wm' : ''}">${n < 0 ? '기한 지남' : n === 0 ? 'D-DAY' : 'D-' + n}</span>`;
+}
+/* 기한(마감) 막대 — 완료하지 않은 기한을 가까운 순서로 */
+function renderDl() {
+  const el = $('#dlbar'), td = ymd(new Date());
+  const L = UI.view === 'note' ? [] : S.items.filter(i => i.dl && !i.done && i.date).sort((a, b) => (a.end || a.date).localeCompare(b.end || b.date));
+  if (!L.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="dlb"><b>⏰ 기한</b><div class="dls">${L.slice(0, 8).map(i => `<button class="dlp" data-id="${i.id}" type="button"><span>${esc(i.title)}</span>${dlBadge(i)}</button>`).join('')}${L.length > 8 ? `<span class="more">+${L.length - 8}개</span>` : ''}</div></div>`;
 }
 function renderTop() {
   const [y, m] = UI.ym.split('-').map(Number);
-  $('#ymt').textContent = UI.view === 'month' ? `${y}년 ${m}월` : '다가오는 일정';
+  $('#ymt').textContent = UI.view === 'month' ? `${y}년 ${m}월` : UI.view === 'note' ? '포스트잇' : '다가오는 일정';
   $$('#seg button').forEach(b => b.classList.toggle('on', b.dataset.v === UI.view));
   $('#nav').style.visibility = UI.view === 'month' ? 'visible' : 'hidden';
 }
@@ -682,7 +720,7 @@ function renderMonth() {
   for (let i = 0; i < rows * 7; i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), iso = ymd(d), ev = evsOn(iso), hol = HOL[iso.slice(5)];
     const cls = ['cell', d.getMonth() !== m - 1 ? 'o' : '', iso === td ? 'td' : '', d.getDay() === 0 ? 'su' : '', hol ? 'ho' : ''].join(' ');
-    h += `<div class="${cls}" data-d="${iso}"><div class="dn1"><span class="n">${d.getDate()}</span>${hol ? `<span class="h">${hol}</span>` : ''}</div>${ev.slice(0, maxc).map(e => chip(e, iso)).join('')}${ev.length > maxc ? `<span class="more" data-more="${iso}">+${ev.length - maxc}개 더</span>` : ''}</div>`;
+    h += `<div class="${cls}" data-d="${iso}"><div class="dn1"><span class="n">${d.getDate()}</span>${hol ? `<span class="h">${hol}</span>` : ''}<button class="dmb ${S.days[iso] ? 'on' : ''}" data-dm="${iso}" type="button" title="이 날 메모" aria-label="일별 메모">📝</button></div>${S.days[iso] ? `<div class="dmo" data-dm="${iso}">${esc(S.days[iso].split('\n')[0])}</div>` : ''}${ev.slice(0, maxc).map(e => chip(e, iso)).join('')}${ev.length > maxc ? `<span class="more" data-more="${iso}">+${ev.length - maxc}개 더</span>` : ''}</div>`;
   }
   $('#main').innerHTML = h + '</div>';
 }
@@ -692,27 +730,29 @@ function renderList() {
   const und = S.items.filter(i => !i.date && ok(i)), past = S.items.filter(i => i.date && (i.end && i.end >= i.date ? i.end : i.date) < td && ok(i) && dDiff(i.date, td) <= 45).sort((a, b) => b.date.localeCompare(a.date));
   const g = {}; up.forEach(i => { const k = i.date < td ? td : i.date; (g[k] = g[k] || []).push(i); });
   let h = '<div class="list">';
+  Object.keys(S.days).forEach(k => { if (k >= td && S.days[k] && !g[k] && !q) g[k] = []; });
   const days = Object.keys(g).sort();
   if (!days.length && !und.length) h += `<div class="empty"><b>다가오는 일정이 없습니다.</b><br>위의 <b>📋 붙여넣기</b>나 <b>📅 학사일정 파일</b>로 한 번에 채워 보세요.</div>`;
-  days.forEach(k => { const n = dDiff(td, k); h += `<h3>${fmtD(k)}<span class="dd ${n === 0 ? 't' : ''}">${n === 0 ? '오늘' : 'D-' + n}</span></h3>` + g[k].map(i => chip(i, k)).join(''); });
+  days.forEach(k => { const n = dDiff(td, k); h += `<h3>${fmtD(k)}<span class="dd ${n === 0 ? 't' : ''}">${n === 0 ? '오늘' : 'D-' + n}</span></h3>` + (S.days[k] ? `<div class="dmo big" data-dm="${k}">📝 ${esc(S.days[k])}</div>` : '') + g[k].map(i => chip(i, k)).join(''); });
   if (und.length) h += `<h3>날짜 미정</h3>` + und.map(i => chip(i, '')).join('');
   if (past.length) h += `<details class="past"><summary>지난 일정 ${past.length}건 (최근 45일)</summary>${past.map(i => `<h3>${fmtD(i.date)}</h3>` + chip(i, i.date)).join('')}</details>`;
   $('#main').innerHTML = h + '</div>';
 }
-function render() { applyTheme(); renderTop(); UI.view === 'month' ? renderMonth() : renderList(); guard(); }
+function render() { applyTheme(); renderTop(); renderDl(); UI.view === 'month' ? renderMonth() : UI.view === 'note' ? renderNotes() : renderList(); guard(); }
 
 /* ---------- 대화상자 공통 ---------- */
 function openDlg(html, onClose, cls) {
   const d = document.createElement('dialog'); d.className = cls || ''; d.innerHTML = html; document.body.appendChild(d);
   d.addEventListener('close', () => { try { onClose && onClose(d); } finally { d.remove(); } });
   d.addEventListener('click', e => { if (e.target === d) d.close('no'); });
+  d.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[value]'); if (b && d.open && !b.closest('form')) d.close(b.value); });
   d.showModal(); return d;
 }
 function kindOpts(sel) { return S.kinds.map(k => `<option ${k.n === sel ? 'selected' : ''}>${esc(k.n)}</option>`).join(''); }
 function ensureKind(n) { n = (n || '').trim().slice(0, 8) || '일정'; if (!S.kinds.some(k => k.n === n)) S.kinds.push({ n, c: KCOL[S.kinds.length % KCOL.length] }); return n; }
 
 function editDlg(id, preset) {
-  const it = id ? S.items.find(x => x.id === id) : null, v = it || { title: '', date: preset || ymd(new Date()), end: '', time: '', kind: '일정', memo: '', done: false };
+  const it = id ? S.items.find(x => x.id === id) : null, v = it || { title: '', date: preset || ymd(new Date()), end: '', time: '', kind: '일정', memo: '', done: false, dl: false };
   const dlg = openDlg(`<form method="dialog"><h3>${it ? '일정 고치기' : '일정 추가'}</h3>
   <label>제목<input name="title" value="${esc(v.title)}" required maxlength="80" placeholder="예) 교직원 연수"></label>
   <div class="row2"><label>날짜<input type="date" name="date" value="${v.date || ''}"></label><label>끝나는 날(기간일 때)<input type="date" name="end" value="${v.end || ''}"></label></div>
@@ -720,13 +760,14 @@ function editDlg(id, preset) {
   <label>종류<select name="kind">${kindOpts(v.kind)}<option value="_new">＋ 새 종류 만들기…</option></select></label></div>
   <label id="nkl" style="display:none">새 종류 이름<input name="nk" maxlength="8" placeholder="예) 상담"></label>
   <label>메모<textarea name="memo" rows="3" placeholder="장소, 준비물, 링크 등">${esc(v.memo || '')}</textarea></label>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" name="dl" ${v.dl ? 'checked' : ''} style="width:20px;height:20px;margin:0"> ⏰ 기한(마감)이에요 — D-day로 위에 모아 보여 줘요</label>
   <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" name="done" ${v.done ? 'checked' : ''} style="width:20px;height:20px;margin:0"> 완료했어요</label>
   <div class="btns">${it ? '<button value="del" class="del">삭제</button>' : ''}<button value="no">취소</button><button value="ok" class="pri">저장</button></div></form>`, d => {
     const f = new FormData(d.querySelector('form'));
     if (d.returnValue === 'del') { S.items = S.items.filter(x => x.id !== id); save(); render(); toast('삭제했습니다.'); return; }
     if (d.returnValue !== 'ok') return;
     let kind = f.get('kind'); if (kind === '_new') kind = ensureKind(f.get('nk'));
-    const o = { title: String(f.get('title')).trim(), date: f.get('date') || '', end: f.get('end') || '', time: String(f.get('time') || '').trim(), kind, memo: String(f.get('memo') || '').trim(), done: !!f.get('done') };
+    const o = { title: String(f.get('title')).trim(), date: f.get('date') || '', end: f.get('end') || '', time: String(f.get('time') || '').trim(), kind, memo: String(f.get('memo') || '').trim(), done: !!f.get('done'), dl: !!f.get('dl') };
     if (o.end && o.end < o.date) o.end = '';
     if (!o.title) return;
     if (it) Object.assign(it, o); else { S.items.push({ id: uid(), ...o }); }
@@ -738,13 +779,40 @@ function editDlg(id, preset) {
 }
 function dayDlg(iso) {
   const ev = S.items.filter(i => i.date && i.date <= iso && iso <= (i.end && i.end >= i.date ? i.end : i.date)).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-  const d = openDlg(`<div class="in"><h3>${fmtD(iso)}</h3><p class="sub">${HOL[iso.slice(5)] ? HOL[iso.slice(5)] + ' · ' : ''}${ev.length}건</p><div id="dl">${ev.map(i => chip(i, iso)).join('') || '<p class="hint">일정이 없습니다.</p>'}</div><div class="btns"><button value="no">닫기</button><button value="add" class="pri">＋ 이 날 일정 추가</button></div></div>`, d => { if (d.returnValue === 'add') editDlg(null, iso); });
+  const d = openDlg(`<div class="in"><h3>${fmtD(iso)}</h3><p class="sub">${HOL[iso.slice(5)] ? HOL[iso.slice(5)] + ' · ' : ''}일정 ${ev.length}건</p><div id="dl">${ev.map(i => chip(i, iso)).join('') || '<p class="hint">일정이 없습니다.</p>'}</div>
+  <label>📝 이 날 메모 (자동 저장)<textarea id="dm" rows="4" placeholder="오늘 할 말, 준비물, 기억할 것 등">${esc(S.days[iso] || '')}</textarea></label>
+  <div class="btns"><button value="no">닫기</button><button value="add" class="pri">＋ 이 날 일정 추가</button></div></div>`, d => {
+    const v = $('#dm', d).value.trim(); if (v) S.days[iso] = v; else delete S.days[iso]; save(); render();
+    if (d.returnValue === 'add') editDlg(null, iso);
+  });
   d.querySelector('#dl').addEventListener('click', e => {
     const ck = e.target.closest('[data-ck]'); if (ck) { const it = S.items.find(x => x.id === ck.dataset.ck); if (it) { it.done = !it.done; save(); render(); ck.closest('.chip').classList.toggle('dn', it.done); } return; }
     const c = e.target.closest('.chip'); if (c) { d.close('no'); editDlg(c.dataset.id); }
   });
 }
-
+/* ---------- 포스트잇 보드 ---------- */
+const PSETS = { pas: ['파스텔', ['#FFF1A8', '#FFD0DC', '#C9ECFF', '#D3F5C8', '#E6D8FF', '#FFDDB5']], viv: ['선명한 색', ['#FFE14D', '#FF8FB1', '#6FD0FF', '#7FE08A', '#B69BFF', '#FFA94D']], mono: ['한 가지 색(노랑)', ['#FFF1A8', '#FFE680', '#FFF7C7', '#FFEB99', '#FFF1A8', '#FFE680']] };
+const pcol = () => (PSETS[S.set.pset] || PSETS.pas)[1];
+const DLCS = [['#E0664E', '빨강'], ['#F08A24', '주황'], ['#8B5CF6', '보라'], ['#2F7DE1', '파랑'], ['#1FA37A', '초록']], DMCS = [['#FFF1A8', '노랑'], ['#FFD0DC', '분홍'], ['#C9ECFF', '하늘'], ['#D3F5C8', '연두'], ['#E6D8FF', '연보라']];
+function renderNotes() {
+  const h = `<div class="nbw"><div class="nbh"><button class="tb" id="nAdd" type="button">＋ 포스트잇 붙이기</button><span class="hint">윗줄을 잡고 끌어서 옮기세요 · 🎨 색 바꾸기 · 글은 자동 저장</span></div><div class="board" id="board">${S.notes.length ? S.notes.map(n => `<div class="pn" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;background:${n.c}"><div class="ph"><span>⠿</span><button data-col type="button" aria-label="색 바꾸기">🎨</button><button data-del type="button" aria-label="삭제">✕</button></div><textarea maxlength="400" placeholder="메모를 적으세요">${esc(n.t)}</textarea></div>`).join('') : '<div class="empty"><b>붙여 둔 포스트잇이 없습니다.</b><br>위의 <b>＋ 포스트잇 붙이기</b>를 눌러 보세요. 날짜가 없는 할 일, 잊으면 안 되는 말을 적어 두기 좋아요.</div>'}</div></div>`;
+  $('#main').innerHTML = h;
+  const bd = $('#board'), find = el => S.notes.find(n => n.id === el.closest('.pn').dataset.n);
+  $('#nAdd').onclick = () => { const k = S.notes.length, w = bd.clientWidth || 600; S.notes.push({ id: uid(), t: '', c: pcol()[k % pcol().length], x: Math.min(14 + (k % 6) * 26, Math.max(0, w - 176)), y: 14 + (k % 6) * 26 }); save(); renderNotes(); const ta = $$('.pn textarea').pop(); ta && ta.focus(); };
+  bd.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') { const n = find(e.target); if (n) { n.t = e.target.value; save(); } } });
+  bd.addEventListener('click', e => {
+    const n = e.target.closest('.pn') && find(e.target); if (!n) return;
+    if (e.target.closest('[data-del]')) { if (!n.t.trim() || confirm('이 포스트잇을 뗄까요?')) { S.notes = S.notes.filter(x => x !== n); save(); renderNotes(); } }
+    else if (e.target.closest('[data-col]')) { { const P = pcol(); n.c = P[(P.indexOf(n.c) + 1) % P.length]; } save(); e.target.closest('.pn').style.background = n.c; }
+  });
+  bd.addEventListener('pointerdown', e => {
+    const ph = e.target.closest('.ph'); if (!ph || e.target.closest('button')) return;
+    const el = ph.closest('.pn'), n = find(el), sx = e.clientX, sy = e.clientY, ox = n.x, oy = n.y; ph.setPointerCapture(e.pointerId); el.classList.add('up');
+    const mv = ev => { n.x = Math.max(0, Math.min(bd.clientWidth - el.offsetWidth, ox + ev.clientX - sx)); n.y = Math.max(0, Math.min(bd.clientHeight - el.offsetHeight, oy + ev.clientY - sy)); el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; };
+    const up = () => { ph.removeEventListener('pointermove', mv); ph.removeEventListener('pointerup', up); ph.removeEventListener('pointercancel', up); el.classList.remove('up'); S.notes = [...S.notes.filter(x => x !== n), n]; save(); };
+    ph.addEventListener('pointermove', mv); ph.addEventListener('pointerup', up); ph.addEventListener('pointercancel', up);
+  });
+}
 /* ---------- 읽은 결과 확인 창(붙여넣기·파일 공용) ---------- */
 function tidyProse(t) {
   let loc = '';
@@ -810,7 +878,7 @@ function previewDlg(opt) {
    <div class="btns"><button value="no">취소</button><button value="ok" class="pri" id="pok">캘린더에 넣기</button></div></form>`, d => {
     if (d.returnValue !== 'ok') return;
     const f = new FormData(d.querySelector('form')), add = [];
-    cands.forEach((x, i) => { if (!f.get('c' + i)) return; const title = String(f.get('t' + i) || '').trim(); if (!title) return; add.push({ id: uid(), title, date: f.get('d' + i) || '', end: f.get('e' + i) || '', time: x.time, kind: ensureKind(f.get('k' + i)), memo: x.memo || '', done: false }); });
+    cands.forEach((x, i) => { if (!f.get('c' + i)) return; const title = String(f.get('t' + i) || '').trim(); if (!title) return; add.push({ id: uid(), title, date: f.get('d' + i) || '', end: f.get('e' + i) || '', time: x.time, kind: ensureKind(f.get('k' + i)), memo: x.memo || '', done: false, dl: /마감|제출|기한/.test(title) && x.kind !== '학사' }); });
     if (!add.length) return toast('선택한 일정이 없습니다.');
     add.forEach(a => { if (a.end && a.end < a.date) a.end = ''; });
     S.items.push(...add); save();
@@ -865,10 +933,15 @@ function designDlg() {
   <label>글꼴 <span class="hint">(인터넷이 연결돼 있어야 바뀝니다)</span></label><div class="opts" id="fo">${FONTS.map(f => `<button type="button" data-f="${f.id}" class="${S.set.font === f.id ? 'on' : ''}" style="font-family:${f.f}">${f.n}</button>`).join('')}</div>
   <label>글자 크기</label><div class="opts" id="ds">${[['s', '작게'], ['n', '보통'], ['l', '크게']].map(x => `<button type="button" data-s="${x[0]}" class="${S.set.dens === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
   <label>한 주의 시작</label><div class="opts" id="wk">${[[0, '일요일'], [1, '월요일']].map(x => `<button type="button" data-w="${x[0]}" class="${+S.set.week === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+  <label>카드 모양</label><div class="opts" id="sh">${[['rd', '둥글게'], ['sq', '각지게']].map(x => `<button type="button" data-h="${x[0]}" class="${S.set.shape === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+  <label>📌 포스트잇 색</label><div class="opts" id="ps">${Object.keys(PSETS).map(k => `<button type="button" data-p="${k}" class="${S.set.pset === k ? 'on' : ''}">${PSETS[k][0]}</button>`).join('')}</div>
+  <label>⏰ 기한 강조색</label><div class="opts" id="dc">${DLCS.map(x => `<button type="button" data-c="${x[0]}" class="${S.set.dlc === x[0] ? 'on' : ''}"><i style="display:inline-block;width:12px;height:12px;border-radius:99px;background:${x[0]};margin-right:5px;vertical-align:-1px"></i>${x[1]}</button>`).join('')}</div>
+  <label>📝 일별 메모 색</label><div class="opts" id="dmc">${DMCS.map(x => `<button type="button" data-c="${x[0]}" class="${S.set.dmc === x[0] ? 'on' : ''}"><i style="display:inline-block;width:12px;height:12px;border-radius:99px;background:${x[0]};border:1px solid #0002;margin-right:5px;vertical-align:-1px"></i>${x[1]}</button>`).join('')}</div>
   <label>종류 이름·색</label><div id="kr">${S.kinds.map((k, i) => `<div class="kr"><input type="color" value="${k.c}" data-ki="${i}"><input type="text" value="${esc(k.n)}" data-kn="${i}" maxlength="8"></div>`).join('')}</div>
   <div class="btns"><button value="ok" class="pri">닫기</button></div></div>`);
   const pick = (sel, attr, fn) => d.querySelector(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset[attr]); $$('button', d.querySelector(sel)).forEach(x => x.classList.toggle('on', x === b)); save(); render(); });
-  pick('#sw', 't', v => S.set.theme = v); pick('#fo', 'f', v => S.set.font = v); pick('#ds', 's', v => S.set.dens = v); pick('#wk', 'w', v => S.set.week = +v);
+  pick('#sw', 't', v => S.set.theme = v); pick('#fo', 'f', v => S.set.font = v); pick('#ds', 's', v => S.set.dens = v); pick('#wk', 'w', v => S.set.week = +v); pick('#sh', 'h', v => S.set.shape = v); pick('#dc', 'c', v => S.set.dlc = v); pick('#dmc', 'c', v => S.set.dmc = v);
+  pick('#ps', 'p', v => { S.set.pset = v; const P = pcol(); S.notes.forEach((n, i) => n.c = P[i % P.length]); });
   d.querySelector('#kr').addEventListener('input', e => {
     const t = e.target; if (t.dataset.ki != null) S.kinds[+t.dataset.ki].c = t.value;
     if (t.dataset.kn != null) { const k = S.kinds[+t.dataset.kn], nn = t.value.trim().slice(0, 8); if (nn && !S.kinds.some(x => x !== k && x.n === nn)) { S.items.forEach(i => { if (i.kind === k.n) i.kind = nn; }); k.n = nn; } }
@@ -887,7 +960,7 @@ function icsText() {
       if (tm[3]) en = (i.end ? i.end.replace(/-/g, '') : d) + 'T' + pad(tm[3]) + tm[4] + '00'; else { const t = new Date(+i.date.slice(0, 4), +i.date.slice(5, 7) - 1, +i.date.slice(8), +tm[1] + 1, +tm[2]); en = ymd(t).replace(/-/g, '') + 'T' + pad(t.getHours()) + pad(t.getMinutes()) + '00'; }
       L.push('DTSTART:' + st, 'DTEND:' + en);
     } else L.push('DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + dAdd(i.end && i.end >= i.date ? i.end : i.date, 1).replace(/-/g, ''));
-    L.push('SUMMARY:' + ec((i.done ? '✓ ' : '') + i.title)); if (i.memo) L.push('DESCRIPTION:' + ec(i.memo)); L.push('CATEGORIES:' + ec(i.kind), 'END:VEVENT');
+    L.push('SUMMARY:' + ec((i.done ? '✓ ' : '') + (i.dl ? '⏰ ' : '') + i.title)); if (i.memo) L.push('DESCRIPTION:' + ec(i.memo)); L.push('CATEGORIES:' + ec(i.kind), 'END:VEVENT');
   });
   L.push('END:VCALENDAR'); return L.join('\r\n');
 }
@@ -915,7 +988,7 @@ function loadSample() {
 /* ---------- 소개 ---------- */
 function introDlg() {
   const d = openDlg(`<div class="in"><div class="hero"><img src="${DODI}" alt="도디쌤"><div><h2>공문 읽고 달력에 옮기던 시간,<br>이제 붙여넣기 한 번.</h2><p>도디쌤의 일정줍줍<br>업무파탈(Travail Fatal)의 첫 번째 조각 · 현직 교사 도디쌤이 직접 쓰려고 만들었습니다.</p></div></div>
-  <div class="ibody"><div class="feat"><div><b>📋 메신저 붙여넣기</b>경기도 메신저 글이나 공문 내용을 통째로 붙여넣으면 날짜별 일정과 마감으로 나눠 정리합니다. 줄바꿈 없는 긴 글도 괜찮아요.</div><div><b>📅 학사일정 끌어넣기</b>학사일정 파일(한글·엑셀·PDF)을 화면에 끌어다 놓으면 1년치가 한 번에 들어갑니다.</div><div><b>🗓 노션 스타일 캘린더</b>날짜 칸 안에 카드가 보이고, 누르면 바로 고칩니다. 완료 체크도 한 번에.</div><div><b>🎨 내 마음대로 디자인</b>색 테마 8종·글꼴·종류별 색을 취향대로 바꿉니다.</div></div>
+  <div class="ibody"><div class="feat"><div><b>📋 메신저 붙여넣기</b>경기도 메신저 글이나 공문 내용을 통째로 붙여넣으면 날짜별 일정과 마감으로 나눠 정리합니다. 줄바꿈 없는 긴 글도 괜찮아요.</div><div><b>📅 학사일정 끌어넣기</b>학사일정 파일(한글·엑셀·PDF)을 화면에 끌어다 놓으면 1년치가 한 번에 들어갑니다.</div><div><b>🗓 노션 스타일 캘린더</b>날짜 칸 안에 카드가 보이고, 누르면 바로 고칩니다. 완료 체크도 한 번에.</div><div><b>⏰ 기한·📌 포스트잇·📝 일별 메모</b>일정에 기한 표시를 하면 D-day로 맨 위에 모여요. 포스트잇은 끌어서 옮기고, 날짜 칸의 📝로 그날 메모를 남깁니다.</div><div><b>🎨 내 마음대로 디자인</b>색 테마 8종·글꼴·종류별 색을 취향대로 바꿉니다.</div></div>
   <h4>📌 작업표시줄·홈 화면에 두고 쓰기</h4><ol class="steps"><li><b>PC 크롬</b> — 주소창 오른쪽 ⋮ → <b>저장 및 공유 → 바로가기 만들기</b> → <b>창으로 열기</b> 체크 → 만들어진 앱 아이콘을 <b>작업표시줄에 고정</b>. 작은 창으로 화면 한쪽에 띄워 두면 위젯처럼 쓸 수 있어요.</li><li><b>PC 엣지</b> — ⋯ → <b>앱 → 이 사이트를 앱으로 설치</b> → 작업표시줄에 고정.</li><li><b>폰</b> — 크롬 ⋮ → <b>홈 화면에 추가</b> (아이폰은 사파리 공유 → 홈 화면에 추가). 카카오톡에서 링크를 열었다면 먼저 <b>다른 브라우저로 열기</b>를 누르세요.</li></ol>
   <h4>이렇게 쓰세요</h4><ol class="steps"><li><b>📋 붙여넣기</b>를 누르고 메신저 내용을 붙여넣습니다.</li><li>정리된 목록에서 <b>필요한 것만 체크</b>하고 날짜를 확인합니다.</li><li><b>캘린더에 넣기</b>를 누르면 끝. 잘못 넣어도 <b>되돌리기</b>가 있어요.</li></ol>
   <div class="note" style="margin-top:10px">🔒 <b>내 일정은 내 기기(브라우저)에만 저장됩니다.</b> 서버로 보내지 않고, 로그인도 없습니다. 학생 이름·성적처럼 민감한 내용은 붙여넣지 마세요. 파일은 이 화면 안에서만 읽습니다.<br>✔ 한글(hwp·hwpx)·엑셀·PDF·워드·텍스트를 읽습니다. ✔ 구글·아이폰 캘린더로 내보내기(.ics) 가능.</div></div>
@@ -926,6 +999,8 @@ function introDlg() {
 document.addEventListener('click', e => {
   const t = e.target;
   const ck = t.closest('#main [data-ck]'); if (ck) { e.stopPropagation(); const it = S.items.find(x => x.id === ck.dataset.ck); if (it) { it.done = !it.done; save(); render(); } return; }
+  const dp = t.closest('#dlbar .dlp'); if (dp) return editDlg(dp.dataset.id);
+  const dm = t.closest('#main [data-dm]'); if (dm) { e.stopPropagation(); return dayDlg(dm.dataset.dm); }
   const ch = t.closest('#main .chip'); if (ch) return editDlg(ch.dataset.id);
   const mo = t.closest('#main [data-more]'); if (mo) return dayDlg(mo.dataset.more);
   const ce = t.closest('#main .cell'); if (ce) return narrowTap(ce.dataset.d);
