@@ -256,7 +256,7 @@ body.wd #pstLayer .pst{width:150px}
 body.wd #alarmbar{width:94vw}
 
 /* 바탕화면(항상 위) 포스트잇 창 · 위젯의 붙인 일정 */
-body.deskon #pstLayer{display:none}
+
 .pipb{margin:0;padding:10px;background:var(--bg);color:var(--ink);font-family:var(--f,system-ui);min-height:100vh;box-sizing:border-box}
 .pipb .wdh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.pipb .wdh b{font-size:20px}.pipb .wdh small{color:var(--mu);font-weight:700}
 .pipb .wdh button{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer}
@@ -265,6 +265,22 @@ body.deskon #pstLayer{display:none}
 .pcb{padding:8px 11px 11px;font-size:15px;font-weight:700;line-height:1.4;cursor:pointer;word-break:break-all}.pcb small{display:block;font-weight:600;font-size:11.5px;opacity:.7;margin-top:3px}.pcard.dn .pcb{text-decoration:line-through;opacity:.55}
 .pipb h4{margin:12px 0 6px;font-size:12px;color:var(--mu)}.pmini{display:flex;gap:8px;padding:7px 9px;border-radius:9px;background:var(--paper);border:1px solid var(--line);margin-bottom:5px;font-size:13.5px;font-weight:600;cursor:pointer}.pmini span{flex:none;width:42px;color:var(--mu);font-size:12px;font-weight:800}.pmini.dn{opacity:.5;text-decoration:line-through}
 .pcs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pcs .pcard{margin:0}
+
+/* 바탕화면 포스트잇 = 화면 포스트잇과 같은 크기(176px) */
+.pipb{padding:8px 10px;overflow-x:hidden;background:transparent}
+.pipb #pipRoot{position:relative;width:176px}
+.pcs1 .pcard{width:176px;margin:0 0 10px;box-sizing:border-box}
+.pcs1 .pch{font-weight:800}.pcs1 .pcb{font-size:14.5px;padding:7px 10px 10px}
+.pipb .pgo{position:absolute;right:-4px;bottom:-6px;border:0;background:transparent;font-size:13px;opacity:.55;cursor:pointer;padding:2px}
+.pipb .pgo:hover{opacity:1}
+
+/* 바탕화면 카드 = 화면 포스트잇(.pst)과 동일 모양 */
+.pcard{width:176px;box-sizing:border-box;border-radius:4px 4px 14px 4px;box-shadow:0 8px 18px rgba(0,0,0,.26);color:#3a3200;transform:rotate(-1.2deg)}
+.pcard:nth-child(even){transform:rotate(1.4deg)}
+.pcard .pch{display:flex;align-items:center;gap:2px;padding:3px 6px;background:rgba(0,0,0,.09);border-radius:4px 4px 0 0;font-size:12.5px;font-weight:800}
+.pcard .pch span{flex:1}.pcard .pch button{border:0;background:transparent;font-size:12.5px;padding:2px 4px;color:#3a3200;cursor:pointer}
+.pcard .pcb{padding:7px 10px 10px;font-size:14.5px;font-weight:700;line-height:1.4}
+.pcs .pcard{width:auto}
 </style></head>
 <body>
 <div class="wrap">
@@ -870,7 +886,7 @@ function editDlg(id, preset, pre) {
   <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" name="dl" ${v.dl ? 'checked' : ''} style="width:20px;height:20px;margin:0"> ⏰ 기한(마감)이에요 — D-day로 위에 모아 보여 줘요</label>
   <label>🔔 알림 (며칠 전에 알려 드릴까요?)</label><div class="alr">${ALDAYS.map(a => `<label class="alc"><input type="checkbox" name="al" value="${a[0]}" ${alDays(v).includes(a[0]) ? 'checked' : ''}>${a[1]}</label>`).join('')}</div>
   <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" name="done" ${v.done ? 'checked' : ''} style="width:20px;height:20px;margin:0"> 완료했어요</label>
-  <div class="btns">${it ? '<button value="del" class="del">삭제</button><button type="button" id="pinb">📌 포스트잇으로 붙이기</button>' : ''}<button value="no">취소</button><button value="ok" class="pri">저장</button></div></form>`, d => {
+  <div class="btns">${it ? '<button value="del" class="del">삭제</button><button type="button" id="pinb">📌 포스트잇으로 붙이기</button><button type="button" id="pind">🖥 바탕화면에 붙이기</button>' : ''}<button value="no">취소</button><button value="ok" class="pri">저장</button></div></form>`, d => {
     const f = new FormData(d.querySelector('form'));
     if (d.returnValue === 'del') { S.items = S.items.filter(x => x.id !== id); save(); render(); toast('삭제했습니다.'); return; }
     if (d.returnValue !== 'ok') return;
@@ -882,7 +898,7 @@ function editDlg(id, preset, pre) {
     if (o.date) UI.ym = o.date.slice(0, 7);
     save(); render();
   });
-  if (it) $('#pinb', dlg).onclick = () => { pinItem(it.id); };
+  if (it) { $('#pinb', dlg).onclick = () => { pinItem(it.id); }; $('#pind', dlg).onclick = () => { if (!(S.pins || []).some(p => p.item === it.id)) pinItem(it.id); const p = S.pins.find(x => x.item === it.id); p.d = true; save(); if ('documentPictureInPicture' in window) openDesk(); else openWidget(true); render(); }; }
   dlg.querySelector('[name=memo]').addEventListener('input', e => { $('#lk', dlg).innerHTML = linkRow(e.target.value); });
   dlg.querySelector('[name=dl]').addEventListener('change', e => { if (e.target.checked && !dlg.querySelector('[name=al]:checked')) alDef().forEach(d => { const c = dlg.querySelector(`[name=al][value="${d}"]`); if (c) c.checked = true; }); });
   const sel = dlg.querySelector('[name=kind]'); sel.onchange = () => { $('#nkl', dlg).style.display = sel.value === '_new' ? 'block' : 'none'; };
@@ -1167,7 +1183,7 @@ function pinItem(id) {
   if ((S.pins || []).some(p => p.item === id)) return toast('이미 포스트잇으로 붙어 있습니다.');
   const k = (S.pins || []).length, w = innerWidth;
   S.pins = S.pins || []; S.pins.push({ id: uid(), item: id, c: pcol()[k % pcol().length], x: Math.max(8, w - 196 - (k % 4) * 24), y: 120 + (k % 6) * 40 });
-  save(); render(); if (S.set.desk !== false && 'documentPictureInPicture' in window) { openDesk(); toast('바탕화면 포스트잇 창에 붙였습니다. 누르면 일정줍줍 달력으로 들어가요.'); } else toast('포스트잇으로 붙였습니다. 윗줄을 끌어 옮기세요.');
+  save(); render(); toast('포스트잇으로 붙였습니다. 윗줄을 끌어 옮기고, 🖥를 누르면 바탕화면에도 붙어요.');
 }
 /* ---------- 바탕화면 포스트잇 (항상 위에 떠 있는 작은 창: 크롬·엣지 Document Picture-in-Picture) ---------- */
 let PIP = null, ACK = false;
@@ -1183,17 +1199,19 @@ function openEvent(id) {
   if (UI.view !== 'widget') return goEvent(id);
   ACK = false; BCH && BCH.postMessage({ go: id }); setTimeout(() => { if (!ACK) goEvent(id); }, 350);
 }
-function pinCards() {
+function pinCards(desk) {
   const td = ymd(new Date());
-  return (S.pins || []).map(p => {
+  return (S.pins || []).filter(p => !desk || p.d).map(p => {
     const it = S.items.find(x => x.id === p.item); if (!it) return '';
     const e = it.dl && it.end && it.end >= it.date ? it.end : it.date, n = it.date ? dDiff(td, e) : null;
-    return `<div class="pcard ${it.done ? 'dn' : ''}" data-pid="${p.id}" style="background:${p.c}"><div class="pch"><b>${n === null ? '' : n === 0 ? '오늘' : n > 0 ? 'D-' + n : 'D+' + (-n)}</b><button data-pck type="button" aria-label="완료">${it.done ? '↩' : '✓'}</button><button data-pxx type="button" aria-label="떼기">✕</button></div><div class="pcb" data-pgo="${it.id}">${esc(it.title)}<small>${it.date ? fmtD(it.date) : ''}${it.time ? ' · ' + esc(it.time) : ''}</small></div></div>`;
+    return `<div class="pcard ${it.done ? 'dn' : ''}" data-pid="${p.id}" style="background:${p.c}"><div class="pch"><span>⠿ ${n === null ? '' : n === 0 ? '오늘' : n > 0 ? 'D-' + n : 'D+' + (-n)}</span><button data-pcc type="button" aria-label="색">🎨</button><button data-pck type="button" aria-label="완료">${it.done ? '↩' : '✓'}</button><button data-pdd type="button" aria-label="화면으로" title="달력 화면으로 되돌리기">↩</button><button data-pxx type="button" aria-label="떼기">✕</button></div><div class="pcb" data-pgo="${it.id}">${esc(it.title)}<small>${it.date ? fmtD(it.date) : ''}${it.time ? ' · ' + esc(it.time) : ''}</small></div></div>`;
   }).join('');
 }
 function deskClick(e) {
   const c = e.target.closest('.pcard'); if (!c) return; const p = (S.pins || []).find(x => x.id === c.dataset.pid); if (!p) return;
   if (e.target.closest('[data-pxx]')) { S.pins = S.pins.filter(x => x !== p); save(); return render(); }
+  if (e.target.closest('[data-pdd]')) { p.d = false; save(); return render(); }
+  if (e.target.closest('[data-pcc]')) { const P = pcol(); p.c = P[(P.indexOf(p.c) + 1) % P.length]; save(); return render(); }
   if (e.target.closest('[data-pck]')) { const it = S.items.find(x => x.id === p.item); if (it) { it.done = !it.done; save(); render(); } return; }
   const g = e.target.closest('[data-pgo]'); if (g) openEvent(g.dataset.pgo);
 }
@@ -1201,21 +1219,20 @@ document.addEventListener('click', deskClick);
 function renderPip() {
   document.body.classList.toggle('deskon', !!PIP); if (!PIP) return;
   const root = PIP.document.getElementById('pipRoot'); if (!root) return;
-  const td = ymd(new Date()), ev = evsOn(td).slice(0, 6), d = new Date(), cards = pinCards();
-  root.innerHTML = `<div class="wdh"><div><b>${d.getMonth() + 1}월 ${d.getDate()}일</b> <small>${DOW[d.getDay()]}요일</small></div><button type="button" data-pfull>📅 달력 열기</button></div>
-  ${cards || '<p class="hint">일정 카드의 📌를 누르면 여기에 포스트잇으로 붙어요.</p>'}
-  ${ev.length ? `<h4>오늘 일정</h4>${ev.map(i => `<div class="pmini ${i.done ? 'dn' : ''}" data-pgo="${i.id}"><span>${esc((i.time || '').split('~')[0] || '종일')}</span>${i.dl ? '⏰ ' : ''}${esc(i.title)}</div>`).join('')}` : ''}`;
+  const cards = pinCards(true);
+  root.innerHTML = cards ? `<div class="pcs1">${cards}</div><button type="button" class="pgo" data-pfull title="일정줍줍 달력 열기">📅</button>` : '<p class="hint" style="width:170px">화면의 포스트잇에서 🖥를 누르면 여기 바탕화면에 붙어요.</p><button type="button" class="pgo" data-pfull>📅</button>';
+  try { const h = Math.min(screen.availHeight - 80, Math.max(90, root.scrollHeight + 24)), w = 176 + 24; PIP.resizeTo(w, h); } catch (e) { }
 }
 async function openDesk() {
   if (!('documentPictureInPicture' in window)) { openWidget(true); return; }
   if (PIP && !PIP.closed) { try { PIP.focus(); } catch (e) { } return renderPip(); }
-  try { PIP = await documentPictureInPicture.requestWindow({ width: 320, height: 480 }); } catch (e) { PIP = null; return toast('항상 위 창을 열지 못했습니다. 작은 창으로 대신 엽니다.'), openWidget(true); }
+  try { PIP = await documentPictureInPicture.requestWindow({ width: 200, height: 120 }); } catch (e) { PIP = null; return toast('항상 위 창을 열지 못했습니다. 작은 창으로 대신 엽니다.'), openWidget(true); }
   $$('style').forEach(st => PIP.document.head.appendChild(st.cloneNode(true)));
   PIP.document.documentElement.setAttribute('style', document.documentElement.getAttribute('style') || '');
   PIP.document.body.className = 'pipb'; PIP.document.body.innerHTML = '<div id="pipRoot"></div>';
   PIP.document.addEventListener('click', e => { if (e.target.closest('[data-pfull]')) { goEventHome(); return; } const m = e.target.closest('.pmini'); if (m) return goEvent(m.dataset.pgo); deskClick(e); });
-  PIP.addEventListener('pagehide', () => { PIP = null; renderPip(); });
-  renderPip();
+  PIP.addEventListener('pagehide', () => { PIP = null; renderPins(); });
+  renderPins();
 }
 function goEventHome() { UI.ym = ymd(new Date()).slice(0, 7); UI.day = ymd(new Date()); UI.view = 'month'; render(); try { window.focus(); } catch (e) { } }
 function renderPins() {
@@ -1223,15 +1240,16 @@ function renderPins() {
   let L = $('#pstLayer'); if (!L) { L = document.createElement('div'); L.id = 'pstLayer'; document.body.appendChild(L); }
   const td = ymd(new Date()), W = innerWidth, H = innerHeight;
   L.innerHTML = (S.pins || []).map(p => {
-    const it = S.items.find(x => x.id === p.item); if (!it) return '';
+    const it = S.items.find(x => x.id === p.item); if (!it || (p.d && PIP)) return '';
     const e = it.dl && it.end && it.end >= it.date ? it.end : it.date, n = it.date ? dDiff(td, e) : null;
     const x = Math.max(0, Math.min(W - 180, p.x)), y = Math.max(0, Math.min(H - 80, p.y));
-    return `<div class="pst ${it.done ? 'dn' : ''}" data-pin-id="${p.id}" style="left:${x}px;top:${y}px;background:${p.c}"><div class="ph"><span>⠿ ${n === null ? '' : n === 0 ? '오늘' : n > 0 ? 'D-' + n : 'D+' + (-n)}</span><button data-pc type="button" aria-label="색">🎨</button><button data-pck type="button" aria-label="완료">${it.done ? '↩' : '✓'}</button><button data-px type="button" aria-label="떼기">✕</button></div><div class="pt" data-po="${it.id}">${esc(it.title)}<small>${it.date ? fmtD(it.date) : ''}${it.time ? ' · ' + esc(it.time) : ''}</small></div></div>`;
+    return `<div class="pst ${it.done ? 'dn' : ''}" data-pin-id="${p.id}" style="left:${x}px;top:${y}px;background:${p.c}"><div class="ph"><span>⠿ ${n === null ? '' : n === 0 ? '오늘' : n > 0 ? 'D-' + n : 'D+' + (-n)}</span><button data-pc type="button" aria-label="색">🎨</button><button data-pdk type="button" aria-label="바탕화면에 붙이기" title="바탕화면에 붙이기">🖥</button><button data-pck type="button" aria-label="완료">${it.done ? '↩' : '✓'}</button><button data-px type="button" aria-label="떼기">✕</button></div><div class="pt" data-po="${it.id}">${esc(it.title)}<small>${it.date ? fmtD(it.date) : ''}${it.time ? ' · ' + esc(it.time) : ''}</small></div></div>`;
   }).join('');
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('#pstLayer .pst'); if (!b) return; const p = S.pins.find(x => x.id === b.dataset.pinId); if (!p) return;
   if (e.target.closest('[data-px]')) { S.pins = S.pins.filter(x => x !== p); save(); return renderPins(); }
+  if (e.target.closest('[data-pdk]')) { p.d = true; save(); if ('documentPictureInPicture' in window) { openDesk(); toast('바탕화면에 붙였습니다. 누르면 일정줍줍 달력으로 들어가요.'); } else { openWidget(true); } return render(); }
   if (e.target.closest('[data-pc]')) { const P = pcol(); p.c = P[(P.indexOf(p.c) + 1) % P.length]; save(); return renderPins(); }
   if (e.target.closest('[data-pck]')) { const it = S.items.find(x => x.id === p.item); if (it) { it.done = !it.done; save(); render(); } return; }
   if (e.target.closest('[data-po]') && !b.dataset.moved) { const it = S.items.find(x => x.id === p.item); if (it) editDlg(it.id); }
@@ -1255,8 +1273,9 @@ function alarmItems() {
   const td = ymd(new Date()), out = [];
   S.items.forEach(i => {
     if (i.done || !i.date) return; const base = i.dl && i.end && i.end >= i.date ? i.end : i.date, n = dDiff(td, base);
-    const T = Array.isArray(i.al) && i.al.length ? Math.max(...i.al) : (i.dl ? alN() : -1);
-    if (T < 0 || n > T || (n < 0 && (!i.dl || n < -3))) return; out.push({ i, n, base });
+    const dlx = i.dl || /마감|제출|기한/.test(i.title);
+    const T = Array.isArray(i.al) && i.al.length ? Math.max(...i.al) : (dlx ? alN() : (S.set.alall !== false && i.kind !== '학사' ? 1 : -1));
+    if (T < 0 || n > T || (n < 0 && (!dlx || n < -3))) return; out.push({ i, n, base });
   });
   return out.sort((a, b) => a.n - b.n || a.i.title.localeCompare(b.i.title));
 }
@@ -1295,12 +1314,13 @@ function alertDlg() {
   const perm = () => !('Notification' in window) ? '이 브라우저는 알림을 지원하지 않아요(화면 아래 막대만 나옵니다)' : Notification.permission === 'granted' ? '허용됨 ✅' : Notification.permission === 'denied' ? '차단됨 — 주소창 왼쪽 자물쇠에서 알림을 허용해 주세요' : '아직 허용 안 함';
   const d = openDlg(`<div class="in"><h3>🔔 기한 알림 설정</h3><p class="sub">⏰ <b>기한(마감)</b>으로 표시한 일정(또는 알림 날짜를 정한 일정)이 다가오면 <b>화면 아래에 막대</b>로 알리고, 컴퓨터 알림을 허용하면 <b>컴퓨터 화면 구석에도</b> 띄웁니다. 일정줍줍 탭이나 🧩 위젯 창이 <b>열려 있는 동안</b> 작동합니다. (서버가 없어 창을 닫은 뒤에는 보낼 수 없어요.)</p>
   <label class="alc big"><input type="checkbox" id="aon" ${alOn() ? 'checked' : ''}> 기한 알림 사용</label>
+  <label class="alc"><input type="checkbox" id="aall" ${S.set.alall !== false ? 'checked' : ''}> 일반 일정도 알리기 (오늘·내일 일정)</label>
   <label>기한 며칠 전부터 알릴까요? (0=당일만, 최대 14)<input type="number" id="aln" min="0" max="14" value="${alN()}"></label>
   <label>알림이 뜨는 시각 <span class="hint">(이 시각이 지나면 알려 드립니다)</span><input type="time" id="atm" value="${alTime()}"></label>
   <p class="sub" style="margin-top:12px">컴퓨터 알림 권한: <b id="aperm">${perm()}</b></p>
   <div class="btns" style="justify-content:flex-start"><button type="button" id="areq">컴퓨터 알림 허용하기</button><button type="button" id="atest">시험 알림 보기</button></div>
   <div class="btns"><button value="ok" class="pri">닫기</button></div></div>`);
-  const upd = () => { S.set.alo = $('#aon', d).checked; S.set.aln = Math.max(0, Math.min(14, parseInt($('#aln', d).value, 10) || 0)); S.set.atime = $('#atm', d).value || '09:00'; save(); localStorage.removeItem('tfcal.alk'); renderAlarm(); };
+  const upd = () => { S.set.alo = $('#aon', d).checked; S.set.alall = $('#aall', d).checked; S.set.aln = Math.max(0, Math.min(14, parseInt($('#aln', d).value, 10) || 0)); S.set.atime = $('#atm', d).value || '09:00'; save(); localStorage.removeItem('tfcal.alk'); renderAlarm(); };
   d.addEventListener('change', upd);
   $('#areq', d).onclick = () => 'Notification' in window ? Notification.requestPermission().then(() => $('#aperm', d).textContent = perm()) : toast('이 브라우저는 알림을 지원하지 않습니다.');
   $('#atest', d).onclick = () => { if (!('Notification' in window) || Notification.permission !== 'granted') return toast('먼저 「컴퓨터 알림 허용하기」를 눌러 주세요.'); ddNotify([{ i: { title: '시험 알림입니다' }, n: 1 }], 'test', true); };
