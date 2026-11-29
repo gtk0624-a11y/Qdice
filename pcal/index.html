@@ -837,7 +837,7 @@ function renderTop() {
 }
 function renderMonth() {
   const [y, m] = UI.ym.split('-').map(Number), ws = +S.set.week, first = new Date(y, m - 1, 1), lead = (first.getDay() - ws + 7) % 7;
-  const dim = new Date(y, m, 0).getDate(), rows = Math.ceil((lead + dim) / 7), start = new Date(y, m - 1, 1 - lead), td = ymd(new Date()), narrow = innerWidth <= 720, maxc = narrow ? 2 : 4, sel = UI.sel && UI.sel.slice(0, 7) === UI.ym ? UI.sel : (td.slice(0, 7) === UI.ym ? td : UI.ym + '-01');
+  const dim = new Date(y, m, 0).getDate(), rows = Math.ceil((lead + dim) / 7), start = new Date(y, m - 1, 1 - lead), td = ymd(new Date()), narrow = innerWidth <= 720, maxc = narrow ? 2 : 4, gs = ymd(start), ge = ymd(new Date(start.getFullYear(), start.getMonth(), start.getDate() + rows * 7 - 1)), sel = UI.sel && UI.sel >= gs && UI.sel <= ge ? UI.sel : (td.slice(0, 7) === UI.ym ? td : UI.ym + '-01');
   const dow = [...Array(7)].map((_, i) => (i + ws) % 7);
   let h = `<div class="cal"><div class="dow">${dow.map(d => `<div class="${d === 0 ? 's' : ''}">${DOW[d]}</div>`).join('')}</div><div class="grid">`;
   for (let i = 0; i < rows * 7; i++) {
