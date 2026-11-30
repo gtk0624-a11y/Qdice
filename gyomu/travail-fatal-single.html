@@ -2652,11 +2652,12 @@ function chatKeyBar() {
   if (has && !window.__keyEdit) return '<div class="ckb on"><span>🔑 꿈송이 비서 켜짐 — 수첩 전체를 돌아다니며 찾고·정리하고·고쳐 드려요</span><button type="button" class="btn sm" data-chat="keyedit">키 변경</button></div>';
   return `<form class="ckb" data-chatkey><span>🔑 Claude 키를 넣으면 꿈송이가 말로 일정·예산·업무를 정리해 줘요</span><input name="k" type="password" placeholder="sk-ant-… 붙여넣기" autocomplete="off"><button class="btn pri sm">저장</button>${has ? '<button type="button" class="btn sm" data-chat="keyoff">끄기</button>' : ''}</form>`;
 }
+const chMd = h => h.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^#{1,3} ?(.+)$/gm, '<b>$1</b>').replace(/^[-*] /gm, '· ').replace(/\n/g, '<br>');
 function renderChat() {
   const p = $('#chatpan'); p.hidden = !chatOpen; if (!chatOpen) return;
   p.style.setProperty('--mas', `url("${mas()}")`);
   p.innerHTML = `<div class="ch-h"><span class="ch-face"><img src="${mas()}" alt=""></span><div><b>${esc(S.profile.botName || '꿈송이 · 업무파탈 줍줍')}</b><span>수첩 안의 모든 기록에서 찾아요</span></div><button class="x" data-chat="close" aria-label="닫기">닫기</button></div>
-  <div class="ch-b" id="chlog">${CH.length ? '' : `<div class="hello"><img src="${mas()}" alt="꿈송이"><div class="bb"><b>안녕하세요, 꿈송이예요!</b><br>회의록·계획서·예산·일정·연락망·연수 이수번호까지, 이 수첩에 적은 건 뭐든 물어보세요. 말을 대충 해도 찾아 드려요.</div></div>`}${CH.map((m, mi) => m.role === 'me' ? `<div class="me">${esc(m.text)}</div>` : `<div class="bot">${m.text ? `<p>${esc(m.text).replace(/\n/g, '<br>')}</p>` : ''}${typeof agentCard === 'function' && m.act ? agentCard(m, mi) : ''}${(m.blocks || []).map((b, i) => `<div class="hit"><span class="no">${i + 1}</span><div><div>${b.html || snippet(b.text, m.q || '')}</div><div class="src">출처: ${esc(b.src)} ${b.ref ? `<a href="${esc(b.ref)}" ${/^http/.test(b.ref) ? 'target="_blank" rel="noopener"' : 'data-chat="go"'}>원문 열기</a>` : ''}</div></div></div>`).join('')}${m.blocks && m.blocks.length || m.text.length > 60 ? `<div class="ch-act"><button class="x" data-chat="copy" data-i="${mi}">복사</button><button class="x" data-chat="export" data-i="${mi}">문서로 내보내기</button><button class="x" data-chat="print" data-i="${mi}">🖍 형광펜 PDF</button></div>` : ''}</div>`).join('')}${busy ? '<div class="bot"><p class="mu">찾는 중…</p></div>' : ''}</div>
+  <div class="ch-b" id="chlog">${CH.length ? '' : `<div class="hello"><img src="${mas()}" alt="꿈송이"><div class="bb"><b>안녕하세요, 꿈송이예요!</b><br>회의록·계획서·예산·일정·연락망·연수 이수번호까지, 이 수첩에 적은 건 뭐든 물어보세요. 말을 대충 해도 찾아 드려요.</div></div>`}${CH.map((m, mi) => m.role === 'me' ? `<div class="me">${esc(m.text)}</div>` : `<div class="bot">${m.text ? `<p>${chMd(esc(m.text))}</p>` : ''}${typeof agentCard === 'function' && m.act ? agentCard(m, mi) : ''}${(m.blocks || []).map((b, i) => `<div class="hit"><span class="no">${i + 1}</span><div><div>${b.html || snippet(b.text, m.q || '')}</div><div class="src">출처: ${esc(b.src)} ${b.ref ? `<a href="${esc(b.ref)}" ${/^http/.test(b.ref) ? 'target="_blank" rel="noopener"' : 'data-chat="go"'}>원문 열기</a>` : ''}</div></div></div>`).join('')}${m.blocks && m.blocks.length || m.text.length > 60 ? `<div class="ch-act"><button class="x" data-chat="copy" data-i="${mi}">복사</button><button class="x" data-chat="export" data-i="${mi}">문서로 내보내기</button><button class="x" data-chat="print" data-i="${mi}">🖍 형광펜 PDF</button></div>` : ''}</div>`).join('')}${busy ? '<div class="bot"><p class="mu">찾는 중…</p></div>' : ''}</div>
   <div class="ch-q">${['내 담당 업무', '예산 잔액', '이번 주 마감', '연수 이수 현황', '이번 달 할 일 정리'].map(s => `<button class="chip" data-chat="ask" data-q="${s}">${s}</button>`).join('')}</div>
   ${chatKeyBar()}
   <form class="ch-f" data-chatform><label class="sr" for="chq">질문</label><input id="chq" autocomplete="off" placeholder="찾기: 저번 회의에서 체육관 돈 누가… / 시키기(키 필요): 내일 3시 회의 일정 넣어줘" ><button class="btn pri">묻기</button></form>`;
@@ -6621,7 +6622,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v242', _cmFt = footer;
+const TF_VER = 'v243', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span> · <span class="mu" id="tfSyInfo">${window.TF_SYINFO ? TF_SYINFO() : ''}</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */
@@ -8357,11 +8358,12 @@ async function b2Call(body) {
 const B2_LBL = { search_site: '사이트 검색', find_rule: '규정 찾기', list_library: '자료실', read_library: '자료 읽기', get_calendar: '캘린더', get_day: '하루 보기', list_work_cards: '내 업무 카드', get_budget: '예산', list_training: '연수표', list_notes: '회의·연수 노트', get_worklog: '업무일지' };
 async function b2Loop(q) {
   const hist = CH.slice(-9, -1).filter(m => m.text).map(m => (m.role === 'me' ? '사용자: ' : '꿈송이: ') + b2Cut(m.text, 300)).join('\n');
-  const msgs = [{ role: 'user', content: agContext() + (hist ? '\n\n[앞선 대화]\n' + hist : '') + '\n\n[요청]\n' + q }];
+  const att = window.__chAtt && Date.now() - window.__chAtt.t < 36e5 ? window.__chAtt : null, txt = agContext() + (hist ? '\n\n[앞선 대화]\n' + hist : '') + '\n\n[요청]\n' + q;
+  const msgs = [{ role: 'user', content: att ? [...att.content, { type: 'text', text: '[위에 첨부된 자료: ' + att.name + ' — 사용자가 직접 올린 사진·문서입니다. 글자를 직접 읽어서 쓰세요. 읽을 수 없다고 하지 말고, 흐린 부분만 [판독불가]로 표시하세요.]\n\n' + txt }] : txt }];
   const tools = [...B2_READ.filter(x => x.name !== 'find_rule'), ...AG_TOOLS, ...B2_WRITE, B2_NAV], acts = [], links = [], seen = [];
   let text = '';
   for (let n = 0; n < 12; n++) {
-    const j = await b2Call({ model: B2_MODEL(), max_tokens: 3000, system: B2_SYS, tools, messages: msgs });
+    const j = await b2Call({ model: B2_MODEL(), max_tokens: 3000, system: B2_SYS + (att ? '\n- 이번 요청에는 사용자가 올린 사진·문서가 첫 메시지에 붙어 있습니다. 이미지·PDF 속 글자를 직접 읽고 분석하세요. 회의록 작성 요청이면 읽은 내용으로 add_note(회의 기록) 제안을 만들고 본문에도 정리해 보여 주세요.' : ''), tools, messages: msgs });
     msgs.push({ role: 'assistant', content: j.content });
     const t = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim(); if (t) text = t;
     const uses = (j.content || []).filter(c => c.type === 'tool_use');
@@ -8702,18 +8704,17 @@ async function tfAIRun() {
 /* ===== 📷 사진·PDF → 일정 제안 / 🎤 말로 입력 ===== */
 async function tfFileRun(file) {
   if (!agKey()) { toast('이 기능은 꿈송이 창에 Claude 키를 넣어야 켜집니다.'); return; }
-  CH.push({ role: 'me', text: '📎 ' + file.name }); renderChat();
+  if (busy) return; busy = true; CH.push({ role: 'me', text: '📎 ' + file.name }); renderChat();
   try {
     let content;
     if (/^image\//.test(file.type)) content = [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: await scImg(file) } }];
     else if (/pdf$/i.test(file.type) || /\.pdf$/i.test(file.name)) { if (file.size > 8e6) throw new Error('PDF가 8MB보다 큽니다'); const d = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = () => rej(new Error('파일을 읽지 못했습니다')); r.readAsDataURL(file); }); content = [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: d } }]; }
-    else content = [{ type: 'text', text: (await file.text()).slice(0, 14000) }];
-    content.push({ type: 'text', text: `오늘은 ${today()}입니다. 위 자료에서 교사가 챙겨야 할 일정·기한·제출·준비물을 모두 찾아 항목마다 add_cal_item을 부르세요(연도가 없으면 오늘 기준 가장 가까운 미래). 장소·시간·준비물은 memo에 넣고, 마감이 있는 제출은 type을 todo로 하세요.` });
-    const tool = B2_WRITE.find(x => x.name === 'add_cal_item'), j = await b2Call({ model: B2_MODEL(), max_tokens: 3000, tools: [tool], tool_choice: { type: 'any' }, system: '교사 업무수첩 비서입니다. 자료에 실제로 있는 내용만 뽑고 지어내지 마세요.', messages: [{ role: 'user', content }] });
-    const acts = (j.content || []).filter(c => c.type === 'tool_use').map(c => ({ name: c.name, input: c.input })); if (!acts.length) throw new Error('일정을 찾지 못했습니다');
-    acts.forEach(a => { a.plan = agPlan(a); }); CH.push({ role: 'bot', text: `「${file.name}」에서 ${acts.length}건을 찾았습니다. 확인하고 적용을 눌러 주세요.`, blocks: [], act: acts, applied: false });
+    else content = [{ type: 'text', text: '[첨부 파일 ' + file.name + ']\n' + (await file.text()).slice(0, 14000) }];
+    window.__chAtt = { name: file.name, content, t: Date.now() }; /* v243: 올린 자료를 비서가 직접 읽도록 기억(이 기기 메모리에만, 60분) */
+    const ok = await b2Loop('방금 올린 자료(' + file.name + ')의 글자를 빠짐없이 읽고 핵심 내용을 정리해 주세요. 회의·협의 자료면 회의록 형태(일시·참석·안건·결정·후속조치)로 정리하고 add_note로 저장을 제안하세요. 일정·기한·제출·준비물이 있으면 add_cal_item으로 제안하세요. 글자가 흐려 못 읽은 부분은 [판독불가]로 표시하세요.');
+    if (!ok) CH.push({ role: 'bot', text: '자료를 읽었지만 정리할 내용을 만들지 못했습니다. 「이걸 회의록으로 정리해 줘」처럼 말씀해 주세요.', blocks: [] });
   } catch (e) { CH.push({ role: 'bot', text: '자료를 읽지 못했습니다(' + e.message + ').', blocks: [] }); }
-  renderChat();
+  busy = false; renderChat();
 }
 function tfVoice() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return toast('이 브라우저는 음성 입력을 지원하지 않습니다(크롬·삼성 인터넷에서 됩니다).');

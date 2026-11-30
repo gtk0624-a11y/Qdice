@@ -193,18 +193,17 @@ async function tfAIRun() {
 /* ===== 📷 사진·PDF → 일정 제안 / 🎤 말로 입력 ===== */
 async function tfFileRun(file) {
   if (!agKey()) { toast('이 기능은 꿈송이 창에 Claude 키를 넣어야 켜집니다.'); return; }
-  CH.push({ role: 'me', text: '📎 ' + file.name }); renderChat();
+  if (busy) return; busy = true; CH.push({ role: 'me', text: '📎 ' + file.name }); renderChat();
   try {
     let content;
     if (/^image\//.test(file.type)) content = [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: await scImg(file) } }];
     else if (/pdf$/i.test(file.type) || /\.pdf$/i.test(file.name)) { if (file.size > 8e6) throw new Error('PDF가 8MB보다 큽니다'); const d = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = () => rej(new Error('파일을 읽지 못했습니다')); r.readAsDataURL(file); }); content = [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: d } }]; }
-    else content = [{ type: 'text', text: (await file.text()).slice(0, 14000) }];
-    content.push({ type: 'text', text: `오늘은 ${today()}입니다. 위 자료에서 교사가 챙겨야 할 일정·기한·제출·준비물을 모두 찾아 항목마다 add_cal_item을 부르세요(연도가 없으면 오늘 기준 가장 가까운 미래). 장소·시간·준비물은 memo에 넣고, 마감이 있는 제출은 type을 todo로 하세요.` });
-    const tool = B2_WRITE.find(x => x.name === 'add_cal_item'), j = await b2Call({ model: B2_MODEL(), max_tokens: 3000, tools: [tool], tool_choice: { type: 'any' }, system: '교사 업무수첩 비서입니다. 자료에 실제로 있는 내용만 뽑고 지어내지 마세요.', messages: [{ role: 'user', content }] });
-    const acts = (j.content || []).filter(c => c.type === 'tool_use').map(c => ({ name: c.name, input: c.input })); if (!acts.length) throw new Error('일정을 찾지 못했습니다');
-    acts.forEach(a => { a.plan = agPlan(a); }); CH.push({ role: 'bot', text: `「${file.name}」에서 ${acts.length}건을 찾았습니다. 확인하고 적용을 눌러 주세요.`, blocks: [], act: acts, applied: false });
+    else content = [{ type: 'text', text: '[첨부 파일 ' + file.name + ']\n' + (await file.text()).slice(0, 14000) }];
+    window.__chAtt = { name: file.name, content, t: Date.now() }; /* v243: 올린 자료를 비서가 직접 읽도록 기억(이 기기 메모리에만, 60분) */
+    const ok = await b2Loop('방금 올린 자료(' + file.name + ')의 글자를 빠짐없이 읽고 핵심 내용을 정리해 주세요. 회의·협의 자료면 회의록 형태(일시·참석·안건·결정·후속조치)로 정리하고 add_note로 저장을 제안하세요. 일정·기한·제출·준비물이 있으면 add_cal_item으로 제안하세요. 글자가 흐려 못 읽은 부분은 [판독불가]로 표시하세요.');
+    if (!ok) CH.push({ role: 'bot', text: '자료를 읽었지만 정리할 내용을 만들지 못했습니다. 「이걸 회의록으로 정리해 줘」처럼 말씀해 주세요.', blocks: [] });
   } catch (e) { CH.push({ role: 'bot', text: '자료를 읽지 못했습니다(' + e.message + ').', blocks: [] }); }
-  renderChat();
+  busy = false; renderChat();
 }
 function tfVoice() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return toast('이 브라우저는 음성 입력을 지원하지 않습니다(크롬·삼성 인터넷에서 됩니다).');

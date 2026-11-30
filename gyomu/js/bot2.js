@@ -146,11 +146,12 @@ async function b2Call(body) {
 const B2_LBL = { search_site: '사이트 검색', find_rule: '규정 찾기', list_library: '자료실', read_library: '자료 읽기', get_calendar: '캘린더', get_day: '하루 보기', list_work_cards: '내 업무 카드', get_budget: '예산', list_training: '연수표', list_notes: '회의·연수 노트', get_worklog: '업무일지' };
 async function b2Loop(q) {
   const hist = CH.slice(-9, -1).filter(m => m.text).map(m => (m.role === 'me' ? '사용자: ' : '꿈송이: ') + b2Cut(m.text, 300)).join('\n');
-  const msgs = [{ role: 'user', content: agContext() + (hist ? '\n\n[앞선 대화]\n' + hist : '') + '\n\n[요청]\n' + q }];
+  const att = window.__chAtt && Date.now() - window.__chAtt.t < 36e5 ? window.__chAtt : null, txt = agContext() + (hist ? '\n\n[앞선 대화]\n' + hist : '') + '\n\n[요청]\n' + q;
+  const msgs = [{ role: 'user', content: att ? [...att.content, { type: 'text', text: '[위에 첨부된 자료: ' + att.name + ' — 사용자가 직접 올린 사진·문서입니다. 글자를 직접 읽어서 쓰세요. 읽을 수 없다고 하지 말고, 흐린 부분만 [판독불가]로 표시하세요.]\n\n' + txt }] : txt }];
   const tools = [...B2_READ.filter(x => x.name !== 'find_rule'), ...AG_TOOLS, ...B2_WRITE, B2_NAV], acts = [], links = [], seen = [];
   let text = '';
   for (let n = 0; n < 12; n++) {
-    const j = await b2Call({ model: B2_MODEL(), max_tokens: 3000, system: B2_SYS, tools, messages: msgs });
+    const j = await b2Call({ model: B2_MODEL(), max_tokens: 3000, system: B2_SYS + (att ? '\n- 이번 요청에는 사용자가 올린 사진·문서가 첫 메시지에 붙어 있습니다. 이미지·PDF 속 글자를 직접 읽고 분석하세요. 회의록 작성 요청이면 읽은 내용으로 add_note(회의 기록) 제안을 만들고 본문에도 정리해 보여 주세요.' : ''), tools, messages: msgs });
     msgs.push({ role: 'assistant', content: j.content });
     const t = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim(); if (t) text = t;
     const uses = (j.content || []).filter(c => c.type === 'tool_use');
