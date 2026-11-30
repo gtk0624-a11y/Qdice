@@ -34,6 +34,7 @@ const B5_EXTRA = `
 - 예산 정리: 계획서·품의서·영수증에서 사업·항목·금액을 읽어 add_budget_project/add_budget_line/add_spend로 제안하고, 기존 예산(get_budget)과 겹치면 중복하지 말고 edit_budget_line으로 고치세요.
 - 시간표 정리: 시간표 사진·글은 get_timetable로 현재 상태를 본 뒤 달라진 칸만 set_timetable로 제안하세요.
 - 업무 정리: 업무분장·메신저 글에서 내 업무를 add_wk_card/update_wk_card로, 오늘 한 일은 add_worklog로 제안하세요.
+- 사용자가 "올린 사진·서류·파일"이라고 하면 먼저 list_library로 가장 최근에 올린 자료를 찾아 read_library로 본문을 읽고 처리하세요. 본문이 비어 있으면 읽지 못한 이유(원본이 이 기기에 없음 등)를 사실대로 말하고 사진을 꿈송이 창의 📷로 다시 올려 달라고 안내하세요.
 - 처리를 마치면 무엇을 몇 건 제안했는지 한두 줄로 요약하고, 확인이 필요한 부분만 짧게 물으세요.`;
 {
   const _c = b2Call;
@@ -46,11 +47,32 @@ const B5_EXTRA = `
   };
 }
 
+
+/* 자료실에 올려 둔 사진·PDF는 글자가 비어 있어 비서가 못 읽었습니다 → 비서를 부를 때 글자가 없는 사진·PDF를 Claude 눈으로 읽어 본문(text)으로 저장(검색·읽기·연동에 모두 쓰임). 원본이 이 기기에 없으면 건너뜁니다 */
+async function b5Ocr(max) {
+  if (!agKey() || typeof LIB === 'undefined') return 0; let n = 0;
+  const todo = LIB.filter(d => !(d.text || '').trim() && d.ocr !== 1 && (d.ocrTry || 0) < 2 && /\.(png|jpe?g|webp|gif|pdf)$/i.test(d.name)).slice(-(max || 3));
+  for (const d of todo) {
+    try {
+      const f = await idb.get('file:' + d.id); if (!f) { d.ocrNote = '이 기기에 원본 없음'; d.ocrTry = 9; continue; }
+      let content;
+      if (/\.pdf$/i.test(d.name)) { if (f.size > 8e6) { d.ocrTry = 9; continue; } const b = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); }); content = [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: b } }]; }
+      else content = [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: await scImg(f) } }];
+      content.push({ type: 'text', text: '이 문서·사진의 글자를 빠짐없이 그대로 옮겨 적으세요. 표는 줄·칸을 살려 쓰고, 흐려서 못 읽은 글자는 [판독불가]로 표시하세요. 설명·인사 없이 본문만 쓰세요.' });
+      const j = await b2Call({ model: 'claude-sonnet-5-5', max_tokens: 6000, system: '문서 글자 옮겨 적기 도우미입니다. 보이는 글자만 정확히 옮기고 지어내지 마세요.', messages: [{ role: 'user', content }] });
+      const t = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
+      if (t) { d.text = t; d.ocr = 1; n++; } else d.ocrTry = (d.ocrTry || 0) + 1;
+    } catch (e) { d.ocrTry = (d.ocrTry || 0) + 1; }
+  }
+  if (n && typeof saveLib === 'function') saveLib(); return n;
+}
+
 /* 제안 자동 적용(기본 켜짐): 추가·수정은 바로 반영하고, 삭제·도구 창 열기는 [적용]을 기다립니다 */
 const B5_AUTO = () => localStorage.getItem('tf.botAuto') !== '0', B5_HOLD = ['delete_cal_item', 'open_tool', 'set_layout', 'set_menu', 'edit_kind'];
 {
   const _l = b2Loop;
   b2Loop = async function () {
+    try { if (LIB.some(d => !(d.text || '').trim() && d.ocr !== 1 && (d.ocrTry || 0) < 2 && /\.(png|jpe?g|webp|gif|pdf)$/i.test(d.name))) { toast('📖 자료실 사진·PDF의 글자를 읽는 중입니다…'); const k = await b5Ocr(3); if (k) toast('자료실 ' + k + '건의 글자를 읽었습니다.'); } } catch (e) { }
     const ok = await _l.apply(this, arguments);
     if (ok && B5_AUTO()) { const m = CH[CH.length - 1]; if (m && m.act && !m.applied && !m.act.some(a => B5_HOLD.includes(a.name))) { const good = m.act.filter(a => a.plan && a.plan.ok); if (good.length) { try { snapPush && snapPush('꿈송이 자동 적용 직전', JSON.stringify(snapPick())); } catch (e) { } good.forEach(agDo); m.applied = true; m.auto = true; commit(); } } }
     return ok;
