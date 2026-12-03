@@ -298,7 +298,7 @@ const _ls = {};
 function loadScript(u) { return _ls[u] || (_ls[u] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = () => { delete _ls[u]; rej(new Error('읽기 도구를 못 불러왔어요. 인터넷을 확인해 주세요')); }; document.head.appendChild(s); })); }
 const isTotal = x => /^(합계|총계|소계|계|총액|예산계|총예산|합|총사업비)$/.test(String(x).replace(/\s/g, ''));
 function cellAmount(x, k) {
-  const m = String(x).match(/^[\s₩\\]*([\d,]+)\s*(원|천원|만원)?\s*$/); if (!m) return 0;
+  const m = String(x).replace(/\s*[\(（][^\)）]*[\)）]\s*$/, '').match(/^[\s₩\\]*([\d,]+)\s*(원|천원|만원)?\s*$/); if (!m) return 0;
   const n = Number(m[1].replace(/,/g, '')); if (!n) return 0;
   const v = m[2] === '천원' ? n * 1000 : m[2] === '만원' ? n * 10000 : (k ? n * 1000 : n);
   return v >= 1000 ? v : 0;
@@ -389,9 +389,9 @@ function textDoc(t) {
 }
 function findTitle(rows, lines) {
   for (const r of rows) for (let i = 0; i < r.length; i++) {
-    if (/^(사업명|행사명|과제명|프로그램명|사업이름)$/.test(String(r[i]).replace(/\s/g, ''))) { const v = r.slice(i + 1).find(c => String(c).trim()); if (v) return String(v).trim(); }
+    if (/^(사업명|행사명|과제명|프로그램명|사업이름|공동체명|동아리명|캠페인명)$/.test(String(r[i]).replace(/\s/g, ''))) { const v = r.slice(i + 1).find(c => String(c).trim()); if (v) return String(v).trim(); }
   }
-  for (const l of lines) { const m = l.match(/(?:사\s*업\s*명|행\s*사\s*명|과\s*제\s*명|프\s*로\s*그\s*램\s*명)\s*[:：]\s*(.+)/); if (m && m[1].trim()) return m[1].trim().replace(/\s{2,}.*/, ''); }
+  for (const l of lines) { const m = l.match(/(?:사\s*업\s*명|행\s*사\s*명|과\s*제\s*명|프\s*로\s*그\s*램\s*명|공\s*동\s*체\s*명)\s*[:：]\s*(.+)/); if (m && m[1].trim()) return m[1].trim().replace(/\s{2,}.*/, ''); }
   const h = lines.slice(0, 10).find(l => /계획|운영|추진/.test(l) && l.length <= 80 && !/\d[\d,]*\s*원/.test(l));
   if (h) { const t = h.replace(/^[\s.\-□■○●]+/, '').replace(/^\d+[.)]\s+/, '').replace(/^\d{4}\s*학년도\s*/, '').replace(/\(안\)|운영\s*계획서?|사업\s*계획서?|추진\s*계획서?|계획서?/g, '').replace(/\s{2,}/g, ' ').trim(); if (t) return t; }
   return '';
@@ -407,6 +407,11 @@ function findEnd(text) {
     if (m) { const fy = first.match(/(20\d{2})/); const y = fy ? +fy[1] : inferYear(+m[1], +m[2]); return y + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0'); }
   }
   return '';
+}
+function findLastDate(text) {
+  let best = null; const re = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/g; let m;
+  while ((m = re.exec(text))) { const mo = +m[1], d = +m[2]; if (mo < 1 || mo > 12 || d < 1 || d > 31) continue; if (!best || mo * 100 + d > best[0] * 100 + best[1]) best = [mo, d]; }
+  return best ? inferYear(best[0], best[1]) + '-' + String(best[0]).padStart(2, '0') + '-' + String(best[1]).padStart(2, '0') : '';
 }
 function findDept(text) { const m = text.match(/(?:담당\s*부서|소관\s*부서|주관\s*부서|추진\s*부서|부서명)\s*[:：]?\s*([가-힣A-Za-z0-9·]+(?:[ ][가-힣A-Za-z0-9·]+)?)/); return m ? m[1].trim() : ''; }
 const SKIPL = /소요\s*예산|총\s*예산|사업비|합\s*계|총\s*계|소\s*계/;
@@ -425,14 +430,30 @@ function budgetRows(rows, k) {
     let ai = -1; for (let i = cells.length - 1; i >= 0; i--) if (cellAmount(cells[i], k)) { ai = i; break; }
     if (ai < 1) return;
     const amt = cellAmount(cells[ai], k); const before = cells.slice(0, ai);
-    const calc = before.filter(c => /[×xX*]|\d/.test(c) && !/^[가-힣\s]+$/.test(c));
+    const calc = before.filter(c => /[×*]|\d\s*[xX]\s*\d/.test(c) || /^[\d,\s원]+$/.test(c));
     const labels = before.filter(c => !calc.includes(c) && /[가-힣A-Za-z]/.test(c));
     const label = labels.length ? labels[labels.length - 1] : ''; if (!label) return;
     if (isTotal(label) || SKIPL.test(label)) { total = Math.max(total, amt); return; }
     if (/^(구분|항목|세목|산출|금액|비고|연번|번호)$/.test(label)) return;
-    details.push({ name: label, calc: calc.join(' '), amount: amt });
+    const extra = cells.slice(ai + 1).join(' ');
+    const subs = subItems(extra);
+    if (subs.length) { details.push({ name: label, calc: '', amount: amt, head: true }); subs.forEach(x => details.push(x)); }
+    else details.push({ name: label, calc: calc.join(' '), amount: amt });
   });
   return { details, total };
+}
+function subItems(t) {
+  const out = []; if (!/[○●ㆍ•]/.test(t)) return out;
+  t.split(/[○●ㆍ•]/).map(x => x.trim()).filter(Boolean).forEach(seg => {
+    const am = seg.match(/([\d,]{4,})\s*원(?!.*\d{1,3}(?:,\d{3})+\s*원)/); if (!am) return;
+    const amount = Number(am[1].replace(/,/g, '')); if (!amount) return;
+    const m = seg.match(/^([^:：\-–]+?)\s*[:：]\s*(.*)$/); let name, calc;
+    if (m) { name = m[1].trim(); calc = m[2].replace(/^[\s\-–]+/, ''); }
+    else { const p = seg.split(/\s+[\-–]\s+/); name = p[0].trim(); calc = p.slice(1).join(' '); }
+    calc = calc.replace(/\s+/g, ' ').replace(/^[\s\-–]+/, '').trim();
+    out.push({ name: '└ ' + name, calc, amount });
+  });
+  return out;
 }
 function verticalBudget(lines, k) {
   const details = []; let total = 0;
@@ -467,7 +488,7 @@ function classifyPlan(doc, fname) {
   const sum = details.reduce((a, b) => a + b.amount, 0);
   const amount = total || tText || sum;
   if (!amount) return parseRows(rows).concat([]).length ? parseRows(rows) : parseText(text);
-  return [{ name: title || '(사업명을 입력해 주세요)', amount, deadline: findEnd(text), dept: findDept(text), details, on: true }];
+  return [{ name: title || '(사업명을 입력해 주세요)', amount, deadline: findEnd(text) || findLastDate(text), dept: findDept(text), details, on: true }];
 }
 async function parseFile(file) { return classifyPlan(await extractDoc(file), file.name); }
 function parsePasted(t) { return classifyPlan(textDoc(t), ''); }
@@ -517,7 +538,7 @@ function itemForm(it) {
 }
 function itemCard(it) {
   const c = calc(it), open = ui.open.has(it.id), editing = ui.edit === it.id;
-  let h = '<div class="item"><div class="hd" data-act="toggle" data-id="' + it.id + '"><div><span class="nm">' + esc(it.name) + '</span> <span class="dp">' + esc(it.dept) + '</span></div><div>' + chipFor(it) + ' <span aria-hidden="true">' + (open ? '▲' : '▼') + '</span></div>' +
+  let h = '<div class="item"><div class="hd" data-act="toggle" data-id="' + it.id + '"><div><span class="nm">' + esc(it.name) + '</span> <span class="dp">' + esc(it.dept) + '</span></div><div>' + chipFor(it) + ' <button type="button" class="btn del" style="padding:2px 9px;font-size:13px;min-height:0" data-act="delItem" data-id="' + it.id + '" aria-label="이 사업 삭제">✕ 삭제</button> <span aria-hidden="true">' + (open ? '▲' : '▼') + '</span></div>' +
     '<div class="nums"><span>배정 <b>' + won(c.alloc) + '</b></span><span>집행 <b>' + won(c.spent) + '</b></span><span>잔액 <b class="bl" style="' + (c.bal < 0 ? 'color:var(--red)' : '') + '">' + won(c.bal) + '</b></span>' + (it.deadline ? '<span>기한 <b>' + esc(it.deadline) + '</b></span>' : '') + '</div>' +
     '<div class="barw"><div class="bar"><i class="' + (c.bal < 0 ? 'over' : '') + '" style="width:' + c.pct + '%"></i></div></div></div>';
   if (open) {
@@ -544,6 +565,7 @@ function vLedger() {
   h += '<div class="card"><details' + (S.items.length ? '' : ' open') + '><summary class="btn pri" style="display:inline-block;list-style:none">＋ 예산 항목 추가</summary><div style="margin-top:14px">' + itemForm(null) + '</div></details><div class="hint" style="margin-top:12px">항목을 누르면 집행 내역을 쓰고 지울 수 있어요. 잔액은 자동 계산됩니다.</div></div>';
   if (!S.items.length) return h + '<div class="empty">아직 항목이 없어요. 위에서 추가하거나 「📄 계획서 올리기」를 써 보세요.</div>';
   h += S.items.map(itemCard).join('');
+  h += '<div class="row" style="margin-top:16px"><button class="btn del" data-act="clearItems">🧹 장부 전부 지우기 (' + S.items.length + '건)</button></div>';
   return h;
 }
 function vImport() {
@@ -667,6 +689,7 @@ function act(a, d) {
   else if (a === 'cancelEdit') { ui.edit = null; render(); }
   else if (a === 'delItem') { if (confirm('이 사업과 집행 내역을 모두 지울까요?')) { S.items = S.items.filter(x => x.id !== d.id); S.events.forEach(e => { if (e.itemId === d.id) e.itemId = ''; }); save(); render(); } }
   else if (a === 'delSpent') { const it = S.items.find(x => x.id === d.id); it.spent = it.spent.filter(s => s.id !== d.sid); save(); render(); }
+  else if (a === 'clearItems') { if (confirm('장부의 사업 ' + S.items.length + '건과 집행 내역을 모두 지울까요? 되돌릴 수 없어요.')) { S.items = []; S.events.forEach(e => { e.itemId = ''; }); ui.open.clear(); save(); render(); } }
   else if (a === 'delEvent') { if (confirm('이 행사를 지울까요?')) { S.events = S.events.filter(x => x.id !== d.id); save(); render(); } }
   else if (a === 'doneEvent') { const ev = S.events.find(x => x.id === d.id); ev.done = !ev.done; save(); render(); }
   else if (a === 'delTodo') { const ev = S.events.find(x => x.id === d.id); ev.todos.splice(+d.i, 1); save(); render(); }
