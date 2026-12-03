@@ -67,6 +67,9 @@ tr.total td{background:var(--cream);font-weight:900;border-bottom:0}
 td input.cell{width:100%;border-width:1.5px;padding:5px 8px;border-radius:8px}
 td input.cell.amt{text-align:right;min-width:90px}
 .tw{overflow-x:auto}
+table.wide{min-width:620px}
+table.wide td input.cell:not(.amt){min-width:140px}
+table.wide td input.cell.amt{min-width:110px}
 .item{border:3px solid var(--ink);border-radius:20px;margin-bottom:12px;background:#fff;overflow:hidden}
 .item>.hd{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:14px 18px;cursor:pointer;align-items:center}
 .item>.hd .nm{font-weight:900;font-size:18px;letter-spacing:-.4px}
@@ -379,7 +382,7 @@ function vImport() {
   if (ui.draft) {
     if (!ui.draft.length) h += '<div class="warn">사업명·금액을 찾지 못했어요. 한 줄에 <b>사업 이름 + 금액(예: 500,000원)</b>이 함께 있어야 읽어요. 표라면 「사업명」「금액」 머리글을 넣으면 더 정확해요.</div>';
     else {
-      h += '<div class="card"><h2>미리보기 — ' + ui.draft.length + '건 찾았어요</h2><div class="hint">틀린 곳은 바로 고치고, 장부에 넣을 것만 체크하세요.</div><div class="tw"><table><tr><th></th><th>사업</th><th>부서</th><th class="num">배정(원)</th><th>기한</th></tr>' +
+      h += '<div class="card"><h2>미리보기 — ' + ui.draft.length + '건 찾았어요</h2><div class="hint">틀린 곳은 바로 고치고, 장부에 넣을 것만 체크하세요.</div><div class="tw"><table class="wide"><tr><th></th><th>사업</th><th>부서</th><th class="num">배정(원)</th><th>기한</th></tr>' +
         ui.draft.map((d, i) => '<tr><td><input type="checkbox" data-di="' + i + '" data-f="on"' + (d.on ? ' checked' : '') + '></td><td><input class="cell" data-di="' + i + '" data-f="name" value="' + esc(d.name) + '"></td><td><input class="cell" data-di="' + i + '" data-f="dept" value="' + esc(d.dept) + '" style="min-width:80px"></td><td><input class="cell amt" data-di="' + i + '" data-f="amount" inputmode="numeric" value="' + won(d.amount) + '"></td><td><input class="cell" type="date" data-di="' + i + '" data-f="deadline" value="' + esc(d.deadline) + '"></td></tr>').join('') +
         '</table></div><div class="row" style="margin-top:12px"><button class="btn pri" data-act="draftAdd">✅ 체크한 항목을 예산 장부에 추가</button><button class="btn" data-act="draftClear">지우기</button></div></div>';
     }
@@ -410,7 +413,7 @@ function vRequest() {
     const t = reqTotals();
     h += '<div class="card"><div class="printonly"><h2>' + nextYear + '학년도 예산요구서(초안)</h2><div>' + esc(S.owner) + '</div></div>' +
       '<div class="row noprint" style="margin-bottom:10px"><b>한꺼번에</b><input id="reqPct" type="number" step="1" value="' + ui.reqPct + '" style="width:80px"> % 증감 <button class="btn sm yel" data-act="reqApply">전체 적용</button><span class="grow"></span><button class="btn" data-act="reqPrint">🖨️ 출력</button><button class="btn pri" data-act="reqXlsx">⬇️ 엑셀</button></div>' +
-      '<div class="tw"><table><tr><th>항목</th><th class="num">작년</th><th class="num">올해 요구액</th><th class="num">증감</th><th>산출 근거·사유</th><th class="noprint"></th></tr>' +
+      '<div class="tw"><table class="wide"><tr><th>항목</th><th class="num">작년</th><th class="num">올해 요구액</th><th class="num">증감</th><th>산출 근거·사유</th><th class="noprint"></th></tr>' +
       ui.req.map((r, i) => reqRow(r, i)).join('') +
       '<tr class="total"><td>합계</td><td class="num" id="rtPrev">' + won(t.prev) + '</td><td class="num" id="rtNext">' + won(t.next) + '</td><td class="num" id="rtDiff">' + diffTxt(t.next - t.prev) + '</td><td></td><td class="noprint"></td></tr></table></div>' +
       '<div class="hint noprint" style="margin-top:8px">※ 초안입니다. 실제 제출 양식(에듀파인 등)에 맞춰 옮겨 쓰세요.</div></div>';
