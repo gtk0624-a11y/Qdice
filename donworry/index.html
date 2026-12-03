@@ -216,13 +216,14 @@ function findDate(str) {
   if ((m = str.match(/(\d{1,2})\/(\d{1,2})\s*까지/))) { const y = inferYear(+m[1], +m[2]); return { iso: y + '-' + String(m[1]).padStart(2, '0') + '-' + String(m[2]).padStart(2, '0'), raw: m[0] }; }
   return null;
 }
-function findAmount(str) {
+function findAmount(str, k) {
   const re = /(\d{1,3}(?:,\d{3})+|\d+)\s*(천원|만원|원|명|회|학년|시간|차시|월|일|개|부|권|%|년|반|차)?/g;
   let m, best = null;
   while ((m = re.exec(str))) {
     const hasComma = m[1].includes(','); const n = Number(m[1].replace(/,/g, '')); const u = m[2];
     let v = 0;
     if (u === '원') v = n; else if (u === '천원') v = n * 1000; else if (u === '만원') v = n * 10000;
+    else if (!u && k && n >= 10) v = n * 1000;
     else if (!u && (hasComma || n >= 10000)) v = n;
     else continue;
     if (v >= 1000 && (!best || v > best.v)) best = { v, raw: m[0] };
@@ -232,13 +233,16 @@ function findAmount(str) {
 function cleanName(s) {
   return s.replace(/^[\s\-–•·*▶▷■□○●◆◇※\d.)\]①②③④⑤⑥⑦⑧⑨⑩]+/, '').replace(/(기한|마감|집행기한|집행 기한)\s*[:：]?/g, '').replace(/까지/g, '').replace(/[\s:：,;|\/~\-–]+$/g, '').replace(/^[\s:：,;|\/~\-–]+/g, '').replace(/\s{2,}/g, ' ').trim();
 }
+function hasK(x) { return /단위\s*[:：]?\s*천\s*원|[\(（]\s*천\s*원\s*[\)）]/.test(x); }
 function parseText(txt) {
   const out = [];
+  const k = hasK(String(txt || ''));
   String(txt || '').split(/\r?\n/).forEach(line0 => {
     let line = line0.replace(/\t/g, ' | ').trim();
     if (!line) return;
     const dt = findDate(line); let rest = line; if (dt) rest = rest.replace(dt.raw, ' ');
-    const am = findAmount(rest); if (!am) return;
+    rest = rest.replace(/[\d,]+\s*(?:원)?\s*[×xX*]\s*[\d,]+\s*(?:원|회|명|개|시간|일|부|권)?/g, ' ');
+    const am = findAmount(rest, k); if (!am) return;
     rest = rest.replace(am.raw, ' ');
     const name = cleanName(rest);
     if (/^(합계|총계|소계|계|총액)$/.test(name.replace(/\s/g, ''))) return;
@@ -251,55 +255,222 @@ function cellDate(v) {
   if (typeof v === 'string') { const d = findDate(v); if (d) return d.iso; const m = v.match(/^(20\d{2})-(\d{2})-(\d{2})/); if (m) return m[0]; }
   return '';
 }
-function parseRows(rows) {
+function parseRows(rows, strict) {
   rows = rows.filter(r => r.some(c => String(c).trim() !== ''));
+  const k = rows.slice(0, 40).some(r => r.some(c => hasK(String(c))));
+  const mul = k ? 1000 : 1;
+  const nameRe = strict ? /사업명|사업|과제|프로그램|행사/ : /사업|항목|명칭|과제|내역|프로그램|행사/;
   let hi = -1, ci = {};
-  for (let i = 0; i < Math.min(12, rows.length); i++) {
+  for (let i = 0; i < Math.min(15, rows.length); i++) {
     const r = rows[i].map(c => String(c));
-    const n = r.findIndex(c => /사업|항목|명칭|과제|내역|프로그램|행사/.test(c));
-    const a = r.findIndex(c => /금액|예산|배정|계획액|요구액/.test(c));
-    if (n >= 0 && a >= 0 && n !== a) {
-      hi = i; ci = { n, a, d: r.findIndex(c => /기한|마감|집행일|일자|날짜/.test(c)), p: r.findIndex(c => /부서|담당/.test(c)) }; break;
-    }
+    const a = r.findIndex(c => /금액|예산|배정|계획액|요구액|사업비/.test(c));
+    const n = r.findIndex((c, j) => j !== a && nameRe.test(c));
+    if (n >= 0 && a >= 0) { hi = i; ci = { n, a, d: r.findIndex(c => /기한|마감|집행일|일자|날짜/.test(c)), p: r.findIndex(c => /부서|담당/.test(c)) }; break; }
   }
   const out = [];
   if (hi >= 0) {
     rows.slice(hi + 1).forEach(r => {
-      const name = String(r[ci.n] ?? '').trim(); const amt = toNum(r[ci.a]);
-      if (!name || !amt || /^(합계|총계|소계|계|총액)$/.test(name.replace(/\s/g, ''))) return;
+      const name = String(r[ci.n] ?? '').trim(); const amt = toNum(r[ci.a]) * mul;
+      if (!name || !amt || isTotal(name)) return;
       out.push({ name, amount: amt, deadline: ci.d >= 0 ? cellDate(r[ci.d]) : '', dept: ci.p >= 0 ? String(r[ci.p] ?? '').trim() : '', on: true });
     });
-    if (out.length) return out;
+    if (out.length || strict) return out;
   }
+  if (strict) return out;
   rows.forEach(r => {
     let name = '', amt = 0, dl = '';
     r.forEach(c => {
       if (c instanceof Date) { if (!dl) dl = cellDate(c); return; }
       const s = String(c).trim(); if (!s) return;
-      if (typeof c === 'number') { if (c >= 1000 && c > amt) amt = c; return; }
+      if (typeof c === 'number') { const v = c * mul; if (v >= 1000 && v > amt) amt = v; return; }
       const fd = cellDate(s); if (fd && !dl && s.length <= 16) { dl = fd; return; }
-      if (/^[\d,\s원]+$/.test(s)) { const v = toNum(s); if (v >= 1000 && v > amt) amt = v; return; }
+      if (/^[\d,\s원]+$/.test(s)) { const v = toNum(s) * mul; if (v >= 1000 && v > amt) amt = v; return; }
       if (!name && /[가-힣A-Za-z]/.test(s)) name = s;
     });
-    if (name && amt && !/^(합계|총계|소계|계|총액)$/.test(name.replace(/\s/g, ''))) out.push({ name, amount: amt, deadline: dl, dept: '', on: true });
+    if (name && amt && !isTotal(name)) out.push({ name, amount: amt, deadline: dl, dept: '', on: true });
   });
   return out;
 }
-async function parseFile(file) {
-  const ext = (file.name.split('.').pop() || '').toLowerCase();
-  if (['xlsx', 'xls', 'csv'].includes(ext)) {
-    if (window.XLSX) {
-      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
-      let all = [];
-      wb.SheetNames.forEach(n => { all = all.concat(parseRows(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' }))); });
-      return all;
-    }
-    if (ext === 'csv') return parseText(await file.text());
-    throw new Error('엑셀 도구를 아직 못 불러왔어요. 인터넷을 확인하고 다시 시도하거나, 내용을 복사해 붙여넣어 주세요.');
-  }
-  if (['txt', 'md'].includes(ext)) return parseText(await file.text());
-  throw new Error('한글(hwp)·PDF·워드 파일은 내용을 직접 읽지 못해요. 파일을 열어 표/글을 복사한 뒤 아래 칸에 붙여넣어 주세요.');
+
+/* ===== 계획서 통째로 읽기: 파일 → 글·표 뽑기 → 사업명/기간/부서/예산표 분류 ===== */
+const CDN = { zip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', pdf: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', pdfw: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js' };
+const _ls = {};
+function loadScript(u) { return _ls[u] || (_ls[u] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = () => { delete _ls[u]; rej(new Error('읽기 도구를 못 불러왔어요. 인터넷을 확인해 주세요')); }; document.head.appendChild(s); })); }
+const isTotal = x => /^(합계|총계|소계|계|총액|예산계|총예산|합|총사업비)$/.test(String(x).replace(/\s/g, ''));
+function cellAmount(x, k) {
+  const m = String(x).match(/^[\s₩\\]*([\d,]+)\s*(원|천원|만원)?\s*$/); if (!m) return 0;
+  const n = Number(m[1].replace(/,/g, '')); if (!n) return 0;
+  const v = m[2] === '천원' ? n * 1000 : m[2] === '만원' ? n * 10000 : (k ? n * 1000 : n);
+  return v >= 1000 ? v : 0;
 }
+function xmlExtract(xmlStr) {
+  const doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+  const all = n => Array.from(doc.getElementsByTagNameNS('*', n));
+  const text = el => Array.from(el.getElementsByTagNameNS('*', 't')).map(x => x.textContent).join('');
+  const inTc = el => { for (let n = el.parentNode; n; n = n.parentNode) if (n.localName === 'tc') return true; return false; };
+  const rows = all('tr').map(tr => Array.from(tr.getElementsByTagNameNS('*', 'tc')).map(tc => text(tc).trim()));
+  const lines = [];
+  all('p').forEach(p => { if (inTc(p)) return; const t = text(p).trim(); if (t) lines.push(t); });
+  return { rows, lines };
+}
+async function pdfExtract(buf) {
+  await loadScript(CDN.pdf); pdfjsLib.GlobalWorkerOptions.workerSrc = CDN.pdfw;
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise; const lines = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const tc = await (await pdf.getPage(n)).getTextContent(); const map = new Map();
+    tc.items.forEach(it => { if (!it.str || !it.str.trim()) return; const y = Math.round(it.transform[5] / 4); if (!map.has(y)) map.set(y, []); map.get(y).push(it); });
+    Array.from(map.keys()).sort((a, b) => b - a).forEach(y => {
+      const its = map.get(y).sort((a, b) => a.transform[4] - b.transform[4]); let t = '', end = null;
+      its.forEach(it => { const x = it.transform[4]; if (end !== null) t += (x - end > 7) ? ' | ' : (x - end > 2 ? ' ' : ''); t += it.str; end = x + it.width; });
+      if (t.trim()) lines.push(t.trim());
+    });
+  }
+  return { rows: lines.map(l => l.split(' | ').map(c => c.trim()).filter(Boolean)), lines: lines.map(l => l.replace(/ \| /g, '  ')) };
+}
+async function hwpExtract(buf) {
+  if (!window.XLSX || !XLSX.CFB) throw new Error('읽기 도구를 못 불러왔어요. 인터넷을 확인해 주세요');
+  const cfb = XLSX.CFB.read(new Uint8Array(buf), { type: 'array' });
+  const fh = XLSX.CFB.find(cfb, '/FileHeader'); if (!fh) throw new Error('한글 파일 형식이 아니에요');
+  const hc = Uint8Array.from(fh.content); const flags = hc[36] | (hc[37] << 8) | (hc[38] << 16);
+  if (flags & 2) throw new Error('암호가 걸린 한글 파일이에요. 암호를 풀고 저장한 파일을 올려 주세요');
+  const lines = [];
+  for (let i = 0; i < 200; i++) {
+    const ent = XLSX.CFB.find(cfb, '/BodyText/Section' + i); if (!ent) break;
+    let u = Uint8Array.from(ent.content);
+    if (flags & 1) {
+      if (typeof DecompressionStream === 'undefined') throw new Error('이 브라우저는 .hwp를 풀지 못해요. 크롬에서 열거나 PDF/hwpx로 저장해 올려 주세요');
+      u = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    }
+    const dv = new DataView(u.buffer, u.byteOffset, u.byteLength); let p = 0;
+    while (p + 4 <= u.length) {
+      const h = dv.getUint32(p, true); p += 4; const tag = h & 0x3ff; let size = (h >>> 20) & 0xfff;
+      if (size === 0xfff) { size = dv.getUint32(p, true); p += 4; }
+      if (tag === 67) {
+        const b = u.subarray(p, p + size); let t = '';
+        for (let j = 0; j + 1 < b.length;) {
+          const c = b[j] | (b[j + 1] << 8); j += 2;
+          if (c >= 32) t += String.fromCharCode(c);
+          else if (c === 9) { t += ' '; j += 14; }
+          else if (c === 10 || c === 13) t += '\n';
+          else if (c === 0 || (c >= 24 && c <= 31)) { if (c >= 30) t += ' '; }
+          else j += 14;
+        }
+        t.split('\n').forEach(x => { x = x.trim(); if (x) lines.push(x); });
+      }
+      p += size;
+    }
+  }
+  if (!lines.length) throw new Error('한글 파일에서 글자를 못 찾았어요. PDF나 hwpx로 저장해 올려 주세요');
+  return { rows: lines.map(l => [l]), lines };
+}
+async function extractDoc(file) {
+  const ext = (file.name.split('.').pop() || '').toLowerCase(); const buf = await file.arrayBuffer();
+  if (['xlsx', 'xls', 'csv'].includes(ext)) {
+    if (!window.XLSX) throw new Error('엑셀 도구를 아직 못 불러왔어요. 잠시 뒤 다시 시도해 주세요');
+    const wb = XLSX.read(buf, { type: 'array', cellDates: true }); let rows = [];
+    wb.SheetNames.forEach(n => { XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' }).forEach(r => rows.push(r.map(c => c instanceof Date ? iso(c) : (typeof c === 'number' ? c : String(c).trim())))); });
+    return { rows, lines: rows.map(r => r.filter(c => c !== '').join('  ')).filter(Boolean) };
+  }
+  if (['txt', 'md'].includes(ext)) return textDoc(new TextDecoder('utf-8').decode(buf));
+  if (ext === 'hwpx' || ext === 'docx') {
+    await loadScript(CDN.zip); const z = await JSZip.loadAsync(buf); let rows = [], lines = [];
+    const names = Object.keys(z.files).filter(n => ext === 'hwpx' ? /^Contents\/section\d+\.xml$/.test(n) : n === 'word/document.xml').sort();
+    if (!names.length) throw new Error('문서 안에서 본문을 못 찾았어요');
+    for (const n of names) { const r = xmlExtract(await z.files[n].async('string')); rows = rows.concat(r.rows); lines = lines.concat(r.lines); }
+    return { rows, lines };
+  }
+  if (ext === 'pdf') return pdfExtract(buf);
+  if (ext === 'hwp') return hwpExtract(buf);
+  throw new Error('이 형식은 못 읽어요. 한글(hwp·hwpx)·PDF·워드·엑셀·txt 파일을 올리거나 내용을 붙여넣어 주세요');
+}
+function textDoc(t) {
+  const lines = String(t || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  return { rows: lines.map(l => l.split(/\t|\s{2,}|\|/).map(c => c.trim()).filter(Boolean)), lines };
+}
+function findTitle(rows, lines) {
+  for (const r of rows) for (let i = 0; i < r.length; i++) {
+    if (/^(사업명|행사명|과제명|프로그램명|사업이름)$/.test(String(r[i]).replace(/\s/g, ''))) { const v = r.slice(i + 1).find(c => String(c).trim()); if (v) return String(v).trim(); }
+  }
+  for (const l of lines) { const m = l.match(/(?:사\s*업\s*명|행\s*사\s*명|과\s*제\s*명|프\s*로\s*그\s*램\s*명)\s*[:：]\s*(.+)/); if (m && m[1].trim()) return m[1].trim().replace(/\s{2,}.*/, ''); }
+  const h = lines.slice(0, 10).find(l => /계획|운영|추진/.test(l) && l.length <= 80 && !/\d[\d,]*\s*원/.test(l));
+  if (h) { const t = h.replace(/^[\s.\-□■○●]+/, '').replace(/^\d+[.)]\s+/, '').replace(/^\d{4}\s*학년도\s*/, '').replace(/\(안\)|운영\s*계획서?|사업\s*계획서?|추진\s*계획서?|계획서?/g, '').replace(/\s{2,}/g, ' ').trim(); if (t) return t; }
+  return '';
+}
+function findEnd(text) {
+  const segs = text.match(/(?:기\s*간|일\s*시|집행\s*기한|운영\s*기간|추진\s*기간)\s*[:：]?\s*[^\n]{0,80}/g) || [];
+  for (const seg of segs) {
+    if (!/[~∼〜–]|까지/.test(seg)) continue;
+    const parts = seg.split(/[~∼〜–]/); const last = parts[parts.length - 1]; const first = parts.length > 1 ? parts[0] : '';
+    let m = last.match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);
+    if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+    m = last.match(/(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);
+    if (m) { const fy = first.match(/(20\d{2})/); const y = fy ? +fy[1] : inferYear(+m[1], +m[2]); return y + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0'); }
+  }
+  return '';
+}
+function findDept(text) { const m = text.match(/(?:담당\s*부서|소관\s*부서|주관\s*부서|추진\s*부서|부서명)\s*[:：]?\s*([가-힣A-Za-z0-9·]+(?:[ ][가-힣A-Za-z0-9·]+)?)/); return m ? m[1].trim() : ''; }
+const SKIPL = /소요\s*예산|총\s*예산|사업비|합\s*계|총\s*계|소\s*계/;
+function budgetRows(rows, k) {
+  const details = []; let total = 0;
+  rows.forEach(r => {
+    let cells = r.map(c => String(c).trim()).filter(Boolean);
+    if (cells.length === 1) {
+      const tk = cells[0].split(/\s+/); const li = tk.length - 1;
+      if (tk.length >= 2 && cellAmount(tk[li], k)) {
+        let f = tk.findIndex(t => /\d|[×xX*]/.test(t)); if (f < 1) f = li;
+        cells = [tk.slice(0, f).join(' '), tk.slice(f, li).join(' '), tk[li]].filter(Boolean);
+      }
+    }
+    if (cells.length < 2) return;
+    let ai = -1; for (let i = cells.length - 1; i >= 0; i--) if (cellAmount(cells[i], k)) { ai = i; break; }
+    if (ai < 1) return;
+    const amt = cellAmount(cells[ai], k); const before = cells.slice(0, ai);
+    const calc = before.filter(c => /[×xX*]|\d/.test(c) && !/^[가-힣\s]+$/.test(c));
+    const labels = before.filter(c => !calc.includes(c) && /[가-힣A-Za-z]/.test(c));
+    const label = labels.length ? labels[labels.length - 1] : ''; if (!label) return;
+    if (isTotal(label) || SKIPL.test(label)) { total = Math.max(total, amt); return; }
+    if (/^(구분|항목|세목|산출|금액|비고|연번|번호)$/.test(label)) return;
+    details.push({ name: label, calc: calc.join(' '), amount: amt });
+  });
+  return { details, total };
+}
+function verticalBudget(lines, k) {
+  const details = []; let total = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const amt = cellAmount(lines[i], k); if (!amt) continue;
+    let label = '', calc = '';
+    for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
+      if (cellAmount(lines[j], k)) break; const l = lines[j];
+      if (/[×xX*]/.test(l) || (/\d/.test(l) && !/[가-힣]{2,}/.test(l.replace(/\d+\s*(원|회|명|개|시간|일|부|권)/g, '')))) { if (!calc) calc = l; continue; }
+      if (/[가-힣A-Za-z]/.test(l) && !label) { label = l; }
+    }
+    if (!label) continue;
+    if (isTotal(label)) { total = Math.max(total, amt); continue; }
+    if (/^(구분|항목|세목|산출내역|금액|비고|연번|번호)$/.test(label.replace(/\s/g, ''))) continue;
+    details.push({ name: label, calc, amount: amt });
+  }
+  return { details, total };
+}
+function classifyPlan(doc, fname) {
+  const rows = doc.rows, lines = doc.lines, text = lines.join('\n'); const k = hasK(text);
+  const multi = parseRows(rows, true);
+  if (multi.length >= 2) return multi;
+  let title = findTitle(rows, lines);
+  if (!title) { const lst = parseText(text); if (lst.length >= 2) return lst; }
+  if (!title && fname) title = fname.replace(/\.[^.]+$/, '');
+  let { details, total } = budgetRows(rows, k);
+  if (!details.length) { const v = verticalBudget(lines, k); details = v.details; total = v.total; }
+  if (!details.length) {
+    const inline = parseText(lines.filter(l => !SKIPL.test(l)).join('\n')); details = inline.map(x => ({ name: x.name, calc: '', amount: x.amount }));
+  }
+  const tm = text.match(/(?:소요\s*예산|총\s*예산|예산\s*액|총\s*사업비)\s*[:：]?\s*(?:금\s*)?([\d,]{4,})\s*원/); const tText = tm ? Number(tm[1].replace(/,/g, '')) : 0;
+  const sum = details.reduce((a, b) => a + b.amount, 0);
+  const amount = total || tText || sum;
+  if (!amount) return parseRows(rows).concat([]).length ? parseRows(rows) : parseText(text);
+  return [{ name: title || '(사업명을 입력해 주세요)', amount, deadline: findEnd(text), dept: findDept(text), details, on: true }];
+}
+async function parseFile(file) { return classifyPlan(await extractDoc(file), file.name); }
+function parsePasted(t) { return classifyPlan(textDoc(t), ''); }
 
 /* ---------- 화면 ---------- */
 const TABS = [['home', '🏠 홈'], ['ledger', '📒 예산 장부'], ['import', '📄 계획서 올리기'], ['events', '🗓️ 행사'], ['request', '📝 예산요구서'], ['settings', '⚙️ 설정·백업']];
@@ -354,6 +525,7 @@ function itemCard(it) {
     if (editing) h += '<h3 style="margin-top:14px">사업 정보 고치기</h3>' + itemForm(it);
     else {
       if (it.memo) h += '<div class="hint" style="margin-top:12px">📌 ' + esc(it.memo) + '</div>';
+      if (it.details && it.details.length) h += '<h3 style="margin-top:14px">예산 세부 항목 <span class="tag">(계획서에서 읽음)</span></h3><div class="tw"><table><tr><th>항목</th><th>산출 내역</th><th class="num">금액</th></tr>' + it.details.map(d => '<tr><td>' + esc(d.name) + '</td><td>' + esc(d.calc || '') + '</td><td class="num">' + won(d.amount) + '</td></tr>').join('') + '</table></div>';
       h += '<h3 style="margin-top:14px">집행 내역</h3>';
       const sp = (it.spent || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
       if (sp.length) {
@@ -375,15 +547,15 @@ function vLedger() {
   return h;
 }
 function vImport() {
-  let h = '<div class="card"><h2>📄 계획서를 올리면 알아서 정리</h2><div class="hint">엑셀(.xlsx)·csv 파일을 끌어다 놓거나 고르세요. 한글(hwp)·PDF는 열어서 표/글을 <b>복사 → 아래 칸에 붙여넣기</b> 하시면 됩니다.</div>' +
-    '<label class="drop" id="drop"><b>📂 여기에 파일 끌어놓기 / 눌러서 고르기</b><div class="sub">엑셀 · csv · txt</div><input type="file" id="fileIn" accept=".xlsx,.xls,.csv,.txt,.md,.hwp,.hwpx,.pdf,.docx" hidden></label>' +
+  let h = '<div class="card"><h2>📄 계획서를 올리면 알아서 정리</h2><div class="hint">계획서 파일(<b>한글 hwp·hwpx · PDF · 워드 · 엑셀</b>)을 통째로 넣으면 사업명·기간·부서·예산표를 찾아 분류해요. 안 읽히면 내용을 복사해 아래에 붙여넣으세요.</div>' +
+    '<label class="drop" id="drop"><b>📂 여기에 파일 끌어놓기 / 눌러서 고르기</b><div class="sub">한글 · PDF · 워드 · 엑셀 · txt</div><input type="file" id="fileIn" accept=".xlsx,.xls,.csv,.txt,.md,.hwp,.hwpx,.pdf,.docx" hidden></label>' +
     '<h3 style="margin-top:16px">또는 붙여넣기</h3><textarea id="pasteTxt" placeholder="한 줄에 사업 하나씩. 예)&#10;학생인권 교육 운영 500,000원 12월 20일까지&#10;교권보호 연수 300,000원 2026-12-10"></textarea>' +
     '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="parse">✨ 정리하기</button><button class="btn" data-act="sampleTxt">예시 넣어 보기</button></div></div>';
   if (ui.draft) {
-    if (!ui.draft.length) h += '<div class="warn">사업명·금액을 찾지 못했어요. 한 줄에 <b>사업 이름 + 금액(예: 500,000원)</b>이 함께 있어야 읽어요. 표라면 「사업명」「금액」 머리글을 넣으면 더 정확해요.</div>';
+    if (!ui.draft.length) h += '<div class="warn">사업명·금액을 찾지 못했어요. 예산 금액(예: 500,000원)이 있는 표나 줄을 찾지 못했어요. 파일 형식을 바꿔(PDF·hwpx) 올리거나 예산표만 복사해 붙여넣어 보세요.</div>';
     else {
       h += '<div class="card"><h2>미리보기 — ' + ui.draft.length + '건 찾았어요</h2><div class="hint">틀린 곳은 바로 고치고, 장부에 넣을 것만 체크하세요.</div><div class="tw"><table class="wide"><tr><th></th><th>사업</th><th>부서</th><th class="num">배정(원)</th><th>기한</th></tr>' +
-        ui.draft.map((d, i) => '<tr><td><input type="checkbox" data-di="' + i + '" data-f="on"' + (d.on ? ' checked' : '') + '></td><td><input class="cell" data-di="' + i + '" data-f="name" value="' + esc(d.name) + '"></td><td><input class="cell" data-di="' + i + '" data-f="dept" value="' + esc(d.dept) + '" style="min-width:80px"></td><td><input class="cell amt" data-di="' + i + '" data-f="amount" inputmode="numeric" value="' + won(d.amount) + '"></td><td><input class="cell" type="date" data-di="' + i + '" data-f="deadline" value="' + esc(d.deadline) + '"></td></tr>').join('') +
+        ui.draft.map((d, i) => '<tr><td><input type="checkbox" data-di="' + i + '" data-f="on"' + (d.on ? ' checked' : '') + '></td><td><input class="cell" data-di="' + i + '" data-f="name" value="' + esc(d.name) + '">' + (d.details && d.details.length ? '<div class="hint" style="margin:4px 0 0">세부 ' + d.details.length + '건: ' + d.details.slice(0, 4).map(x => esc(x.name) + ' ' + won(x.amount)).join(' · ') + (d.details.length > 4 ? ' 외 ' + (d.details.length - 4) + '건' : '') + '</div>' : '') + '</td><td><input class="cell" data-di="' + i + '" data-f="dept" value="' + esc(d.dept) + '" style="min-width:80px"></td><td><input class="cell amt" data-di="' + i + '" data-f="amount" inputmode="numeric" value="' + won(d.amount) + '"></td><td><input class="cell" type="date" data-di="' + i + '" data-f="deadline" value="' + esc(d.deadline) + '"></td></tr>').join('') +
         '</table></div><div class="row" style="margin-top:12px"><button class="btn pri" data-act="draftAdd">✅ 체크한 항목을 예산 장부에 추가</button><button class="btn" data-act="draftClear">지우기</button></div></div>';
     }
   }
@@ -406,7 +578,7 @@ function reqTotals() { const r = ui.req || []; return { prev: r.reduce((a, b) =>
 function vRequest() {
   const nextYear = (toNum(S.year) || today().getFullYear()) + 1;
   let h = '<div class="card noprint"><h2>📝 예산요구서·계획서 초안</h2><div class="hint">작년 자료를 올리면 항목과 금액을 가져와 올해(' + nextYear + '학년도) 요구액 틀을 잡아드려요. 금액·사유는 직접 고치세요.</div>' +
-    '<label class="drop" id="drop2"><b>📂 작년 예산요구서/계획서 올리기</b><div class="sub">엑셀 · csv · txt (hwp·PDF는 복사해서 아래에 붙여넣기)</div><input type="file" id="fileReq" accept=".xlsx,.xls,.csv,.txt,.md,.hwp,.hwpx,.pdf,.docx" hidden></label>' +
+    '<label class="drop" id="drop2"><b>📂 작년 예산요구서/계획서 올리기</b><div class="sub">한글 · PDF · 워드 · 엑셀 · txt</div><input type="file" id="fileReq" accept=".xlsx,.xls,.csv,.txt,.md,.hwp,.hwpx,.pdf,.docx" hidden></label>' +
     '<textarea id="reqTxt" style="min-height:90px;margin-top:10px" placeholder="붙여넣기 — 한 줄에 사업 하나씩(이름 + 금액)"></textarea>' +
     '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="reqParse">✨ 틀 만들기</button><button class="btn" data-act="reqLedger">📒 지금 장부에서 불러오기</button></div></div>';
   if (ui.req && ui.req.length) {
@@ -480,9 +652,10 @@ async function handleFile(file, target) {
   try {
     const rows = await parseFile(file);
     if (target === 'draft') { ui.draft = rows; render(); toast(rows.length ? rows.length + '건을 찾았어요' : '찾은 항목이 없어요'); }
-    else { setReq(rows); }
+    else { setReq(flatForReq(rows)); }
   } catch (err) { toast(err.message || '파일을 읽지 못했어요'); }
 }
+function flatForReq(ds) { return ds.flatMap(d => d.details && d.details.length ? d.details.map(x => ({ name: x.name, amount: x.amount })) : [{ name: d.name, amount: d.amount }]); }
 function setReq(rows) {
   ui.req = rows.map(r => ({ name: r.name, prev: r.amount, next: r.amount, why: '' })); ui.reqPct = 0;
   render(); toast(rows.length ? rows.length + '개 항목으로 틀을 만들었어요' : '찾은 항목이 없어요');
@@ -498,14 +671,14 @@ function act(a, d) {
   else if (a === 'doneEvent') { const ev = S.events.find(x => x.id === d.id); ev.done = !ev.done; save(); render(); }
   else if (a === 'delTodo') { const ev = S.events.find(x => x.id === d.id); ev.todos.splice(+d.i, 1); save(); render(); }
   else if (a === 'sampleTxt') { $('pasteTxt').value = '학생인권 교육 운영 500,000원 12월 20일까지\n교권보호 연수 300,000원 2026-12-10\n곡선제 운영 800,000원\n- 인권규정 개정 협의회 20만원 1월 15일'; }
-  else if (a === 'parse') { ui.draft = parseText($('pasteTxt').value); const v = $('pasteTxt').value; render(); $('pasteTxt').value = v; toast(ui.draft.length ? ui.draft.length + '건을 찾았어요' : '찾은 항목이 없어요'); }
+  else if (a === 'parse') { ui.draft = parsePasted($('pasteTxt').value); const v = $('pasteTxt').value; render(); $('pasteTxt').value = v; toast(ui.draft.length ? ui.draft.length + '건을 찾았어요' : '찾은 항목이 없어요'); }
   else if (a === 'draftAdd') {
     const pick = ui.draft.filter(x => x.on && x.name && x.amount); if (!pick.length) return toast('체크된 항목이 없어요');
-    pick.forEach(x => S.items.push({ id: uid(), name: x.name, dept: x.dept || '', alloc: x.amount, deadline: x.deadline || '', memo: '', spent: [] }));
+    pick.forEach(x => S.items.push({ id: uid(), name: x.name, dept: x.dept || '', alloc: x.amount, deadline: x.deadline || '', memo: '', spent: [], details: x.details || [] }));
     ui.draft = null; save(); ui.tab = 'ledger'; render(); toast(pick.length + '건을 장부에 넣었어요');
   }
   else if (a === 'draftClear') { ui.draft = null; render(); }
-  else if (a === 'reqParse') { const rows = parseText($('reqTxt').value); setReq(rows); }
+  else if (a === 'reqParse') { setReq(flatForReq(parsePasted($('reqTxt').value))); }
   else if (a === 'reqLedger') { if (!S.items.length) return toast('장부에 항목이 없어요'); setReq(S.items.map(i => ({ name: i.name, amount: Number(i.alloc) || 0 }))); }
   else if (a === 'reqApply') { const p = Number($('reqPct').value) || 0; ui.reqPct = p; ui.req.forEach(r => r.next = Math.round(r.prev * (1 + p / 100) / 1000) * 1000); render(); toast('전체 ' + (p >= 0 ? '+' : '') + p + '% 적용(천원 단위 반올림)'); }
   else if (a === 'reqDel') { ui.req.splice(+d.i, 1); render(); }

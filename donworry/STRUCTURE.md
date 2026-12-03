@@ -27,3 +27,10 @@
 - 예산요구서는 초안입니다. 에듀파인 제출 양식에 맞춰 옮겨 써야 합니다.
 
 © 김정환 · M.A.D.T (Moral And Digital Teacher)
+
+## 계획서 통째 읽기 (파일 → 분류)
+- 흐름: 파일 선택 → `extractDoc`(형식별로 글·표 추출) → `classifyPlan`(사업명·기간 끝날짜·담당부서·예산표 분류) → 미리보기에서 고치기 → 장부에 추가(`items[].details`에 세부 항목 저장).
+- 형식: xlsx/csv(SheetJS) · hwpx/docx(JSZip+XML) · PDF(pdf.js) · hwp(SheetJS CFB + 압축 해제) · txt/붙여넣기. 라이브러리는 필요할 때만 jsDelivr에서 불러옴(인터넷 필요).
+- 사업명: 「사업명」 칸/줄 → 제목 줄 → 파일 이름 순. 기간은 「~」 뒤 날짜를 집행 기한으로. 「단위: 천원」 문서는 ×1000.
+- 위험 지점: ① .hwp(구형 바이너리)는 실제 파일로 검증하지 못함 → 안 읽히면 PDF/hwpx로 저장 ② 스캔본 PDF(그림)는 글자가 없어 못 읽음 ③ 표 구조가 특이하면 금액 오인 가능 → 미리보기에서 반드시 확인 ④ 파일은 브라우저 안에서만 처리, 서버로 안 보냄.
+- 고칠 곳: `app.src.html`의 `classifyPlan`, `findTitle`, `budgetRows`.
