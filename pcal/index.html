@@ -1064,7 +1064,7 @@ function normKo(t) {
   t = t.replace(/(오전|오후)?\s*(\d{1,2})시(?!간)(?:\s*(\d{1,2})분)?(?:\s*(?:에|부터|이후|정각))?/g, (m, ap, h, mi) => { let x = H(ap, h); if (!ap && x < 8) x += 12; return ' ' + p2(x) + ':' + p2(mi || 0) + ' '; });
   return t;
 }
-const prep = t => splitProse(normKo(String(t || '').replace(/\r/g, ''))).replace(/(며|고|,|;|·|및|그리고)[ \t]+(?=(?:\d{4}[.\-]\s*)?\d{1,2}\s*(?:월\s*\d{1,2}\s*일|[./]\s*\d{1,2}\s*[.(]))/g, '$1\n').replace(/^[ \t]*\d{1,2}[.)]\s+(?=\S)(?!\d{1,2}\s*[.(일월\/])/gm, '');
+const prep = t => splitProse(normKo(String(t || '').replace(/\r/g, ''))).replace(/(며|고|,|;|·|및|그리고)[ \t]+(?=(?:\d{4}[.\-]\s*)?\d{1,2}\s*(?:월\s*\d{1,2}\s*일|[./]\s*\d{1,2}\s*[.(]))/g, '$1\n').replace(/^[ \t]*\d{1,2}[.)]\s+(?=\S)(?!\d{1,2}\s*[.\/]\s*(?:\d|\())/gm, '');
 function markDup(c) { c.forEach(x => { x.dup = S.items.some(i => i.date === x.date && i.title === x.title); if (x.dup) x.on = false; }); return c; }
 function previewDlg(opt) {
   /* opt: {title, sub, build(mode,sy)→cands, mode, modes, sy} */
