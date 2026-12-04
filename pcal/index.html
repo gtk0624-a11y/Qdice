@@ -470,7 +470,7 @@ function ibxParse(text) {
     const mo2 = l.match(/‹주관 ([^›]+)›/); if (mo2) l = l.replace(/\s*‹주관 [^›]+›/, '');
     let t = ibxTitle(l, ds);
     t = t.replace(/[월화수목금토일]요일/g, ' ').replace(/\s+/g, ' ').trim();
-    t = t.replace(/(\S{2,})\s+\1$/, '$1'); if (t && t.length <= 4 && subject) t = subject + ' ' + t;
+    t = t.replace(/\s*(이|가)?\s*(있으며|있고|있습니다|예정이며|예정입니다)[.\s]*$/, '').replace(/(\S{2,})\s+\1$/, '$1'); if (t && t.length <= 4 && subject) t = subject + ' ' + t;
     const fb = !t; if (fb) t = (subject || '일정') + (deadline ? ' 마감' : '');
     else { /* 날짜 줄 아래 이어지는 짧은 줄(행사 이름·주관)을 한 제목으로 묶는다 */
       const det = []; let org = mo2 ? mo2[1] : '';
@@ -478,7 +478,7 @@ function ibxParse(text) {
       if (det.length && !/마감/.test(t)) t += ' · ' + det[0]; if (org && org.length <= 12) t += ' (주관 ' + org + ')';
     }
     if (range) t += ` (~${+range.slice(5, 7)}/${+range.slice(8)})`;
-    const tm = ibxTime(l) || ibxTime(lines[i + 1] || '') || ibxTime(lines[i + 2] || '');
+    const nt = j => (lines[j] && !ibxDates(lines[j]).length) ? ibxTime(lines[j]) : '', tm = ibxTime(l) || nt(i + 1) || (nt(i + 1) === '' && lines[i + 1] && !ibxDates(lines[i + 1]).length ? nt(i + 2) : '');
     if (tm) t += ' ' + tm;
     let pl = ''; for (let j = i + 1; j <= i + 3 && j < lines.length; j++) { const m = lines[j].match(IBX_PLACE); if (m) { pl = m[2].replace(/\s*\(.*$/, '').trim(); break; } }
     const todo = deadline || (IBX.kw.test(l) && !/(회의|연수|행사|협의회|워크숍|설명회|간담회|공개수업|체육대회|방문|개최)/.test(l));
@@ -1064,7 +1064,7 @@ function normKo(t) {
   t = t.replace(/(오전|오후)?\s*(\d{1,2})시(?!간)(?:\s*(\d{1,2})분)?(?:\s*(?:에|부터|이후|정각))?/g, (m, ap, h, mi) => { let x = H(ap, h); if (!ap && x < 8) x += 12; return ' ' + p2(x) + ':' + p2(mi || 0) + ' '; });
   return t;
 }
-const prep = t => splitProse(normKo(String(t || '').replace(/\r/g, ''))).replace(/^[ \t]*\d{1,2}[.)]\s+(?=\S)/gm, '');
+const prep = t => splitProse(normKo(String(t || '').replace(/\r/g, ''))).replace(/(며|고|,|;|·|및|그리고)[ \t]+(?=(?:\d{4}[.\-]\s*)?\d{1,2}\s*(?:월\s*\d{1,2}\s*일|[./]\s*\d{1,2}\s*[.(]))/g, '$1\n').replace(/^[ \t]*\d{1,2}[.)]\s+(?=\S)/gm, '');
 function markDup(c) { c.forEach(x => { x.dup = S.items.some(i => i.date === x.date && i.title === x.title); if (x.dup) x.on = false; }); return c; }
 function previewDlg(opt) {
   /* opt: {title, sub, build(mode,sy)→cands, mode, modes, sy} */
