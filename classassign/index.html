@@ -5,77 +5,114 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>반배정 도우미</title>
 <style>
-  :root { --ink:#1f2a37; --sub:#6b7280; --line:#e5e7eb; --bg:#f6f7f9; --acc:#3b5b8c;
-          --ok:#15803d; --bad:#b91c1c; --warn:#b45309; }
+  :root { --ink:#1e2433; --sub:#7a8294; --line:#e8eaf1; --bg:#f4f6fb; --card:#ffffff;
+          --acc:#4f63e8; --acc-soft:#eceffe; --ok:#12805c; --ok-soft:#dff5ec;
+          --bad:#c8362d; --bad-soft:#fde8e6; --warn:#a96400; --warn-soft:#fff1d6; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,'Malgun Gothic',sans-serif; color:var(--ink); background:var(--bg); font-size:14px; }
-  header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 18px; background:#fff; border-bottom:1px solid var(--line); }
-  header h1 { font-size:16px; margin:0; }
-  header small { color:var(--sub); }
-  .wrap { display:grid; grid-template-columns:300px 1fr; gap:14px; padding:14px; height:calc(100vh - 52px); }
-  .panel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; }
-  .panel h2 { font-size:13px; margin:0 0 8px; color:var(--acc); }
-  .step { margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--line); }
-  .step:last-child { border-bottom:none; }
-  .drop { border:2px dashed #cbd5e1; border-radius:10px; padding:14px; text-align:center; color:var(--sub); cursor:pointer; }
-  .drop.on { border-color:var(--acc); background:#eef3fb; }
-  .row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:6px 0; }
-  select, input[type=text], textarea { font:inherit; padding:5px 7px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; }
-  input[type=text] { width:110px; }
-  select { min-width:110px; }
-  textarea { width:100%; height:56px; resize:vertical; }
-  .hint { color:var(--sub); font-size:12px; margin-top:3px; }
-  button { font:inherit; padding:7px 11px; border-radius:7px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; }
+  html,body { height:100%; }
+  body { margin:0; font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',system-ui,sans-serif;
+         color:var(--ink); background:var(--bg); font-size:14px; overflow:hidden; }
+  header { height:52px; display:flex; align-items:center; justify-content:space-between; padding:0 22px; background:var(--card); border-bottom:1px solid var(--line); }
+  header h1 { font-size:17px; margin:0; font-weight:800; letter-spacing:-.3px; }
+  header h1 span { color:var(--acc); }
+  header small { color:var(--sub); font-size:12px; }
+  .wrap { display:grid; grid-template-columns:340px 1fr; gap:16px; padding:16px; height:calc(100vh - 52px); }
+  .side { overflow:auto; display:flex; flex-direction:column; gap:12px; padding-right:2px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 14px 12px; box-shadow:0 1px 2px rgba(30,36,51,.04); }
+  .box h2 { display:flex; align-items:center; gap:8px; font-size:14px; margin:0 0 10px; font-weight:800; }
+  .box h2 i { font-style:normal; width:22px; height:22px; border-radius:50%; background:var(--acc); color:#fff; font-size:12px; display:inline-flex; align-items:center; justify-content:center; }
+  .drop { border:1.5px dashed #c5cbe0; border-radius:12px; padding:16px 10px; text-align:center; color:var(--sub); cursor:pointer; background:#fafbff; line-height:1.5; }
+  .drop b { color:var(--ink); }
+  .drop.on, .drop:hover { border-color:var(--acc); background:var(--acc-soft); }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:8px 0; }
+  .row > span { color:var(--ink); }
+  select, input[type=text], textarea { font:inherit; padding:6px 9px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
+  select:focus, input:focus, textarea:focus { outline:2px solid var(--acc-soft); border-color:var(--acc); }
+  input[type=text] { width:120px; }
+  select { min-width:120px; }
+  input[type=checkbox] { width:16px; height:16px; accent-color:var(--acc); }
+  textarea { width:100%; height:54px; resize:none; }
+  .lab { font-size:12px; color:var(--sub); margin:10px 0 4px; font-weight:600; }
+  .hint { color:var(--sub); font-size:12px; margin-top:4px; line-height:1.45; }
+  button { font:inherit; padding:8px 14px; border-radius:9px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; font-weight:600; }
+  button:hover:not(:disabled) { background:#f3f5fb; }
   button.primary { background:var(--acc); color:#fff; border-color:var(--acc); }
-  button.danger { color:var(--bad); border-color:#fca5a5; }
-  button:disabled { opacity:.45; cursor:not-allowed; }
-  .msg { font-size:12px; margin-top:6px; }
+  button.primary:hover:not(:disabled) { background:#4254d4; }
+  button.big { width:100%; padding:12px; font-size:15px; }
+  button.danger { color:var(--bad); border-color:#f3c3bf; background:#fff; }
+  button.link { border:none; background:none; color:var(--sub); padding:4px 0; font-weight:500; font-size:12px; text-decoration:underline; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .msg { font-size:12px; margin-top:6px; line-height:1.4; }
   .msg.e { color:var(--bad); } .msg.w { color:var(--warn); } .msg.ok { color:var(--ok); }
-  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
-  .tabs button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
-  .status { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:13px; }
-  .chip { padding:4px 10px; border-radius:999px; background:#f1f5f9; }
-  .chip.ok { background:#dcfce7; color:var(--ok); }
-  .chip.bad { background:#fee2e2; color:var(--bad); }
-  .chip.warn { background:#fef3c7; color:var(--warn); }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; margin-top:8px; }
-  .card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff; }
-  .card h3 { margin:0; padding:7px 10px; font-size:14px; background:#f8fafc; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; }
-  .card .meta { font-size:11px; color:var(--sub); padding:4px 10px; border-bottom:1px solid var(--line); }
-  .st { display:flex; align-items:center; gap:6px; padding:5px 8px; border-bottom:1px solid #f1f5f9; cursor:pointer; }
-  .st:hover { background:#f8fafc; }
-  .st.sel { background:#fde68a; }
-  .st .nm { flex:1; }
+  .main { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; display:flex; flex-direction:column; min-width:0; min-height:0; box-shadow:0 1px 2px rgba(30,36,51,.04); }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .tabs { display:flex; gap:4px; background:#eef0f7; padding:4px; border-radius:11px; }
+  .tabs button { border:none; background:transparent; padding:6px 14px; border-radius:8px; color:var(--sub); }
+  .tabs button.on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(30,36,51,.12); }
+  .tabs:empty { display:none; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .status { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .chip { padding:5px 11px; border-radius:999px; background:#eef0f7; color:#4b5367; font-size:12px; font-weight:600; }
+  .chip.ok { background:var(--ok-soft); color:var(--ok); }
+  .chip.bad { background:var(--bad-soft); color:var(--bad); }
+  .chip.warn { background:var(--warn-soft); color:var(--warn); }
+  #stageBox { flex:1; min-height:0; display:flex; flex-direction:column; }
+  .grid { flex:1; min-height:0; display:grid; gap:12px; }
+  .card { min-height:0; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; }
+  .card h3 { margin:0; padding:10px 12px; font-size:15px; font-weight:800; display:flex; justify-content:space-between; align-items:baseline; }
+  .card h3 em { font-style:normal; font-size:12px; font-weight:600; opacity:.75; }
+  .card .meta { font-size:11px; color:var(--sub); padding:6px 12px; border-bottom:1px solid var(--line); line-height:1.5; background:#fbfcfe; }
+  .list { overflow:auto; flex:1; min-height:0; }
+  .st { display:flex; align-items:center; gap:6px; padding:6px 12px; border-bottom:1px solid #f2f4f9; cursor:pointer; }
+  .st:hover { background:#f6f8ff; }
+  .st.sel { background:#fff1b8; }
+  .st .nm { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .st .sub { color:var(--sub); font-size:11px; }
+  .st .lk { border:none; background:none; padding:0 2px; font-size:12px; opacity:0; transition:opacity .12s; }
+  .st:hover .lk, .st.locked .lk { opacity:1; }
+  .st.locked { background:#f3f5ff; }
   .st.locked .nm { font-weight:700; }
-  .st .sub { color:var(--sub); font-size:12px; }
-  .st .lk { border:none; background:none; padding:0 2px; font-size:13px; cursor:pointer; }
-  .box-bad { border:1px solid #fca5a5; background:#fef2f2; color:var(--bad); padding:10px; border-radius:8px; margin-bottom:8px; }
-  .empty { color:var(--sub); padding:40px 10px; text-align:center; }
-  .foot { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center; }
-  .wipe { margin-top:8px; padding:8px; border:1px solid #fca5a5; border-radius:8px; background:#fef2f2; }
+  .box-bad { border:1px solid #f3c3bf; background:var(--bad-soft); color:var(--bad); padding:12px 14px; border-radius:10px; margin-bottom:8px; line-height:1.5; }
+  .empty { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--sub); text-align:center; gap:6px; }
+  .empty b { font-size:18px; color:var(--ink); }
+  .empty ol { text-align:left; margin:10px 0 0; padding-left:20px; line-height:1.9; }
+  .wipe { margin-top:8px; padding:10px; border:1px solid #f3c3bf; border-radius:10px; background:#fff7f6; }
+  .foot { margin-top:10px; font-size:12px; color:var(--sub); }
+
+  .side { overflow:hidden; display:flex; flex-direction:column; gap:12px; }
+  .sidescroll { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:12px; padding-right:2px; }
+  .box.fixed { flex-shrink:0; }
+  .row { margin:6px 0; }
+  .box { padding:12px 14px 10px; }
+  .box h2 { margin:0 0 8px; }
+  .drop { padding:12px 10px; }
+  textarea { height:46px; }
+  .lab { margin:8px 0 3px; }
+  .actions[hidden] { display:none; }
   [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <header>
-  <h1>반배정 도우미</h1>
-  <small>인터넷 없이 이 PC에서만 실행됩니다 · 명단은 어디에도 저장되지 않습니다</small>
+  <h1>반배정 <span>도우미</span></h1>
+  <small>이 PC 안에서만 실행됩니다 · 명단은 저장되거나 전송되지 않습니다</small>
 </header>
 
 <div class="wrap">
-  <aside class="panel">
-    <div class="step">
-      <h2>① 명단 넣기</h2>
-      <div class="drop" id="drop">엑셀 파일(.xlsx)을 여기에 끌어다 놓거나<br>클릭해서 고르세요</div>
+  <aside class="side">
+   <div class="sidescroll">
+    <section class="box">
+      <h2><i>1</i>명단 넣기</h2>
+      <div class="drop" id="drop"><b>엑셀 파일을 여기에 놓으세요</b><br>또는 클릭해서 고르기</div>
       <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
       <div class="hint" id="fileName"></div>
       <div id="mapBox"></div>
       <div class="row"><span></span><button id="btnCheck" disabled>명단 확인</button></div>
       <div id="msgRoster"></div>
-    </div>
+    </section>
 
-    <div class="step">
-      <h2>② 조건 정하기</h2>
+    <section class="box">
+      <h2><i>2</i>조건 정하기</h2>
       <div class="row"><span>학년</span><input type="text" id="txtGrade" value="1학년"></div>
       <div class="row"><span>학급 수</span>
         <select id="selK">
@@ -92,43 +129,41 @@
       </div>
       <div class="hint" id="strataNote">명단에 점수가 있으면 구간별로 고르게 나눕니다.</div>
       <div class="row"><span>성별 고르게</span><input type="checkbox" id="chkGender" checked></div>
-      <div class="row"><span>반 인원·분포 맞춤</span><input type="checkbox" id="chkBal" checked></div>
+      <div class="row"><span>인원·분포 맞추기</span><input type="checkbox" id="chkBal" checked></div>
       <div class="row"><span>함께 요청 반영</span><input type="checkbox" id="chkTog" checked></div>
-      <div class="hint">분리해야 할 쌍 (한 줄에 번호 두 개, 예: 3 12)</div>
+      <div class="lab">분리할 쌍 · 한 줄에 번호 두 개 (예: 3 12)</div>
       <textarea id="txtSep" placeholder="3 12&#10;5 21"></textarea>
-      <div class="hint">함께 있어야 할 쌍 (선택)</div>
+      <div class="lab">함께 있을 쌍 (선택)</div>
       <textarea id="txtTog" placeholder="7 8"></textarea>
       <div class="msg" id="msgSettings"></div>
-    </div>
+    </section>
 
-    <div class="step">
-      <h2>③ 배정하기</h2>
-      <button class="primary" id="runBtn" disabled style="width:100%">1차 배정하기</button>
-      <div class="hint">분리 쌍은 항상 지킵니다. 지킬 수 없으면 이유와 얽힌 학생을 보여 줍니다.</div>
-    </div>
-
-    <div class="step">
-      <h2>원자료 파기</h2>
-      <button class="danger" id="wipeBtn" style="width:100%">원자료 지우기</button>
+   </div>
+    <section class="box fixed">
+      <h2><i>3</i>배정하기</h2>
+      <button class="primary big" id="runBtn" disabled>1차 배정하기</button>
+      <div class="hint">분리 쌍은 항상 지킵니다. 지킬 수 없으면 이유를 알려 드립니다.</div>
+      <div style="margin-top:10px"><button class="link" id="wipeBtn">원자료 지우기…</button></div>
       <div class="wipe" id="wipeBox" hidden>
-        <div class="hint">확인을 위해 <b>파기</b>라고 입력하세요.</div>
-        <div class="row"><input type="text" id="wipeInput" style="width:100%"></div>
-        <div class="row"><span></span><button class="danger" id="wipeGo">지우기</button></div>
+        <div class="hint" style="margin:0 0 6px">확인을 위해 <b>파기</b>라고 입력하세요.</div>
+        <div class="row" style="margin:0"><input type="text" id="wipeInput" style="width:100%"><button class="danger" id="wipeGo">지우기</button></div>
         <div class="msg" id="msgWipe"></div>
+        <div class="hint">화면의 명단·결과가 사라집니다. 내려받은 엑셀은 따로 삭제해 주세요.</div>
       </div>
-      <div class="hint">지우면 명단·분리 쌍·배정 결과가 화면에서 사라집니다. 내려받은 엑셀 파일은 따로 삭제해 주세요.</div>
-    </div>
+    </section>
   </aside>
 
-  <main class="panel">
-    <div class="tabs" id="tabs"></div>
-    <div id="stageBox"></div>
-    <div class="foot">
-      <button id="nextBtn" class="primary" disabled>다음 차수 배정 (🔒 학생 유지)</button>
-      <button id="againBtn" disabled>현재 차수 다른 결과 찾기</button>
-      <button id="exportBtn" disabled>엑셀로 저장</button>
+  <main class="main">
+    <div class="top">
+      <div class="tabs" id="tabs"></div>
+      <div class="actions">
+        <button id="againBtn" disabled>다른 결과 찾기</button>
+        <button id="nextBtn" class="primary" disabled>다음 차수 (🔒 유지)</button>
+        <button id="exportBtn" disabled>엑셀로 저장</button>
+      </div>
     </div>
-    <div class="hint">학생 이름을 누른 뒤 다른 반 학생을 누르면 두 학생을 바꿉니다. 분리 쌍이 깨지면 바꾸지 않습니다.</div>
+    <div id="stageBox"></div>
+    <div class="foot">학생을 누른 뒤 다른 반 학생을 누르면 서로 바뀝니다 · 🔒로 고정하면 다음 차수에서도 그 반에 남습니다</div>
   </main>
 </div>
 
@@ -324,14 +359,17 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   function makeEvaluator(n, K, cellOf, cellN, opt, together) {
+    var strN = Math.ceil(cellN / 3);
     return function evaluate(a) {
       var cnt = new Array(cellN * K).fill(0);
+      var str = new Array(strN * K).fill(0);
       var size = new Array(K).fill(0);
       for (var i = 0; i < n; i++) {
         cnt[cellOf[i] * K + a[i]]++;
+        str[Math.floor(cellOf[i] / 3) * K + a[i]]++;
         size[a[i]]++;
       }
-      var cellSpread = 0;
+      var cellSpread = 0, strSpread = 0;
       if (opt.balance) {
         for (var c = 0; c < cellN; c++) {
           var mx = -1e9, mn = 1e9;
@@ -340,7 +378,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             if (v > mx) mx = v;
             if (v < mn) mn = v;
           }
-          cellSpread += mx - mn;
+          cellSpread += Math.max(0, mx - mn - 1) * 2 + (mx - mn);
+        }
+        for (var q = 0; q < strN; q++) {
+          var mx2 = -1e9, mn2 = 1e9;
+          for (var k2 = 0; k2 < K; k2++) {
+            var v2 = str[q * K + k2];
+            if (v2 > mx2) mx2 = v2;
+            if (v2 < mn2) mn2 = v2;
+          }
+          strSpread += Math.max(0, mx2 - mn2 - 1) * 3 + (mx2 - mn2);
         }
       }
       var smx = -1e9, smn = 1e9;
@@ -356,7 +403,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           if (a[p[0]] !== a[p[1]]) tog += p[2];
         }
       }
-      return { f: cellSpread + 2 * sizeSpread + 3 * tog, cellSpread: cellSpread, sizeSpread: sizeSpread, tog: tog };
+      return { f: cellSpread + strSpread + Math.max(0, sizeSpread - 1) * 8 + 2 * sizeSpread + 3 * tog,
+               cellSpread: cellSpread, sizeSpread: sizeSpread, tog: tog };
     };
   }
 
@@ -573,7 +621,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     var comps = componentsOf(Clist, adj, inC);
 
     var evaluate = makeEvaluator(n, K, cellOf, cellN, opt, together);
-    var iters = Math.min(120000, 200 * free.length + 4000);
+    var iters = Math.min(200000, 400 * free.length + 6000);
     var best = null, bestF = Infinity;
 
     for (var r2 = 0; r2 < restarts; r2++) {
@@ -933,9 +981,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     box.innerHTML = '';
     var st = curStage();
     if (!st) {
-      box.appendChild(el('div', { class: 'empty', text: state.students.length
-        ? '오른쪽 위 ③ “배정하기”를 누르면 반 배정이 여기에 나옵니다.'
-        : '왼쪽에서 엑셀 명단을 불러오면 여기에 반 배정이 나옵니다.' }));
+      var emp = el('div', { class: 'empty' });
+      emp.appendChild(el('b', { text: state.students.length ? '준비됐습니다' : '반배정을 시작해 볼까요?' }));
+      if (state.students.length) {
+        emp.appendChild(el('div', { text: '왼쪽 ③ “1차 배정하기”를 누르면 결과가 여기에 나옵니다.' }));
+      } else {
+        var ol = el('ol');
+        ['엑셀 명렬표를 왼쪽에 끌어다 놓기', '학급 수와 분리할 학생 번호 입력', '“1차 배정하기” 누르기'].forEach(function (t) { ol.appendChild(el('li', { text: t })); });
+        emp.appendChild(ol);
+      }
+      box.appendChild(emp);
       return;
     }
     if (st.res.status !== 'ok') {
@@ -961,6 +1016,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     box.appendChild(status);
 
     var grid = el('div', { class: 'grid' });
+    var cols = K <= 5 ? K : Math.ceil(K / 2);
+    grid.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+    grid.style.gridAutoRows = 'minmax(0, 1fr)';
     for (var k = 0; k < K; k++) grid.appendChild(classCard(st, k, useStrata));
     box.appendChild(grid);
   }
@@ -979,15 +1037,22 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function classCard(st, k, useStrata) {
     var rp = st.report;
     var card = el('div', { class: 'card' });
-    card.appendChild(el('h3', null, [
+    var PAL = [['#e6ecff','#3446b8'],['#e2f6ee','#0f7a58'],['#fff0d9','#9a5b00'],['#fde7ef','#b0285f'],['#ece6fb','#5a3fb0'],
+               ['#e1f3f8','#126c86'],['#f2f3d8','#6c7012'],['#fbe5dd','#a8431f'],['#e8ebef','#444c5c'],['#f0e4f5','#7a2f93']];
+    var pal = PAL[k % PAL.length];
+    var h3 = el('h3', null, [
       el('span', { text: (k + 1) + '반' }),
-      el('span', { text: rp.sizes[k] + '명' })
-    ]));
+      el('em', { text: rp.sizes[k] + '명' })
+    ]);
+    h3.style.background = pal[0]; h3.style.color = pal[1];
+    card.appendChild(h3);
     var meta = '남 ' + rp.male[k] + ' · 여 ' + rp.female[k] + (rp.other[k] ? ' · 기타 ' + rp.other[k] : '');
     if (useStrata) {
       meta += ' · ' + rp.stratLabels.map(function (lb, s) { return lb + ' ' + rp.stratCnt[s][k]; }).join(' ');
     }
     card.appendChild(el('div', { class: 'meta', text: meta }));
+    var listBox = el('div', { class: 'list' });
+    card.appendChild(listBox);
     membersOf(st, k).forEach(function (i) {
       var s = state.students[i];
       var locked = state.lockedMap.has(i);
@@ -1005,7 +1070,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           onclick: (function (idx) { return function (ev) { ev.stopPropagation(); toggleLock(idx); }; })(i)
         })
       ]);
-      card.appendChild(row);
+      listBox.appendChild(row);
     });
     return card;
   }
@@ -1040,6 +1105,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   function updateButtons() {
     var st = curStage();
+    document.querySelector('.actions').hidden = !st;
     var ok = !!(st && st.res.status === 'ok');
     $('#runBtn').disabled = !(state.students.length && state.stages.length === 0);
     $('#nextBtn').disabled = !(ok && state.stages.length > 0 && state.stages.length < 4 && state.cur === state.stages.length - 1);
