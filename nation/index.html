@@ -757,8 +757,9 @@ function vJoinRoom(){
   <input class="field" style="max-width:260px;text-align:center;font-size:24px;font-weight:800;letter-spacing:4px;text-transform:uppercase" data-bind="room" value="${esc(tmpRoom)}" maxlength="8">
   <div style="margin-top:14px"><button class="btn acc" data-act="enterRoom">입장하기</button></div></div>`;
 }
-function vJoin(){
-  return `${sHeader()}<div class="card"><h2>👋 반가워요, 미래의 건국자!</h2>
+function getBak(){ try{ const x=JSON.parse(localStorage.getItem(skey()+'_bak')); if(x&&x.d){ x.d=norm(x.d); return x; } }catch(e){} return null; }
+function vJoin(){ const bk=getBak();
+  return `${sHeader()}${bk?`<div class="card" style="border:3px solid #2f855a"><h2 style="margin-top:0">📦 초기화 전에 만든 내 나라가 이 기기에 남아 있어요!</h2><p><b>${esc(bk.num)}번 ${esc(bk.sname)}</b> · 나라 이름 <b>${esc(bk.d.name||'이름 없음')}</b> ${bk.submitted?'(선포 완료)':'(만드는 중)'}</p><button class="btn acc" style="font-size:20px;padding:14px 20px" data-act="restoreBak">↩️ 이 나라 되살리기</button> <button class="btn sm ghost" data-act="dropBak">필요 없어요</button></div>`:''}<div class="card"><h2>👋 반가워요, 미래의 건국자!</h2>
   <p>오늘 여러분은 <b>내가 살고 싶은 나라</b>를 직접 세웁니다. 나라 이름과 국기를 정하고, 누가 다스릴지, 세금을 어디에 쓸지, 어려운 문제를 어떻게 해결할지 결정해요.</p>
   <div class="banner ok">🔄 <b>이미 만들던 나라가 있나요?</b> 처음에 넣은 <b>번호와 이름을 똑같이</b> 넣고 시작하면, 다른 크롬북에서도 내 나라를 다시 찾아 이어서 할 수 있어요.</div>
   <div class="tip">⚠️ 정답은 없어요. 대신 <b>모든 선택에는 대가</b>가 있고, 선택마다 <b>이유</b>를 적어야 해요. 선생님이 여러분의 이유를 확인합니다.</div>
@@ -1056,6 +1057,10 @@ const SACT = {
   pickVote(ds){ voteDraft.to=ds.v; keepScroll=true; render(); },
   async submitVote(){ if(META.phase!=='vote') return toast('투표 시간이 아니에요.'); if(!voteDraft.to) return toast('살고 싶은 나라를 선택하세요.'); if(voteDraft.reason.trim().length<5) return toast('이유를 5글자 이상 써 주세요.');
     await backend.set(`rooms/${ROOM}/votes/${S.id}`,{to:voteDraft.to,reason:voteDraft.reason,from:S.id,fromName:`${S.num}번 ${S.sname}`,at:Date.now()}); toast('🗳️ 투표 완료!'); keepScroll=true; render(); },
+  async restoreBak(){ const bk=getBak(); if(!bk) return; S=bk; S.joinedAt=Date.now(); saveS();
+    try{ if(S.submitted) await backend.set(`rooms/${ROOM}/nations/${S.id}`,{id:S.id,num:S.num,sname:S.sname,d:S.d,submittedAt:Date.now()}); pushProgress(); localStorage.removeItem(skey()+'_bak'); toast('↩️ '+(S.d.name||'내 나라')+' 되살리기 성공!'); }catch(e){ toast('⚠️ 저장 실패: 인터넷 확인 후 다시 눌러 주세요.'); }
+    studentView='main'; render(); },
+  dropBak(){ if(!confirm('남아 있던 나라를 지울까요?')) return; try{localStorage.removeItem(skey()+'_bak');}catch(e){} render(); },
   selfEvent(ds){ const id=drawEv(ds.v); if(!id) return toast('모든 사건을 겪었어요!'); localEv={id}; evDraft={opts:[],reason:''}; startSpin(id); render(); },
   evclose(){ localEv=null; render(); },
   evpick(ds){ const o=+ds.o, a=evDraft.opts, i=a.indexOf(o); if(i>=0) a.splice(i,1); else { if(a.length>=2) return toast('최대 2개까지 함께 쓸 수 있어요.'); a.push(o); } keepScroll=true; render(); },
@@ -1093,7 +1098,7 @@ function startStudent(){
   S=loadS(); if(S&&S.ref) refDraft=Object.assign({ans:{},r1:'',r2:'',r3:''},S.ref,{ans:Object.assign({},S.ref.ans||{})});
   backend.on(`rooms/${ROOM}/meta`,m=>{
     const prevPhase=META.phase; META=m||{};
-    if(S && META.resetAt && META.resetAt>S.joinedAt){ try{localStorage.removeItem(skey());}catch(e){} S=null; studentView='main'; toast('선생님이 방을 초기화했어요. 처음부터 시작합니다.'); }
+    if(S && META.resetAt && META.resetAt>S.joinedAt){ try{ if(S.d&&S.step>=1) localStorage.setItem(skey()+'_bak',JSON.stringify(S)); localStorage.removeItem(skey());}catch(e){} S=null; studentView='main'; toast('선생님이 방을 초기화했어요. 처음부터 시작합니다.'); }
     if(META.phase!==prevPhase && S && S.submitted){ studentView = ({vote:'vote',citizen:'citizen',final:'final'})[META.phase]||'main'; }
     if(DBMODE==='live' && !['vote','citizen','final'].includes(META.phase)) studentView='main';
     const sig=JSON.stringify([META.phase,META.event,META.resetAt,studentView]); if(studentView==='final'&&sig===lastMetaSig) return; lastMetaSig=sig;
@@ -1248,7 +1253,7 @@ function renderTeacher(){
   const L=nationsList(), phase=(DATA.meta&&DATA.meta.phase)||'build';
   const body = ttab==='gallery'?tGallery(L):ttab==='map'?tMap(L):ttab==='policy'?tPolicy(L):ttab==='event'?tEvents(L):ttab==='vote'?tVotes(L):ttab==='final'?tFinal(L):tConcept(L);
   $app.innerHTML = `<div class="twrap"><div class="top"><h1>🏛️ 내가 살고 싶은 국가 만들기 · 교사</h1>${modeBadge()}<span class="pill" style="font-size:18px">방 코드 <b style="letter-spacing:2px">${esc(ROOM)}</b></span>
-  <button class="btn sm teal" data-act="qr">📱 학생 접속 QR</button><button class="btn sm teal" data-act="copyLink">🔗 학생 링크 복사</button><button class="btn sm ghost" data-act="csv">📥 엑셀(CSV)</button><button class="btn sm ghost" data-act="newRoom">➕ 새 방</button><button class="btn sm ghost" data-act="reset">🗑️ 초기화</button></div>
+  <button class="btn sm teal" data-act="qr">📱 학생 접속 QR</button><button class="btn sm teal" data-act="copyLink">🔗 학생 링크 복사</button><button class="btn sm ghost" data-act="csv">📥 엑셀(CSV)</button><button class="btn sm ghost" data-act="newRoom">➕ 새 방</button><button class="btn sm ghost" data-act="reset">🗑️ 초기화</button>${(DATA.meta||{}).resetAt?'<button class="btn sm ghost" data-act="undoReset">↩️ 초기화 되돌리기</button>':''}</div>
   <div class="row"><span class="seg"><button class="${phase==='build'?'on':''}" data-act="phase" data-v="build">① 국가 만들기</button><button class="${phase==='citizen'?'on':''}" data-act="phase" data-v="citizen">② 친구 나라 시민 되기</button><button class="${phase==='vote'?'on':''}" data-act="phase" data-v="vote">③ 갤러리·투표</button><button class="${phase==='final'?'on':''}" data-act="phase" data-v="final">④ 시상식·마무리</button></span>
   ${DATA.meta&&DATA.meta.event?`<span class="pill" style="border-color:var(--bad);color:var(--bad)">🚨 위기 사건 진행 중</span>`:''}</div>
   <div class="tabs">${[['gallery','🏳️ 국가 갤러리'],['map','🧭 관계 지도'],['policy','📊 정책 선택 통계'],['event','🎲 사건·위기'],['vote','🗳️ 투표 결과'],['final','🏆 시상식·마무리'],['concept','📘 개념 정리']].map(([k,n])=>`<button class="${ttab===k?'on':''}" data-act="tab" data-v="${k}">${n}</button>`).join('')}</div>
@@ -1296,8 +1301,13 @@ const TACT = {
   spot(){ showSpot=true; render(); },
   closeSpot(){ showSpot=false; render(); },
   csv(){ if(!nationsList().length) return toast('아직 선포한 나라가 없어요.'); exportCSV(); },
+  async undoReset(){ const bp=`rooms/${ROOM}__bak`; let done=false; const off=backend.on(bp,async v=>{ if(done) return; done=true; setTimeout(()=>{ try{off&&off();}catch(_){} },0);
+      if(!v||!v.data) return toast('되돌릴 백업이 없어요.'); if(!confirm(`${new Date(v.at).toLocaleString('ko-KR')}에 초기화하기 전 상태(나라 ${Object.keys(v.data.nations||{}).length}개)로 되돌릴까요?\n초기화 뒤에 새로 만든 기록은 지워집니다.`)) return;
+      const d=v.data; d.meta=Object.assign({},d.meta||{},{restoredAt:Date.now()}); await backend.set(`rooms/${ROOM}`,d); toast('↩️ 초기화 전으로 되돌렸습니다.'); }); },
   newRoom(){ if(!confirm('새 방(다른 반용)을 만들까요? 지금 방의 기록은 그대로 남습니다.')) return; location.search='?mode=teacher&room='+newCode(); },
-  reset(){ if(!confirm('이 방의 모든 나라·투표·진행 기록을 지울까요? 되돌릴 수 없습니다.')) return; backend.set(`rooms/${ROOM}`,{meta:{phase:'build',resetAt:Date.now()}}); toast('초기화했습니다.'); }
+  async reset(){ const t=prompt('이 방의 모든 나라·투표·소감 기록을 지웁니다.\n정말 지우려면 아래 칸에 초기화 라고 입력하세요.'); if((t||'').trim()!=='초기화') return toast('초기화를 취소했어요.');
+    try{ await backend.set(`rooms/${ROOM}__bak`,{at:Date.now(),data:JSON.parse(JSON.stringify(DATA||{}))}); }catch(e){ return toast('⚠️ 백업 실패로 초기화를 멈췄어요.'); }
+    await backend.set(`rooms/${ROOM}`,{meta:{phase:'build',resetAt:Date.now()}}); toast('초기화했습니다. (잘못 눌렀다면 ↩️ 초기화 되돌리기)'); }
 };
 let tStarted=false;
 function startTeacherData(){
