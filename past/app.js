@@ -216,7 +216,7 @@ function openBox(k){let n=0;modal(`<h2>상자 안에서 소리가 납니다</h2>
   const b=$('#bx');b.textContent=['📦','😶','👁️'][n]||'💥';b.animate([{transform:'rotate(-14deg) scale(1)'},{transform:'rotate(14deg) scale(1.25)'},{transform:'rotate(0) scale(1)'}],{duration:130,iterations:2+n*2});
   $('#knock').textContent=n<3?`쿵! 두드리기 (${3-n})`:'열린다…';if(n>=3){$('#knock').disabled=true;setTimeout(()=>{if($('#bx'))revealBox(k)},900)}})}
 function revealBox(k){const[a,b]=boxLines(k),from=link(ME,k,1),br=t=>esc(t).replace(/\n/g,'<br>');
- modal(`<p class="late">쿵… 전생의 당신…</p><p class="late" style="animation-delay:1.2s">쿵… 쿵… <b>${CH[k].name}</b>에서…</p><p class="late" style="animation-delay:3s;font-size:17px">${br(a)}</p><div class="late" style="animation-delay:5s;background:#fff3c4;color:#0b1f4b;border:3px solid #0b1f4b;padding:8px"><div class="small">📮 ${cfg().names&&from?esc(nick(from))+'의':'누군가의'} 선택이 도착했습니다</div><p>${br(b)}</p></div><button class="late" style="animation-delay:5.6s" id="ok">받아들이기</button>`,'dark');
+ modal(`<div style="background:#fff;color:#0b1f4b;border:3px dashed #d8483f;padding:6px;font-size:12px;line-height:1.7;text-align:left">📦 <b>보낸 사람</b> 전생의 너<br><b>받는 사람</b> ${esc(nick(ME))}<br><b>품목</b> 네가 한 선택 ${k+1}/3 · 반품 불가</div><p class="late">쿵… 전생의 당신…</p><p class="late" style="animation-delay:1.2s">쿵… 쿵… <b>${CH[k].name}</b>에서…</p><p class="late" style="animation-delay:3s;font-size:17px">${br(a)}</p><div class="late" style="animation-delay:5s;background:#fff3c4;color:#0b1f4b;border:3px solid #0b1f4b;padding:8px"><div class="small">📮 ${cfg().names&&from?esc(nick(from))+'의':'누군가의'} 선택이 도착했습니다</div><p>${br(b)}</p></div><button class="late" style="animation-delay:5.6s" id="ok">받아들이기</button>`,'dark');
  [100,700,1300,1900,2300,2650].forEach(t=>setTimeout(thump,t));setTimeout(()=>beep(220,.7,'square',.12),3000);
  on('#ok',()=>{setSt('seen',k+1);modal('');actSig=null})}
 let seenInbox=null;
@@ -338,11 +338,11 @@ function gradeOne(p){const sub=pids().filter(x=>S.essay[x]),i=sub.indexOf(p),a=a
  on('#sv',()=>{r.fb=$('#fb').value.trim();S.grade[p]=r;db.set(P('grade/'+p),r);sub[i+1]?gradeOne(sub[i+1]):gradeList()})}
 function csv(){const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
  const rows=[['번호·별명','나눔','뺏음','고침','지킨 가치',...SPOT.map(s=>s.title),'정리1','정리2','정리3','논술','개념 이해','장면 근거','설득력','피드백'],...pids().map(p=>{const s=st(p),r=S.grade[p]||{};return[nick(p),s.share||0,s.steal||0,s.fix||0,(s.vals||[]).join(' '),...SPOT.map((sp,i)=>s['c'+i]?(s['c'+i].r?'[반지] ':'')+sp[s['c'+i].a]:''),note(1,p),note(2,p),note(3,p),S.essay[p]?.text||'',r.a,r.b,r.c,r.fb]})];
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));a.download=`전생_${ROOM}.csv`;a.click()}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));a.download=`연결고리_${ROOM}.csv`;a.click()}
 function copy(t){const done=()=>toast('복사했습니다.'),old=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();done()};navigator.clipboard?navigator.clipboard.writeText(t).then(done,old):old()}
 const joinURL=()=>location.origin+location.pathname+'?room='+ROOM+(qs.get('demo')?'&demo=1':'');
 function qrBox(){const q=qrcode(0,'M');q.addData(joinURL());q.make();
- modal(`<h1>전생의 내가 사고 쳤다</h1><div class="row"><div style="width:min(38vh,260px);background:#fff">${q.createSvgTag({cellSize:4,margin:8,scalable:true})}</div><div><p>방 코드</p><div style="font-size:52px;letter-spacing:6px">${ROOM}</div><button class="w s" id="cp">주소 복사</button></div></div><button id="x">마을 보기</button>`,'wide');on('#cp',()=>copy(joinURL()));on('#x',()=>modal(''))}
+ modal(`<h1>연결고리 : 네가 보낸 상자</h1><div class="row"><div style="width:min(38vh,260px);background:#fff">${q.createSvgTag({cellSize:4,margin:8,scalable:true})}</div><div><p>방 코드</p><div style="font-size:52px;letter-spacing:6px">${ROOM}</div><button class="w s" id="cp">주소 복사</button></div></div><button id="x">마을 보기</button>`,'wide');on('#cp',()=>copy(joinURL()));on('#x',()=>modal(''))}
 function teacherUI(){if(!started)return;const ph=phase(),c=crisisNow(),n=pids().length;
  let h=`<span class="tag y">${esc(PHASE[ph])}</span><span class="tag">방 ${ROOM} · ${n}명</span>`;
  if(ph.startsWith('ch'))h+=`<span class="tag ${left()<=20?'r':''}">⏱ ${mmss(left())}</span><span class="tag">마을 ${town()}</span><span class="tag">${CH[+ph[2]-1].ask}</span>`;
@@ -391,7 +391,7 @@ setInterval(()=>{if(started&&S.meta){ui();if(MODE!=='teacher')crisisPopup()}},40
 
 /* ⑩ 시작 */
 function join(){let av='boy';
- modal(`<h1>전생의 내가<br>사고 쳤다</h1><div class="row"><button class="pick on" data-av="boy"><img class="px" src="boy.png" style="height:96px" alt="남학생"></button><button class="pick" data-av="girl"><img class="px" src="girl.png" style="height:96px" alt="여학생"></button></div>
+ modal(`<h1>연결고리<br><small style="font-size:.75em">네가 보낸 상자</small></h1><div class="row"><button class="pick on" data-av="boy"><img class="px" src="boy.png" style="height:96px" alt="남학생"></button><button class="pick" data-av="girl"><img class="px" src="girl.png" style="height:96px" alt="여학생"></button></div>
  ${ROOM?`<b>방 코드 ${ROOM}</b>`:'<input id="code" maxlength="6" placeholder="방 코드" autocapitalize="characters">'}<input id="nick" maxlength="8" placeholder="번호와 별명 (예: 7번콩)"><button id="go">▶ 환생하기</button><div class="row"><button class="w s" id="solo">혼자 맛보기</button><button class="w s" id="tc">교사 화면</button></div><div class="small">© 김정환 · M.A.D.T (Moral And Digital Teacher)</div>`);
  on('[data-av]',b=>{av=b.dataset.av;document.querySelectorAll('[data-av]').forEach(x=>x.classList.toggle('on',x===b))});
  on('#solo',()=>location.href='?mode=solo');on('#tc',()=>location.href='?mode=teacher');
@@ -402,7 +402,7 @@ function newRoom(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';ROOM=[0,0,0,0].map
  let c=null;try{c=JSON.parse(ls.get('past2_cfg'))}catch(e){}db.set(P('meta'),{phase:'lobby',seed:uid(),cfg:c,end:0,open:0});connect()}
 function teacher(){modal(`<h2>교사 비밀번호</h2><input id="pin" type="password" inputmode="numeric"><button id="ok">확인</button>`);
  const go=()=>{if($('#pin').value!==PIN)return toast('비밀번호가 다릅니다.');const last=ls.get('past2_host');
-  modal(`<h1>전생의 내가<br>사고 쳤다</h1>${last?`<button id="res">이어서 진행 (${esc(last)})</button>`:''}<button class="${last?'w':''}" id="mk">새 방 만들기</button><p class="small">반마다 새 방을 만들어 주세요.</p>`);
+  modal(`<h1>연결고리<br><small style="font-size:.75em">네가 보낸 상자</small></h1>${last?`<button id="res">이어서 진행 (${esc(last)})</button>`:''}<button class="${last?'w':''}" id="mk">새 방 만들기</button><p class="small">반마다 새 방을 만들어 주세요.</p>`);
   on('#res',()=>{ROOM=last;connect()});on('#mk',newRoom)};on('#ok',go);$('#pin').onkeydown=e=>{if(e.key==='Enter')go()}}
 /* 혼자 맛보기: 가상의 친구 5명이 돌아다닙니다 */
 function solo(){ROOM='SOLO';ME='me';const names=['콩','밤','솔','별','귤'];db.set(P('meta'),{phase:'lobby',seed:uid(),end:0,open:0});db.set(P('players/me'),{nick:'나',av:'boy'});
