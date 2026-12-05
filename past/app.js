@@ -71,7 +71,7 @@ function town(){let t=50,n=Math.max(1,pids().length);for(const p of pids()){cons
 const cv=$('#cv'),g=cv.getContext('2d');
 const me={x:320,y:300,vx:0,vy:0,dir:1,walk:0,ring:false,stun:0,food:[],orbs:[],shadows:[],cool:0,sent:0,last:'',hunger:0,ringT:0,danger:0,beat:0,shake:0,tick:0,surged:false,surge:0,surgeHit:false,banner:0};
 const others={};let keys={},joy=null,fx=[],cam={x:0,y:0,s:1},frameT=0;
-const SPOTS=[[110,150],[225,95],[500,150],[430,300],[130,330],[320,430]];
+const SPOTS=[[110,165],[240,160],[420,170],[455,300],[140,320],[320,355]];
 function resize(){cv.width=innerWidth;cv.height=innerHeight}addEventListener('resize',resize);resize();
 const mapNo=()=>/^(ch|wrap)2$/.test(phase())?1:/^(ch|wrap)3$/.test(phase())?2:phase()==='now'?clamp((S.meta.open||1)-1,0,2):0;
 const float=(text,x,y,col='#fff')=>fx.push({text,x,y,col,t:1.4});
@@ -142,8 +142,8 @@ function draw(){
  cam.s=s;cam.x=tv||W*s<=vw?(W-vw/s)/2:clamp(me.x-vw/s/2,0,W-vw/s);cam.y=tv||H*s<=vh?(H-vh/s)/2:clamp(me.y-40-vh/s/2,0,H-vh/s);
  g.setTransform(1,0,0,1,0,0);g.fillStyle='#101636';g.fillRect(0,0,vw,vh);g.imageSmoothingEnabled=false;const sk=me.shake>0?(me.shake-=.016,Math.sin(frameT*70)*8*me.shake):0;g.setTransform(s,0,0,s,-cam.x*s+sk,-cam.y*s);
  const m=mapNo(),ph=phase(),c=crisisNow(),t=town();g.drawImage(MAPS[m].img,0,0,W,H);
- if(S.meta&&t<35){g.fillStyle='#7a1020';g.globalAlpha=.22;g.fillRect(0,0,W,H);g.globalAlpha=1;if(m===0){g.fillStyle='#101636';g.fillRect(548,222,34,52);label('다리 붕괴',565,214,'#ff9a9a')}}
- if(ph==='ch1'){me.food.forEach(f=>label('🍞',f.x,f.y+Math.sin(frameT*3+f.x)*3,'#fff',18));label('🔨 우물 고치기',320,196,'#ffe27a')}
+ if(S.meta&&t<35){g.fillStyle='#7a1020';g.globalAlpha=.22;g.fillRect(0,0,W,H);g.globalAlpha=1;if(m===0)label('💥 다리 붕괴',478,372,'#ff9a9a',14)}
+ if(ph==='ch1'){me.food.forEach(f=>label('🍞',f.x,f.y+Math.sin(frameT*3+f.x)*3,'#fff',18));label('🔨 우물 고치기',292,200,'#ffe27a')}
  if(ph==='ch2')me.orbs.forEach((o,i)=>{if(o.gone)return;const y=o.y+Math.sin(frameT*2+i)*4;g.fillStyle='#bfeaffcc';g.beginPath();g.arc(o.x,y,15,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke();label(o.v,o.x,y+4,'#fff',12)});
  if(ph==='ch3')SPOT.forEach((sp,i)=>{const[x,y]=SPOTS[i],done=MODE!=='teacher'&&st(ME)['c'+i];g.fillStyle=done?'#8fd06a66':'#ffd42866';g.beginPath();g.arc(x,y,20+Math.sin(frameT*4)*3,0,7);g.fill();label(done?'✔':sp.icon,x,y+7,'#fff',22);label(sp.title,x,y+34,'#ffe27a')});
  if(ph==='now'&&MODE!=='teacher'){const open=S.meta.open||1,seen=st(ME).seen||0;if(seen<open)chest(320,230,true);else chest(320,230,false)}
@@ -183,7 +183,7 @@ function context(){ const ph=phase(),list=[];
  if(ph==='ch1'){const p=nearPlayer();
   if(p){list.push([`🤲 ${esc(nick(p))}에게 나누기`,()=>{if(!bag())return toast('나눌 식량이 없습니다.');bump('share');send(p,'share');float('🤲 '+LEARN[0].event.share,me.x,me.y-80,'#a8f08a');beep(600,.2,'triangle',.12)},'g']);
    list.push([`✊ 뺏기`,()=>{if(me.cool)return toast('숨 좀 고르세요.');const x=st(p);if((x.got||0)+(x.take||0)+(x.recv||0)-(x.share||0)-(x.lost||0)-(x.fix||0)*2<1)return toast('가진 것이 없는 친구입니다.');me.cool=5;bump('take');bump('steal');send(p,'steal');float('✊ +1 '+LEARN[0].event.steal,me.x,me.y-80,'#ff9a9a');beep(180,.25,'sawtooth',.12)},'r'])}
-  if(near(320,230,60))list.push(['🔨 식량 2개로 우물 고치기',()=>{if(bag()<2)return toast('식량 2개가 필요합니다.');bump('fix');float('🔨 '+LEARN[0].event.fix,320,190,'#a8f08a');beep(520,.3,'triangle',.15)},'w'])}
+  if(near(295,235,60))list.push(['🔨 식량 2개로 우물 고치기',()=>{if(bag()<2)return toast('식량 2개가 필요합니다.');bump('fix');float('🔨 '+LEARN[0].event.fix,292,190,'#a8f08a');beep(520,.3,'triangle',.15)},'w'])}
  if(ph==='ch3'){list.push([me.ring?'💍 반지 빼기':'💍 반지 끼기',()=>{me.ring=!me.ring;beep(me.ring?300:600,.35,'sine',.2);sendPos(true);actSig=null;context()},me.ring?'r':'']);
   const i=SPOTS.findIndex(([x,y])=>near(x,y,40));if(i>=0&&(!st(ME)['c'+i]||!st(ME).undo))list.push([st(ME)['c'+i]?`🔨 ${SPOT[i].icon} 되돌리기(1번)`:`${SPOT[i].icon} 행동하기`,()=>spotModal(i),'w'])}
  if(ph==='now'&&near(320,230,60)&&(st(ME).seen||0)<(S.meta.open||1))list.push(['💥 내 상자 열기',()=>openBox((st(ME).seen||0)),'r']);
