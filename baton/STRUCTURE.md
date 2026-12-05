@@ -73,5 +73,7 @@ index.html 안의 순서: `<style>`(디자인) → `<body>`(껍데기) → `<scr
 - 코드: `gmParse()`(문서 나누기·번호 소제목이 3개 이상이면 소제목별 카드), `gmBuild()`(카드 필드 채우기), `gmDates()`(날짜·월 추출, 3월 이후=올해·1~2월=내년으로 해석), `gmReadFile()`(txt·md·csv·html·docx·hwpx 읽기), `zipRead()`(docx·hwpx 압축 해제).
 - 데이터 흐름: 붙여넣은 글/파일 글자 → `UI.gm`(임시 카드 배열) → 체크한 것만 `S.cards`에 push → `save()`.
 - 고칠 곳: 찾는 키워드는 `GM_KEYS`와 `gmBuild()`의 정규식, 날짜 해석은 `gmDates()`.
-- 한계: .hwp(구형 한글)·PDF는 읽지 못함(복사해 붙여넣기 또는 hwpx/txt로 저장). 같은 이름 카드는 기본 체크 해제.
+- 읽는 파일: hwp(구형 한글)·hwpx·docx·pdf·xlsx·txt·md·csv·html. 코드: `hwpText()`+`cfbRead()`(OLE 컨테이너 직접 해석)+`inflateRaw()`(한글 파일 끝의 여분 바이트 때문에 브라우저 기본 해제가 실패해 직접 구현), `pdfText()`(pdf.js, `baton/vendor/pdf.min.js`·`pdf.worker.min.js`를 처음 PDF 읽을 때만 불러옴), `xlsxText()`.
+- 한계: 암호·배포용 hwp, 글자 없는 스캔 PDF, 그림 파일(OCR 없음)은 읽지 못하고 이유를 안내. 같은 이름 카드는 기본 체크 해제. 번호 소제목은 1,2,3… 순서대로 이어지는 `N.` 줄만 인식(하위 `1)`·`가.`는 본문).
+- 외부 코드: `vendor/`의 pdf.js(Apache-2.0, 라이선스 파일 동봉). 버전 올릴 땐 두 파일을 함께 교체.
 - 위험 지점: 공문에 개인정보(학생 이름 등)가 있으면 카드에 그대로 들어갑니다. 추가 전 미리보기·편집에서 확인.
