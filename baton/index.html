@@ -174,7 +174,7 @@ const UI = {tab:'month', month:curMonth(), openPack:null, sort:'month', open:new
 /* ====== 코드/파일 인코딩 ====== */
 function u8ToB64(u8){ let s=''; const CH=0x8000; for(let i=0;i<u8.length;i+=CH) s+=String.fromCharCode.apply(null,u8.subarray(i,i+CH)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 function b64ToU8(b){ b=b.replace(/-/g,'+').replace(/_/g,'/'); while(b.length%4) b+='='; const s=atob(b); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; }
-async function viaStream(Ctor,u8){ const st=new Ctor('gzip'); const w=st.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(st.readable).arrayBuffer()); }
+async function viaStream(Ctor,u8,fmt){ const st=new Ctor(fmt||'gzip'); const w=st.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(st.readable).arrayBuffer()); }
 async function encodePack(obj){
   const raw=new TextEncoder().encode(JSON.stringify(obj));
   if(typeof CompressionStream!=='undefined'){ try{ return 'BATON1.'+u8ToB64(await viaStream(CompressionStream,raw))+'~'; }catch(e){} }
@@ -284,6 +284,7 @@ function vMonth(){
 /* ====== 탭: 업무 카드 ====== */
 function vCards(){
   let h='<h2>업무 카드 <span class="mute">'+S.cards.length+'개</span></h2>';
+  h+='<div class="box"><b>📄 공문·계획서로 한 번에 만들기</b><p class="mute">공문·계획서를 붙여넣거나 파일째 불러오면 업무 카드로 정리합니다.</p><button class="btn pri" data-act="gmOpen">공문·계획서 불러오기</button></div>';
   h+='<div class="box"><b>⚡ 한 줄로 빠르게 남기기</b><p class="mute">바쁠 땐 업무명과 한 줄만. 나머지는 나중에 채우세요.</p><input type="text" id="qa-t" placeholder="업무명 (예: 체험학습 신청 취합)"><div style="height:6px"></div><input type="text" id="qa-o" placeholder="한 줄 설명"><div style="height:6px"></div><div class="row" style="flex-wrap:nowrap"><input type="text" id="qa-c" placeholder="물어볼 사람(선택)"><button class="btn pri" data-act="quickAdd" style="white-space:nowrap">한 줄 추가</button></div></div>';
   if(S.cards.length){
     h+='<input type="text" id="srch" placeholder="🔍 업무 검색 (이름·내용·사람)" style="margin:6px 0 4px">';
@@ -555,6 +556,102 @@ async function saveHwp(){
   catch(e){ toast(e.message||'한글 파일 만들기에 실패했습니다',3600); }
 }
 
+/* ====== 공문·계획서 → 업무 카드 자동 정리 (규칙 기반: AI·서버 없이 브라우저에서 처리) ====== */
+const GM_KEYS='목적|취지|배경|개요|방침|추진|방법|절차|내용|일정|기간|대상|예산|문의|유의|주의|기타|붙임|제출|운영|계획|근거|관련|참고';
+const GM_HEAD=new RegExp('^\\s*(?:\\d+\\s*[.)]|[가-힣]\\s*[.)]|[①-⑩]|[□■◆▶])\\s*(?:[^\\s:：]{1,6}\\s*)?(?:'+GM_KEYS+')');
+const gmClean=l=>l.replace(/^\s*(?:[□■◆▶●○ㅇ•▪※]|[-–·]|\d+\s*[.)]|[가-힣]\s*[.)]|[①-⑩]|\(\d+\)|[⇓↓])\s*/,'').trim();
+const gmYear=m=>m>=3?schoolYear():schoolYear()+1;
+function gmDates(t){
+  const out=[]; const ok=(m,d)=>+m>=1&&+m<=12&&+d>=1&&+d<=31; let s=String(t);
+  s=s.replace(/(20\d\d)\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*일?/g,(a,y,m,d)=>{ if(ok(m,d)) out.push({y:+y,m:+m,d:+d}); return ' '; });
+  s=s.replace(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/g,(a,m,d)=>{ if(ok(m,d)) out.push({y:gmYear(+m),m:+m,d:+d}); return ' '; });
+  s=s.replace(/(^|[^\d])(\d{1,2})\s*\.\s*(\d{1,2})\s*\.(?=\s*[(~\s]|$)/g,(a,p,m,d)=>{ if(ok(m,d)) out.push({y:gmYear(+m),m:+m,d:+d}); return p+' '; });
+  s.replace(/(\d{1,2})\s*월/g,(a,m)=>{ if(+m>=1&&+m<=12) out.push({y:gmYear(+m),m:+m,d:0}); return a; });
+  return out;
+}
+const gmIso=x=>x.y+'-'+String(x.m).padStart(2,'0')+'-'+String(x.d).padStart(2,'0');
+function gmSeg(lines,key){
+  const re=new RegExp('^(?:'+key+')'); 
+  for(let i=0;i<lines.length;i++){
+    const t=gmClean(lines[i]); if(!re.test(t)) continue;
+    const out=[]; const m=t.match(/^[^:：]{0,14}[:：]\s*(.*)$/); if(m&&m[1]) out.push(m[1]);
+    for(let j=i+1;j<lines.length&&out.length<8;j++){ if(GM_HEAD.test(lines[j])) break; out.push(gmClean(lines[j])); }
+    return out.filter(Boolean);
+  }
+  return [];
+}
+function gmBuild(lines,title){
+  const c=newCard(); const text=lines.join('\n');
+  c.title=(title||'').replace(/^[\[(【][^\])】]{1,20}[\])】]\s*/,'').replace(/\s*\((?:마감|~)[^)]*\)\s*$/,'').trim().slice(0,50)||'(제목 확인 필요)';
+  const pur=gmSeg(lines,'목적|취지|배경|추진\\s*목적|개요'); c.purpose=pur.slice(0,3).join('\n');
+  c.oneLine=(pur[0]||'').slice(0,60);
+  let st=gmSeg(lines,'추진\\s*(?:방법|절차|내용)|방법|절차|세부\\s*(?:내용|계획)|제출\\s*방법|운영\\s*방법');
+  if(!st.length) st=lines.filter(l=>/^\s*(?:\d+\s*[.)]|[①-⑩]|\(\d+\)|[○ㅇ•▪-])\s*\S/.test(l)).map(gmClean).filter(x=>x.length>3&&x.length<80&&!/^(?:목적|취지|배경)/.test(x)).slice(0,6);
+  c.steps=st.slice(0,8).join('\n');
+  const dts=gmDates(lines.filter(l=>!/(관련|문서번호|시행|접수|붙임)/.test(l)).concat([title||'']).join('\n')); const dl=[]; [title||''].concat(lines).forEach(l=>{ if(/(까지|마감|기한|제출\s*기간)/.test(l)){ const d=gmDates(l).filter(x=>x.d>0); if(d.length) dl.push(d.reduce((a,b)=>gmIso(a)>gmIso(b)?a:b)); } });
+  if(dl.length) c.deadline=gmIso(dl[0]);
+  const ms=new Set(dts.map(x=>x.m)); if(c.deadline) ms.add(+c.deadline.split('-')[1]); c.months=MONTHS.filter(m=>ms.has(m));
+  c.budget=lines.filter(l=>/(\d[\d,]*\s*원|예산|산출)/.test(l)).map(gmClean).slice(0,3).join(' / ');
+  c.contact=lines.filter(l=>/(담당|문의|연락처|☎|전화|내선|\d{2,4}-\d{3,4}-\d{4})/.test(l)).map(gmClean).slice(0,2).join(' / ');
+  c.traps=lines.filter(l=>/(유의|주의|※|반드시|엄수|불이익|누락)/.test(l)).map(gmClean).slice(0,4).join('\n');
+  c.where=lines.filter(l=>/(붙임|첨부|문서번호)/.test(l)).map(gmClean).slice(0,2).join(' / ');
+  return c;
+}
+function gmDocs(raw){
+  const out=[]; String(raw||'').split(/^\s*─{3,}.*$/m).forEach(part=>{
+    const p=part.trim(); if(!p) return;
+    const idx=[]; const re=/^\s*제\s*목(?:\s*[:：]|[ \t])/gm; let m; while((m=re.exec(p))) idx.push(m.index);
+    if(idx.length>1){ idx.forEach((s,i)=>out.push(p.slice(i===0&&s>0?0:s,idx[i+1]||p.length))); } else out.push(p);
+  });
+  return out;
+}
+function gmParse(raw){
+  const cards=[];
+  gmDocs(raw).forEach(doc=>{
+    const lines=doc.split(/\r?\n/).map(s=>s.replace(/\s+$/,'').trim()).filter(Boolean); if(!lines.length) return;
+    const tops=[]; lines.forEach((l,i)=>{ const m=l.match(/^(\d{1,2})\s*[.)]\s+(.{2,30})$/); if(m&&!/[.다요]$/.test(m[2])) tops.push({i,t:m[2].trim()}); });
+    const isGong=lines.some(l=>/^제\s*목(?:\s*[:：]|\s)/.test(l)||/^수\s*신(?:\s|[:：])/.test(l));
+    if(tops.length>=3&&!isGong){
+      tops.filter(t=>!/^(?:업무 예산|업무 분장)/.test(t.t)).forEach((t,k0)=>{ const k=tops.indexOf(t); const body=lines.slice(t.i+1,k+1<tops.length?tops[k+1].i:lines.length); cards.push(gmBuild(body,t.t)); });
+    }else{
+      const tl=lines.find(l=>/^제\s*목(?:\s*[:：]|\s)/.test(l)); let title=tl?tl.replace(/^제\s*목\s*[:：]?\s*/,''):lines[0];
+      cards.push(gmBuild(lines,title));
+    }
+  });
+  return cards;
+}
+async function zipRead(buf){
+  const u=new Uint8Array(buf), dv=new DataView(buf); let e=u.length-22; while(e>=0&&dv.getUint32(e,true)!==0x06054b50) e--;
+  if(e<0) throw new Error('압축 파일 형식이 아닙니다'); const n=dv.getUint16(e+10,true); let p=dv.getUint32(e+16,true); const files={};
+  for(let i=0;i<n;i++){ if(dv.getUint32(p,true)!==0x02014b50) break; const meth=dv.getUint16(p+10,true), csz=dv.getUint32(p+20,true), nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), lo=dv.getUint32(p+42,true); files[new TextDecoder().decode(u.subarray(p+46,p+46+nl))]={meth,csz,lo}; p+=46+nl+xl+cl; }
+  const get=async nm=>{ const f=files[nm]; const s=f.lo+30+dv.getUint16(f.lo+26,true)+dv.getUint16(f.lo+28,true); const d=u.subarray(s,s+f.csz); return f.meth===0?d:await viaStream(DecompressionStream,d,'deflate-raw'); };
+  return {names:Object.keys(files),get};
+}
+async function gmReadFile(f){
+  const nm=f.name.toLowerCase();
+  if(/\.(txt|md|csv)$/.test(nm)) return await f.text();
+  if(/\.html?$/.test(nm)){ const d=new DOMParser().parseFromString(await f.text(),'text/html'); return (d.body.innerText||d.body.textContent||''); }
+  if(/\.(docx|hwpx)$/.test(nm)){
+    if(typeof DecompressionStream==='undefined') throw new Error('이 브라우저는 파일 읽기를 지원하지 않습니다. 크롬에서 열어 주세요.');
+    const z=await zipRead(await f.arrayBuffer()); const isDocx=/\.docx$/.test(nm);
+    const parts=z.names.filter(x=>isDocx?x==='word/document.xml':/^Contents\/section\d+\.xml$/.test(x)).sort(); if(!parts.length) throw new Error('문서 본문을 찾지 못했습니다');
+    let out=[]; for(const pn of parts){ const x=new DOMParser().parseFromString(new TextDecoder().decode(await z.get(pn)),'application/xml');
+      if(isDocx){ Array.from(x.getElementsByTagName('w:p')).forEach(p=>out.push(Array.from(p.getElementsByTagName('w:t')).map(t=>t.textContent).join(''))); }
+      else{ Array.from(x.getElementsByTagName('hp:p')).forEach(p=>out.push(Array.from(p.children).filter(r=>r.tagName==='hp:run').map(r=>Array.from(r.children).filter(t=>t.tagName==='hp:t').map(t=>t.textContent).join('')).join(''))); } }
+    return out.join('\n');
+  }
+  if(/\.pdf$/.test(nm)) throw new Error('PDF는 글자를 바로 읽지 못합니다. 문서를 열어 내용을 복사해 붙여넣어 주세요.');
+  if(/\.hwp$/.test(nm)) throw new Error('.hwp는 읽을 수 없습니다. 한글에서 [다른 이름으로 저장 → hwpx 또는 txt]로 저장하거나 내용을 복사해 붙여넣어 주세요.');
+  throw new Error(f.name+' 형식은 지원하지 않습니다 (txt·docx·hwpx·html)');
+}
+function gmSheet(text){
+  UI.gm=null;
+  openSheet('<h2 style="margin-top:0">📄 공문·계획서로 업무 만들기</h2><p class="mute">공문이나 계획서 내용을 붙여넣거나 파일(txt·docx·hwpx)을 불러오면 업무명·시기·마감·절차·예산·문의·주의점을 찾아 카드로 만듭니다. 글자 규칙으로 찾는 방식이라 <b>정리 결과는 꼭 확인</b>해 주세요. 내용은 이 기기 밖으로 나가지 않습니다.</p><textarea id="gm-text" style="min-height:180px" placeholder="여기에 공문·계획서를 통째로 붙여넣으세요&#10;(여러 개를 이어 붙여도 제목 기준으로 나눕니다)">'+esc(text||'')+'</textarea><div class="row" style="margin-top:8px"><label class="btn sm" style="margin:0">파일 불러오기<input type="file" id="gmf" accept=".txt,.md,.csv,.html,.htm,.docx,.hwpx" multiple style="display:none"></label></div><div class="row end" style="margin-top:14px"><button class="btn" data-act="closeSheet">취소</button><button class="btn pri" data-act="gmParse">정리하기</button></div>');
+}
+function gmPreview(){
+  const cs=UI.gm; const dup=c=>S.cards.some(x=>x.title===c.title);
+  openSheet('<h2 style="margin-top:0">정리 결과 · '+cs.length+'개</h2><p class="mute">체크한 것만 카드로 추가됩니다. 빈 곳은 추가한 뒤 카드 편집에서 채우세요.</p>'+cs.map((c,i)=>'<label class="box" style="display:block"><input type="checkbox" class="gmck" data-i="'+i+'" '+(dup(c)?'':'checked')+'> <b>'+esc(c.title)+'</b>'+(dup(c)?' <span class="mute">(같은 이름 카드가 이미 있음)</span>':'')+'<div class="mute" style="margin-top:4px">'+[c.months.length?c.months.map(m=>m+'월').join('·'):'시기 못 찾음',c.deadline?'마감 '+c.deadline:'',c.steps?'절차 '+c.steps.split('\n').length+'단계':'절차 없음',c.budget?'예산 있음':'',c.contact?'문의 있음':'',c.traps?'주의 있음':''].filter(Boolean).join(' · ')+'</div></label>').join('')+'<div class="row end" style="margin-top:14px"><button class="btn" data-act="gmBack">← 다시 입력</button><button class="btn pri" data-act="gmAdd">선택한 카드 추가</button></div>');
+}
 /* ====== 이벤트 ====== */
 const H = {
   tab(t){ go(t.dataset.t); },
@@ -575,6 +672,10 @@ const H = {
   async copyCode(){ const e=$('#codeOut'); const ok=await copyText(UI.lastCode); if(!ok&&e){ e.focus(); e.select(); } toast(ok?'🏃 복사했습니다. 카톡에 붙여넣어 바통을 넘기세요':'자동 복사가 막혀 있어요. 선택된 글자를 길게 눌러 복사하세요',3500); },
   selCode(){ const e=$('#codeOut'); if(e){ e.focus(); e.select(); } },
   dlFile(){ const pack=handoverPack(($('#to-name')||{}).value||''); const ok=downloadFile('바통_'+(S.profile.name||'인수인계')+'_'+pack.year+'.baton.json',JSON.stringify(pack,null,1)); if(ok){ S.lastBackup=now(); save(); } toast(ok?'파일 저장을 시도했습니다. 안 되면 코드로 보내세요':'파일 저장이 막혀 있습니다. 코드로 보내세요',3600); },
+  gmOpen(){ gmSheet(''); },
+  gmBack(){ gmSheet(UI.gmText||''); },
+  gmParse(){ const t=($('#gm-text')||{}).value||''; if(!t.trim()){ toast('붙여넣은 내용이 없습니다'); return; } UI.gmText=t; const cs=gmParse(t); if(!cs.length){ toast('업무를 찾지 못했습니다'); return; } UI.gm=cs; gmPreview(); },
+  gmAdd(){ const cs=UI.gm||[]; const pick=$$('.gmck').filter(x=>x.checked).map(x=>cs[+x.dataset.i]); if(!pick.length){ toast('추가할 카드를 체크해 주세요'); return; } pick.forEach(c=>S.cards.push(c)); save(); closeSheet(); UI.gm=null; UI.gmText=''; render(); toast(pick.length+'개 카드를 추가했습니다. 빈칸 점검에서 확인하세요',3600); },
   saveHwp(){ saveHwp(); },
   printIt(){ buildPrint(); try{ window.print(); }catch(e){ toast('이 화면에서는 인쇄가 막혀 있습니다. 크롬에서 열어 주세요',3600); } },
   async genA(){ const items=[]; S.cards.forEach(c=>(c.qa||[]).forEach(q=>{ if(q.a) items.push({id:q.id,cardId:c.id,a:q.a}); })); if(!items.length){ toast('답변을 먼저 적어 주세요'); return; } const code=await encodePack({t:'a',v:1,from:{name:S.profile.name},items,made:now()}); UI.lastCode='📮 ['+APP.name+'] 답변 코드\n'+(S.profile.name||'')+' 선생님의 답변입니다. [받은 인계]에 붙여넣으세요.\n'+code; UI.lastCodeKind='a'; render(); },
@@ -604,6 +705,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='srch'){ const q=e.target.value.trim().toLowerCase(); $$('#clist details.card').forEach(d=>{ d.style.display=!q||d.dataset.text.includes(q)?'':'none'; }); }
 });
 document.addEventListener('change',e=>{
+  if(e.target.id==='gmf'&&e.target.files.length){ const fs=Array.from(e.target.files); e.target.value=''; (async()=>{ let add=''; for(const f of fs){ try{ add+='\n\n────── 파일: '+f.name+' ──────\n'+await gmReadFile(f); }catch(er){ toast(er.message||'파일을 읽지 못했습니다',4500); } } const ta=$('#gm-text'); if(ta&&add) ta.value=(ta.value+add).trim(); })(); return; }
   if(e.target.id==='impf'&&e.target.files[0]){ const r=new FileReader(); r.onload=()=>importAny(String(r.result||'')); r.onerror=()=>toast('파일을 읽지 못했습니다'); r.readAsText(e.target.files[0]); e.target.value=''; }
   if(e.target.id==='avf'&&e.target.files[0]){
     const f=e.target.files[0]; const r=new FileReader();
