@@ -50,7 +50,7 @@ const now=()=>Date.now()+OFF;
 
 /* ④ 상태 */
 let ROOM=(qs.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6),ME=null,started=false;
-const S={meta:null,players:{},pos:{},st:{},inbox:{},chat:{},cres:{},note:{},essay:{},grade:{}};
+const S={meta:null,players:{},pos:{},st:{},inbox:{},chat:{},cres:{},note:{},pickres:{},essay:{},grade:{}};
 const P=p=>`rooms/${ROOM}/past2/${p}`;
 const cfg=()=>Object.assign({},DEF,S.meta?.cfg);
 const words=()=>cfg().words.split(',').map(s=>s.trim()).filter(Boolean);
@@ -69,7 +69,7 @@ function town(){let t=50,n=Math.max(1,pids().length);for(const p of pids()){cons
 
 /* ⑥ 게임 세계 */
 const cv=$('#cv'),g=cv.getContext('2d');
-const me={x:320,y:300,vx:0,vy:0,dir:1,walk:0,ring:false,stun:0,food:[],orbs:[],shadows:[],cool:0,sent:0,last:'',hunger:0,ringT:0,danger:0,beat:0,shake:0,tick:0};
+const me={x:320,y:300,vx:0,vy:0,dir:1,walk:0,ring:false,stun:0,food:[],orbs:[],shadows:[],cool:0,sent:0,last:'',hunger:0,ringT:0,danger:0,beat:0,shake:0,tick:0,surged:false,surge:0,surgeHit:false,banner:0};
 const others={};let keys={},joy=null,fx=[],cam={x:0,y:0,s:1},frameT=0;
 const SPOTS=[[110,150],[225,95],[500,150],[430,300],[130,330],[320,430]];
 function resize(){cv.width=innerWidth;cv.height=innerHeight}addEventListener('resize',resize);resize();
@@ -80,7 +80,7 @@ function setSt(k,v){S.st[ME]=Object.assign({},st(ME),{[k]:v});db.set(P(`st/${ME}
 const bag=()=>{const s=st(ME);return Math.max(0,(s.got||0)+(s.take||0)+(s.recv||0)-(s.share||0)-(s.lost||0)-(s.fix||0)*2)};
 const held=()=>Array.isArray(st(ME).vals)?st(ME).vals:[];
 const spawn=()=>({x:70+Math.random()*440,y:90+Math.random()*340});
-function enterPhase(){const ph=phase();Object.assign(me,{x:90+Math.random()*460,y:150+Math.random()*260,ring:false,stun:0,hunger:0,ringT:0,danger:0,shake:0});joy=null;keys={};
+function enterPhase(){const ph=phase();Object.assign(me,{x:90+Math.random()*460,y:150+Math.random()*260,ring:false,stun:0,hunger:0,ringT:0,danger:0,shake:0,surged:false,surge:0,banner:0});joy=null;keys={};
  me.food=ph==='ch1'?Array.from({length:7},spawn):[];
  me.orbs=ph==='ch2'?VALUES.map((v,i)=>({v,gone:held().includes(v),x:90+(i%4)*150+Math.random()*30,y:100+(i/4|0)*130+Math.random()*30})):[];
  const kind=ph==='ch1'?['도둑']:ph==='ch2'?['유혹','유혹','유혹']:ph==='ch3'?['경비','경비']:[];
@@ -109,20 +109,24 @@ function update(dt){
 }
 /* 추격자: 가까워지면 쫓아오고, 심장 소리가 빨라집니다 */
 function chase(dt){const ph=phase();let nearest=999;
- me.shadows.forEach(s=>{s.rest=Math.max(0,s.rest-dt);const d=Math.hypot(me.x-s.x,me.y-s.y),sees=!s.rest&&d<190&&!me.ring;s.hunt=sees;
-  if(sees){const v=ph==='ch3'?92:78;s.x+=(me.x-s.x)/(d||1)*v*dt;s.y+=(me.y-s.y)/(d||1)*v*dt;nearest=Math.min(nearest,d)}
+ if(!me.surged&&left()&&left()<=cfg().min*27){me.surged=true;me.surge=11;me.surgeHit=false;me.banner=2.5;me.shake=.8;const k=ph==='ch1'?'도둑':ph==='ch2'?'유혹':'경비';
+  [[30,80],[610,90],[320,460]].forEach(([x,y])=>me.shadows.push({k,x,y,vx:60,vy:50,rest:1.6,extra:true}));[0,250,500,750,1000].forEach((t,i)=>setTimeout(()=>beep(i%2?620:880,.22,'sawtooth',.16),t));navigator.vibrate?.([250,100,250])}
+ if(me.surge>0){me.surge-=dt;if(me.surge<=0){me.shadows=me.shadows.filter(s=>!s.extra);if(!me.surgeHit){float(ph==='ch1'?'살아남았다! 🍞 +2':'살아남았다!',me.x,me.y-85,'#a8f08a');if(ph==='ch1')bump('got',2);beep(880,.4,'triangle',.15)}}}
+ me.shadows.forEach(s=>{s.rest=Math.max(0,s.rest-dt);const d=Math.hypot(me.x-s.x,me.y-s.y),sees=!s.rest&&d<(s.extra?900:190)&&!me.ring;s.hunt=sees;
+  if(sees){const v=s.extra?104:ph==='ch3'?92:78;s.x+=(me.x-s.x)/(d||1)*v*dt;s.y+=(me.y-s.y)/(d||1)*v*dt;nearest=Math.min(nearest,d)}
   else{s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.x<40)s.vx=Math.abs(s.vx);if(s.x>600)s.vx=-Math.abs(s.vx);if(s.y<80)s.vy=Math.abs(s.vy);if(s.y>450)s.vy=-Math.abs(s.vy)}
-  if(sees&&!me.stun&&d<24){me.stun=1.3;me.shake=.6;s.rest=6;s.x=me.x<320?590:50;beep(110,.5,'sawtooth',.2);navigator.vibrate?.(200);
+  if(sees&&!me.stun&&d<24){if(s.extra)me.surgeHit=true;me.stun=1.3;me.shake=.6;s.rest=6;s.x=me.x<320?590:50;beep(110,.5,'sawtooth',.2);navigator.vibrate?.(200);
    if(s.k==='도둑'){if(bag()){bump('lost');float('도둑! 🍞 -1',me.x,me.y-80,'#ff9a9a')}else float('빈손이라 살았다',me.x,me.y-80)}
    else if(s.k==='경비')float('🚨 딱 걸렸다!',me.x,me.y-80,'#ff9a9a');
    else{const h=held().slice();if(h.length){const v=h.splice(Math.random()*h.length|0,1)[0];setSt('vals',h);const o=me.orbs.find(o=>o.v===v);if(o){o.gone=false;o.wait=Date.now()+2500}float(v+'… 놓쳤다',me.x,me.y-80,'#ff9a9a');ui()}}}});
- me.danger=nearest<190?1-nearest/190:0;me.beat-=dt;if(me.danger&&me.beat<=0){thump();me.beat=1.05-me.danger*.7}
+ me.danger=nearest<190?1-nearest/190:0;if(me.surge>0)me.danger=Math.max(me.danger,.55);me.beat-=dt;if(me.danger&&me.beat<=0){thump();me.beat=1.05-me.danger*.7}
  if(ph==='ch1'){me.hunger+=dt;if(me.hunger>=22){me.hunger=0;me.shake=.3;beep(200,.4,'sawtooth',.12);if(bag()){bump('lost');float('꼬르륵… 🍞 -1',me.x,me.y-80,'#ffb36b')}else{me.stun=2;float('굶어서 쓰러졌다!',me.x,me.y-80,'#ff9a9a')}}}
  if(ph==='ch3'){me.ringT=me.ring?me.ringT+dt:Math.max(0,me.ringT-dt*.6);
   if(me.ringT>=9){me.ring=false;me.ringT=0;me.stun=2;me.shake=.8;actSig=null;sendPos(true);float('💥 반지가 벗겨졌다!',me.x,me.y-80,'#ff9a9a');beep(90,.8,'sawtooth',.25);navigator.vibrate?.([200,80,200]);
    db.set(P('chat/'+uid()),{pid:'ring',name:'💍',text:'누군가의 반지가 벗겨졌습니다…',at:now()})}}}
 /* 붉은 경고·카운트다운 */
-function tension(vw,vh){const ph=phase(),t=ph.startsWith('ch')?left():0;let a=Math.max(me.danger,me.ring?me.ringT/11:0,t&&t<=20?.45:0);
+function tension(vw,vh){const ph=phase(),t=ph.startsWith('ch')?left():0;
+ const mark=cfg().min*27;if((me.banner>0&&MODE!=='teacher')||(MODE==='teacher'&&t&&t<=mark&&t>mark-3)){me.banner-=.016;label('⚠ 급습! 도망쳐!',vw/2,vh*.42,Math.sin(frameT*14)>0?'#ff4a3a':'#ffd428',Math.min(34,vw/11))}let a=Math.max(me.danger,me.ring?me.ringT/11:0,t&&t<=20?.45:0);
  if(a>0){const p=a*(.75+.25*Math.sin(frameT*9)),gr=g.createRadialGradient(vw/2,vh/2,Math.min(vw,vh)*.25,vw/2,vh/2,Math.max(vw,vh)*.65);gr.addColorStop(0,'rgba(190,0,20,0)');gr.addColorStop(1,`rgba(190,0,20,${p})`);g.fillStyle=gr;g.fillRect(0,0,vw,vh)}
  if(t&&t<=10){if(me.tick!==t){me.tick=t;thump();beep(t<=3?1200:800,.08)}label(String(t),vw/2,vh*.3,t<=3?'#ff6b5e':'#ffd428',Math.min(120,vh*.2)*(1+.15*Math.max(0,Math.sin(frameT*6.28))))}}
 function sprite(img,x,y,walk,dir,alpha,h){if(!img||!img.complete||!img.naturalWidth)return;const w=img.width*h/img.height,bob=walk?Math.abs(Math.sin(walk))*3:Math.sin(frameT*2)*1;
@@ -185,12 +189,12 @@ function context(){ const ph=phase(),list=[];
  if(ph==='now'&&near(320,230,60)&&(st(ME).seen||0)<(S.meta.open||1))list.push(['💥 내 상자 열기',()=>openBox((st(ME).seen||0)),'r']);
  acts(list)}
 function spotModal(i){const sp=SPOT[i],redo=!!st(ME)['c'+i],ring=me.ring;let hb,t0,timer;
- modal(`<img class="px" src="k_q.png" style="height:80px;align-self:center" alt=""><h2>${sp.icon} ${sp.title}</h2><p>${ring?'💍 지금 아무도 당신을 보지 못합니다.':'🙂 사람들이 당신을 볼 수 있습니다.'}${redo?'<br><b>평생 한 번뿐인 되돌리기를 씁니다.</b>':''}</p>
+ modal(`<img class="px" src="k_q.png" style="height:56px;align-self:center" alt=""><h2>${sp.icon} ${sp.title}</h2><p style="font-size:15px"><b>${sp.s}</b></p><p>${ring?'💍 지금 아무도 당신을 보지 못합니다.':'🙂 사람들이 당신을 볼 수 있습니다.'}${redo?'<br><b>평생 한 번뿐인 되돌리기를 씁니다.</b>':''}</p>
  <button class="r" data-a="bad">${sp.bad} <small>(꾹)</small></button><button class="g" data-a="good">${sp.good} <small>(꾹)</small></button><div class="small" id="hint">&nbsp;</div><button class="w s" id="no">물러서기</button><div style="height:8px;background:#fff;border:2px solid #0b1f4b"><div id="bar" style="height:100%;width:0;background:#d8483f"></div></div>`);
  const stop=()=>{clearInterval(timer);clearInterval(hb);timer=null;if($('#bar'))$('#bar').style.width='0'};
  on('#no',()=>{stop();modal('')});
  document.querySelectorAll('[data-a]').forEach(b=>{b.oncontextmenu=e=>e.preventDefault();b.onpointerup=b.onpointerleave=b.onpointercancel=stop;
-  b.onpointerdown=()=>{if(timer)return;t0=Date.now();thump();hb=setInterval(thump,420);timer=setInterval(()=>{const p=(Date.now()-t0)/1300;if(!$('#bar'))return stop();$('#bar').style.width=Math.min(100,p*100)+'%';$('#hint').textContent=p<.4?'…':p<.7?'발소리가 들린다…':'누가 보고 있나…?';if(p<1)return;stop();modal('');
+  b.onpointerdown=()=>{if(timer)return;t0=Date.now();thump();hb=setInterval(()=>{thump();$('#modal .box')?.animate([{transform:'translate(-5px,2px)'},{transform:'translate(5px,-2px)'},{transform:'none'}],{duration:110,iterations:2});navigator.vibrate?.(40)},420);timer=setInterval(()=>{const p=(Date.now()-t0)/1300;if(!$('#bar'))return stop();$('#bar').style.width=Math.min(100,p*100)+'%';$('#hint').textContent=p<.4?'…':p<.7?'발소리가 들린다…':'누가 보고 있나…?';if(p<1)return;stop();modal('');
    const a=b.dataset.a;if(redo)setSt('undo',1);
    setSt('c'+i,{a,r:ring?1:0});actSig=null;
    const seal=()=>{float('🔒 상자에 봉인',me.x,me.y-80,'#ffe27a');beep(760,.2)};
@@ -199,15 +203,19 @@ function spotModal(i){const sp=SPOT[i],redo=!!st(ME)['c'+i],ring=me.ring;let hb,
    setTimeout(()=>{if($('#modal .late'))modal('');if(hit){me.stun=3;me.shake=.8;setSt('caught',(st(ME).caught||0)+1);float('🚨 잡혔다!',me.x,me.y-80,'#ff9a9a');beep(900,.5,'sawtooth',.15)}else seal()},2800)},40)}})}
 /* 현생: 상자 하나 = 장 하나 */
 function boxLines(k){const s=st(ME),seed=S.meta.seed,from=link(ME,k,1),f=from?st(from):null;
- if(k===0){const mine=(s.steal||0)>(s.share||0)+(s.fix||0)?`전생에 ${s.steal}번 뺏었습니다.\n문마다 빗장이 걸린 마을, 누구도 먼저 손 내밀지 않습니다.`:(s.share||0)+(s.fix||0)>0?`전생에 ${s.share||0}번 나누고 ${s.fix||0}번 고쳤습니다.\n목마를 때, 누군가 고쳐 둔 우물이 있습니다.`:'전생에 내 몫만 챙겼습니다.\n아파도 문 두드릴 이웃이 없습니다.';
-  return[mine,f?(f.steal?'누군가 전생에 뺏은 탓에, 당신 집 창고가 비어 있습니다.':f.share||f.fix?'누군가 전생에 나눈 덕에, 첫겨울을 무사히 넘겼습니다.':'당신에게 온 것은 없습니다. 아무도 돌아보지 않았습니다.'):'아직 아무것도 도착하지 않았습니다.']}
+ if(k===0){const mine=(s.steal||0)>(s.share||0)+(s.fix||0)?`전생에 ${s.steal}번 뺏었습니다.\n이번 생의 당신은 빵을 끌어안고 잡니다.\n누가 가져갈까 봐, 한 번도 푹 잔 적이 없습니다.`:(s.share||0)+(s.fix||0)>0?`전생에 ${s.share||0}번 나누고 ${s.fix||0}번 고쳤습니다.\n열이 끓던 밤, 문밖에 죽 한 그릇이 놓였습니다.\n누가 두고 갔는지는 끝내 모릅니다.`:'전생에 내 몫만 챙겼습니다.\n길에 쓰러진 당신 앞을 열두 명이 지나갑니다.\n모두 자기 몫을 챙기느라 바쁩니다.';
+  return[mine,f?(f.steal?'겨울 첫날, 곳간 문이 뜯겨 있습니다.\n누군가의 전생이 다녀갔습니다.':f.share||f.fix?'굶어 죽을 뻔한 밤, 빵 반쪽이 당신을 살렸습니다.\n누군가의 전생이 보낸 것입니다.':'당신에게 온 것은 없습니다. 아무도 돌아보지 않았습니다.'):'아직 아무것도 도착하지 않았습니다.']}
  if(k===1){const h=held(),lost=VALUES.filter(v=>!h.includes(v)),v=lost[hash(seed+ME)%lost.length];
-  return[h.length?`거울 속의 당신은 「${h.join('」「')}」를 쥐고 있습니다.\n그런데 이번 생엔 「${v}」이(가) 없어 자꾸 허전합니다.`:'거울이 비어 있습니다. 아무것도 고르지 않은 사람은 누구일까요?',f&&Array.isArray(f.vals)&&f.vals.length?`누군가의 「${f.vals[0]}」이(가) 씨앗이 되어 당신 곁에 친구로 자랐습니다.`:'아직 아무것도 도착하지 않았습니다.']}
+  return[h.length?`거울 속의 당신은 「${h.join('」「')}」를 쥐고 있습니다.\n거울 속 내가 묻습니다. 「${v}」은(는) 왜 버렸어?\n이번 생, 당신에겐 딱 그것만 없습니다.`:'거울이 비어 있습니다. 아무것도 고르지 않은 사람은 누구일까요?',f&&Array.isArray(f.vals)&&f.vals.length?`누군가의 「${f.vals[0]}」이(가) 씨앗이 되어 당신 곁에 친구로 자랐습니다.`:'아직 아무것도 도착하지 않았습니다.']}
  const done=SPOT.map((_,i)=>i).filter(i=>s['c'+i]);
  const i=done.length?(s.c5?5:done[hash(seed+ME)%done.length]):null,c=i==null?null:s['c'+i];
  const fi=f?SPOT.map((_,j)=>j).find(j=>f['c'+j]&&f['c'+j].r)??SPOT.map((_,j)=>j).find(j=>f['c'+j]):null;
  return[c?`${SPOT[i].icon} ${SPOT[i].title}\n${c.r?'아무도 못 본 줄 알았던 ':''}"${SPOT[i][c.a]}"…\n${c.a==='bad'?SPOT[i].meB:SPOT[i].meG}`:'아무것도 하지 않은 자리에는 아무 흔적이 없습니다.',fi!=null?(f['c'+fi].a==='bad'?SPOT[fi].giveB:SPOT[fi].giveG):'아직 아무것도 도착하지 않았습니다.']}
-function openBox(k){const[a,b]=boxLines(k),from=link(ME,k,1),br=t=>esc(t).replace(/\n/g,'<br>');
+function openBox(k){let n=0;modal(`<h2>상자 안에서 소리가 납니다</h2><div style="font-size:74px" id="bx">📦</div><button class="r" id="knock">쿵! 두드리기 (3)</button><button class="w s" id="later">아직은…</button>`,'dark');
+ on('#later',()=>modal(''));on('#knock',()=>{n++;thump();setTimeout(thump,330);beep(90+n*60,.3,'sawtooth',.18);navigator.vibrate?.(80*n);me.shake=.5;
+  const b=$('#bx');b.textContent=['📦','😶','👁️'][n]||'💥';b.animate([{transform:'rotate(-14deg) scale(1)'},{transform:'rotate(14deg) scale(1.25)'},{transform:'rotate(0) scale(1)'}],{duration:130,iterations:2+n*2});
+  $('#knock').textContent=n<3?`쿵! 두드리기 (${3-n})`:'열린다…';if(n>=3){$('#knock').disabled=true;setTimeout(()=>{if($('#bx'))revealBox(k)},900)}})}
+function revealBox(k){const[a,b]=boxLines(k),from=link(ME,k,1),br=t=>esc(t).replace(/\n/g,'<br>');
  modal(`<p class="late">쿵… 전생의 당신…</p><p class="late" style="animation-delay:1.2s">쿵… 쿵… <b>${CH[k].name}</b>에서…</p><p class="late" style="animation-delay:3s;font-size:17px">${br(a)}</p><div class="late" style="animation-delay:5s;background:#fff3c4;color:#0b1f4b;border:3px solid #0b1f4b;padding:8px"><div class="small">📮 ${cfg().names&&from?esc(nick(from))+'의':'누군가의'} 선택이 도착했습니다</div><p>${br(b)}</p></div><button class="late" style="animation-delay:5.6s" id="ok">받아들이기</button>`,'dark');
  [100,700,1300,1900,2300,2650].forEach(t=>setTimeout(thump,t));setTimeout(()=>beep(220,.7,'square',.12),3000);
  on('#ok',()=>{setSt('seen',k+1);modal('');actSig=null})}
@@ -248,7 +256,7 @@ function chatBox(back){chatOpen=true;chatSeen=chats().length;const can=MODE==='t
  on('#say',say);if($('#msg'))$('#msg').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)say()};on('#close',()=>{chatOpen=false;modal('');if(back)back();else if(MODE!=='teacher'&&phase().startsWith('wrap'))wrapCard(+phase()[4])})}
 /* 위기 */
 let crisisSeen='';
-function crisisPopup(){const c=crisisNow();if(!c||c.id===crisisSeen||!started)return;crisisSeen=c.id;chatOpen=false;[0,300,600].forEach(t=>setTimeout(()=>beep(880,.2,'sawtooth',.12),t));navigator.vibrate?.([150,80,150]);
+function crisisPopup(){if(pickNow())return;const c=crisisNow();if(!c||c.id===crisisSeen||!started)return;crisisSeen=c.id;chatOpen=false;[0,300,600].forEach(t=>setTimeout(()=>beep(880,.2,'sawtooth',.12),t));navigator.vibrate?.([150,80,150]);
  if(phase()==='write'||phase().startsWith('wrap')){return}
  modal(`<h2>🚨 위기 발생</h2><p style="font-size:17px">${esc(c.q)}</p><button class="r" data-c="a">${esc(c.a)}</button><button class="g" data-c="b">${esc(c.b)}</button><div class="small" id="ct"></div>`,'dark');
  on('[data-c]',b=>{db.set(P(`cres/${c.id}/${ME}`),b.dataset.c);if(b.dataset.c==='a'){if(c.type==='flood'||c.type==='thief')float('나만 살았다…',me.x,me.y-80,'#ff9a9a')}modal('');actSig=null});
@@ -269,9 +277,37 @@ function ui(){ if(MODE==='teacher')return teacherUI();if(!started)return;
  context()}
 const htmlCache={};function setHTML(s,h){const el=$(s);if(htmlCache[s]!==h){htmlCache[s]=h;el.innerHTML=h}else return}
 
+/* 🎯 운명의 지목: 룰렛 → 지목된 학생의 선택, 나머지는 예측 → 공개 */
+let pickSig='',pickPaid='',pickTick=0;
+const pickNow=()=>{const k=S.meta?.pick;return k&&now()<k.t0+27000?k:null};
+function pickUI(){if(!started||!S.meta)return;const k=pickNow();
+ if(!k){if(pickSig){pickSig='';modal('')}return}
+ const el=now()-k.t0,res=S.pickres[k.id]||{},ans=res[k.pid],tv=MODE==='teacher',mine=!tv&&k.pid===ME;
+ const stage=el<5000?'spin':!ans&&el<18000?'wait':'show';
+ if(stage==='spin'){const names=k.names.split('|'),p=el/5000,steps=Math.floor(34*(1-(1-p)**3)),i=(k.end-34+steps+names.length*40)%names.length;
+  if(pickSig!==k.id+'spin'){pickSig=k.id+'spin';chatOpen=false;modal(`<h2>🎯 운명의 지목</h2><div id="roll" style="font-size:38px;color:#ffd428;min-height:56px"></div><p>누가 걸릴까…</p>`,'dark')}
+  if($('#roll')&&pickTick!==steps){pickTick=steps;$('#roll').textContent=names[i];beep(380+steps*14,.05)}return}
+ if(stage==='wait'){const sec=Math.ceil((18000-el)/1000),sig=k.id+'wait'+(res[ME]||'');
+  if(pickSig!==sig){pickSig=sig;chatOpen=false;const voted=res[ME];
+   modal(`<h2>${mine?'🫵 바로 당신입니다':'🎯 '+esc(nick(k.pid))}</h2><p style="font-size:17px">${esc(k.q)}</p><p class="small">${mine?'모두가 당신을 지켜봅니다.':tv?'친구들이 예측 중입니다.':voted?'예측 완료. 숨죽이고 기다리세요…':esc(nick(k.pid))+'은(는) 무엇을 고를까? 맞혀 보세요!'}</p>
+    ${tv?'':`<button class="r" data-p="a" ${voted?'disabled':''}>${voted==='a'?'✔ ':''}${esc(k.a)}</button><button class="g" data-p="b" ${voted?'disabled':''}>${voted==='b'?'✔ ':''}${esc(k.b)}</button>`}<div id="psec" style="font-size:30px"></div>`,'dark');
+   on('[data-p]',b=>{S.pickres[k.id]=Object.assign({},res,{[ME]:b.dataset.p});db.set(P(`pickres/${k.id}/${ME}`),b.dataset.p)})}
+  if($('#psec')&&pickTick!==-sec){pickTick=-sec;$('#psec').textContent=sec;thump();if(sec<=4)beep(1000,.1)}return}
+ if(pickSig!==k.id+'show'){pickSig=k.id+'show';const others=Object.entries(res).filter(([p])=>p!==k.pid),hit=others.filter(([,v])=>v===ans).length,col=!ans?'#fff':ans==='a'?'#ff6b5e':'#a8f08a';
+  modal(`<p class="late">두구두구…</p><p class="late" style="animation-delay:1s">${esc(nick(k.pid))}의 선택은…</p><div class="late" style="animation-delay:2.4s;font-size:28px;color:${col}">${ans?esc(k[ans]):'…침묵'}</div>
+   <p class="late" style="animation-delay:3.2s">${ans?`예측 적중 ${hit}/${others.length}명${!tv&&!mine?(res[ME]===ans?'<br>👀 눈치 적중!':'<br>빗나갔습니다'):''}`:'망설이는 사이 기회가 지나갔습니다.'}</p>${ans?`<div class="late" style="animation-delay:5s;background:#fff3c4;color:#0b1f4b;border:3px solid #fff;padding:8px"><b>⚡ 그런데…</b><br>${esc(ans==='a'?k.ta:k.tb)}</div>`:''}${tv?'<button class="late" style="animation-delay:3.2s" id="px">닫고 계속</button>':''}`,'dark');
+  [0,500,1000,1400,1800,2050,2250].forEach(t=>setTimeout(thump,t));setTimeout(()=>beep(ans==='a'?150:700,.7,'square',.18),2400);if(ans)setTimeout(()=>{thump();beep(95,1,'sawtooth',.2)},5000);
+  if(!tv&&!mine&&ans&&res[ME]===ans&&pickPaid!==k.id){pickPaid=k.id;if(phase()==='ch1')bump('got')}
+  on('#px',()=>setMeta({pick:null}))}}
+setInterval(pickUI,100);
+function startPick(){if(!phase().startsWith('ch'))return toast('1~3장 진행 중에 누르세요.');if(pickNow())return;const all=pids();if(!all.length)return toast('학생이 없습니다.');
+ let done=(S.meta.picked||'').split(',').filter(p=>all.includes(p));if(done.length>=all.length)done=[];const pool=all.filter(p=>!done.includes(p)),pid=pool[Math.random()*pool.length|0];
+ const used=+S.meta.pickN||0,[q,a,b,ta,tb]=PICK[(hash(S.meta.seed)+used)%PICK.length].split('|');
+ setMeta({crisis:null,end:Math.max(S.meta.end,now())+27000,picked:[...done,pid].join(','),pickN:used+1,pick:{id:uid(),pid,q,a,b,ta,tb,t0:now(),names:all.map(p=>nick(p).replace(/\|/g,'')).join('|'),end:all.indexOf(pid)}})}
+
 /* ⑧ 교사 */
 const setMeta=p=>{S.meta=Object.assign({},S.meta,p);return db.set(P('meta'),S.meta)};
-function enter(ph){const p={phase:ph,crisis:null,end:0,open:0};if(ph.startsWith('ch'))p.end=now()+cfg().min*60000;if(ph==='reborn')p.order=pids().sort((a,b)=>hash(S.meta.seed+a)-hash(S.meta.seed+b)).join(',');if(ph==='now')p.open=1;setMeta(p)}
+function enter(ph){const p={phase:ph,crisis:null,pick:null,end:0,open:0};if(ph.startsWith('ch'))p.end=now()+cfg().min*60000;if(ph==='reborn')p.order=pids().sort((a,b)=>hash(S.meta.seed+a)-hash(S.meta.seed+b)).join(',');if(ph==='now')p.open=1;setMeta(p)}
 function next(){const ph=phase();if(ph==='lobby'&&!pids().length)return toast('아직 들어온 학생이 없습니다.');
  if(ph==='now'&&S.meta.open<3)return setMeta({open:S.meta.open+1,crisis:null});const i=FLOW.indexOf(ph);if(i<FLOW.length-1)enter(FLOW[i+1])}
 function prev(){const i=FLOW.indexOf(phase());if(i>0)enter(FLOW[i-1])}
@@ -321,8 +357,13 @@ function teacherUI(){if(!started)return;const ph=phase(),c=crisisNow(),n=pids().
  setHTML('#hud',h);on('#wb',()=>{wallSig='';wall()});
  setHTML('#side',`<button class="w s" id="qr">QR</button><button class="w s" id="set">⚙️ 설정</button><button class="w s" id="chatb">💬 채팅${chats().length>chatSeen?' •':''}</button><button class="w s" id="gr">📝 채점</button>${ph.startsWith('ch')?'<button class="w s" id="more">+1분</button>':''}<button class="w s" id="new">새 방</button>`);
  on('#qr',qrBox);on('#set',settings);on('#chatb',()=>chatBox());on('#gr',gradeList);on('#more',()=>setMeta({end:Math.max(now(),S.meta.end)+60000}));on('#new',()=>{if(confirm('새 방을 만들까요? 지금 방 기록은 남습니다.'))newRoom()});
- acts([['🚨 위기 보내기',crisisMenu,'r'],...(ph!=='end'?[[nextLabel()+' ▶',()=>{if(Date.now()-lastNext<900)return;lastNext=Date.now();modal('');beep(520);next()},'']]:[]),['◀ 이전',()=>{if(confirm('이전 단계로 돌아갈까요?'))prev()},'w s']])}
+ acts([...(ph.startsWith('ch')?[['🎯 운명의 지목',startPick,'r']]:[]),['🚨 위기 보내기',crisisMenu,'r'],...(ph!=='end'?[[nextLabel()+' ▶',()=>{if(Date.now()-lastNext<900)return;lastNext=Date.now();modal('');beep(520);next()},'']]:[]),['◀ 이전',()=>{if(confirm('이전 단계로 돌아갈까요?'))prev()},'w s']])}
 let lastNext=0;
+
+/* TV 긴장 음악: 남은 시간이 줄수록 빨라집니다 */
+let bgmAt=0,bgmN=0;
+setInterval(()=>{if(MODE!=='teacher'||!started||!phase().startsWith('ch')||pickNow())return;const t=left();if(!t||t<=10||Date.now()<bgmAt)return;
+ const r=Math.min(1,t/(cfg().min*60));bgmAt=Date.now()+280+r*900;bgmN++;beep(bgmN%2?82:87,.22,'triangle',.22);if(r<.45)setTimeout(()=>beep(bgmN%2?330:311,.07,'square',.04),140)},60);
 
 /* ⑨ 연결 */
 let gen=0,lastPhase='';
@@ -331,7 +372,7 @@ function connect(ready){const my=++gen;let first=true;lastPhase='';started=false
  sub('meta',v=>{if(!v){modal(`<h2>방을 찾는 중</h2><p>방 코드 <b>${ROOM}</b><br>선생님이 방을 열었는지 확인해 주세요.</p><button class="w s" onclick="location.href=location.pathname">처음으로</button>`);return}
   S.meta=v;
   if(first){first=false;
-   ['players','pos','st','chat'].concat(MODE==='student'?[]:['cres','note','essay','grade']).forEach(k=>sub(k,x=>{
+   ['players','pos','st','chat','pickres'].concat(MODE==='student'?[]:['cres','note','essay','grade']).forEach(k=>sub(k,x=>{
      if(k==='st'&&ME&&x&&S.st[ME]){S.st=Object.assign(x,{[ME]:Object.assign({},x[ME],S.st[ME])})}else S[k]=x||{};
      if(k==='chat'&&chatOpen)chatList();if(k==='grade'&&MODE==='student'&&phase()==='write'&&$('#gr'))$('#gr').innerHTML=gradeHTML();if(k!=='pos'&&started)ui()}));
    if(ME)sub('inbox/'+ME,onInbox);
