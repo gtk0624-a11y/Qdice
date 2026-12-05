@@ -402,8 +402,8 @@ function newRoom(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';ROOM=[0,0,0,0].map
  let c=null;try{c=JSON.parse(ls.get('past2_cfg'))}catch(e){}db.set(P('meta'),{phase:'lobby',seed:uid(),cfg:c,end:0,open:0});connect()}
 function teacher(){modal(`<h2>교사 비밀번호</h2><input id="pin" type="password" inputmode="numeric"><button id="ok">확인</button>`);
  const go=()=>{if($('#pin').value!==PIN)return toast('비밀번호가 다릅니다.');const last=ls.get('past2_host');
-  modal(`<h1>연결고리<br><small style="font-size:.75em">네가 보낸 상자</small></h1>${last?`<button id="res">이어서 진행 (${esc(last)})</button>`:''}<button class="${last?'w':''}" id="mk">새 방 만들기</button><p class="small">반마다 새 방을 만들어 주세요.</p>`);
-  on('#res',()=>{ROOM=last;connect()});on('#mk',newRoom)};on('#ok',go);$('#pin').onkeydown=e=>{if(e.key==='Enter')go()}}
+  modal(`<h1>연결고리<br><small style="font-size:.75em">네가 보낸 상자</small></h1>${last?`<button id="res">이어서 진행 (${esc(last)})</button>`:''}<button class="${last?'w':''}" id="mk">새 방 만들기</button><div class="row" style="flex-wrap:nowrap"><input id="rc" maxlength="4" placeholder="다른 반 방 코드" autocapitalize="characters"><button class="w s" id="rgo">이어서</button></div><p class="small">반마다 새 방을 만들고 코드를 적어 두세요.</p>`);
+  on('#res',()=>{ROOM=last;connect()});on('#rgo',()=>{const c=$('#rc').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4)return toast('방 코드 4자리를 넣어 주세요.');ROOM=c;ls.set('past2_host',c);connect()});on('#mk',newRoom)};on('#ok',go);$('#pin').onkeydown=e=>{if(e.key==='Enter')go()}}
 /* 혼자 맛보기: 가상의 친구 5명이 돌아다닙니다 */
 function solo(){ROOM='SOLO';ME='me';const names=['콩','밤','솔','별','귤'];db.set(P('meta'),{phase:'lobby',seed:uid(),end:0,open:0});db.set(P('players/me'),{nick:'나',av:'boy'});
  const bots=names.map((n,i)=>{const id='bot'+i;db.set(P('players/'+id),{nick:n,av:i%2?'girl':'boy'});db.set(P(`st/${id}`),{got:3,share:i%2,steal:i===0?2:0,vals:[VALUES[i],VALUES[i+4]],c0:{a:i%2?'good':'bad',r:i%2?0:1},c5:{a:i%3?'good':'bad',r:0}});return{id,x:200+i*60,y:200,tx:300,ty:300}});
