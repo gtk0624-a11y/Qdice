@@ -32,5 +32,5 @@
   rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(x,y,1,1)}}));
   SPR[name]={img:c,url:c.toDataURL()};
   const i=new Image();i.onload=()=>SPR[name]={img:i,url:i.src};i.src='img/'+name+'.png'}
- window.BG=['../past/map1.jpg','../past/map2.jpg','../past/map3.jpg'].map(src=>{const i=new Image();i.src=src;return i});
+ window.BG=['bg1.png?v=3','bg2.png?v=3','bg3.png?v=3'].map(src=>{const i=new Image();i.src=src;return i});
 })();
