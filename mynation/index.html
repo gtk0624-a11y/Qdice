@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도디쌤의 내 나라가 어때서</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{
@@ -699,7 +698,7 @@ function mapHTML(D,o={}){
    <defs><pattern id="sea" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#2a6fa8"/><rect width="20" height="20" fill="#2f78b3"/><rect x="20" y="20" width="20" height="20" fill="#2f78b3"/><rect x="6" y="8" width="10" height="4" fill="#6fb0de"/><rect x="26" y="28" width="10" height="4" fill="#6fb0de"/></pattern>
    <pattern id="occ" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#000" opacity=".3"/><rect x="10" y="10" width="10" height="10" fill="#000" opacity=".3"/></pattern></defs>
    <rect x="-16" y="-30" width="${VW+32}" height="${VH+46}" fill="url(#sea)"/><rect x="-14" y="-28" width="${VW+28}" height="${VH+42}" fill="none" stroke="#3a1d0c" stroke-width="8"/><rect x="-14" y="-28" width="${VW+28}" height="${VH+42}" fill="none" stroke="#d4a64a" stroke-width="2"/>`;
-  for(let rr=0;rr<rows;rr++){ const y=rr*(TH+GAP); const nm=CONTS[rr%8]; h+=`<rect x="-6" y="${y-6}" width="${VW+12}" height="${TH+12}" fill="#e2d39a" stroke="#3a1d0c" stroke-width="4"/><g transform="translate(10 ${y-26})"><rect width="${24+nm.length*16}" height="26" fill="#5a2a12" stroke="#d4a64a" stroke-width="3"/><text x="12" y="19" font-size="16" fill="#f6e3a8" font-family="DotGothic16,monospace" font-weight="700">${nm}</text></g>`; }
+  for(let rr=0;rr<rows;rr++){ const y=rr*(TH+GAP); const nm=CONTS[rr%8]; h+=`<rect x="-6" y="${y-6}" width="${VW+12}" height="${TH+12}" fill="#e2d39a" stroke="#3a1d0c" stroke-width="4"/><g transform="translate(10 ${y-26})"><rect width="${24+nm.length*16}" height="26" fill="#5a2a12" stroke="#d4a64a" stroke-width="3"/><text x="12" y="19" font-size="16" fill="#f6e3a8" font-family="Pretendard,sans-serif" font-weight="700">${nm}</text></g>`; }
   for(let i=0;i<cols*rows;i++){
     const n=byTile[i], x=X(i), y=Y(i);
     if(!n){ h+=`<rect x="${x}" y="${y}" width="${TW}" height="${TH}" fill="#bdb182"/>`; continue; }
@@ -709,13 +708,13 @@ function mapHTML(D,o={}){
       <rect x="${x}" y="${y}" width="${TW}" height="${TH}" fill="${base}"/>${terrArt(t,i,x,y)}${own?`<rect x="${x}" y="${y}" width="${TW}" height="${TH}" fill="url(#occ)"/>`:''}
       <rect x="${x+2}" y="${y+2}" width="${TW-4}" height="${TH-4}" fill="none" stroke="${esc(lord.flag.c1)}" stroke-width="${own?8:5}" ${own?'stroke-dasharray="16 8"':''}/>
       ${castleSVG(cx,cy,n.flag.c1,n.flag.c2,power,n.alive===false)}
-      <g transform="translate(${cx} ${y+TH-12})"><rect x="-70" y="-14" width="140" height="26" fill="#fff4cf" stroke="#3a1d0c" stroke-width="4"/><text text-anchor="middle" y="5" font-size="15" font-weight="700" fill="#3a1d0c" font-family="DotGothic16,monospace">${esc(n.nname.length>8?n.nname.slice(0,8)+'…':n.nname)}</text></g>
-      <g transform="translate(${x+8} ${y+8})"><rect width="${(rk[n.sid]||0)>9?34:26}" height="26" fill="#8b1a1a" stroke="#f6e3a8" stroke-width="3"/><text x="${(rk[n.sid]||0)>9?17:13}" text-anchor="middle" y="19" font-size="16" font-weight="700" fill="#f6e3a8" font-family="DotGothic16,monospace">${rk[n.sid]||''}</text></g>
+      <g transform="translate(${cx} ${y+TH-12})"><rect x="-70" y="-14" width="140" height="26" fill="#fff4cf" stroke="#3a1d0c" stroke-width="4"/><text text-anchor="middle" y="5" font-size="15" font-weight="700" fill="#3a1d0c" font-family="Pretendard,sans-serif">${esc(n.nname.length>8?n.nname.slice(0,8)+'…':n.nname)}</text></g>
+      <g transform="translate(${x+8} ${y+8})"><rect width="${(rk[n.sid]||0)>9?34:26}" height="26" fill="#8b1a1a" stroke="#f6e3a8" stroke-width="3"/><text x="${(rk[n.sid]||0)>9?17:13}" text-anchor="middle" y="19" font-size="16" font-weight="700" fill="#f6e3a8" font-family="Pretendard,sans-serif">${rk[n.sid]||''}</text></g>
       <text x="${x+TW-8}" y="${y+26}" text-anchor="end" font-size="17">${opt('terr',t).e}${opt('stance',n.t.stance).e}</text>
-      ${own?`<g transform="translate(${x+TW-8} ${y+TH-50})"><rect x="-104" y="-12" width="104" height="22" fill="${esc(own.flag.c1)}" stroke="#fff" stroke-width="3"/><text x="-52" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="DotGothic16,monospace">👑${esc(own.nname.slice(0,6))} 점령</text></g>`:''}
+      ${own?`<g transform="translate(${x+TW-8} ${y+TH-50})"><rect x="-104" y="-12" width="104" height="22" fill="${esc(own.flag.c1)}" stroke="#fff" stroke-width="3"/><text x="-52" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Pretendard,sans-serif">👑${esc(own.nname.slice(0,6))} 점령</text></g>`:''}
       ${wr?`<text x="${cx}" y="${y+66}" text-anchor="middle" font-size="46" class="boomx">⚔️</text>`:''}
       ${o.delta&&o.delta[n.sid]?`<foreignObject x="${x+6}" y="${y+34}" width="${TW-12}" height="54"><div xmlns="http://www.w3.org/1999/xhtml" class="dchips c">${deltaChips(o.delta[n.sid],3)}</div></foreignObject>`:''}
-      ${o.label&&o.label[n.sid]?`<g transform="translate(${cx} ${y+40})"><rect x="-46" y="-14" width="92" height="26" fill="${o.label[n.sid].c}" stroke="#fff" stroke-width="3"/><text text-anchor="middle" y="5" fill="#fff" font-weight="700" font-size="14" font-family="DotGothic16,monospace">${o.label[n.sid].t}</text></g>`:''}
+      ${o.label&&o.label[n.sid]?`<g transform="translate(${cx} ${y+40})"><rect x="-46" y="-14" width="92" height="26" fill="${o.label[n.sid].c}" stroke="#fff" stroke-width="3"/><text text-anchor="middle" y="5" fill="#fff" font-weight="700" font-size="14" font-family="Pretendard,sans-serif">${o.label[n.sid].t}</text></g>`:''}
     </g>`;
   }
   if(o.war&&o.war.length===2){ const [a,d]=o.war.map(s=>(D.nations||{})[s]); if(a&&d&&a.tile!=null&&d.tile!=null){ const ax=X(a.tile)+TW/2, ay=Y(a.tile)+TH/2, dx=X(d.tile)+TW/2, dy=Y(d.tile)+TH/2; h+=`<line x1="${ax}" y1="${ay}" x2="${dx}" y2="${dy}" stroke="#c0392b" stroke-width="8" stroke-dasharray="16 12" class="march"/><text font-size="36"><animateMotion dur="1.2s" repeatCount="indefinite" path="M${ax} ${ay} L${dx} ${dy}"/>🏇</text>`; } }
