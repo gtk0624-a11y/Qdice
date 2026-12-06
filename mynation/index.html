@@ -243,6 +243,25 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:30px}
 .map.big .bars.mini{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
 a.btn{display:inline-block;text-decoration:none;text-align:center;white-space:nowrap}
 @media (max-width:700px){.wrap .g3{grid-template-columns:1fr}}
+/* ===== 삼국지풍 테마 ===== */
+body{background:radial-gradient(circle at 50% 0,#f1e2bb,#d9c08a 70%);font-family:'Noto Serif KR','Nanum Myeongjo',Pretendard,serif}
+.tv{background:transparent}
+.tvtop .gname,.panel h1,.card h2{font-family:'Noto Serif KR','Nanum Myeongjo',serif;letter-spacing:-.5px}
+.map.big,.map.mini{background:linear-gradient(135deg,#ead9ab,#dcc590);border:5px double #7a4a1d;border-radius:14px;padding:8px;box-shadow:inset 0 0 40px rgba(110,70,20,.35),0 4px 14px rgba(60,30,0,.35)}
+.tile{border:2px solid #7a4a1d;border-left-width:8px;box-shadow:0 2px 0 rgba(60,30,0,.35)}
+.tile .castle{font-size:20px;line-height:1}.map.big .tile .castle{font-size:24px}
+.tile .ter{position:absolute;right:6px;bottom:3px;font-size:13px;opacity:.9;letter-spacing:1px}
+.map.big .tile .ter{bottom:auto;top:30px;font-size:14px}
+.tile .rk{background:#8b1a1a;color:#f6e3a8;border:1px solid #d4a64a}
+.tile.me{outline:3px solid #b8860b}
+.panel,.card{background:#fbf3dc;border:2px solid #8a5a2b;box-shadow:0 3px 0 rgba(90,50,10,.35)}
+.panel{border-width:3px}
+.ticker{background:#3a1d0c;color:#f6e3a8;border:2px solid #b8860b}
+.btn.acc{background:#8b1a1a;color:#f6e3a8;border:2px solid #d4a64a}
+.rr{background:#fff8e6;border-color:#b8935a}
+.rr .no{color:#8b1a1a}
+.map.big .tile .castle{display:none}.map.mini .tile .castle{display:none}
+.map.big .tile .tn{font-size:14px;min-width:40px}
 
 </style>
 </head>
@@ -636,7 +655,7 @@ function mapHTML(D,o={}){
     const dch = o.delta&&o.delta[n.sid] ? `<div class="dchips">${deltaChips(o.delta[n.sid],tv?3:2)}</div>` : '';
     const lbl = o.label&&o.label[n.sid] ? `<div class="olbl" style="background:${o.label[n.sid].c}">${o.label[n.sid].t}</div>` : '';
     h+=`<div class="tile ${me?'me':''} ${o.pop&&o.pop.includes(n.sid)?'pop':''} ${n.alive===false?'dead':''}" style="background:${CCOL[ci]};border-left-color:${CCOLD[ci]};${own?`box-shadow:inset 0 0 0 3px ${esc(own.flag.c1)}`:''}" data-sid="${n.sid}">
-      <div class="th">${flagHTML(n.flag,'sm')}<b class="tn">${esc(n.nname)}</b><span class="rk">${rk[n.sid]||''}</span></div>
+      <div class="th"><span class="castle">${ow!==n.sid?'🏚️':'🏯'}</span>${flagHTML(n.flag,'sm')}<b class="tn">${esc(n.nname)}</b><span class="rk">${rk[n.sid]||''}</span></div><div class="ter">${opt('terr',n.t.terr).e}${opt('gov',n.t.gov).e}${opt('stance',n.t.stance).e}</div>
       ${tv?barsHTML(n.ind,true):`<div class="mrow"><span>🪖${Math.round(n.ind.mil)}</span><span>💰${Math.round(n.ind.eco)}</span><span>🤝${Math.round(n.ind.trust)}</span></div>`}
       ${own?`<div class="ownb">👑 ${esc(own.nname)} 점령</div>`:''}${warr?'<div class="warb">⚔️</div>':''}${dch}${lbl}</div>`;
   }
@@ -665,7 +684,8 @@ function animFor(ms){ animUntil=Math.max(animUntil,Date.now()+ms); }
 /* =========================================================
    ⑦ 교사 화면 (= 교실 TV 화면 + 심판) — 게임 진행은 모두 여기서 계산해요
    ========================================================= */
-let DATA={}, tAuthed=sessionStorage.getItem('mn_pin')==='1', tStarted=false, TAB='main', PREVIEW=null, pinDraft='';
+const AUTO=qs.has('auto'); let autoDone=false;
+let DATA={}, tAuthed=AUTO||sessionStorage.getItem('mn_pin')==='1', tStarted=false, TAB='main', PREVIEW=null, pinDraft='';
 const defCfg = () => ({rounds:6,worldRounds:[3,6],warFrom:3,contMode:'random',contSize:5});
 const cfgOf = () => Object.assign(defCfg(), (DATA.meta&&DATA.meta.cfg)||{});
 const STEPNAME = {round_start:'라운드 시작',crisis:'위기 발생',crisis_res:'위기 판정',summit:'정상회담',summit_res:'카드 공개',war:'전쟁 선포',war_res:'전쟁 판정',rank:'순위 발표',end:'게임 종료'};
@@ -675,7 +695,10 @@ const warOn = r => r>=cfgOf().warFrom;
 const applying = {};
 function startTeacherData(){
   if(tStarted) return; tStarted=true;
-  backend.on(`rooms/${ROOM}`,v=>{ DATA=v||{}; if(!DATA.meta) backend.update(`rooms/${ROOM}/meta`,{phase:'build',round:0,step:'build',cfg:defCfg(),createdAt:Date.now()}); recover(); softRender(); });
+  backend.on(`rooms/${ROOM}`,v=>{ DATA=v||{}; if(!DATA.meta) backend.update(`rooms/${ROOM}/meta`,{phase:'build',round:0,step:'build',cfg:defCfg(),createdAt:Date.now()}); recover(); softRender();
+    if(AUTO&&!autoDone&&DATA.meta&&DATA.meta.phase==='build'&&nationsList(DATA).some(x=>!x.bot)){ autoDone=true; (async()=>{ await TACT.bots({n:29}); setTimeout(()=>hostNext(),900); })(); }
+  });
+  if(AUTO) setInterval(()=>{ const m=DATA.meta; if(!m||m.phase!=='play'||m.step==='end') return; if(m.dl&&now()<m.dl+400) return; if(canNext()) hostNext(); },4500);
 }
 function startTeacher(){
   if(!ROOM){ ROOM=newCode(); history.replaceState(null,'','?mode=teacher&room='+ROOM+(qs.has('demo')?'&demo=1':'')); }
@@ -961,7 +984,7 @@ function vJoinRoom(){ return `<div class="wrap"><div class="card center"><h2>�
   <div class="grid g3" style="text-align:left;margin-top:12px">
    <div class="card"><h3 style="margin-top:0">🎒 학생용</h3><p class="muted">선생님이 알려준 방 코드로 입장</p><input class="field" data-bind="room" maxlength="8" style="text-align:center;font-size:24px;letter-spacing:5px;text-transform:uppercase"><div style="margin-top:10px"><button class="btn acc" data-act="enterRoom">입장</button></div></div>
    <div class="card"><h3 style="margin-top:0">👩‍🏫 교사용</h3><p class="muted">방을 만들고 TV로 게임을 진행 (PIN 필요)</p><a class="btn acc" href="?mode=teacher">교사 화면 열기</a></div>
-   <div class="card"><h3 style="margin-top:0">🧪 체험용</h3><p class="muted">저장 없이 혼자 한 판 — 봇 30개국이 대신 참여해요 (이 기기에서만 동작)</p><a class="btn ghost" href="?mode=teacher&demo=1">체험 시작</a></div>
+   <div class="card"><h3 style="margin-top:0">🧪 체험용</h3><p class="muted">내 나라만 만들면 봇 29개국이 함께해요. 게임 화면(TV)과 내 화면이 같이 나옵니다 (저장 안 됨)</p><a class="btn ghost" href="?trial=1">체험 시작</a></div>
   </div></div></div>`; }
 function vJoin(){
   return `<div class="wrap"><div class="card"><h2>🏰 ${GAME_NAME}</h2><div class="tip">나만의 나라를 세우고, 위기를 넘기고, 세계 정상회담에서 살아남으세요! <b>방 ${ROOM}</b></div>
@@ -1155,8 +1178,15 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset){ if(e.target.dataset.bind==='pin') TACT.pin(); if(e.target.dataset.bind==='room') SACT.enterRoom(); } });
 
-await initBackend();
-if(MODE==='teacher') startTeacher(); else startStudent();
+if(qs.has('trial')){
+  const code='T'+Math.random().toString(36).slice(2,6).toUpperCase();
+  const st=document.createElement('style'); st.textContent='#foot{display:none}html,body{height:100%;margin:0}.tr{display:flex;gap:10px;height:100vh;padding:8px;box-sizing:border-box;background:#3a1d0c}.tr iframe{border:0;border-radius:12px;background:#f5f1e8;height:100%}.tr .a{flex:1;min-width:0}.tr .b{width:410px;max-width:100%}@media(max-width:900px){.tr{flex-direction:column;height:auto}.tr iframe{height:92vh}.tr .b{width:100%}}';
+  document.head.appendChild(st);
+  $app.innerHTML=`<div class="tr"><iframe class="a" src="?mode=teacher&demo=1&auto=1&room=${code}"></iframe><iframe class="b" src="?room=${code}&demo=1&s=1"></iframe></div>`;
+} else {
+  await initBackend();
+  if(MODE==='teacher') startTeacher(); else startStudent();
+}
 
 
 </script>
