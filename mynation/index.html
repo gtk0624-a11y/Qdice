@@ -319,6 +319,18 @@ body:has(.tv) #foot{display:none}
 .chatbtn{position:fixed;right:10px;bottom:84px;z-index:20}
 .chatp .chatlist{max-height:150px;overflow:auto;margin-top:6px;font-size:.85rem}.chatp .cm{padding:2px 0;border-bottom:1px dashed #d9c58f}.chatp .cm.me{color:#1d5fa8}
 
+.panel.ev h1{font-size:2.1rem}
+.panel.ev-conquer,.panel.ev-attackW{background:#ffe3df;border-color:#d64545;animation:evshake .45s}
+.panel.ev-attackL{background:#e3efff;border-color:#3a6ea5}
+.panel.ev-trade{background:#fff3c4;border-color:#d4a64a}
+@keyframes evshake{0%,100%{transform:translate(0)}20%{transform:translate(-8px,3px)}40%{transform:translate(7px,-4px)}60%{transform:translate(-5px,2px)}80%{transform:translate(4px,-2px)}}
+
+.flow{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:.8rem;font-weight:700;color:#8a6b3a;margin:4px 0}
+.flow span{padding:3px 8px;border-radius:12px;background:#efe2bb}.flow span.on{background:#8b1a1a;color:#fff;box-shadow:0 0 0 2px #ffd34d}.flow i{font-style:normal;opacity:.5}
+.tvtop .flow{margin:0 0 0 12px;font-size:.95rem}
+.sstrip .st .h{font-size:.66rem;color:#7a5a2a;margin-top:2px;white-space:nowrap}
+.opt.rec{border-color:#e0a100!important;background:#fff6d6}.recb{font-size:.65rem;background:#e0a100;color:#fff;border-radius:8px;padding:1px 5px;margin-left:3px}
+
 </style>
 </head>
 <body>
@@ -803,6 +815,7 @@ function mapHTML(D,o={}){
   for(let r=0;r<rows;r++){ const nm=CONTS[r%8]; h+=`<g transform="translate(4 ${r*2*THm+THm*2-22})"><rect width="${20+nm.length*13}" height="20" fill="#5a2a12" stroke="#d4a64a" stroke-width="2" opacity=".9"/><text x="8" y="14" font-size="12" fill="#f6e3a8" font-weight="700" font-family="Pretendard,sans-serif">${nm}</text></g>`; }
   return h+plates.join('')+'</svg>';
 }
+function flowBar(m){ const F=[['명령','⚔️',['round_start','cmd','cmd_res']],['지구 위기','🌪️',['crisis','crisis_res']],[m.world?'세계 정상회담':'정상회담','🌐',['summit','summit_res']],['순위','🏆',['rank','end']]]; return `<div class="flow">${F.map((f,i)=>`<span class="${f[2].includes(m.step)?'on':''}">${f[1]} ${f[0]}</span>`).join('<i>›</i>')}</div>`; }
 function contLegend(W){ const rows=W&&W.rows||0; let h='<div class="legend">'; for(let i=0;i<rows;i++) h+=`<span><i style="background:${CCOLD[i%8]}"></i>${CONTS[i%8]}</span>`; return h+'</div>'; }
 
 // 룰렛 보기: 목표 칸에 서서히 멈춤
@@ -835,7 +848,7 @@ const newCode = () => { const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; f
 const resOf = (r,k) => (DATA.res&&DATA.res[r]&&DATA.res[r][k])||null;
 const warOn = r => r>=cfgOf().warFrom;
 const applying = {};
-const chatSeen=new Set(); let chatReady=false;
+let lastEvK=''; const chatSeen=new Set(); let chatReady=false;
 function startTeacherData(){
   if(tStarted) return; tStarted=true;
   backend.on(`rooms/${ROOM}`,v=>{ DATA=v||{}; if(!DATA.meta) backend.update(`rooms/${ROOM}/meta`,{phase:'build',round:0,step:'build',cfg:defCfg(),createdAt:Date.now()}); recover(); softRender();
@@ -957,6 +970,7 @@ async function resolveCmd(){
     if(iv.welfare<=25){ addTo(delta,sid,{trust:-3}); notes[sid].push('📉 민심 이탈! 복지가 바닥이에요'); }
     if(iv.safe<=25){ addTo(delta,sid,{eco:-3}); notes[sid].push('📉 치안 악화로 경제가 흔들려요'); }
     if(iv.trust<=25&&bld[sid]>0){ bld[sid]--; notes[sid].push('🔥 시위·폭동으로 시설이 파괴됐어요'); } }
+  { const cl=events.filter(e=>e.type==='claim').slice(0,5), im=events.filter(e=>e.type!=='claim'&&e.type!=='move'); events.length=0; cl.concat(im).forEach(e=>events.push(e)); }
   const newOwn={}; for(const t in own) if(own[t]!==ownCopy[t]) newOwn[t]=own[t];
   const armies={}; for(const n of L){ if(army[n.sid]) armies[n.sid]=army[n.sid]; }
   const dead=L.filter(n=>!alive[n.sid]).map(n=>n.sid);
@@ -1059,7 +1073,7 @@ function renderTeacher(){
   // 효과음: 룰렛 칸이 바뀔 때
   if(m.step==='crisis'&&m.spin){ const v=spinView(CRISES.length,m.spin.target,m.spin.at,SPIN_MS); if(!v.done&&v.i!==lastTick){ lastTick=v.i; sfx('tick'); } if(v.done&&lastTick!==-2){ lastTick=-2; if(CR(m.cr).kind==='opp') sfx('win'); else sfx('alarm'); } }
 }
-const hdr = (m) => `<div class="tvtop"><b class="gname">🏛️ ${GAME_NAME}</b><span class="pill">방 ${ROOM}</span>${DBMODE==='live'?'<span class="pill live">● 실시간</span>':'<span class="pill demo">● 체험 모드</span>'}<span class="sp"></span><button class="btn ghost sm" data-act="chattoggle">${((DATA.meta||{}).chatOff)?'📨 서신 막힘':'📨 서신 허용'}</button><button class="btn ghost sm" data-act="mute">${MUTE?'🔇':'🔊'}</button></div>`;
+const hdr = (m) => `<div class="tvtop"><b class="gname">🏛️ ${GAME_NAME}</b><span class="pill">방 ${ROOM}</span>${DBMODE==='live'?'<span class="pill live">● 실시간</span>':'<span class="pill demo">● 체험 모드</span>'}${(m&&m.phase==='play')?flowBar(m):''}<span class="sp"></span><button class="btn ghost sm" data-act="chattoggle">${((DATA.meta||{}).chatOff)?'📨 서신 막힘':'📨 서신 허용'}</button><button class="btn ghost sm" data-act="mute">${MUTE?'🔇':'🔊'}</button></div>`;
 function tBuild(){
   const list=nationsList(DATA), prog=Object.values(DATA.progress||{}); const cfg=cfgOf(); const subs=list.filter(n=>n.submitted);
   const cm=['random','group','terrain','mixed','manual'], cmn={random:'🎲 무작위',group:'👥 모둠별',terrain:'⛰️ 지형 비슷한 나라끼리',mixed:'🌈 지형 섞어서',manual:'✋ 직접 지정'};
@@ -1086,7 +1100,7 @@ function stepPanel(m){
   if(m.step==='round_start'){ return `<div class="panel center"><div class="bigemoji">🌅</div><h1>라운드 ${r} / ${cfgOf().rounds}</h1><p class="muted">${r===1?'모든 나라가 건국을 마쳤습니다! 대륙이 발표되었어요.':'다음 위기가 다가옵니다…'}</p>${rankTable(6)}</div>`; }
   if(m.step==='cmd'){ const sub=Object.keys((D.choices&&D.choices[r]&&D.choices[r].m)||{}).length, tot=nationsList(D).filter(n=>!n.bot).length; return `<div class="panel"><div class="tag">🏛️ 명령 시간</div><h1>나라를 키워라!</h1><p class="lead">각 나라는 <b>${AP}번</b> 명령! 군대를 <b>직접 움직여</b> 빈 땅을 점령하고, 이웃의 수도를 점령하세요. ${warOn(r)?'⚔️ 공격 가능':'🕊️ '+cfgOf().warFrom+'라운드부터 공격 가능'}</p><div class="topt">🚩 지도에서 군대를 눌러 움직여요 (초록=빈 땅 점령, 빨강=공격)</div><div class="topt">💰🏥📚🪖🧱 투자·병력·방어선 명령도 쓸 수 있어요</div><div class="timer">⏱ <span data-cd="${m.dl}">${cdText(m.dl)}</span>초 · 명령 제출 ${sub}/${tot}</div></div>`; }
   if(m.step==='cmd_res'){ const x=resOf(r,'cmd'); if(!x) return ''; const ev=(x.events||[]).filter(e=>evText(e,D)&&['claim','attack','conquer','blocked','trade'].includes(e.type));
-    if(!x.applied){ const ce=curEv(m,D); const fl=(x.events||[]).filter(e=>['claim','attack','conquer','trade'].includes(e.type)).length; return `<div class="panel center"><h2>📜 명령 실행 중…</h2><div class="bigemoji beat">${ce&&['attack','conquer'].includes(ce.type)?'⚔️':'🚚'}</div><h1 style="min-height:2.6em">${ce?esc(evText(ce,D)):'…'}</h1><p class="muted">땅을 얻거나 잃은 사건 ${fl}건</p></div>`; }
+    if(!x.applied){ const ce=curEv(m,D); const fl=(x.events||[]).filter(e=>['claim','attack','conquer','trade'].includes(e.type)).length; const ty=ce?ce.type+(ce.type==='attack'?(ce.win?'W':'L'):''):''; const EM={conquer:'💥',attackW:'⚔️',attackL:'🛡️',trade:'🤝',claim:'🚩'}; if(ce&&lastEvK!==m.round+':'+ce.idx){ lastEvK=m.round+':'+ce.idx; sfx(ty==='conquer'||ty==='attackW'?'boom':ty==='trade'?'win':'flip'); } return `<div class="panel center ev ev-${ty}"><h2>📜 명령 실행 중…</h2><div class="bigemoji beat">${EM[ty]||'🚚'}</div><h1 style="min-height:2.6em">${ce?esc(evText(ce,D)):'…'}</h1><p class="muted">땅을 얻거나 잃은 사건 ${fl}건</p></div>`; }
     return `<div class="panel"><h2>📜 이번 라운드의 사건</h2>${ev.slice(0,12).map(e=>`<div class="topt">${esc(evText(e,D))}</div>`).join('')||'<div class="muted">큰 사건이 없었어요</div>'}<p class="muted">지도의 ▲▼ 표시가 이번 명령으로 바뀐 능력치예요</p></div>`; }
   if(m.step==='crisis'){
     const c=CR(m.cr); const v=spinView(CRISES.length,m.spin.target,m.spin.at,SPIN_MS); const cur=CRISES[v.i];
@@ -1255,10 +1269,12 @@ function vWait(){
 
 /* ---------- 게임 진행 화면 ---------- */
 function myRank(){ const rk=ranksOf(DATA); return rk[S.sid]; }
-function sHead(m){ const n=myNation(); const tot=Object.keys(NATS).length; return `<div class="shead">${flagHTML(n.flag,'sm')}<b>${esc(n.nname)}</b><span class="pill">${m.round}/${(m.cfg&&m.cfg.rounds)||6}R</span><span class="pill">${PLAYSTEP[m.step]||''}</span><span class="sp"></span><span class="pill">⚡ 국력 ${nationPower(n)}</span><span class="pill big">🏆 ${myRank()||'-'}위 <small>/${tot}</small></span></div>${leaderRow(n)}${statStrip(n)}`; }
+function sHead(m){ const n=myNation(); const tot=Object.keys(NATS).length; return `<div class="shead">${flagHTML(n.flag,'sm')}<b>${esc(n.nname)}</b><span class="pill">${m.round}/${(m.cfg&&m.cfg.rounds)||6}R</span><span class="pill">${PLAYSTEP[m.step]||''}</span><span class="sp"></span><span class="pill">⚡ 국력 ${nationPower(n)}</span><span class="pill big">🏆 ${myRank()||'-'}위 <small>/${tot}</small></span></div>${flowBar(m)}${leaderRow(n)}${statStrip(n)}`; }
 function leaderRow(n){ const v=n.ind||{}; const ks=IND.slice().sort((a,b)=>(v[a.k]||0)-(v[b.k]||0)); const lo=ks[0]; let say; if((v[lo.k]||0)<=30) say=`${lo.e} ${lo.n}이(가) 위험합니다! 대책이 시급합니다!`; else if((v.mil||0)<=40) say='국방력이 약합니다. 병력을 늘려야 합니다.'; else if((n.bld||0)===0) say='시설을 건설해 국가 기반을 다집시다!'; else say=['영토를 넓힐 때입니다!','국력을 모아 정상회담을 주도합시다.','교역 카드를 제시해 이웃과 손잡읍시다.'][Math.floor(hseed((META&&META.round)||0,11)*3)]; return `<div class="leader">${leaderHTML(n,4)}<div class="say"><b>${esc(n.nname)} 지도자</b><span>“${esc(say)}”</span><small>${UNITS[unitOf(n)].e} ${UNITS[unitOf(n)].n} · 🏗️ 시설 ${n.bld||0}/5</small></div></div>`; }
+const STAT_CMD={eco:'eco',welfare:'wel',equal:'wel',free:'edu',trust:'edu',cult:'art',mil:'train',safe:'wall'};
+const REC_CMD=n=>{ const v=n.ind||{}; const lo=IND.slice().sort((a,b)=>(v[a.k]||0)-(v[b.k]||0))[0]; return STAT_CMD[lo.k]; };
 let INDSNAP=null, INDDLT={}, INDAT=0;
-function statStrip(n){ const v=n.ind||{}; if(INDSNAP){ let ch=false; const d={}; for(const i of IND){ const df=Math.round(v[i.k]||0)-Math.round(INDSNAP[i.k]||0); if(df){ d[i.k]=df; ch=true; } } if(ch){ INDDLT=d; INDAT=Date.now(); } } INDSNAP=Object.assign({},v); const showD=Date.now()-INDAT<60000; return `<div class="sstrip">${IND.map(i=>{ const x=Math.round(v[i.k]||0); const dd=showD?INDDLT[i.k]:0; const lv=x>=70?'hi':x<=30?'lo':''; return `<div class="st ${lv}"><div class="l">${i.e} ${i.n}</div><div class="v">${x}${dd?`<small class="dl ${dd>0?'up':'dn'}">${dd>0?'▲':'▼'}${Math.abs(dd)}</small>`:''}</div><div class="b"><i style="width:${clamp(x,0,100)}%;background:${i.c}"></i></div></div>`; }).join('')}</div>`; }
+function statStrip(n){ const v=n.ind||{}; if(INDSNAP){ let ch=false; const d={}; for(const i of IND){ const df=Math.round(v[i.k]||0)-Math.round(INDSNAP[i.k]||0); if(df){ d[i.k]=df; ch=true; } } if(ch){ INDDLT=d; INDAT=Date.now(); } } INDSNAP=Object.assign({},v); const showD=Date.now()-INDAT<60000; return `<div class="sstrip">${IND.map(i=>{ const x=Math.round(v[i.k]||0); const dd=showD?INDDLT[i.k]:0; const lv=x>=70?'hi':x<=30?'lo':''; return `<div class="st ${lv}"><div class="l">${i.e} ${i.n}</div><div class="v">${x}${dd?`<small class="dl ${dd>0?'up':'dn'}">${dd>0?'▲':'▼'}${Math.abs(dd)}</small>`:''}</div><div class="b"><i style="width:${clamp(x,0,100)}%;background:${i.c}"></i></div><div class="h">${CMDK[STAT_CMD[i.k]].e} ${CMDK[STAT_CMD[i.k]].n.replace(/ .*/,'')}</div></div>`; }).join('')}</div>`; }
 let CHAT={};
 function sBottom(){ const n=myNation(); return `<div class="sbot">${barsHTML(n.ind,true)}<button class="btn sm chatbtn" data-act="chatopen">📨 서신</button></div>`; }
 function chatPanel(){ const n=myNation(); if((META||{}).chatOff) return `<div class="card"><b>📨 교사가 서신을 잠시 막았어요.</b> <button class="chip" data-act="chatopen">닫기</button></div>`; const to=S.chatTo||'all'; const mates=Object.values(NATS).filter(z=>z.sid!==S.sid&&z.cont===n.cont&&z.alive!==false); const msgs=Object.values(CHAT||{}).filter(c=>c.t==='all'||c.t===S.sid||c.f===S.sid).sort((a,b)=>b.at-a.at).slice(0,8); return `<div class="card chatp"><div class="row"><b>📨 서신</b><span class="sp"></span><button class="chip" data-act="chatopen">닫기</button></div><div class="chips"><button class="chip ${to==='all'?'sel':''}" data-act="chatto" data-sid="all">📢 전체</button>${mates.map(z=>`<button class="chip ${to===z.sid?'sel':''}" data-act="chatto" data-sid="${z.sid}">${esc(z.nname)}</button>`).join('')}</div><div class="row" style="margin-top:6px"><input id="chatin" maxlength="50" placeholder="예) 연합합시다! 교역 카드 교환할까요?" style="flex:1"><button class="btn sm acc" data-act="chatsend">보내기</button></div><div class="chatlist">${msgs.map(c=>`<div class="cm ${c.f===S.sid?'me':''}"><b>${esc((NATS[c.f]||{}).nname||'')}</b> → ${c.t==='all'?'전체':esc((NATS[c.t]||{}).nname||'나')}: ${esc(c.x)}</div>`).join('')||'<div class="muted">아직 서신이 없어요</div>'}</div></div>`; }
@@ -1276,11 +1292,11 @@ function vPlay(m){
      <div class="mapscroll" id="mapscroll">${mapHTML(DATA,{me:S.sid,moves,ev:pos!==n.army.tile?{from:n.army.tile,to:pos,type:'move'}:null})}</div>${ghost}
      <div class="chips" style="margin-top:6px">🎴 내 카드: ${Object.keys(n.goods||{}).filter(k=>n.goods[k]>0).map(k=>{ const o=opt('res',k); return `<span class="chip sel">${o.e} ${esc(o.n)} ×${n.goods[k]}</span>`; }).join('')||'<span class="muted">없음</span>'}</div>
      ${S.pend?(S.pend.t?`<div class="card" style="background:#fff8e6"><b>🚢 어떤 카드를 제시할까요?</b> <div class="chips">${Object.keys(n.goods||{}).filter(k=>n.goods[k]>0).map(k=>{ const o=opt('res',k); return `<button class="chip" data-act="tcard" data-k="${k}">${o.e} ${esc(o.n)} ×${n.goods[k]}</button>`; }).join('')||'<span class="muted">카드가 없어요</span>'} <button class="chip" data-act="tcancel">취소</button></div></div>`:`<div class="card" style="background:#fff8e6"><b>🚢 누구와 교역할까요?</b> <div class="chips">${Object.values(NATS).filter(z=>z.sid!==S.sid&&z.cont===n.cont&&z.alive!==false).map(z=>`<button class="chip" data-act="tpart" data-sid="${z.sid}">${flagHTML(z.flag,'sm')} ${esc(z.nname)} ${opt('res',z.t.res).e}</button>`).join('')||'<span class="muted">같은 대륙에 나라가 없어요</span>'} <button class="chip" data-act="tcancel">취소</button></div></div>`):''}
-     <div class="grid g3" style="margin-top:8px">${CMDS.filter(c=>!c.map).map(c=>`<button class="opt" data-act="mcmd" data-k="${c.k}" ${over||left<=0?'disabled':''}><div class="e">${c.e}</div><div class="t">${c.n}</div><div class="d">${esc(c.d)}</div></button>`).join('')}</div>
+     <div class="grid g3" style="margin-top:8px">${CMDS.filter(c=>!c.map).map(c=>`<button class="opt ${c.k===REC_CMD(n)?'rec':''}" data-act="mcmd" data-k="${c.k}" ${over||left<=0?'disabled':''}><div class="e">${c.e}</div><div class="t">${c.n}${c.k===REC_CMD(n)?' <span class="recb">⭐추천</span>':''}</div><div class="d">${esc(c.d)}</div></button>`).join('')}</div>
      <h3>내가 내린 명령</h3>${acts.length?acts.map((a,i)=>`<div class="topt"><b>${i+1}</b> ${CMDK[a.k].e} ${CMDK[a.k].n}${a.k==='move'?` → (${a.to%W+1}, ${Math.floor(a.to/W)+1})`:''}${a.k==='trade'?` → ${esc((NATS[a.t]||{}).nname||'')} ${(opt('res',a.card)||{}).e||''}`:''} <button class="chip" data-act="mdel" data-i="${i}">✕</button></div>`).join(''):'<div class="muted">아직 없어요. 지도를 눌러 보세요!</div>'}
      <div class="timer">${over?'⏰ 시간 종료 — 실행을 기다려요':`⏱ <span data-cd="${m.dl}">${cdText(m.dl)}</span>초`}</div></div>`;
   }
-  else if(m.step==='cmd_res'){ const y=x('cmd'); if(!y) body=''; else if(!y.applied){ const ce=curEv(m,DATA); body=`<div class="card center"><div class="bigemoji beat">📜</div><h2>명령 실행 중…</h2><h3 style="min-height:2.4em">${ce?esc(evText(ce,DATA)):''}</h3>${mapHTML(DATA,{me:S.sid,ev:ce})}</div>`; } else { body=`<div class="card center"><h2>📜 내 명령의 결과</h2>${((y.notes&&y.notes[S.sid])||[]).map(t=>`<div class="banner ok">${esc(t)}</div>`).join('')||'<div class="muted">특별한 사건이 없었어요</div>'}<div class="dbig">${deltaChips(y.delta[S.sid],8)||'<span class="muted">변화 없음</span>'}</div>${mapHTML(DATA,{me:S.sid})}</div>`; } }
+  else if(m.step==='cmd_res'){ const y=x('cmd'); if(!y) body=''; else if(!y.applied){ const ce=curEv(m,DATA); body=`<div class="card center"><div class="bigemoji beat">📜</div><h2>명령 실행 중…</h2><h3 style="min-height:2.4em">${ce?esc(evText(ce,DATA)):''}</h3>${mapHTML(DATA,{me:S.sid,ev:ce})}</div>`; } else { const hit=((y.notes&&y.notes[S.sid])||[]).some(t=>/빼앗겼|점령되었/.test(t)); if(hit&&!S['v'+r]){ S['v'+r]=1; try{ navigator.vibrate&&navigator.vibrate([250,100,250]); }catch(e){} } body=`<div class="card center">${hit?'<div class="banner warn" style="font-size:1.25rem;font-weight:900">🚨 적의 공격을 받았어요!</div>':''}<h2>📜 내 명령의 결과</h2>${((y.notes&&y.notes[S.sid])||[]).map(t=>`<div class="banner ok">${esc(t)}</div>`).join('')||'<div class="muted">특별한 사건이 없었어요</div>'}<div class="dbig">${deltaChips(y.delta[S.sid],8)||'<span class="muted">변화 없음</span>'}</div>${mapHTML(DATA,{me:S.sid})}</div>`; } }
   else if(m.step==='crisis'){
     const c=CR(m.cr), v=spinView(CRISES.length,m.spin.target,m.spin.at,SPIN_MS);
     if(!v.done){ const cur=CRISES[v.i]; if(v.i!==lastTick){ lastTick=v.i; sfx('tick'); } body=`<div class="card center slotm"><h3>🎲 위기 룰렛</h3><div id="slot" class="beat">${cur.e}<br>${esc(cur.n)}</div></div>`; }
