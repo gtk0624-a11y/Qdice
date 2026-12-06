@@ -283,6 +283,13 @@ body{background:radial-gradient(circle at 50% 0,#f1e2bb,#d9c08a 70%);font-family
 .tvmap .legend{display:none}
 .wmap.big{height:100%;width:auto;max-width:100%;max-height:none}
 @media (max-width:900px){.tvmap{height:auto}.wmap.big{height:auto;width:100%}}
+/* 화면 잘림 방지 */
+html,body{min-height:100%}
+.tv{height:100vh;height:100dvh;min-height:620px;box-sizing:border-box}
+body:has(.tv) #foot{display:none}
+.tvbody>*{min-height:0}
+.tvpanel{overflow-y:auto}.panel{min-height:0;box-sizing:border-box}
+.tvtop{flex-wrap:wrap}.tvbar{flex-wrap:wrap}
 
 </style>
 </head>
