@@ -290,6 +290,10 @@ body:has(.tv) #foot{display:none}
 .tvbody>*{min-height:0}
 .tvpanel{overflow-y:auto}.panel{min-height:0;box-sizing:border-box}
 .tvtop{flex-wrap:wrap}.tvbar{flex-wrap:wrap}
+.wmap .hl{cursor:pointer;animation:hlp .9s ease-in-out infinite}@keyframes hlp{50%{fill-opacity:.15}}
+.wmap .evring{animation:hlp .5s linear infinite}
+.mapscroll{overflow:auto;max-height:52vh;border:3px solid #3a1d0c;background:#2a6fa8;-webkit-overflow-scrolling:touch}
+.mapscroll .wmap{width:760px;max-width:none;box-shadow:none!important}
 
 </style>
 </head>
@@ -317,6 +321,9 @@ const SUMMIT_SECS = 40;               // 정상회담 카드 제한 시간(초)
 const WAR_SECS = 30;                  // 전쟁 선포 제한 시간(초)
 const SPIN_MS = 4200;                 // 위기 룰렛 도는 시간
 const FLIP_MS = 1400;                 // 정상회담 카드 한 장 뒤집는 간격
+const EV_MS = 1100;                   // 명령 결과 한 건 재생 시간
+const CMD_SECS = 50;                  // 명령 시간(초)
+const AP = 3;                         // 라운드당 명령 횟수
 const WAR_MS = 5800;                  // 전쟁 한 건 연출 시간
 const APPLY_MS = 4800;                // 위기 판정 연출 시간
 const TAIL_MS = 3600;                 // 카드 공개 뒤 여운 시간
@@ -570,8 +577,8 @@ function adjacent(x,y,D){ const cols=(D.world&&D.world.cols)||5; if(x.tile==null
 
 // 점수·순위
 function ownerOf(D,tile,nat){ const o=D.world&&D.world.owner&&D.world.owner[tile]; return o||nat; }
-function tilesOwned(D){ const cnt={}; for(const n of Object.values(D.nations||{})){ if(!n||!n.sid) continue; const o=ownerOf(D,n.tile,n.sid); cnt[o]=(cnt[o]||0)+1; } return cnt; }
-function scoreOf(n,cnt){ const ind=n.ind; const avg=(ind.safe+ind.free+ind.equal+ind.welfare+ind.eco+ind.trust)/6; return Math.round(avg + ind.mil*.25 + ((cnt[n.sid]||1)-1)*8 + (ind.trust>=70?5:0)); }
+function tilesOwned(D){ const cnt={}; const own=D.world&&D.world.own; if(own&&Object.keys(own).length){ for(const t in own){ const o=own[t]; if(o) cnt[o]=(cnt[o]||0)+1; } return cnt; } for(const n of Object.values(D.nations||{})){ if(n&&n.sid) cnt[n.sid]=1; } return cnt; }
+function scoreOf(n,cnt){ const ind=n.ind; const avg=(ind.safe+ind.free+ind.equal+ind.welfare+ind.eco+ind.trust)/6; return Math.round(avg + ind.mil*.25 + ((cnt[n.sid]||1)-1)*3 + (ind.trust>=70?5:0)); }
 function nationsList(D){ return Object.values(D.nations||{}).filter(n=>n&&n.sid&&n.t&&n.ind).sort((a,b)=>(+a.num||0)-(+b.num||0)); }
 function ranking(D){ const cnt=tilesOwned(D); return nationsList(D).map(n=>({n,score:scoreOf(n,cnt),tiles:cnt[n.sid]||0})).sort((a,b)=>b.score-a.score); }
 function ranksOf(D){ const o={}; ranking(D).forEach((r,i)=>o[r.n.sid]=i+1); return o; }
@@ -596,6 +603,27 @@ function assignCont(list,mode,size,manual){
   if(mode==='manual'&&manual){ const per={}; list.forEach(n=>{ const c=+manual[n.sid]||0; per[c]=(per[c]||0); out[n.sid]={cont:c,tile:c*size+per[c]}; per[c]++; }); }
   return {map:out,rows};
 }
+
+/* ---------- 명령(내정·외교·군사) ---------- */
+const CMDS=[
+ {k:'move',e:'🚩',n:'군대 이동',d:'지도에서 이웃 땅을 눌러요 · 빈 땅은 점령, 적 땅은 공격!',map:1},
+ {k:'eco',e:'💰',n:'경제 투자',d:'경제 +6',eff:{eco:6}},
+ {k:'wel',e:'🏥',n:'복지 확충',d:'복지 +5 · 평등 +2 · 경제 −1',eff:{welfare:5,equal:2,eco:-1}},
+ {k:'edu',e:'📚',n:'교육 투자',d:'자유 +3 · 신뢰 +2 · 경제 −1',eff:{free:3,trust:2,eco:-1}},
+ {k:'train',e:'🪖',n:'병력 증강',d:'군대 +70명 · 국방력 +3 · 경제 −2',eff:{mil:3,eco:-2},troops:70},
+ {k:'wall',e:'🧱',n:'성벽 강화',d:'이번 라운드 수비 ×1.3 · 안전 +5 · 경제 −2',eff:{safe:5,eco:-2},fort:1}
+];
+const CMDK=Object.fromEntries(CMDS.map(c=>[c.k,c]));
+
+/* ---------- 세밀한 지도(2배 격자): 수도 + 중립 땅 ---------- */
+function WH(D){ const w=D.world||{}; const cols=w.cols||5, rows=w.rows||1; return {cols,rows,W:cols*2,H:rows*2}; }
+function capId(D,n){ const {cols,W}=WH(D); return (Math.floor(n.tile/cols)*2)*W+(n.tile%cols)*2; }
+function nbrs(id,W,H){ const x=id%W, y=Math.floor(id/W), o=[]; if(x>0)o.push(id-1); if(x<W-1)o.push(id+1); if(y>0)o.push(id-W); if(y<H-1)o.push(id+W); return o; }
+function capMap(D){ const m={}; for(const n of nationsList(D)) if(n.tile!=null) m[capId(D,n)]=n.sid; return m; }
+function tileTerr(D,id,cm){ const sid=(cm||capMap(D))[id]; if(sid&&D.nations[sid]) return D.nations[sid].t.terr; const h=hseed(id,3); return h<.4?'plain':h<.6?'mount':h<.82?'coast':'desert'; }
+function garrison(D,id,o,cm,fort){ const n=D.nations[o]; if(!n) return 30; const cap=(cm||capMap(D))[id]===o; const base=cap?90+n.ind.mil*2:35+n.ind.mil*.8; return Math.round(base*(fort&&fort[o]?1.3:1)); }
+function armyOf(n){ return n.army||null; }
+const hseed=(a,b)=>{ let x=(a*73856093)^(b*19349663); x=(x^(x>>>13))*1274126177; return ((x^(x>>>16))>>>0)/4294967295; };
 
 /* =========================================================
    ⑤ 저장소 (Firebase 실시간 DB 또는 체험 모드) · 시간 · 소리
@@ -672,7 +700,6 @@ const rarityBadge = o => o&&o.r&&o.r!=='c' ? `<span class="rar" style="backgroun
 // 지도 (교사 TV·학생 모두 사용): 한 줄 = 한 대륙
 /* ---------- 도트(픽셀) 지도 ---------- */
 const TW=200, TH=150, PX=5;
-const hseed=(a,b)=>{ let x=(a*73856093)^(b*19349663); x=(x^(x>>>13))*1274126177; return ((x^(x>>>16))>>>0)/4294967295; };
 function spr(rows,pal,x,y,s){ let g=''; rows.forEach((row,ry)=>{ let k=0; while(k<row.length){ const ch=row[k]; if(ch==='.'||!pal[ch]){k++;continue;} let e=k; while(e<row.length&&row[e]===ch) e++; g+=`<rect x="${x+k*s}" y="${y+ry*s}" width="${(e-k)*s}" height="${s}" fill="${pal[ch]}"/>`; k=e; } }); return g; }
 const SP_CASTLE=[
 "..RR..RRRRRR..RR..",".RrrR.RrrrrR.RrrR.","RrrrrRRrrrrRRrrrrR",".kwwk.kwnnwk.kwwk.",".kwWk.kwnnwk.kwWk.",".kwwkkkwwwwkkkwwk.",".kwwwwwwwwwwwwwwk.",".kwWwwwwwwwwwwWwk.",".kwwwwwkkkkwwwwwk.",".kwwwwkddddkwwwwk.",".kwwwwkddddkwwwwk.",".kkkkkkkddkkkkkkk."];
@@ -696,35 +723,36 @@ function castleSVG(cx,cy,c1,c2,power,dead){
   return spr(SP_CASTLE,{R:f2,r:f,k:'#2a1a0e',w:'#e5dcc4',W:'#b9ad8e',n:'#2a1a0e',d:'#5a3515'},x,y,sc)
    +`<rect x="${cx-1}" y="${y-30}" width="3" height="32" fill="#2a1a0e"/><g class="wave"><rect x="${cx+2}" y="${y-30}" width="22" height="9" fill="${f}"/><rect x="${cx+2}" y="${y-21}" width="22" height="6" fill="${f2}"/></g>`;
 }
+const SP_ARMY=["..kk....",".kssk...","..kk....",".kffkk..","kfffkkk.","kfffk..k",".k..k...","kk..kk.."];
 function mapHTML(D,o={}){
-  const W=D.world||{cols:5,rows:1}; const cols=W.cols||5, rows=W.rows||1; const GAP=20;
-  const list=nationsList(D).filter(n=>n.tile!=null); const byTile={}; list.forEach(n=>byTile[n.tile]=n); const rk=ranksOf(D); const tv=!!o.tv;
-  const X=i=>(i%cols)*TW, Y=i=>Math.floor(i/cols)*(TH+GAP);
-  const VW=cols*TW, VH=rows*(TH+GAP)-GAP;
-  let h=`<svg class="wmap ${tv?'big':'mini'}" viewBox="-16 -30 ${VW+32} ${VH+46}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
-   <defs><pattern id="sea" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#2a6fa8"/><rect width="20" height="20" fill="#2f78b3"/><rect x="20" y="20" width="20" height="20" fill="#2f78b3"/><rect x="6" y="8" width="10" height="4" fill="#6fb0de"/><rect x="26" y="28" width="10" height="4" fill="#6fb0de"/></pattern>
-   <pattern id="occ" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#000" opacity=".3"/><rect x="10" y="10" width="10" height="10" fill="#000" opacity=".3"/></pattern></defs>
-   <rect x="-16" y="-30" width="${VW+32}" height="${VH+46}" fill="url(#sea)"/><rect x="-14" y="-28" width="${VW+28}" height="${VH+42}" fill="none" stroke="#3a1d0c" stroke-width="8"/><rect x="-14" y="-28" width="${VW+28}" height="${VH+42}" fill="none" stroke="#d4a64a" stroke-width="2"/>`;
-  for(let rr=0;rr<rows;rr++){ const y=rr*(TH+GAP); const nm=CONTS[rr%8]; h+=`<rect x="-6" y="${y-6}" width="${VW+12}" height="${TH+12}" fill="#e2d39a" stroke="#3a1d0c" stroke-width="4"/><g transform="translate(10 ${y-26})"><rect width="${24+nm.length*16}" height="26" fill="#5a2a12" stroke="#d4a64a" stroke-width="3"/><text x="12" y="19" font-size="16" fill="#f6e3a8" font-family="Pretendard,sans-serif" font-weight="700">${nm}</text></g>`; }
-  for(let i=0;i<cols*rows;i++){
-    const n=byTile[i], x=X(i), y=Y(i);
-    if(!n){ h+=`<rect x="${x}" y="${y}" width="${TW}" height="${TH}" fill="#bdb182"/>`; continue; }
-    const ow=ownerOf(D,n.tile,n.sid), own=ow!==n.sid?(D.nations||{})[ow]:null; const t=n.t.terr; const base={plain:'#9ccb4f',mount:'#b0a089',coast:'#86c9b0',island:'#8fd3bb',desert:'#ecc97a'}[t]||'#9ccb4f'; const power=(n.ind.mil+n.ind.eco)/2; const lord=own||n;
-    const me=o.me===n.sid, wr=o.war&&o.war.includes(n.sid), pop=o.pop&&o.pop.includes(n.sid); const cx=x+TW/2, cy=y+TH/2+8;
-    h+=`<g class="tl ${me?'me':''} ${pop?'pop':''}" data-sid="${n.sid}">
-      <rect x="${x}" y="${y}" width="${TW}" height="${TH}" fill="${base}"/>${terrArt(t,i,x,y)}${own?`<rect x="${x}" y="${y}" width="${TW}" height="${TH}" fill="url(#occ)"/>`:''}
-      <rect x="${x+2}" y="${y+2}" width="${TW-4}" height="${TH-4}" fill="none" stroke="${esc(lord.flag.c1)}" stroke-width="${own?8:5}" ${own?'stroke-dasharray="16 8"':''}/>
-      ${castleSVG(cx,cy,n.flag.c1,n.flag.c2,power,n.alive===false)}
-      <g transform="translate(${cx} ${y+TH-12})"><rect x="-70" y="-14" width="140" height="26" fill="#fff4cf" stroke="#3a1d0c" stroke-width="4"/><text text-anchor="middle" y="5" font-size="15" font-weight="700" fill="#3a1d0c" font-family="Pretendard,sans-serif">${esc(n.nname.length>8?n.nname.slice(0,8)+'…':n.nname)}</text></g>
-      <g transform="translate(${x+8} ${y+8})"><rect width="${(rk[n.sid]||0)>9?34:26}" height="26" fill="#8b1a1a" stroke="#f6e3a8" stroke-width="3"/><text x="${(rk[n.sid]||0)>9?17:13}" text-anchor="middle" y="19" font-size="16" font-weight="700" fill="#f6e3a8" font-family="Pretendard,sans-serif">${rk[n.sid]||''}</text></g>
-      <text x="${x+TW-8}" y="${y+26}" text-anchor="end" font-size="17">${opt('terr',t).e}${opt('stance',n.t.stance).e}</text>
-      ${own?`<g transform="translate(${x+TW-8} ${y+TH-50})"><rect x="-104" y="-12" width="104" height="22" fill="${esc(own.flag.c1)}" stroke="#fff" stroke-width="3"/><text x="-52" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Pretendard,sans-serif">👑${esc(own.nname.slice(0,6))} 점령</text></g>`:''}
-      ${wr?`<text x="${cx}" y="${y+66}" text-anchor="middle" font-size="46" class="boomx">⚔️</text>`:''}
-      ${o.delta&&o.delta[n.sid]?`<foreignObject x="${x+6}" y="${y+34}" width="${TW-12}" height="54"><div xmlns="http://www.w3.org/1999/xhtml" class="dchips c">${deltaChips(o.delta[n.sid],3)}</div></foreignObject>`:''}
-      ${o.label&&o.label[n.sid]?`<g transform="translate(${cx} ${y+40})"><rect x="-46" y="-14" width="92" height="26" fill="${o.label[n.sid].c}" stroke="#fff" stroke-width="3"/><text text-anchor="middle" y="5" fill="#fff" font-weight="700" font-size="14" font-family="Pretendard,sans-serif">${o.label[n.sid].t}</text></g>`:''}
-    </g>`;
+  const {cols,rows,W,H}=WH(D); const TWm=100, THm=76, S=.5;
+  const cm=capMap(D); const N=D.nations||{}; const own=(D.world&&D.world.own)||{}; const rk=ranksOf(D); const tv=!!o.tv;
+  const VW=W*TWm, VH=H*THm;
+  const mv={}; (o.moves||[]).forEach(m=>mv[m.id]=m);
+  let h=`<svg class="wmap ${tv?'big':'mini'}" viewBox="-10 -10 ${VW+20} ${VH+20}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+   <defs><pattern id="sea" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#2a6fa8"/><rect width="20" height="20" fill="#2f78b3"/><rect x="20" y="20" width="20" height="20" fill="#2f78b3"/></pattern></defs>
+   <rect x="-10" y="-10" width="${VW+20}" height="${VH+20}" fill="url(#sea)"/>`;
+  const armyAt={}; for(const n of nationsList(D)){ if(n.army&&n.alive!==false) armyAt[n.army.tile]=n; }
+  for(let id=0;id<W*H;id++){
+    const x=(id%W)*TWm, y=Math.floor(id/W)*THm; const sidCap=cm[id]; const ow=own[id]; const lord=ow?N[ow]:null; const t=tileTerr(D,id,cm);
+    const base={plain:'#9ccb4f',mount:'#b0a089',coast:'#86c9b0',island:'#8fd3bb',desert:'#ecc97a'}[t]||'#9ccb4f';
+    h+=`<g class="tl ${o.pop&&o.pop.includes(ow)?'pop':''}" data-tile="${id}"><rect x="${x}" y="${y}" width="${TWm}" height="${THm}" fill="${base}"/><g transform="translate(${x} ${y}) scale(${S})">${terrArt(t,id,0,0)}</g>`;
+    if(lord) h+=`<rect x="${x}" y="${y}" width="${TWm}" height="${THm}" fill="${esc(lord.flag.c1)}" opacity="${sidCap?.12:.3}"/><rect x="${x+2}" y="${y+2}" width="${TWm-4}" height="${THm-4}" fill="none" stroke="${esc(lord.flag.c1)}" stroke-width="3" ${sidCap&&ow!==sidCap?'stroke-dasharray="10 5"':''}/>`;
+    else h+=`<rect x="${x}" y="${y}" width="${TWm}" height="${THm}" fill="none" stroke="rgba(60,30,0,.25)" stroke-width="1"/>`;
+    if(sidCap){ const n=N[sidCap]; const dead=n.alive===false; const power=(n.ind.mil+n.ind.eco)/2;
+      h+=castleSVG(x+TWm/2,y+THm/2+4,(lord||n).flag.c1,(lord||n).flag.c2,power,dead).replace(/<g class="wave">/,'<g class="wave">');
+      h+=`<g transform="translate(${x+TWm/2} ${y+THm-6})"><rect x="-44" y="-9" width="88" height="16" fill="#fff4cf" stroke="#3a1d0c" stroke-width="2"/><text text-anchor="middle" y="4" font-size="11" font-weight="800" fill="#3a1d0c" font-family="Pretendard,sans-serif">${esc(n.nname.length>6?n.nname.slice(0,6)+'…':n.nname)}</text></g>`;
+      h+=`<g transform="translate(${x+4} ${y+4})"><rect width="${(rk[sidCap]||0)>9?24:18}" height="16" fill="#8b1a1a" stroke="#f6e3a8" stroke-width="2"/><text x="${(rk[sidCap]||0)>9?12:9}" text-anchor="middle" y="12" font-size="11" font-weight="800" fill="#f6e3a8">${rk[sidCap]||''}</text></g>`;
+      if(ow&&ow!==sidCap) h+=`<text x="${x+TWm-4}" y="${y+14}" text-anchor="end" font-size="12" font-weight="800" fill="#fff" stroke="#000" stroke-width=".6">👑</text>`;
+    } else if(lord){ h+=`<rect x="${x+8}" y="${y+10}" width="2" height="22" fill="#2a1a0e"/><rect x="${x+10}" y="${y+10}" width="16" height="9" fill="${esc(lord.flag.c1)}"/><rect x="${x+10}" y="${y+19}" width="16" height="5" fill="${esc(lord.flag.c2)}"/>`; }
+    const a=armyAt[id]; if(a){ const me=o.me===a.sid; h+=`<g transform="translate(${x+TWm-40} ${y+8})">${me?`<rect x="-3" y="-3" width="38" height="46" fill="none" stroke="#ffd34d" stroke-width="3"/>`:''}${spr(SP_ARMY,{k:'#2a1a0e',s:'#f2c9a0',f:a.flag.c1},0,0,4)}<rect x="-2" y="34" width="36" height="12" fill="#2a1a0e"/><text x="16" y="44" text-anchor="middle" font-size="10" font-weight="800" fill="#ffe08a" font-family="Pretendard,sans-serif">${Math.round(a.army.troops)}</text></g>`; }
+    const m=mv[id]; if(m){ const c={claim:'#2ecc71',own:'#3a86ff',attack:'#e74c3c',block:'#888'}[m.kind]||'#fff'; h+=`<rect class="hl" data-act="mvtile" data-tile="${id}" x="${x+2}" y="${y+2}" width="${TWm-4}" height="${THm-4}" fill="${c}" fill-opacity=".38" stroke="${c}" stroke-width="4"/><text x="${x+TWm/2}" y="${y+THm/2+8}" text-anchor="middle" font-size="26" pointer-events="none">${{claim:'🚩',own:'👣',attack:'⚔️',block:'🕊️'}[m.kind]}</text>`; }
+    if(o.ev&&(o.ev.to===id||o.ev.from===id)) h+=`<rect x="${x+1}" y="${y+1}" width="${TWm-2}" height="${THm-2}" fill="none" stroke="${o.ev.to===id?'#ffd34d':'#fff'}" stroke-width="5" class="evring"/>`;
+    if(sidCap&&o.delta&&o.delta[sidCap]) h+=`<foreignObject x="${x}" y="${y+18}" width="${TWm}" height="40"><div xmlns="http://www.w3.org/1999/xhtml" class="dchips c">${deltaChips(o.delta[sidCap],2)}</div></foreignObject>`;
+    h+='</g>';
   }
-  if(o.war&&o.war.length===2){ const [a,d]=o.war.map(s=>(D.nations||{})[s]); if(a&&d&&a.tile!=null&&d.tile!=null){ const ax=X(a.tile)+TW/2, ay=Y(a.tile)+TH/2, dx=X(d.tile)+TW/2, dy=Y(d.tile)+TH/2; h+=`<line x1="${ax}" y1="${ay}" x2="${dx}" y2="${dy}" stroke="#c0392b" stroke-width="8" stroke-dasharray="16 12" class="march"/><text font-size="36"><animateMotion dur="1.2s" repeatCount="indefinite" path="M${ax} ${ay} L${dx} ${dy}"/>🏇</text>`; } }
+  if(o.ev&&o.ev.from!=null&&o.ev.to!=null){ const fx=(o.ev.from%W)*TWm+TWm/2, fy=Math.floor(o.ev.from/W)*THm+THm/2, tx=(o.ev.to%W)*TWm+TWm/2, ty=Math.floor(o.ev.to/W)*THm+THm/2; h+=`<line x1="${fx}" y1="${fy}" x2="${tx}" y2="${ty}" stroke="${o.ev.type==='attack'||o.ev.type==='conquer'?'#e74c3c':'#fff'}" stroke-width="8" stroke-dasharray="14 10" class="march"/><text font-size="34"><animateMotion dur="1s" repeatCount="indefinite" path="M${fx} ${fy} L${tx} ${ty}"/>${o.ev.type==='attack'||o.ev.type==='conquer'?'⚔️':'🏇'}</text>`; }
+  for(let r=0;r<rows;r++){ const nm=CONTS[r%8]; h+=`<g transform="translate(4 ${r*2*THm+THm*2-22})"><rect width="${20+nm.length*13}" height="20" fill="#5a2a12" stroke="#d4a64a" stroke-width="2" opacity=".9"/><text x="8" y="14" font-size="12" fill="#f6e3a8" font-weight="700" font-family="Pretendard,sans-serif">${nm}</text></g>`; }
   return h+'</svg>';
 }
 function contLegend(W){ const rows=W&&W.rows||0; let h='<div class="legend">'; for(let i=0;i<rows;i++) h+=`<span><i style="background:${CCOLD[i%8]}"></i>${CONTS[i%8]}</span>`; return h+'</div>'; }
@@ -752,7 +780,7 @@ function animFor(ms){ animUntil=Math.max(animUntil,Date.now()+ms); }
    ========================================================= */
 const AUTO=qs.has('auto'); let autoDone=false;
 let DATA={}, tAuthed=AUTO||sessionStorage.getItem('mn_pin')==='1', tStarted=false, TAB='main', PREVIEW=null, pinDraft='';
-const defCfg = () => ({rounds:6,worldRounds:[3,6],warFrom:3,contMode:'random',contSize:5});
+const defCfg = () => ({rounds:6,worldRounds:[3,6],warFrom:2,contMode:'random',contSize:5});
 const cfgOf = () => Object.assign(defCfg(), (DATA.meta&&DATA.meta.cfg)||{});
 const STEPNAME = {round_start:'라운드 시작',crisis:'위기 발생',crisis_res:'위기 판정',summit:'정상회담',summit_res:'카드 공개',war:'전쟁 선포',war_res:'전쟁 판정',rank:'순위 발표',end:'게임 종료'};
 const newCode = () => { const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=ch[Math.floor(R()*ch.length)]; return s; };
@@ -775,13 +803,13 @@ function startTeacher(){
 const timers={};
 function recover(){
   const m=DATA.meta; if(!m||m.phase!=='play') return; const r=m.round;
-  for(const k of ['crisis','summit','war']){ const x=resOf(r,k); if(x&&!x.applied){ const key=r+k; const w=Math.max(0,x.applyAt-now()); if(!timers[key]){ timers[key]=setTimeout(()=>hostApply(k),w); animFor(w+3500); } } }
+  for(const k of ['cmd','crisis','summit','war']){ const x=resOf(r,k); if(x&&!x.applied){ const key=r+k; const w=Math.max(0,x.applyAt-now()); if(!timers[key]){ timers[key]=setTimeout(()=>hostApply(k),w); animFor(w+3500); } } }
 }
-function canNext(){ const m=DATA.meta||{}; if(m.phase!=='play') return true; const k={crisis_res:'crisis',summit_res:'summit',war_res:'war'}[m.step]; if(k){ const x=resOf(m.round,k); return !!(x&&x.applied); } return true; }
+function canNext(){ const m=DATA.meta||{}; if(m.phase!=='play') return true; const k={cmd_res:'cmd',crisis_res:'crisis',summit_res:'summit',war_res:'war'}[m.step]; if(k){ const x=resOf(m.round,k); return !!(x&&x.applied); } return true; }
 function nextLabel(){ const m=DATA.meta||{}, cfg=cfgOf(), r=m.round||0;
   if(m.phase==='build') return '✅ 건국 마감 → 대륙 편성 확정';
   if(m.phase==='end') return '게임 종료됨';
-  return {round_start:'🎲 위기 발생!',crisis:'⚖️ 판정하기',crisis_res:'🌐 정상회담 열기',summit:'🃏 카드 공개!',summit_res:warOn(r)?'⚔️ 전쟁 선포 시간':'🏆 순위 보기',war:'💥 전쟁 판정',war_res:'🏆 순위 보기',rank:r>=cfg.rounds?'🏁 게임 종료·논술':'▶ 다음 라운드'}[m.step]||'다음'; }
+  return {round_start:'🏛️ 명령 시간!',cmd:'📜 명령 실행',cmd_res:'🎲 위기 발생!',crisis:'⚖️ 판정하기',crisis_res:'🌐 정상회담 열기',summit:'🃏 카드 공개!',summit_res:'🏆 순위 보기',war:'💥 전쟁 판정',war_res:'🏆 순위 보기',rank:r>=cfg.rounds?'🏁 게임 종료·논술':'▶ 다음 라운드'}[m.step]||'다음'; }
 
 /* ---------- 진행 (심판) ---------- */
 async function setMeta(o){ await backend.update(`rooms/${ROOM}/meta`,o); }
@@ -789,11 +817,13 @@ async function hostNext(){
   const m=DATA.meta||{}, r=m.round||0, cfg=cfgOf(); if(!canNext()){ toast('판정 반영 중이에요. 잠시만요!'); return; }
   if(m.phase==='build') return confirmCont();
   switch(m.step){
-    case 'round_start': return startCrisis();
+    case 'round_start': return startCmd();
+    case 'cmd': return resolveCmd();
+    case 'cmd_res': return startCrisis();
     case 'crisis': return resolveCrisis();
     case 'crisis_res': return startSummit();
     case 'summit': return resolveSummit();
-    case 'summit_res': return warOn(r)?startWar():toRank();
+    case 'summit_res': return toRank();
     case 'war': return resolveWar();
     case 'war_res': return toRank();
     case 'rank': return r>=cfg.rounds?endGame():setMeta({round:r+1,step:'round_start'});
@@ -804,7 +834,8 @@ async function confirmCont(){
   const cfg=cfgOf(); if(!PREVIEW||PREVIEW.key!==prevKey()) previewCont();
   const P=PREVIEW; if(P.err){ toast(P.err); return; }
   const upd={}; for(const sid in P.map.map){ upd[`nations/${sid}/cont`]=P.map.map[sid].cont; upd[`nations/${sid}/tile`]=P.map.map[sid].tile; }
-  upd['world']={cols:cfg.contSize,rows:P.map.rows,owner:{},ranks:{},names:CONTS};
+  { const cols=cfg.contSize, W=cols*2, own={}; for(const sid in P.map.map){ const t=P.map.map[sid].tile, id=(Math.floor(t/cols)*2)*W+(t%cols)*2; own[id]=sid; const n=(DATA.nations||{})[sid]; upd[`nations/${sid}/army`]={tile:id,troops:120+Math.round(((n&&n.ind&&n.ind.mil)||50)*2)}; }
+    upd['world']={cols,rows:P.map.rows,W,H:P.map.rows*2,own,ranks:{},names:CONTS}; }
   upd['meta/phase']='play'; upd['meta/round']=1; upd['meta/step']='round_start';
   await backend.update(`rooms/${ROOM}`,upd); sfx('boom');
   setTimeout(()=>{ const n={}; backend.update(`rooms/${ROOM}`,{'world/ranks':ranksOf(DATA)}); },600);
@@ -820,6 +851,50 @@ function previewCont(re){
 function pickCrisis(){
   const used=new Set(Object.values(DATA.res||{}).map(x=>x&&x.crisis&&x.crisis.cr)); const left=CRISES.filter(c=>!used.has(c.id)); const pool=left.length?left:CRISES;
   const wantOpp=R()<.22, a=pool.filter(c=>wantOpp?c.kind==='opp':c.kind==='crisis'); return pickOne(a.length?a:pool);
+}
+function evText(e,D){ const N=D.nations||{}, a=(N[e.sid]||{}).nname||'', o=e.o?(N[e.o]||{}).nname:''; const m={claim:`🚩 ${a}, 빈 땅을 점령!`,move:`👣 ${a}, 군대 이동`,attack:e.win?`⚔️ ${a}이(가) ${o}의 땅을 빼앗았다!`:`🛡️ ${o}이(가) ${a}의 공격을 막아냈다!`,conquer:e.to!=null?`👑 ${a}이(가) ${o}의 수도를 함락!`:`💀 ${o} 멸망!`,blocked:`🕊️ ${a}: 아직 평화 기간`,eco:`💰 ${a}, 경제 투자`,wel:`🏥 ${a}, 복지 확충`,edu:`📚 ${a}, 교육 투자`,train:`🪖 ${a}, 병력 증강`,wall:`🧱 ${a}, 성벽 강화`}; return m[e.type]||''; }
+function curEv(m,D){ const x=resOf(m.round,'cmd'); if(!x||x.applied||!x.events) return null; const idx=Math.floor((now()-x.revealAt)/EV_MS); if(idx<0||idx>=x.events.length) return null; return Object.assign({idx},x.events[idx]); }
+async function startCmd(){ await setMeta({step:'cmd',dl:now()+CMD_SECS*1000}); }
+function planPos(D,n,acts){ let pos=n.army&&n.army.tile; const {W,H}=WH(D); for(const a of acts){ if(a.k==='move'&&pos!=null&&nbrs(pos,W,H).includes(+a.to)) pos=+a.to; } return pos; }
+function botActs(D,n,war,own,cm){ const {W,H}=WH(D); let pos=n.army.tile, out=[]; for(let i=0;i<AP;i++){ const nb=nbrs(pos,W,H); const free=nb.filter(t=>!own[t]); const foe=nb.filter(t=>own[t]&&own[t]!==n.sid&&D.nations[own[t]]&&D.nations[own[t]].alive!==false);
+    const q=R(); if(free.length&&q<.6){ const t=pickOne(free); out.push({k:'move',to:t}); pos=t; }
+    else if(war&&foe.length&&q<.8&&n.army.troops>140){ const t=pickOne(foe); out.push({k:'move',to:t}); pos=t; }
+    else if(q<.9) out.push({k:'train'}); else out.push({k:pickOne(['eco','wel','edu','wall'])}); }
+  return out; }
+async function resolveCmd(){
+  const D=clean(DATA), m=D.meta, r=m.round; const ch=(D.choices&&D.choices[r]&&D.choices[r].m)||{}; const L=nationsList(D).filter(n=>n.alive!==false&&n.army); const war=warOn(r);
+  const {W,H}=WH(D); const cm=capMap(D); const own=Object.assign({},D.world.own||{}); const ownCopy=Object.assign({},own);
+  const army={}; L.forEach(n=>army[n.sid]={tile:n.army.tile,troops:n.army.troops}); const alive={}; L.forEach(n=>alive[n.sid]=1);
+  const delta={}, notes={}, st={}, events=[]; const acts={}; const fort={};
+  for(const n of L){ let a=Array.isArray(ch[n.sid])?ch[n.sid].filter(x=>x&&CMDK[x.k]).slice(0,AP):[]; if(!a.length&&n.bot) a=botActs(D,n,war,own,cm); acts[n.sid]=a; notes[n.sid]=[]; if(a.some(x=>CMDK[x.k].fort)) fort[n.sid]=1; }
+  const seen={};
+  const terrDef=t=>({plain:.9,mount:1.3,coast:1.0,island:1.2,desert:1.05}[t]||1);
+  const killNation=(o,by)=>{ alive[o]=0; delete army[o]; for(const t in own) if(own[t]===o) own[t]=by; events.push({sid:by,o,type:'conquer',from:null,to:null}); };
+  for(let j=0;j<AP;j++){ const order=shuffle(L.map(n=>n.sid)); for(const sid of order){ if(!alive[sid]) continue; const x=acts[sid][j]; if(!x) continue; const c=CMDK[x.k]; const key=sid+x.k; const f=seen[key]?0.6:1; seen[key]=1;
+    if(c.eff){ const d={}; for(const k in c.eff) d[k]=Math.round(c.eff[k]*f); addTo(delta,sid,d); if(c.troops&&army[sid]) army[sid].troops=Math.min(500,army[sid].troops+Math.round(c.troops*f)); continue; }
+    if(x.k!=='move'||!army[sid]) continue; const a=army[sid], to=+x.to; if(!nbrs(a.tile,W,H).includes(to)){ notes[sid].push('🚩 이동 실패 — 이웃한 땅만 갈 수 있어요'); continue; }
+    const o=own[to]; const terr=tileTerr(D,to,cm); const from=a.tile;
+    if(!o||o===sid){ // 빈 땅·내 땅
+      const foeArmy=L.find(z=>z.sid!==sid&&alive[z.sid]&&army[z.sid]&&army[z.sid].tile===to);
+      if(!foeArmy){ a.tile=to; if(!o){ own[to]=sid; const g={plain:{eco:3},mount:{safe:2,mil:2},coast:{eco:2,trust:1},desert:{mil:2}}[terr]||{eco:1}; addTo(delta,sid,g); notes[sid].push(`🚩 ${({plain:'평야',mount:'산악',coast:'해안',desert:'사막',island:'섬'})[terr]||'땅'}을 점령!`); events.push({sid,type:'claim',from,to}); } else events.push({sid,type:'move',from,to}); continue; } }
+    // 적 땅(또는 적 군대가 있는 땅)
+    const defSid=o&&o!==sid?o:(L.find(z=>z.sid!==sid&&alive[z.sid]&&army[z.sid]&&army[z.sid].tile===to)||{}).sid; if(!defSid){ continue; }
+    if(!war){ notes[sid].push(`🕊️ 아직은 평화 기간이에요 (${cfgOf().warFrom}라운드부터 공격 가능)`); events.push({sid,type:'blocked',from,to}); continue; }
+    const dn=D.nations[defSid]; const dArmy=army[defSid]&&army[defSid].tile===to?army[defSid].troops:0; const gar=o===defSid?garrison(D,to,defSid,cm,fort):0;
+    const Apow=a.troops*(0.85+R()*.3), Dpow=(gar+dArmy)*terrDef(terr)*(0.9+R()*.2);
+    const win=Apow>Dpow; addTo(delta,sid,{trust:-6}); addTo(st,sid,{attack:1});
+    if(win){ a.troops=Math.max(10,Math.round(a.troops-Dpow*.45)); if(army[defSid]&&army[defSid].tile===to){ army[defSid].troops=Math.max(5,Math.round(army[defSid].troops*.4)); const capT=capId(D,dn); army[defSid].tile=own[capT]===defSid?capT:army[defSid].tile; }
+      addTo(delta,defSid,{eco:-3,safe:-4,mil:-3}); a.tile=to; if(o===defSid){ own[to]=sid; }
+      const isCap=cm[to]===defSid; events.push({sid,o:defSid,type:isCap?'conquer':'attack',win:true,from,to,A:Math.round(Apow),D:Math.round(Dpow)});
+      if(isCap){ killNation(defSid,sid); addTo(delta,sid,{eco:10,mil:4}); notes[sid].push(`👑 ${dn.nname}의 수도를 함락! 나라를 정복했어요!`); notes[defSid]=(notes[defSid]||[]).concat(['💀 수도가 함락되었어요…']); }
+      else { notes[sid].push(`⚔️ ${dn.nname}의 땅을 빼앗았어요!`); addTo(delta,sid,{eco:3}); notes[defSid]&&notes[defSid].push(`😢 ${D.nations[sid].nname}에게 땅을 빼앗겼어요`); } }
+    else { a.troops=Math.max(10,Math.round(a.troops-Apow*.5)); addTo(delta,defSid,{trust:2}); events.push({sid,o:defSid,type:'attack',win:false,from,to,A:Math.round(Apow),D:Math.round(Dpow)}); notes[sid].push(`⚔️ ${dn.nname}에게 격퇴당했어요 (병력 손실)`); notes[defSid]&&notes[defSid].push(`🛡️ ${D.nations[sid].nname}의 공격을 막아냈어요!`); } } }
+  const newOwn={}; for(const t in own) if(own[t]!==ownCopy[t]) newOwn[t]=own[t];
+  const armies={}; for(const n of L){ if(army[n.sid]) armies[n.sid]=army[n.sid]; }
+  const dead=L.filter(n=>!alive[n.sid]).map(n=>n.sid);
+  const t=now(), dur=events.length*EV_MS+1500;
+  await backend.update(`rooms/${ROOM}`,{[`res/${r}/cmd`]:{acts,delta,notes,st,events,own:newOwn,armies,dead,revealAt:t+300,applyAt:t+300+dur,applied:false},'meta/step':'cmd_res'});
+  sfx('boom'); animFor(dur+3000); timers[r+'cmd']=setTimeout(()=>hostApply('cmd'),dur+400);
 }
 async function startCrisis(){
   const c=pickCrisis(), at=now()+400;
@@ -887,10 +962,12 @@ async function hostApply(kind){
   const D2=clean(D); const before=ranksOf(D2), upd={};
   for(const sid in (res.delta||{})){ const n=D2.nations[sid]; if(!n) continue; n.ind=addInd(n.ind,res.delta[sid]); upd[`nations/${sid}/ind`]=n.ind; }
   if(res.st) for(const sid in res.st){ const n=D2.nations[sid]; if(!n) continue; const s=Object.assign({},n.st||{}); for(const k in res.st[sid]) s[k]=(s[k]||0)+res.st[sid][k]; n.st=s; upd[`nations/${sid}/st`]=s; }
+  if(kind==='cmd'){ D2.world=D2.world||{}; D2.world.own=D2.world.own||{}; for(const t in (res.own||{})){ D2.world.own[t]=res.own[t]; upd[`world/own/${t}`]=res.own[t]; } for(const sid in (res.armies||{})){ upd[`nations/${sid}/army`]=res.armies[sid]; D2.nations[sid].army=res.armies[sid]; } for(const sid of (res.dead||[])){ upd[`nations/${sid}/alive`]=false; upd[`nations/${sid}/army`]=null; if(D2.nations[sid]){ D2.nations[sid].alive=false; } } }
   if(res.owner&&Object.keys(res.owner).length){ D2.world=D2.world||{}; D2.world.owner=Object.assign({},D2.world.owner||{},res.owner); for(const t in res.owner) upd[`world/owner/${t}`]=res.owner[t]; }
   const after=ranksOf(D2); upd['world/prevRanks']=before; upd['world/ranks']=after; upd[`res/${r}/${kind}/applied`]=true;
   const nm=sid=>(D2.nations[sid]||{}).nname||''; const msgs=[];
   if(kind==='crisis'){ const o=res.out; const big=Object.keys(o).filter(s=>o[s].out==='great'), bad=Object.keys(o).filter(s=>o[s].out==='fail'); if(big.length) msgs.push(`🌟 ${nm(pickOne(big))}의 완벽한 대응! (대성공 ${big.length}개국)`); if(bad.length) msgs.push(`💥 ${nm(pickOne(bad))}, 위기 대응 실패! (실패 ${bad.length}개국)`); }
+  if(kind==='cmd'){ for(const e of (res.events||[])){ if(e.type==='conquer'&&e.o) msgs.push(`👑 ${nm(e.sid)}이(가) ${nm(e.o)}을(를) 정복했다!`); else if(e.type==='attack'&&e.win) msgs.push(`⚔️ ${nm(e.sid)}이(가) ${nm(e.o)}의 땅을 빼앗았다!`); } }
   if(kind==='summit'){ for(const g of res.groups){ if(g.notes&&g.notes[0]) msgs.push(g.notes[0]); } }
   if(kind==='war'){ for(const w of res.wars.slice(0,3)) msgs.push(`⚔️ ${nm(w.a)} → ${nm(w.d)} : ${w.win==='a'?(w.decisive?'점령!':'승리'):'격퇴당함'}`); }
   const top=Object.keys(after).find(s=>after[s]===1); if(top&&before[top]!==1) msgs.push(`🔥 역전! ${nm(top)}이(가) 1위로 올라섰다!`);
@@ -936,6 +1013,10 @@ function tBuild(){
 function stepPanel(m){
   const r=m.round, D=DATA;
   if(m.step==='round_start'){ return `<div class="panel center"><div class="bigemoji">🌅</div><h1>라운드 ${r} / ${cfgOf().rounds}</h1><p class="muted">${r===1?'모든 나라가 건국을 마쳤습니다! 대륙이 발표되었어요.':'다음 위기가 다가옵니다…'}</p>${rankTable(6)}</div>`; }
+  if(m.step==='cmd'){ const sub=Object.keys((D.choices&&D.choices[r]&&D.choices[r].m)||{}).length, tot=nationsList(D).filter(n=>!n.bot).length; return `<div class="panel"><div class="tag">🏛️ 명령 시간</div><h1>나라를 키워라!</h1><p class="lead">각 나라는 <b>${AP}번</b> 명령! 군대를 <b>직접 움직여</b> 빈 땅을 점령하고, 이웃의 수도를 함락하세요. ${warOn(r)?'⚔️ 공격 가능':'🕊️ '+cfgOf().warFrom+'라운드부터 공격 가능'}</p><div class="topt">🚩 지도에서 군대를 눌러 움직여요 (초록=빈 땅 점령, 빨강=공격)</div><div class="topt">💰🏥📚🪖🧱 투자·병력·성벽 명령도 쓸 수 있어요</div><div class="timer">⏱ <span data-cd="${m.dl}">${cdText(m.dl)}</span>초 · 명령 제출 ${sub}/${tot}</div></div>`; }
+  if(m.step==='cmd_res'){ const x=resOf(r,'cmd'); if(!x) return ''; const ev=(x.events||[]).filter(e=>evText(e,D)&&['claim','attack','conquer','blocked'].includes(e.type));
+    if(!x.applied){ const ce=curEv(m,D); const fl=(x.events||[]).filter(e=>['claim','attack','conquer'].includes(e.type)).length; return `<div class="panel center"><h2>📜 명령 실행 중…</h2><div class="bigemoji beat">${ce&&['attack','conquer'].includes(ce.type)?'⚔️':'🏇'}</div><h1 style="min-height:2.6em">${ce?esc(evText(ce,D)):'…'}</h1><p class="muted">땅을 얻거나 잃은 사건 ${fl}건</p></div>`; }
+    return `<div class="panel"><h2>📜 이번 라운드의 사건</h2>${ev.slice(0,12).map(e=>`<div class="topt">${esc(evText(e,D))}</div>`).join('')||'<div class="muted">큰 사건이 없었어요</div>'}<p class="muted">지도의 ▲▼ 표시가 이번 명령으로 바뀐 능력치예요</p></div>`; }
   if(m.step==='crisis'){
     const c=CR(m.cr); const v=spinView(CRISES.length,m.spin.target,m.spin.at,SPIN_MS); const cur=CRISES[v.i];
     if(!v.done) return `<div class="panel center slotm"><h2>🎲 위기 룰렛</h2><div id="slot" class="beat">${cur.e}<br>${esc(cur.n)}</div></div>`;
@@ -986,14 +1067,14 @@ function warReveal(m){
 }
 function tTV(m){
   const D=DATA, r=m.round; const x=m.phase==='end'?null:{crisis:resOf(r,'crisis'),summit:resOf(r,'summit'),war:resOf(r,'war')};
-  let delta=null, pop=null, war=null; const kind={crisis_res:'crisis',summit_res:'summit',war_res:'war'}[m.step];
+  let delta=null, pop=null, war=null; const kind={cmd_res:'cmd',crisis_res:'crisis',summit_res:'summit',war_res:'war'}[m.step];
   if(kind&&x[kind]&&x[kind].applied){ delta=x[kind].delta; pop=Object.keys(delta||{}); }
   if(m.step==='war_res'&&x.war){ const idx=Math.floor(Math.max(0,now()-x.war.revealAt)/WAR_MS); if(!x.war.applied&&idx>=0&&x.war.wars[idx]) war=[x.war.wars[idx].a,x.war.wars[idx].d]; }
   if(m.phase==='end') return tEnd();
   const feed=Object.values(D.feed||{}).sort((a,b)=>a.at-b.at).slice(-4).reverse();
   const nl=nextLabel(), can=canNext();
   return `<div class="tv">${hdr()}<div class="tvbar"><span class="pill big">라운드 ${r}/${cfgOf().rounds}</span><span class="pill">${STEPNAME[m.step]||''}</span><span class="sp"></span><button class="btn acc big" data-act="next" ${can?'':'disabled'}>${nl}</button></div>
-   <div class="tvbody"><div class="tvmap">${mapHTML(D,{tv:true,delta,pop,war})}${contLegend(D.world)}</div><div class="tvpanel">${stepPanel(m)}</div></div>
+   <div class="tvbody"><div class="tvmap">${mapHTML(D,{tv:true,delta,pop,war,ev:curEv(m,D)})}${contLegend(D.world)}</div><div class="tvpanel">${stepPanel(m)}</div></div>
    <div class="ticker">${feed.map(f=>`<span>${esc(f.t)}</span>`).join('')||'<span class="muted">속보가 여기에 나와요</span>'}</div></div>`;
 }
 function tEnd(){
@@ -1039,7 +1120,7 @@ function syncData(){ DATA={meta:META,nations:NATS||{},world:WORLD||{},res:RESS||
 function pushProgress(){ if(!S||!S.name||!ROOM) return; backend.set(`rooms/${ROOM}/progress/${S.sid}`,{num:S.num,sname:S.name,step:S.step,submitted:!!S.submitted,at:Date.now()}); }
 function go(step){ S.step=step; saveS(); pushProgress(); window.scrollTo(0,0); render(); }
 const STEPS=['입장','건국','정체','헌법·경제','국방','운명 룰렛','선포'];
-const PLAYSTEP = {round_start:'라운드 시작',crisis:'위기 발생',crisis_res:'위기 판정',summit:'정상회담',summit_res:'카드 공개',war:'전쟁 선포',war_res:'전쟁 판정',rank:'순위 발표',end:'게임 종료'};
+const PLAYSTEP = {round_start:'라운드 시작',cmd:'명령 시간',cmd_res:'명령 결과',crisis:'위기 발생',crisis_res:'위기 판정',summit:'정상회담',summit_res:'카드 공개',war:'전쟁 선포',war_res:'전쟁 판정',rank:'순위 발표',end:'게임 종료'};
 
 function stepBar(){ return `<div class="stepname">${S.step}/6 · ${STEPS[S.step]}</div><div class="steps">${STEPS.slice(1).map((_,i)=>`<div class="${i+1<S.step?'done':i+1===S.step?'on':''}"></div>`).join('')}</div>`; }
 function nav(canNext,label='다음 →'){ return `<div class="navbar"><div class="in"><button class="btn ghost" data-act="prev">← 이전</button><button class="btn acc" data-act="next" ${canNext?'':'disabled'}>${label}</button></div></div>`; }
@@ -1107,6 +1188,19 @@ function vPlay(m){
   const n=myNation(), r=m.round; let body='';
   const x=k=>resOf(r,k);
   if(m.step==='round_start'){ const W=WORLD||{}; body=`<div class="card center"><div class="bigemoji">🌅</div><h2>라운드 ${r} 시작!</h2><p class="muted">${r===1?`당신의 나라는 <b>${CONTS[n.cont%8]}</b>에 있어요.`:'다음 위기가 다가옵니다…'}</p>${mapHTML(DATA,{me:S.sid})}</div>`; }
+  else if(m.step==='cmd'){
+    const acts=S.picks['m'+r]||[]; const left=AP-acts.length; const over=now()>m.dl+500; const war=r>=((m.cfg&&m.cfg.warFrom)||2);
+    const pos=planPos(DATA,n,acts); const {W,H}=WH(DATA); const own=(WORLD&&WORLD.own)||{}; const cm=capMap(DATA);
+    const moves=(left>0&&!over&&pos!=null)?nbrs(pos,W,H).map(id=>{ const o=own[id]; const kind=!o?'claim':o===S.sid?'own':(war?'attack':'block'); return {id,kind}; }):[];
+    const here=pos!=null?`(${pos%W+1}, ${Math.floor(pos/W)+1})`:'';
+    const ghost=pos!==n.army.tile?`<div class="banner warn">🏇 예정 위치 ${here} — 명령을 다 내리면 실행돼요</div>`:'';
+    body=`<div class="card" style="padding:10px"><div class="tag">🏛️ 명령 시간</div> <span class="pill big">남은 명령 ${left}/${AP}</span> <span class="pill">병력 ${Math.round(n.army.troops)}</span><div class="muted" style="margin:4px 0">지도에서 <b>초록(빈 땅)·파랑(내 땅)·빨강(적 땅)</b> 칸을 눌러 군대를 움직여요</div>
+     <div class="mapscroll" id="mapscroll">${mapHTML(DATA,{me:S.sid,moves,ev:pos!==n.army.tile?{from:n.army.tile,to:pos,type:'move'}:null})}</div>${ghost}
+     <div class="grid g3" style="margin-top:8px">${CMDS.filter(c=>!c.map).map(c=>`<button class="opt" data-act="mcmd" data-k="${c.k}" ${over||left<=0?'disabled':''}><div class="e">${c.e}</div><div class="t">${c.n}</div><div class="d">${esc(c.d)}</div></button>`).join('')}</div>
+     <h3>내가 내린 명령</h3>${acts.length?acts.map((a,i)=>`<div class="topt"><b>${i+1}</b> ${CMDK[a.k].e} ${CMDK[a.k].n}${a.k==='move'?` → (${a.to%W+1}, ${Math.floor(a.to/W)+1})`:''} <button class="chip" data-act="mdel" data-i="${i}">✕</button></div>`).join(''):'<div class="muted">아직 없어요. 지도를 눌러 보세요!</div>'}
+     <div class="timer">${over?'⏰ 시간 종료 — 실행을 기다려요':`⏱ <span data-cd="${m.dl}">${cdText(m.dl)}</span>초`}</div></div>`;
+  }
+  else if(m.step==='cmd_res'){ const y=x('cmd'); if(!y) body=''; else if(!y.applied){ const ce=curEv(m,DATA); body=`<div class="card center"><div class="bigemoji beat">📜</div><h2>명령 실행 중…</h2><h3 style="min-height:2.4em">${ce?esc(evText(ce,DATA)):''}</h3>${mapHTML(DATA,{me:S.sid,ev:ce})}</div>`; } else { body=`<div class="card center"><h2>📜 내 명령의 결과</h2>${((y.notes&&y.notes[S.sid])||[]).map(t=>`<div class="banner ok">${esc(t)}</div>`).join('')||'<div class="muted">특별한 사건이 없었어요</div>'}<div class="dbig">${deltaChips(y.delta[S.sid],8)||'<span class="muted">변화 없음</span>'}</div>${mapHTML(DATA,{me:S.sid})}</div>`; } }
   else if(m.step==='crisis'){
     const c=CR(m.cr), v=spinView(CRISES.length,m.spin.target,m.spin.at,SPIN_MS);
     if(!v.done){ const cur=CRISES[v.i]; if(v.i!==lastTick){ lastTick=v.i; sfx('tick'); } body=`<div class="card center slotm"><h3>🎲 위기 룰렛</h3><div id="slot" class="beat">${cur.e}<br>${esc(cur.n)}</div></div>`; }
@@ -1196,6 +1290,10 @@ const SACT = {
   starget(d){ const pk=Object.assign({},S.picks['s'+META.round]||{},{card:'plunder',target:d.sid}); picks('s'+META.round,pk); backend.set(`rooms/${ROOM}/choices/${META.round}/s/${S.sid}`,pk); render(); },
   wpick(d){ const pk={act:d.v}; picks('w'+META.round,pk); backend.set(`rooms/${ROOM}/choices/${META.round}/w/${S.sid}`,pk); render(); },
   wtarget(d){ const pk={act:'attack',target:d.sid}; picks('w'+META.round,pk); backend.set(`rooms/${ROOM}/choices/${META.round}/w/${S.sid}`,pk); render(); },
+  mcmd(d){ SACT._addm({k:d.k}); },
+  mvtile(d){ const n=myNation(); const acts=S.picks['m'+META.round]||[]; if(acts.length>=AP) return; SACT._addm({k:'move',to:+d.tile}); },
+  mdel(d){ const a=(S.picks['m'+META.round]||[]).slice(); a.splice(+d.i,1); picks('m'+META.round,a); backend.set(`rooms/${ROOM}/choices/${META.round}/m/${S.sid}`,a); render(); },
+  _addm(x){ const a=(S.picks['m'+META.round]||[]).slice(); if(a.length>=AP) return; a.push(x); S.cmdSel=null; picks('m'+META.round,a); backend.set(`rooms/${ROOM}/choices/${META.round}/m/${S.sid}`,a); sfx('flip'); render(); },
   efmt(d){ S.essay=Object.assign({fmt:'speech',text:''},S.essay,{fmt:d.v}); saveS(); render(); },
   async essaySubmit(){ const e=S.essay; const used=CONCEPTS.filter(c=>e.text.includes(c)); await backend.set(`rooms/${ROOM}/essay/${S.sid}`,{fmt:e.fmt,text:e.text,concepts:used,at:Date.now()}); S.essayDone=true; saveS(); toast('논술을 제출했어요!'); render(); }
 };
@@ -1209,7 +1307,7 @@ function bindStudentInput(t){
 function onStudentData(){
   syncData(); const m=META||{};
   if(m.step==='crisis'&&m.spin){ animFor(Math.max(0,m.spin.at+SPIN_MS-now())+900); }
-  const k={crisis_res:'crisis',summit_res:'summit',war_res:'war'}[m.step]; if(k){ const y=resOf(m.round,k); if(y) animFor(Math.max(0,y.applyAt-now())+3500); }
+  const k={cmd_res:'cmd',crisis_res:'crisis',summit_res:'summit',war_res:'war'}[m.step]; if(k){ const y=resOf(m.round,k); if(y) animFor(Math.max(0,y.applyAt-now())+3500); }
   const n=myNation(); if(n&&!S.submitted){ S.submitted=true; saveS(); }
   if(m.step==='rank'||m.step==='crisis_res'){ const key=m.round+m.step; if(S.sfxKey!==key){ const y=resOf(m.round,'crisis'); if(m.step==='crisis_res'&&y&&y.applied&&y.out[S.sid]){ S.sfxKey=key; sfx(y.out[S.sid].out==='fail'?'bad':'win'); } } }
   softRender();
