@@ -578,7 +578,7 @@ function adjacent(x,y,D){ const cols=(D.world&&D.world.cols)||5; if(x.tile==null
 // 점수·순위
 function ownerOf(D,tile,nat){ const o=D.world&&D.world.owner&&D.world.owner[tile]; return o||nat; }
 function tilesOwned(D){ const cnt={}; const own=D.world&&D.world.own; if(own&&Object.keys(own).length){ for(const t in own){ const o=own[t]; if(o) cnt[o]=(cnt[o]||0)+1; } return cnt; } for(const n of Object.values(D.nations||{})){ if(n&&n.sid) cnt[n.sid]=1; } return cnt; }
-function scoreOf(n,cnt){ const ind=n.ind; const avg=(ind.safe+ind.free+ind.equal+ind.welfare+ind.eco+ind.trust)/6; return Math.round(avg + ind.mil*.25 + ((cnt[n.sid]||1)-1)*3 + (ind.trust>=70?5:0)); }
+function scoreOf(n,cnt){ const ind=n.ind; const avg=(ind.safe+ind.free+ind.equal+ind.welfare+ind.eco+ind.trust)/6; return Math.round(avg + ind.mil*.12 + Math.min(10,((cnt[n.sid]||1)-1)*1.5) + (ind.trust>=70?6:0)); }
 function nationsList(D){ return Object.values(D.nations||{}).filter(n=>n&&n.sid&&n.t&&n.ind).sort((a,b)=>(+a.num||0)-(+b.num||0)); }
 function ranking(D){ const cnt=tilesOwned(D); return nationsList(D).map(n=>({n,score:scoreOf(n,cnt),tiles:cnt[n.sid]||0})).sort((a,b)=>b.score-a.score); }
 function ranksOf(D){ const o={}; ranking(D).forEach((r,i)=>o[r.n.sid]=i+1); return o; }
@@ -780,7 +780,7 @@ function animFor(ms){ animUntil=Math.max(animUntil,Date.now()+ms); }
    ========================================================= */
 const AUTO=qs.has('auto'); let autoDone=false;
 let DATA={}, tAuthed=AUTO||sessionStorage.getItem('mn_pin')==='1', tStarted=false, TAB='main', PREVIEW=null, pinDraft='';
-const defCfg = () => ({rounds:6,worldRounds:[3,6],warFrom:2,contMode:'random',contSize:5});
+const defCfg = () => ({rounds:6,worldRounds:[3,6],warFrom:4,contMode:'random',contSize:5});
 const cfgOf = () => Object.assign(defCfg(), (DATA.meta&&DATA.meta.cfg)||{});
 const STEPNAME = {round_start:'라운드 시작',crisis:'위기 발생',crisis_res:'위기 판정',summit:'정상회담',summit_res:'카드 공개',war:'전쟁 선포',war_res:'전쟁 판정',rank:'순위 발표',end:'게임 종료'};
 const newCode = () => { const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=ch[Math.floor(R()*ch.length)]; return s; };
@@ -882,11 +882,11 @@ async function resolveCmd(){
     if(!war){ notes[sid].push(`🕊️ 아직은 평화 기간이에요 (${cfgOf().warFrom}라운드부터 공격 가능)`); events.push({sid,type:'blocked',from,to}); continue; }
     const dn=D.nations[defSid]; const dArmy=army[defSid]&&army[defSid].tile===to?army[defSid].troops:0; const gar=o===defSid?garrison(D,to,defSid,cm,fort):0;
     const Apow=a.troops*(0.85+R()*.3), Dpow=(gar+dArmy)*terrDef(terr)*(0.9+R()*.2);
-    const win=Apow>Dpow; addTo(delta,sid,{trust:-6}); addTo(st,sid,{attack:1});
+    const win=Apow>Dpow; addTo(delta,sid,{trust:-10}); addTo(st,sid,{attack:1});
     if(win){ a.troops=Math.max(10,Math.round(a.troops-Dpow*.45)); if(army[defSid]&&army[defSid].tile===to){ army[defSid].troops=Math.max(5,Math.round(army[defSid].troops*.4)); const capT=capId(D,dn); army[defSid].tile=own[capT]===defSid?capT:army[defSid].tile; }
       addTo(delta,defSid,{eco:-3,safe:-4,mil:-3}); a.tile=to; if(o===defSid){ own[to]=sid; }
       const isCap=cm[to]===defSid; events.push({sid,o:defSid,type:isCap?'conquer':'attack',win:true,from,to,A:Math.round(Apow),D:Math.round(Dpow)});
-      if(isCap){ killNation(defSid,sid); addTo(delta,sid,{eco:10,mil:4}); notes[sid].push(`👑 ${dn.nname}의 수도를 함락! 나라를 정복했어요!`); notes[defSid]=(notes[defSid]||[]).concat(['💀 수도가 함락되었어요…']); }
+      if(isCap){ killNation(defSid,sid); addTo(delta,sid,{eco:6,mil:2}); notes[sid].push(`👑 ${dn.nname}의 수도를 함락! 나라를 정복했어요!`); notes[defSid]=(notes[defSid]||[]).concat(['💀 수도가 함락되었어요…']); }
       else { notes[sid].push(`⚔️ ${dn.nname}의 땅을 빼앗았어요!`); addTo(delta,sid,{eco:3}); notes[defSid]&&notes[defSid].push(`😢 ${D.nations[sid].nname}에게 땅을 빼앗겼어요`); } }
     else { a.troops=Math.max(10,Math.round(a.troops-Apow*.5)); addTo(delta,defSid,{trust:2}); events.push({sid,o:defSid,type:'attack',win:false,from,to,A:Math.round(Apow),D:Math.round(Dpow)}); notes[sid].push(`⚔️ ${dn.nname}에게 격퇴당했어요 (병력 손실)`); notes[defSid]&&notes[defSid].push(`🛡️ ${D.nations[sid].nname}의 공격을 막아냈어요!`); } } }
   const newOwn={}; for(const t in own) if(own[t]!==ownCopy[t]) newOwn[t]=own[t];
