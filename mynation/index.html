@@ -241,6 +241,8 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:30px}
 @media (max-width:900px){.tvbody{grid-template-columns:1fr}.tv{height:auto;overflow:auto}}
 .map.big{gap:5px}.map.big .tile{min-height:0;padding:4px 7px}
 .map.big .bars.mini{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+a.btn{display:inline-block;text-decoration:none;text-align:center;white-space:nowrap}
+@media (max-width:700px){.wrap .g3{grid-template-columns:1fr}}
 
 </style>
 </head>
@@ -828,7 +830,7 @@ function tBuild(){
   const P=PREVIEW; const rows=P.map.rows; const grid=[]; for(let i=0;i<rows;i++) grid.push([]); subs.forEach(n=>{ const a=P.map.map[n.sid]; if(a) (grid[a.cont]||(grid[a.cont]=[])).push(n); });
   return `<div class="twrap">${hdr()}
   <div class="grid g2" style="grid-template-columns:320px 1fr;align-items:start">
-   <div class="card center"><h3 style="margin-top:0">학생 접속</h3><div class="qrbox"><div id="qr"></div></div><div class="url">${esc(studentURL())}</div><div class="bigcode">${ROOM}</div><p class="muted">QR 또는 방 코드로 입장 → 나라 만들기</p>
+   <div class="card center"><h3 style="margin-top:0">학생 접속</h3><div class="qrbox"><div id="qr"></div></div><div class="url">${esc(studentURL())}</div><div class="bigcode">${ROOM}</div><p class="muted">QR 또는 방 코드로 입장 → 나라 만들기</p>${qs.has('demo')?`<p><a class="btn ghost sm" target="_blank" href="?room=${ROOM}&demo=1&s=1">🧪 체험용 학생 화면 열기(새 탭)</a></p>`:''}
      <button class="btn ghost sm" data-act="bots" data-n="30">🤖 봇 30개국 채우기(시연)</button> <button class="btn ghost sm" data-act="bots" data-n="6">봇 6개</button></div>
    <div class="card"><h2>🧭 건국 현황 <span class="muted">(${subs.length}개국 완료 / 입장 ${Math.max(list.length,prog.length)}명)</span></h2>
      <div class="prog">${prog.sort((a,b)=>(+a.num||0)-(+b.num||0)).map(p=>`<span class="${p.submitted?'done':''}">${esc(p.num)}번 ${esc(p.sname)} ${p.submitted?'✓':'· '+(p.step||0)+'/6'}</span>`).join('')||'<span class="muted">아직 입장한 학생이 없어요</span>'}</div>
@@ -955,7 +957,12 @@ function nav(canNext,label='다음 →'){ return `<div class="navbar"><div class
 function optBtn(f,o,sel){ return `<button class="opt ${sel?'sel':''}" data-act="set" data-f="${f}" data-v="${o.k}"><div class="e">${o.e}</div><div class="t">${esc(o.n)}</div><div class="d">${esc(o.d)}</div>${o.pro?`<div class="pc">👍 ${esc(o.pro)}<br>👎 ${esc(o.con)}</div>`:''}</button>`; }
 function chipBtn(f,o,sel){ return `<button class="chip ${sel?'sel':''}" data-act="set" data-f="${f}" data-v="${o.k}" title="${esc(o.d||'')}">${o.e} ${esc(o.n)}</button>`; }
 
-function vJoinRoom(){ return `<div class="wrap"><div class="card center"><h2>🏰 ${GAME_NAME}</h2><p class="muted">선생님이 알려준 방 코드를 입력하세요</p><input class="field" data-bind="room" maxlength="8" style="max-width:240px;margin:0 auto;text-align:center;font-size:28px;letter-spacing:6px;text-transform:uppercase"><div style="margin-top:14px"><button class="btn acc" data-act="enterRoom">입장</button></div></div></div>`; }
+function vJoinRoom(){ return `<div class="wrap"><div class="card center"><h2>🏰 ${GAME_NAME}</h2><p class="muted">누구로 들어오시나요?</p>
+  <div class="grid g3" style="text-align:left;margin-top:12px">
+   <div class="card"><h3 style="margin-top:0">🎒 학생용</h3><p class="muted">선생님이 알려준 방 코드로 입장</p><input class="field" data-bind="room" maxlength="8" style="text-align:center;font-size:24px;letter-spacing:5px;text-transform:uppercase"><div style="margin-top:10px"><button class="btn acc" data-act="enterRoom">입장</button></div></div>
+   <div class="card"><h3 style="margin-top:0">👩‍🏫 교사용</h3><p class="muted">방을 만들고 TV로 게임을 진행 (PIN 필요)</p><a class="btn acc" href="?mode=teacher">교사 화면 열기</a></div>
+   <div class="card"><h3 style="margin-top:0">🧪 체험용</h3><p class="muted">저장 없이 혼자 한 판 — 봇 30개국이 대신 참여해요 (이 기기에서만 동작)</p><a class="btn ghost" href="?mode=teacher&demo=1">체험 시작</a></div>
+  </div></div></div>`; }
 function vJoin(){
   return `<div class="wrap"><div class="card"><h2>🏰 ${GAME_NAME}</h2><div class="tip">나만의 나라를 세우고, 위기를 넘기고, 세계 정상회담에서 살아남으세요! <b>방 ${ROOM}</b></div>
    <label class="lb">번호</label><input class="field" inputmode="numeric" data-bind="num" value="${esc(S.num)}" maxlength="3" placeholder="예) 7">
