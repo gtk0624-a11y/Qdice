@@ -314,6 +314,11 @@ body:has(.tv) #foot{display:none}
 
 .tvbody{grid-template-columns:2fr 1fr!important}
 
+.leader{display:flex;gap:8px;align-items:center;background:#fff8e1;border:2px solid #3a1d0c;border-radius:10px;padding:5px 8px;margin:6px 0}
+.leader .say{display:flex;flex-direction:column;font-size:.85rem;line-height:1.25}.leader .say span{font-weight:700;color:#3a1d0c}.leader .say small{color:#6b4a22}
+.chatbtn{position:fixed;right:10px;bottom:84px;z-index:20}
+.chatp .chatlist{max-height:150px;overflow:auto;margin-top:6px;font-size:.85rem}.chatp .cm{padding:2px 0;border-bottom:1px dashed #d9c58f}.chatp .cm.me{color:#1d5fa8}
+
 </style>
 </head>
 <body>
@@ -635,8 +640,13 @@ const CMDS=[
  {k:'train',e:'🪖',n:'병력 증강',d:'군대 +70명 · 국방력 +3 · 경제 −2',eff:{mil:3,eco:-2},troops:70},
  {k:'trade',e:'🚢',n:'교역(카드 제시)',d:'같은 대륙 나라에 내 자원 카드를 제시 · 서로 제시하면 교환 성사!',card:1},
  {k:'art',e:'🎭',n:'문화·예술 진흥',d:'문화·예술 +6 · 신뢰 +1 · 경제 −1',eff:{cult:6,trust:1,eco:-1}},
+ {k:'unit',e:'🔄',n:'병종 전환',d:'보병→기갑→미사일 순환 · 상성 기갑>보병>미사일>기갑 · 경제 −1',eff:{eco:-1},unit:1},
+ {k:'build',e:'🏗️',n:'시설 건설',d:'건물 +1 (최대 5) · 매 라운드 경제·치안 보너스 · 경제 −3',eff:{eco:-3},build:1},
  {k:'wall',e:'🧱',n:'국경 방어선 강화',d:'이번 라운드 수비 ×1.3 · 안전 +5 · 경제 −2',eff:{safe:5,eco:-2},fort:1}
 ];
+const UNITS={inf:{e:'🪖',n:'보병',beats:'art'},arm:{e:'🚜',n:'기갑',beats:'inf'},art:{e:'🚀',n:'미사일',beats:'arm'}};
+const unitOf=n=>(n&&n.army&&n.army.type)||['inf','arm','art'][Math.floor(hseed((n&&n.tile)||0,7)*3)];
+const unitMul=(a,d)=>UNITS[a].beats===d?1.3:UNITS[d].beats===a?0.77:1;
 const CMDK=Object.fromEntries(CMDS.map(c=>[c.k,c]));
 
 /* ---------- 세밀한 지도(2배 격자): 수도 + 중립 땅 ---------- */
@@ -759,6 +769,8 @@ function castleSVG(cx,cy,c1,c2,power,dead){
   return spr(SP_CASTLE,{R:f2,r:f,k:'#2a1a0e',w:'#e5dcc4',W:'#b9ad8e',n:'#2a1a0e',d:'#5a3515'},x,y,sc)
    +`<rect x="${cx-1}" y="${y-30}" width="3" height="32" fill="#2a1a0e"/><g class="wave"><rect x="${cx+2}" y="${y-30}" width="22" height="9" fill="${f}"/><rect x="${cx+2}" y="${y-21}" width="22" height="6" fill="${f2}"/></g>`;
 }
+const SP_LEADER=["..hhhh..",".hhhhhh.",".hssssh.",".ssksks.",".ssssss.","..ssss..",".ffwwff.","ffffgfff","fffgffff","ffffffff"];
+function leaderHTML(n,px=5){ const f=n.flag||{c1:'#e63946',c2:'#1d3557'}; return `<svg viewBox="0 0 40 50" width="${8*px}" height="${10*px}" shape-rendering="crispEdges" style="flex:none">${spr(SP_LEADER,{h:'#2a1a0e',s:'#f2c9a0',k:'#2a1a0e',f:f.c1,g:f.c2,w:'#fff'},0,0,px)}</svg>`; }
 const SP_ARMY=["........", "..kfffkk", "..kfffk.", ".kkkkkkk", "kffffffk", "kkkkkkkk", "k.k.k.k.", "........"];
 function mapHTML(D,o={}){
   const {cols,rows,W,H}=WH(D); const TWm=130, THm=76, S=.5;
@@ -781,7 +793,7 @@ function mapHTML(D,o={}){
       h+=`<g transform="translate(${x+4} ${y+4})"><rect width="${(rk[sidCap]||0)>9?36:28}" height="26" fill="#8b1a1a" stroke="#f6e3a8" stroke-width="2"/><text x="${(rk[sidCap]||0)>9?18:14}" text-anchor="middle" y="20" font-size="18" font-weight="800" fill="#f6e3a8">${rk[sidCap]||''}</text></g>`;
       if(ow&&ow!==sidCap) h+=`<text x="${x+TWm-4}" y="${y+14}" text-anchor="end" font-size="12" font-weight="800" fill="#fff" stroke="#000" stroke-width=".6">👑</text>`;
     } else if(lord){ h+=`<rect x="${x+8}" y="${y+10}" width="2" height="22" fill="#2a1a0e"/><rect x="${x+10}" y="${y+10}" width="16" height="9" fill="${esc(lord.flag.c1)}"/><rect x="${x+10}" y="${y+19}" width="16" height="5" fill="${esc(lord.flag.c2)}"/>`; }
-    const a=armyAt[id]; if(a){ const me=o.me===a.sid; h+=`<g transform="translate(${x+TWm-40} ${y+8})">${me?`<rect x="-3" y="-3" width="38" height="46" fill="none" stroke="#ffd34d" stroke-width="3"/>`:''}${spr(SP_ARMY,{k:'#2a1a0e',s:'#f2c9a0',f:a.flag.c1},0,0,4)}<rect x="-2" y="34" width="36" height="12" fill="#2a1a0e"/><text x="16" y="44" text-anchor="middle" font-size="10" font-weight="800" fill="#ffe08a" font-family="Pretendard,sans-serif">${Math.round(a.army.troops)}</text></g>`; }
+    const a=armyAt[id]; if(a){ const me=o.me===a.sid; h+=`<g transform="translate(${x+TWm-40} ${y+8})">${me?`<rect x="-3" y="-3" width="38" height="46" fill="none" stroke="#ffd34d" stroke-width="3"/>`:''}${spr(SP_ARMY,{k:'#2a1a0e',s:'#f2c9a0',f:a.flag.c1},0,0,4)}<rect x="-2" y="34" width="36" height="12" fill="#2a1a0e"/><text x="16" y="44" text-anchor="middle" font-size="10" font-weight="800" fill="#ffe08a" font-family="Pretendard,sans-serif">${UNITS[unitOf(a)].e}${Math.round(a.army.troops)}</text></g>`; }
     const m=mv[id]; if(m){ const c={claim:'#2ecc71',own:'#3a86ff',attack:'#e74c3c',block:'#888'}[m.kind]||'#fff'; h+=`<rect class="hl" data-act="mvtile" data-tile="${id}" x="${x+2}" y="${y+2}" width="${TWm-4}" height="${THm-4}" fill="${c}" fill-opacity=".38" stroke="${c}" stroke-width="4"/><text x="${x+TWm/2}" y="${y+THm/2+8}" text-anchor="middle" font-size="26" pointer-events="none">${{claim:'🚩',own:'👣',attack:'⚔️',block:'🕊️'}[m.kind]}</text>`; }
     if(o.ev&&(o.ev.to===id||o.ev.from===id)) h+=`<rect x="${x+1}" y="${y+1}" width="${TWm-2}" height="${THm-2}" fill="none" stroke="${o.ev.to===id?'#ffd34d':'#fff'}" stroke-width="5" class="evring"/>`;
     if(sidCap&&o.delta&&o.delta[sidCap]) h+=`<foreignObject x="${x}" y="${y+18}" width="${TWm}" height="40"><div xmlns="http://www.w3.org/1999/xhtml" class="dchips c">${deltaChips(o.delta[sidCap],2)}</div></foreignObject>`;
@@ -823,11 +835,13 @@ const newCode = () => { const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; f
 const resOf = (r,k) => (DATA.res&&DATA.res[r]&&DATA.res[r][k])||null;
 const warOn = r => r>=cfgOf().warFrom;
 const applying = {};
+const chatSeen=new Set(); let chatReady=false;
 function startTeacherData(){
   if(tStarted) return; tStarted=true;
   backend.on(`rooms/${ROOM}`,v=>{ DATA=v||{}; if(!DATA.meta) backend.update(`rooms/${ROOM}/meta`,{phase:'build',round:0,step:'build',cfg:defCfg(),createdAt:Date.now()}); recover(); softRender();
     if(AUTO&&!autoDone&&DATA.meta&&DATA.meta.phase==='build'&&nationsList(DATA).some(x=>!x.bot)){ autoDone=true; (async()=>{ await TACT.bots({n:29}); setTimeout(()=>hostNext(),900); })(); }
   });
+  setInterval(()=>{ const ch=DATA.chat||{}; for(const k in ch){ if(chatSeen.has(k)) continue; chatSeen.add(k); if(!chatReady) continue; const c=ch[k], B=DATA.nations&&DATA.nations[c.t]; if(!B||!B.bot||(DATA.meta||{}).chatOff) continue; const x=c.x||''; const rp=/연합|동맹|협력/.test(x)?'연합이라… 우리 국력을 보태 볼까요? 정상회담에서 보시죠.':/교역|무역|카드|거래/.test(x)?'교역이라면 환영입니다. 같은 대륙이면 카드를 제시해 주세요!':/공격|전쟁|침략|항복/.test(x)?'국경을 넘어오면 후회하게 될 겁니다.':pickOne(['서신 잘 받았습니다. 신중히 검토하겠습니다.','우리 나라의 국력은 만만치 않습니다.','협력할 수 있다면 서로에게 이익이겠지요.','지금은 내정에 집중하고 있습니다.']); setTimeout(()=>backend.set(`rooms/${ROOM}/chat/${Date.now()}_${B.sid}`,{f:B.sid,t:c.f,x:rp,at:Date.now()}),1800+Math.random()*1500); } chatReady=true; },2500);
   if(AUTO) setInterval(()=>{ const m=DATA.meta; if(!m||m.phase!=='play'||m.step==='end') return; if(m.dl&&now()<m.dl+400) return; if(canNext()) hostNext(); },4500);
 }
 function startTeacher(){
@@ -896,12 +910,12 @@ function botActs(D,n,war,own,cm){ const {W,H}=WH(D); let pos=n.army.tile, out=[]
     const q=R(); if(i===0&&R()<.35&&n.goods){ const mates=Object.values(D.nations).filter(z=>z.sid!==n.sid&&z.cont===n.cont&&z.alive!==false); const gk=Object.keys(n.goods).filter(k=>n.goods[k]>0); if(mates.length&&gk.length){ out.push({k:'trade',t:pickOne(mates).sid,card:pickOne(gk)}); continue; } }
     if(free.length&&q<.6){ const t=pickOne(free); out.push({k:'move',to:t}); pos=t; }
     else if(war&&foe.length&&q<.8&&n.army.troops>140){ const t=pickOne(foe); out.push({k:'move',to:t}); pos=t; }
-    else if(q<.9) out.push({k:'train'}); else out.push({k:pickOne(['eco','wel','edu','wall','art'])}); }
+    else if(q<.9) out.push({k:'train'}); else out.push({k:pickOne(['eco','wel','edu','wall','art','build','build','unit'])}); }
   return out; }
 async function resolveCmd(){
   const D=clean(DATA), m=D.meta, r=m.round; const ch=(D.choices&&D.choices[r]&&D.choices[r].m)||{}; const L=nationsList(D).filter(n=>n.alive!==false&&n.army); const war=warOn(r);
   const {W,H}=WH(D); const cm=capMap(D); const own=Object.assign({},D.world.own||{}); const ownCopy=Object.assign({},own);
-  const army={}; L.forEach(n=>army[n.sid]={tile:n.army.tile,troops:n.army.troops}); const alive={}; L.forEach(n=>alive[n.sid]=1);
+  const army={}; L.forEach(n=>army[n.sid]={tile:n.army.tile,troops:n.army.troops,type:unitOf(n)}); const bld={}; L.forEach(n=>bld[n.sid]=n.bld||0); const alive={}; L.forEach(n=>alive[n.sid]=1);
   const delta={}, notes={}, st={}, events=[]; const acts={}; const fort={};
   for(const n of L){ let a=Array.isArray(ch[n.sid])?ch[n.sid].filter(x=>x&&CMDK[x.k]).slice(0,AP):[]; if(!a.length&&n.bot) a=botActs(D,n,war,own,cm); acts[n.sid]=a; notes[n.sid]=[]; if(a.some(x=>CMDK[x.k].fort)) fort[n.sid]=1; }
   const goods={}; L.forEach(n=>{ goods[n.sid]=Object.assign({},n.goods||{}); const g=n.t.res; goods[n.sid][g]=Math.min(5,(goods[n.sid][g]||0)+1); });
@@ -909,7 +923,9 @@ async function resolveCmd(){
   const terrDef=t=>({plain:.9,mount:1.3,coast:1.0,island:1.2,desert:1.05}[t]||1);
   const killNation=(o,by)=>{ alive[o]=0; delete army[o]; for(const t in own) if(own[t]===o) own[t]=by; events.push({sid:by,o,type:'conquer',from:null,to:null}); };
   for(let j=0;j<AP;j++){ const order=shuffle(L.map(n=>n.sid)); for(const sid of order){ if(!alive[sid]) continue; const x=acts[sid][j]; if(!x) continue; const c=CMDK[x.k]; const key=sid+x.k; const f=seen[key]?0.6:1; seen[key]=1;
-    if(c.eff){ const d={}; for(const k in c.eff) d[k]=Math.round(c.eff[k]*f); addTo(delta,sid,d); if(c.troops&&army[sid]) army[sid].troops=Math.min(500,army[sid].troops+Math.round(c.troops*f)); continue; }
+    if(c.eff){ const d={}; for(const k in c.eff) d[k]=Math.round(c.eff[k]*f); addTo(delta,sid,d); if(c.troops&&army[sid]) army[sid].troops=Math.min(500,army[sid].troops+Math.round(c.troops*f));
+      if(c.unit&&army[sid]){ const ord=['inf','arm','art']; army[sid].type=ord[(ord.indexOf(army[sid].type||'inf')+1)%3]; notes[sid].push(`🔄 병종 전환 → ${UNITS[army[sid].type].e} ${UNITS[army[sid].type].n}`); }
+      if(c.build){ bld[sid]=Math.min(5,(bld[sid]||0)+1); notes[sid].push(`🏗️ 시설 건설 (${bld[sid]}/5)`); } continue; }
     if(x.k!=='move'||!army[sid]) continue; const a=army[sid], to=+x.to; if(!nbrs(a.tile,W,H).includes(to)){ notes[sid].push('🚩 이동 실패 — 이웃한 땅만 갈 수 있어요'); continue; }
     const o=own[to]; const terr=tileTerr(D,to,cm); const from=a.tile;
     if(!o||o===sid){ // 빈 땅·내 땅
@@ -919,7 +935,8 @@ async function resolveCmd(){
     const defSid=o&&o!==sid?o:(L.find(z=>z.sid!==sid&&alive[z.sid]&&army[z.sid]&&army[z.sid].tile===to)||{}).sid; if(!defSid){ continue; }
     if(!war){ notes[sid].push(`🕊️ 아직은 평화 기간이에요 (${cfgOf().warFrom}라운드부터 공격 가능)`); events.push({sid,type:'blocked',from,to}); continue; }
     const dn=D.nations[defSid]; const dArmy=army[defSid]&&army[defSid].tile===to?army[defSid].troops:0; const gar=o===defSid?garrison(D,to,defSid,cm,fort):0;
-    const Apow=a.troops*(0.7+nationPower(D.nations[sid])/100*.6)*(0.85+R()*.3), Dpow=(gar+dArmy)*(0.7+nationPower(dn)/100*.6)*terrDef(terr)*(0.9+R()*.2);
+    const dType=(army[defSid]&&army[defSid].tile===to?army[defSid].type:null)||unitOf(dn); let um=unitMul(a.type||'inf',dType); if(terr==='mount'&&a.type==='arm') um*=.85; notes[sid].push(`🎯 ${UNITS[a.type||'inf'].e}${UNITS[a.type||'inf'].n} vs ${UNITS[dType].e}${UNITS[dType].n} — ${um>1?'상성 유리!':um<1?'상성 불리…':'비슷해요'}`);
+    const Apow=um*a.troops*(0.7+nationPower(D.nations[sid])/100*.6)*(0.85+R()*.3), Dpow=(gar+dArmy)*(0.7+nationPower(dn)/100*.6)*terrDef(terr)*(0.9+R()*.2);
     const win=Apow>Dpow; addTo(delta,sid,{trust:-10}); addTo(st,sid,{attack:1});
     if(win){ a.troops=Math.max(10,Math.round(a.troops-Dpow*.45)); if(army[defSid]&&army[defSid].tile===to){ army[defSid].troops=Math.max(5,Math.round(army[defSid].troops*.4)); const capT=capId(D,dn); army[defSid].tile=own[capT]===defSid?capT:army[defSid].tile; }
       addTo(delta,defSid,{eco:-3,safe:-4,mil:-3}); a.tile=to; if(o===defSid){ own[to]=sid; }
@@ -935,11 +952,16 @@ async function resolveCmd(){
         const ra=opt('res',x.card), rb=opt('res',back.card); notes[sid].push(`🚢 ${B.nname}와 교역 성사! ${ra.e}↔${rb.e}`); (notes[x.t]=notes[x.t]||[]).push(`🚢 ${A.nname}와 교역 성사! ${rb.e}↔${ra.e}`); events.push({sid,o:x.t,type:'trade',from:capId(D,A),to:capId(D,B),a:x.card,b:back.card}); }
       else { addTo(delta,sid,{eco:1}); notes[sid].push(`🚢 ${B.nname}에게 카드를 제시했지만 상대가 응하지 않았어요`); } } }
     for(const n of L){ for(const k in goods[n.sid]){ if(k===n.t.res||!(goods[n.sid][k]>0)) continue; const rr=opt('res',k); if(rr&&rr.eff){ const d={}; for(const e in rr.eff) d[e]=Math.round(rr.eff[e]*.5); addTo(delta,n.sid,d); } } } }
+  for(const n of L){ if(!alive[n.sid]) continue; const sid=n.sid, b=bld[sid], iv=n.ind; if(b) addTo(delta,sid,{eco:b,safe:Math.ceil(b/2)});
+    if(iv.eco<=25){ addTo(delta,sid,{mil:-3}); notes[sid].push('📉 재정 위기! 국방력이 약해져요'); }
+    if(iv.welfare<=25){ addTo(delta,sid,{trust:-3}); notes[sid].push('📉 민심 이탈! 복지가 바닥이에요'); }
+    if(iv.safe<=25){ addTo(delta,sid,{eco:-3}); notes[sid].push('📉 치안 악화로 경제가 흔들려요'); }
+    if(iv.trust<=25&&bld[sid]>0){ bld[sid]--; notes[sid].push('🔥 시위·폭동으로 시설이 파괴됐어요'); } }
   const newOwn={}; for(const t in own) if(own[t]!==ownCopy[t]) newOwn[t]=own[t];
   const armies={}; for(const n of L){ if(army[n.sid]) armies[n.sid]=army[n.sid]; }
   const dead=L.filter(n=>!alive[n.sid]).map(n=>n.sid);
   const t=now(), dur=events.length*EV_MS+1500;
-  await backend.update(`rooms/${ROOM}`,{[`res/${r}/cmd`]:{acts,delta,notes,st,events,own:newOwn,armies,goods,dead,revealAt:t+300,applyAt:t+300+dur,applied:false},'meta/step':'cmd_res'});
+  await backend.update(`rooms/${ROOM}`,{[`res/${r}/cmd`]:{acts,delta,notes,st,events,own:newOwn,armies,goods,bld,dead,revealAt:t+300,applyAt:t+300+dur,applied:false},'meta/step':'cmd_res'});
   sfx('boom'); animFor(dur+3000); timers[r+'cmd']=setTimeout(()=>hostApply('cmd'),dur+400);
 }
 async function startCrisis(){
@@ -1009,6 +1031,7 @@ async function hostApply(kind){
   const D2=clean(D); const before=ranksOf(D2), upd={};
   for(const sid in (res.delta||{})){ const n=D2.nations[sid]; if(!n) continue; n.ind=addInd(n.ind,res.delta[sid]); upd[`nations/${sid}/ind`]=n.ind; }
   if(res.st) for(const sid in res.st){ const n=D2.nations[sid]; if(!n) continue; const s=Object.assign({},n.st||{}); for(const k in res.st[sid]) s[k]=(s[k]||0)+res.st[sid][k]; n.st=s; upd[`nations/${sid}/st`]=s; }
+  for(const sid in (res.bld||{})){ upd[`nations/${sid}/bld`]=res.bld[sid]; if(D2.nations[sid]) D2.nations[sid].bld=res.bld[sid]; }
   for(const sid in (res.goods||{})){ upd[`nations/${sid}/goods`]=res.goods[sid]; if(D2.nations[sid]) D2.nations[sid].goods=res.goods[sid]; }
   if(kind==='cmd'){ D2.world=D2.world||{}; D2.world.own=D2.world.own||{}; for(const t in (res.own||{})){ D2.world.own[t]=res.own[t]; upd[`world/own/${t}`]=res.own[t]; } for(const sid in (res.armies||{})){ upd[`nations/${sid}/army`]=res.armies[sid]; D2.nations[sid].army=res.armies[sid]; } for(const sid of (res.dead||[])){ upd[`nations/${sid}/alive`]=false; upd[`nations/${sid}/army`]=null; if(D2.nations[sid]){ D2.nations[sid].alive=false; } } }
   if(res.owner&&Object.keys(res.owner).length){ D2.world=D2.world||{}; D2.world.owner=Object.assign({},D2.world.owner||{},res.owner); for(const t in res.owner) upd[`world/owner/${t}`]=res.owner[t]; }
@@ -1036,7 +1059,7 @@ function renderTeacher(){
   // 효과음: 룰렛 칸이 바뀔 때
   if(m.step==='crisis'&&m.spin){ const v=spinView(CRISES.length,m.spin.target,m.spin.at,SPIN_MS); if(!v.done&&v.i!==lastTick){ lastTick=v.i; sfx('tick'); } if(v.done&&lastTick!==-2){ lastTick=-2; if(CR(m.cr).kind==='opp') sfx('win'); else sfx('alarm'); } }
 }
-const hdr = (m) => `<div class="tvtop"><b class="gname">🏛️ ${GAME_NAME}</b><span class="pill">방 ${ROOM}</span>${DBMODE==='live'?'<span class="pill live">● 실시간</span>':'<span class="pill demo">● 체험 모드</span>'}<span class="sp"></span><button class="btn ghost sm" data-act="mute">${MUTE?'🔇':'🔊'}</button></div>`;
+const hdr = (m) => `<div class="tvtop"><b class="gname">🏛️ ${GAME_NAME}</b><span class="pill">방 ${ROOM}</span>${DBMODE==='live'?'<span class="pill live">● 실시간</span>':'<span class="pill demo">● 체험 모드</span>'}<span class="sp"></span><button class="btn ghost sm" data-act="chattoggle">${((DATA.meta||{}).chatOff)?'📨 서신 막힘':'📨 서신 허용'}</button><button class="btn ghost sm" data-act="mute">${MUTE?'🔇':'🔊'}</button></div>`;
 function tBuild(){
   const list=nationsList(DATA), prog=Object.values(DATA.progress||{}); const cfg=cfgOf(); const subs=list.filter(n=>n.submitted);
   const cm=['random','group','terrain','mixed','manual'], cmn={random:'🎲 무작위',group:'👥 모둠별',terrain:'⛰️ 지형 비슷한 나라끼리',mixed:'🌈 지형 섞어서',manual:'✋ 직접 지정'};
@@ -1119,7 +1142,7 @@ function tTV(m){
   if(kind&&x[kind]&&x[kind].applied){ delta=x[kind].delta; pop=Object.keys(delta||{}); }
   if(m.step==='war_res'&&x.war){ const idx=Math.floor(Math.max(0,now()-x.war.revealAt)/WAR_MS); if(!x.war.applied&&idx>=0&&x.war.wars[idx]) war=[x.war.wars[idx].a,x.war.wars[idx].d]; }
   if(m.phase==='end') return tEnd();
-  const feed=Object.values(D.feed||{}).sort((a,b)=>a.at-b.at).slice(-4).reverse();
+  const feed0=Object.values(D.feed||{}).sort((a,b)=>a.at-b.at).slice(-4); const NN=D.nations||{}; const chatF=Object.values(D.chat||{}).sort((a,b)=>a.at-b.at).slice(-3).map(c=>({t:`💬 ${(NN[c.f]||{}).nname||''} → ${c.t==='all'?'전체':(NN[c.t]||{}).nname||''}: ${c.x}`,at:c.at})); const feed=feed0.concat(chatF).sort((a,b)=>a.at-b.at).slice(-5).reverse();
   const nl=nextLabel(), can=canNext();
   return `<div class="tv">${hdr()}<div class="tvbar"><span class="pill big">라운드 ${r}/${cfgOf().rounds}</span><span class="pill">${STEPNAME[m.step]||''}</span><span class="sp"></span><button class="btn acc big" data-act="next" ${can?'':'disabled'}>${nl}</button></div>
    <div class="tvbody"><div class="tvmap">${mapHTML(D,{tv:true,delta,pop,war,ev:curEv(m,D)})}${contLegend(D.world)}</div><div class="tvpanel">${stepPanel(m)}</div></div>
@@ -1142,6 +1165,7 @@ function exportCSV(){
   const blob=new Blob(['﻿'+head.join(',')+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`내나라가어때서_${ROOM}.csv`; a.click();
 }
 const TACT = {
+  chattoggle(){ const off=!((DATA.meta||{}).chatOff); backend.update(`rooms/${ROOM}/meta`,{chatOff:off}); },
   pin(){ if(pinDraft===TEACHER_PIN){ tAuthed=true; sessionStorage.setItem('mn_pin','1'); startTeacherData(); render(); } else toast('비밀번호가 달라요'); },
   mute(){ MUTE=!MUTE; render(); },
   next(){ ac(); hostNext(); },
@@ -1231,10 +1255,13 @@ function vWait(){
 
 /* ---------- 게임 진행 화면 ---------- */
 function myRank(){ const rk=ranksOf(DATA); return rk[S.sid]; }
-function sHead(m){ const n=myNation(); const tot=Object.keys(NATS).length; return `<div class="shead">${flagHTML(n.flag,'sm')}<b>${esc(n.nname)}</b><span class="pill">${m.round}/${(m.cfg&&m.cfg.rounds)||6}R</span><span class="pill">${PLAYSTEP[m.step]||''}</span><span class="sp"></span><span class="pill">⚡ 국력 ${nationPower(n)}</span><span class="pill big">🏆 ${myRank()||'-'}위 <small>/${tot}</small></span></div>${statStrip(n)}`; }
+function sHead(m){ const n=myNation(); const tot=Object.keys(NATS).length; return `<div class="shead">${flagHTML(n.flag,'sm')}<b>${esc(n.nname)}</b><span class="pill">${m.round}/${(m.cfg&&m.cfg.rounds)||6}R</span><span class="pill">${PLAYSTEP[m.step]||''}</span><span class="sp"></span><span class="pill">⚡ 국력 ${nationPower(n)}</span><span class="pill big">🏆 ${myRank()||'-'}위 <small>/${tot}</small></span></div>${leaderRow(n)}${statStrip(n)}`; }
+function leaderRow(n){ const v=n.ind||{}; const ks=IND.slice().sort((a,b)=>(v[a.k]||0)-(v[b.k]||0)); const lo=ks[0]; let say; if((v[lo.k]||0)<=30) say=`${lo.e} ${lo.n}이(가) 위험합니다! 대책이 시급합니다!`; else if((v.mil||0)<=40) say='국방력이 약합니다. 병력을 늘려야 합니다.'; else if((n.bld||0)===0) say='시설을 건설해 국가 기반을 다집시다!'; else say=['영토를 넓힐 때입니다!','국력을 모아 정상회담을 주도합시다.','교역 카드를 제시해 이웃과 손잡읍시다.'][Math.floor(hseed((META&&META.round)||0,11)*3)]; return `<div class="leader">${leaderHTML(n,4)}<div class="say"><b>${esc(n.nname)} 지도자</b><span>“${esc(say)}”</span><small>${UNITS[unitOf(n)].e} ${UNITS[unitOf(n)].n} · 🏗️ 시설 ${n.bld||0}/5</small></div></div>`; }
 let INDSNAP=null, INDDLT={}, INDAT=0;
 function statStrip(n){ const v=n.ind||{}; if(INDSNAP){ let ch=false; const d={}; for(const i of IND){ const df=Math.round(v[i.k]||0)-Math.round(INDSNAP[i.k]||0); if(df){ d[i.k]=df; ch=true; } } if(ch){ INDDLT=d; INDAT=Date.now(); } } INDSNAP=Object.assign({},v); const showD=Date.now()-INDAT<60000; return `<div class="sstrip">${IND.map(i=>{ const x=Math.round(v[i.k]||0); const dd=showD?INDDLT[i.k]:0; const lv=x>=70?'hi':x<=30?'lo':''; return `<div class="st ${lv}"><div class="l">${i.e} ${i.n}</div><div class="v">${x}${dd?`<small class="dl ${dd>0?'up':'dn'}">${dd>0?'▲':'▼'}${Math.abs(dd)}</small>`:''}</div><div class="b"><i style="width:${clamp(x,0,100)}%;background:${i.c}"></i></div></div>`; }).join('')}</div>`; }
-function sBottom(){ const n=myNation(); return `<div class="sbot">${barsHTML(n.ind,true)}</div>`; }
+let CHAT={};
+function sBottom(){ const n=myNation(); return `<div class="sbot">${barsHTML(n.ind,true)}<button class="btn sm chatbtn" data-act="chatopen">📨 서신</button></div>`; }
+function chatPanel(){ const n=myNation(); if((META||{}).chatOff) return `<div class="card"><b>📨 교사가 서신을 잠시 막았어요.</b> <button class="chip" data-act="chatopen">닫기</button></div>`; const to=S.chatTo||'all'; const mates=Object.values(NATS).filter(z=>z.sid!==S.sid&&z.cont===n.cont&&z.alive!==false); const msgs=Object.values(CHAT||{}).filter(c=>c.t==='all'||c.t===S.sid||c.f===S.sid).sort((a,b)=>b.at-a.at).slice(0,8); return `<div class="card chatp"><div class="row"><b>📨 서신</b><span class="sp"></span><button class="chip" data-act="chatopen">닫기</button></div><div class="chips"><button class="chip ${to==='all'?'sel':''}" data-act="chatto" data-sid="all">📢 전체</button>${mates.map(z=>`<button class="chip ${to===z.sid?'sel':''}" data-act="chatto" data-sid="${z.sid}">${esc(z.nname)}</button>`).join('')}</div><div class="row" style="margin-top:6px"><input id="chatin" maxlength="50" placeholder="예) 연합합시다! 교역 카드 교환할까요?" style="flex:1"><button class="btn sm acc" data-act="chatsend">보내기</button></div><div class="chatlist">${msgs.map(c=>`<div class="cm ${c.f===S.sid?'me':''}"><b>${esc((NATS[c.f]||{}).nname||'')}</b> → ${c.t==='all'?'전체':esc((NATS[c.t]||{}).nname||'나')}: ${esc(c.x)}</div>`).join('')||'<div class="muted">아직 서신이 없어요</div>'}</div></div>`; }
 function vPlay(m){
   const n=myNation(), r=m.round; let body='';
   const x=k=>resOf(r,k);
@@ -1287,7 +1314,7 @@ function vPlay(m){
   }
   else if(m.step==='war_res'){ const y=x('war'); body=`<div class="card">${warReveal(m)}</div>`; if(y&&y.applied){ body+=`<div class="card center"><b>전쟁 후 내 나라는…</b><div class="dbig">${deltaChips(y.delta[S.sid],8)||'<span class="muted">변화 없음</span>'}</div></div>`; } }
   else if(m.step==='rank'){ body=`<div class="card"><h2>🏆 라운드 ${r} 순위</h2>${rankTable(8,true)}<p class="muted center">내 순위: <b>${myRank()}위</b></p></div>`; }
-  return `<div class="wrap play">${sHead(m)}${body}${sBottom()}</div>`;
+  return `<div class="wrap play">${sHead(m)}${S.chatOpen?chatPanel():''}${body}${sBottom()}</div>`;
 }
 function myLog(){
   const out=[]; const R_=Object.keys(RESS||{}).map(Number).filter(x=>x).sort((a,b)=>a-b);
@@ -1326,6 +1353,9 @@ function renderStudent(){
 }
 const picks=(k,v)=>{ S.picks[k]=v; saveS(); };
 const SACT = {
+  chatopen(){ S.chatOpen=!S.chatOpen; render(); },
+  chatto(d){ S.chatTo=d.sid; render(); },
+  chatsend(){ const el=document.getElementById('chatin'); const x=((el&&el.value)||'').trim().slice(0,50); if(!x||Date.now()-(S.lastChat||0)<3000) return; S.lastChat=Date.now(); backend.set(`rooms/${ROOM}/chat/${Date.now()}_${S.sid}`,{f:S.sid,t:S.chatTo||'all',x,at:Date.now()}); if(el) el.value=''; sfx('flip'); setTimeout(render,200); },
   enterRoom(){ const c=(document.querySelector('[data-bind=room]').value||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(c.length<3){ toast('방 코드를 입력하세요'); return; } location.search='?room='+c+(qs.has('demo')?'&demo=1':''); },
   leave(){ location.search=''; },
   join(){ const num=String(S.num||'').trim(), name=String(S.name||'').trim(); if(!num||!name){ toast('번호와 이름을 입력하세요'); return; }
@@ -1376,6 +1406,7 @@ function startStudent(){
     backend.on(`rooms/${ROOM}/nations`,v=>{ NATS=v||{}; onStudentData(); });
     backend.on(`rooms/${ROOM}/world`,v=>{ WORLD=v||{}; onStudentData(); });
     backend.on(`rooms/${ROOM}/res`,v=>{ RESS=v||{}; onStudentData(); });
+    backend.on(`rooms/${ROOM}/chat`,v=>{ CHAT=v||{}; if(S&&S.chatOpen) onStudentData(); });
   }
   render();
 }
