@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도디쌤의 내 나라가 어때서</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{
@@ -262,6 +263,27 @@ body{background:radial-gradient(circle at 50% 0,#f1e2bb,#d9c08a 70%);font-family
 .rr .no{color:#8b1a1a}
 .map.big .tile .castle{display:none}.map.mini .tile .castle{display:none}
 .map.big .tile .tn{font-size:14px;min-width:40px}
+/* ===== 진짜 지도(SVG) ===== */
+.wmap{width:100%;height:auto;display:block;border-radius:16px;box-shadow:0 5px 18px rgba(40,20,0,.45)}
+.wmap.big{max-height:calc(100vh - 150px)}
+.wmap .tl{cursor:pointer}.wmap .tl.me > rect:last-of-type{}
+.wmap .tl.me{filter:drop-shadow(0 0 8px #ffd34d)}
+.wmap .wave{transform-origin:33px -20px;animation:wv 1.6s ease-in-out infinite}
+@keyframes wv{0%,100%{transform:skewY(0)}50%{transform:skewY(-6deg) scaleX(.94)}}
+.wmap .tl.pop{animation:boom .7s ease-out}
+.wmap .boomx{animation:shake .45s infinite}
+.wmap .march{animation:dash .6s linear infinite}@keyframes dash{to{stroke-dashoffset:-24}}
+.wmap .dchips.c{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+.wmap .dchips .dc{font-size:15px;padding:2px 7px}
+.map.big,.map.mini{all:unset}
+.tvmap{overflow:hidden}
+.wmap{image-rendering:pixelated;border-radius:0!important;box-shadow:0 0 0 4px #3a1d0c,0 6px 0 4px rgba(0,0,0,.35)!important}
+.wmap .wave{animation:wvp 1.2s steps(3) infinite}@keyframes wvp{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+.wmap .tl.me{filter:none}.wmap .tl.me>rect:nth-of-type(3){stroke:#ffd34d!important}
+.tvmap{min-height:0;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tvmap .legend{display:none}
+.wmap.big{height:100%;width:auto;max-width:100%;max-height:none}
+@media (max-width:900px){.tvmap{height:auto}.wmap.big{height:auto;width:100%}}
 
 </style>
 </head>
@@ -642,24 +664,62 @@ function traitChips(t){ return ['gov','eco','terr','res','folk','conscr','stance
 const rarityBadge = o => o&&o.r&&o.r!=='c' ? `<span class="rar" style="background:${RARE[o.r].c}">${RARE[o.r].n}</span>` : '';
 
 // 지도 (교사 TV·학생 모두 사용): 한 줄 = 한 대륙
+/* ---------- 도트(픽셀) 지도 ---------- */
+const TW=200, TH=150, PX=5;
+const hseed=(a,b)=>{ let x=(a*73856093)^(b*19349663); x=(x^(x>>>13))*1274126177; return ((x^(x>>>16))>>>0)/4294967295; };
+function spr(rows,pal,x,y,s){ let g=''; rows.forEach((row,ry)=>{ let k=0; while(k<row.length){ const ch=row[k]; if(ch==='.'||!pal[ch]){k++;continue;} let e=k; while(e<row.length&&row[e]===ch) e++; g+=`<rect x="${x+k*s}" y="${y+ry*s}" width="${(e-k)*s}" height="${s}" fill="${pal[ch]}"/>`; k=e; } }); return g; }
+const SP_CASTLE=[
+"..RR..RRRRRR..RR..",".RrrR.RrrrrR.RrrR.","RrrrrRRrrrrRRrrrrR",".kwwk.kwnnwk.kwwk.",".kwWk.kwnnwk.kwWk.",".kwwkkkwwwwkkkwwk.",".kwwwwwwwwwwwwwwk.",".kwWwwwwwwwwwwWwk.",".kwwwwwkkkkwwwwwk.",".kwwwwkddddkwwwwk.",".kwwwwkddddkwwwwk.",".kkkkkkkddkkkkkkk."];
+const SP_MOUNT=[".....kk.....","....kwwk....","...kwwwwk...","..kmmwmmWk..",".kmmmmmmmWk.","kmmmmmmmmmWk"];
+const SP_TREE=["..gg..",".gGGg.","gGGGGg",".gGGg.","..tt..","..tt.."];
+const SP_BOAT=["...k....","..kwk...",".kwwwk..","kkkkkkkk",".kbbbbk.","..kkkk.."];
+const SP_CACT=["..g.","g.g.","gGg.","..Gg","..G.","..G."];
+function terrArt(t,i,x,y){
+  let g=''; const r=k=>hseed(i*31+k,t.length*7); const snap=v=>Math.round(v/PX)*PX;
+  const dark={plain:'#79a83a',mount:'#9a8870',coast:'#5fb39a',island:'#5db89d',desert:'#d3a94d'}[t]||'#79a83a';
+  for(let k=0;k<26;k++) g+=`<rect x="${x+snap(r(k+40)*190)}" y="${y+snap(40+r(k+60)*105)}" width="${PX*2}" height="${PX}" fill="${dark}"/>`;
+  if(t==='mount'){ for(let k=0;k<3;k++) g+=spr(SP_MOUNT,{k:'#3b3023',w:'#f4f4f4',W:'#c9c9c9',m:'#7c6b55'},x+snap(8+k*58+r(k)*10),y+snap(56+r(k+5)*32),PX); }
+  else if(t==='plain'){ g+=`<rect x="${x}" y="${y+120}" width="200" height="10" fill="#4d97d6"/>`; for(let k=0;k<5;k++) g+=`<rect x="${x+snap(12+r(k)*170)}" y="${y+snap(78+r(k+9)*30)}" width="${PX*2}" height="${PX}" fill="#e8d251"/>`; }
+  else if(t==='desert'){ g+=spr(SP_CACT,{g:'#3f8f3a',G:'#2b6a2a'},x+20,y+60,PX)+spr(SP_CACT,{g:'#3f8f3a',G:'#2b6a2a'},x+160,y+98,PX); for(let k=0;k<3;k++) g+=`<rect x="${x+10+k*60}" y="${y+88+k*10}" width="40" height="${PX}" fill="#b98a35"/>`; }
+  else { g+=`<rect x="${x}" y="${y+108}" width="200" height="42" fill="#3f92d4"/>`; for(let k=0;k<8;k++) g+=`<rect x="${x+k*26}" y="${y+116+(k%2)*10}" width="14" height="${PX}" fill="#cfe9fb"/>`; g+=spr(SP_BOAT,{k:'#3b2a1a',w:'#fff',b:'#a5622a'},x+150,y+100,PX); }
+  if(t!=='desert') for(let k=0;k<3;k++) g+=spr(SP_TREE,{g:'#3f8f3a',G:'#2b6a2a',t:'#6b4423'},x+snap(10+r(k+20)*170),y+snap(62+r(k+30)*38),PX);
+  return g;
+}
+function castleSVG(cx,cy,c1,c2,power,dead){
+  const sc=power>66?6:power>45?5:4; const w=18*sc, f=dead?'#777':c1, f2=dead?'#999':c2; const x=Math.round(cx-w/2), y=Math.round(cy-12*sc/2-6);
+  return spr(SP_CASTLE,{R:f2,r:f,k:'#2a1a0e',w:'#e5dcc4',W:'#b9ad8e',n:'#2a1a0e',d:'#5a3515'},x,y,sc)
+   +`<rect x="${cx-1}" y="${y-30}" width="3" height="32" fill="#2a1a0e"/><g class="wave"><rect x="${cx+2}" y="${y-30}" width="22" height="9" fill="${f}"/><rect x="${cx+2}" y="${y-21}" width="22" height="6" fill="${f2}"/></g>`;
+}
 function mapHTML(D,o={}){
-  const W=D.world||{cols:5,rows:1}; const cols=W.cols||5, rows=W.rows||1;
-  const list=nationsList(D).filter(n=>n.tile!=null); const byTile={}; list.forEach(n=>byTile[n.tile]=n);
-  const rk=ranksOf(D); const tv=!!o.tv;
-  let h=`<div class="map ${tv?'big':'mini'}" style="grid-template-columns:repeat(${cols},1fr)">`;
+  const W=D.world||{cols:5,rows:1}; const cols=W.cols||5, rows=W.rows||1; const GAP=20;
+  const list=nationsList(D).filter(n=>n.tile!=null); const byTile={}; list.forEach(n=>byTile[n.tile]=n); const rk=ranksOf(D); const tv=!!o.tv;
+  const X=i=>(i%cols)*TW, Y=i=>Math.floor(i/cols)*(TH+GAP);
+  const VW=cols*TW, VH=rows*(TH+GAP)-GAP;
+  let h=`<svg class="wmap ${tv?'big':'mini'}" viewBox="-16 -30 ${VW+32} ${VH+46}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+   <defs><pattern id="sea" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#2a6fa8"/><rect width="20" height="20" fill="#2f78b3"/><rect x="20" y="20" width="20" height="20" fill="#2f78b3"/><rect x="6" y="8" width="10" height="4" fill="#6fb0de"/><rect x="26" y="28" width="10" height="4" fill="#6fb0de"/></pattern>
+   <pattern id="occ" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#000" opacity=".3"/><rect x="10" y="10" width="10" height="10" fill="#000" opacity=".3"/></pattern></defs>
+   <rect x="-16" y="-30" width="${VW+32}" height="${VH+46}" fill="url(#sea)"/><rect x="-14" y="-28" width="${VW+28}" height="${VH+42}" fill="none" stroke="#3a1d0c" stroke-width="8"/><rect x="-14" y="-28" width="${VW+28}" height="${VH+42}" fill="none" stroke="#d4a64a" stroke-width="2"/>`;
+  for(let rr=0;rr<rows;rr++){ const y=rr*(TH+GAP); const nm=CONTS[rr%8]; h+=`<rect x="-6" y="${y-6}" width="${VW+12}" height="${TH+12}" fill="#e2d39a" stroke="#3a1d0c" stroke-width="4"/><g transform="translate(10 ${y-26})"><rect width="${24+nm.length*16}" height="26" fill="#5a2a12" stroke="#d4a64a" stroke-width="3"/><text x="12" y="19" font-size="16" fill="#f6e3a8" font-family="DotGothic16,monospace" font-weight="700">${nm}</text></g>`; }
   for(let i=0;i<cols*rows;i++){
-    const ci=Math.floor(i/cols)%8, n=byTile[i];
-    if(!n){ h+=`<div class="tile empty" style="background:${CCOL[ci]};border-left-color:${CCOLD[ci]}"></div>`; continue; }
-    const ow=ownerOf(D,n.tile,n.sid), own=ow!==n.sid ? (D.nations||{})[ow] : null;
-    const me = o.me===n.sid, warr=o.war&&o.war.includes(n.sid);
-    const dch = o.delta&&o.delta[n.sid] ? `<div class="dchips">${deltaChips(o.delta[n.sid],tv?3:2)}</div>` : '';
-    const lbl = o.label&&o.label[n.sid] ? `<div class="olbl" style="background:${o.label[n.sid].c}">${o.label[n.sid].t}</div>` : '';
-    h+=`<div class="tile ${me?'me':''} ${o.pop&&o.pop.includes(n.sid)?'pop':''} ${n.alive===false?'dead':''}" style="background:${CCOL[ci]};border-left-color:${CCOLD[ci]};${own?`box-shadow:inset 0 0 0 3px ${esc(own.flag.c1)}`:''}" data-sid="${n.sid}">
-      <div class="th"><span class="castle">${ow!==n.sid?'🏚️':'🏯'}</span>${flagHTML(n.flag,'sm')}<b class="tn">${esc(n.nname)}</b><span class="rk">${rk[n.sid]||''}</span></div><div class="ter">${opt('terr',n.t.terr).e}${opt('gov',n.t.gov).e}${opt('stance',n.t.stance).e}</div>
-      ${tv?barsHTML(n.ind,true):`<div class="mrow"><span>🪖${Math.round(n.ind.mil)}</span><span>💰${Math.round(n.ind.eco)}</span><span>🤝${Math.round(n.ind.trust)}</span></div>`}
-      ${own?`<div class="ownb">👑 ${esc(own.nname)} 점령</div>`:''}${warr?'<div class="warb">⚔️</div>':''}${dch}${lbl}</div>`;
+    const n=byTile[i], x=X(i), y=Y(i);
+    if(!n){ h+=`<rect x="${x}" y="${y}" width="${TW}" height="${TH}" fill="#bdb182"/>`; continue; }
+    const ow=ownerOf(D,n.tile,n.sid), own=ow!==n.sid?(D.nations||{})[ow]:null; const t=n.t.terr; const base={plain:'#9ccb4f',mount:'#b0a089',coast:'#86c9b0',island:'#8fd3bb',desert:'#ecc97a'}[t]||'#9ccb4f'; const power=(n.ind.mil+n.ind.eco)/2; const lord=own||n;
+    const me=o.me===n.sid, wr=o.war&&o.war.includes(n.sid), pop=o.pop&&o.pop.includes(n.sid); const cx=x+TW/2, cy=y+TH/2+8;
+    h+=`<g class="tl ${me?'me':''} ${pop?'pop':''}" data-sid="${n.sid}">
+      <rect x="${x}" y="${y}" width="${TW}" height="${TH}" fill="${base}"/>${terrArt(t,i,x,y)}${own?`<rect x="${x}" y="${y}" width="${TW}" height="${TH}" fill="url(#occ)"/>`:''}
+      <rect x="${x+2}" y="${y+2}" width="${TW-4}" height="${TH-4}" fill="none" stroke="${esc(lord.flag.c1)}" stroke-width="${own?8:5}" ${own?'stroke-dasharray="16 8"':''}/>
+      ${castleSVG(cx,cy,n.flag.c1,n.flag.c2,power,n.alive===false)}
+      <g transform="translate(${cx} ${y+TH-12})"><rect x="-70" y="-14" width="140" height="26" fill="#fff4cf" stroke="#3a1d0c" stroke-width="4"/><text text-anchor="middle" y="5" font-size="15" font-weight="700" fill="#3a1d0c" font-family="DotGothic16,monospace">${esc(n.nname.length>8?n.nname.slice(0,8)+'…':n.nname)}</text></g>
+      <g transform="translate(${x+8} ${y+8})"><rect width="${(rk[n.sid]||0)>9?34:26}" height="26" fill="#8b1a1a" stroke="#f6e3a8" stroke-width="3"/><text x="${(rk[n.sid]||0)>9?17:13}" text-anchor="middle" y="19" font-size="16" font-weight="700" fill="#f6e3a8" font-family="DotGothic16,monospace">${rk[n.sid]||''}</text></g>
+      <text x="${x+TW-8}" y="${y+26}" text-anchor="end" font-size="17">${opt('terr',t).e}${opt('stance',n.t.stance).e}</text>
+      ${own?`<g transform="translate(${x+TW-8} ${y+TH-50})"><rect x="-104" y="-12" width="104" height="22" fill="${esc(own.flag.c1)}" stroke="#fff" stroke-width="3"/><text x="-52" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="DotGothic16,monospace">👑${esc(own.nname.slice(0,6))} 점령</text></g>`:''}
+      ${wr?`<text x="${cx}" y="${y+66}" text-anchor="middle" font-size="46" class="boomx">⚔️</text>`:''}
+      ${o.delta&&o.delta[n.sid]?`<foreignObject x="${x+6}" y="${y+34}" width="${TW-12}" height="54"><div xmlns="http://www.w3.org/1999/xhtml" class="dchips c">${deltaChips(o.delta[n.sid],3)}</div></foreignObject>`:''}
+      ${o.label&&o.label[n.sid]?`<g transform="translate(${cx} ${y+40})"><rect x="-46" y="-14" width="92" height="26" fill="${o.label[n.sid].c}" stroke="#fff" stroke-width="3"/><text text-anchor="middle" y="5" fill="#fff" font-weight="700" font-size="14" font-family="DotGothic16,monospace">${o.label[n.sid].t}</text></g>`:''}
+    </g>`;
   }
-  return h+'</div>';
+  if(o.war&&o.war.length===2){ const [a,d]=o.war.map(s=>(D.nations||{})[s]); if(a&&d&&a.tile!=null&&d.tile!=null){ const ax=X(a.tile)+TW/2, ay=Y(a.tile)+TH/2, dx=X(d.tile)+TW/2, dy=Y(d.tile)+TH/2; h+=`<line x1="${ax}" y1="${ay}" x2="${dx}" y2="${dy}" stroke="#c0392b" stroke-width="8" stroke-dasharray="16 12" class="march"/><text font-size="36"><animateMotion dur="1.2s" repeatCount="indefinite" path="M${ax} ${ay} L${dx} ${dy}"/>🏇</text>`; } }
+  return h+'</svg>';
 }
 function contLegend(W){ const rows=W&&W.rows||0; let h='<div class="legend">'; for(let i=0;i<rows;i++) h+=`<span><i style="background:${CCOLD[i%8]}"></i>${CONTS[i%8]}</span>`; return h+'</div>'; }
 
