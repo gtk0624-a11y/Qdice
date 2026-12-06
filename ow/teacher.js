@@ -33,9 +33,9 @@ function qrBox(){const q=qrcode(0,'M');q.addData(joinURL());q.make();
  modal(`<h2>학생 접속</h2><div class="row"><div class="qr">${q.createSvgTag({cellSize:4,margin:8,scalable:true})}</div><div><p>방 코드</p><div class="bigcode">${ROOM}</div><button class="w s" id="cp">주소 복사</button><p class="small">${esc(joinURL())}</p></div></div><button id="x" class="w">닫기</button>`,'dark wide');
  on('#cp',()=>copyText(joinURL()));on('#x',()=>modal(''))}
 function tsettings(){
- modal(`<h2>⚙️ 게임 설정</h2><div class="setrow">코인 베팅 <button id="sb" class="${CFG.bet!==false?'y':'w'}">${CFG.bet!==false?'켜짐':'꺼짐'}</button></div><div class="setrow">문제 제한 시간(초, 0=없음) <input id="st" type="number" min="0" max="60" value="${CFG.timer??15}"></div><div class="setrow">기본 하트 수 <input id="sh" type="number" min="3" max="9" value="${CFG.heart??5}"></div><p class="small">새로 시작하는 학생부터 하트 수가 적용돼요. 베팅은 게임 속 코인만 쓰며 실제 보상과 무관합니다.</p><button id="sv" class="big">저장</button><button id="x" class="w">닫기</button>`,'dark');
- let bet=CFG.bet!==false;on('#sb',b=>{bet=!bet;b.className=bet?'y':'w';b.textContent=bet?'켜짐':'꺼짐'});
- on('#sv',()=>{const c={bet,timer:clamp(+$('#st').value||0,0,60),heart:clamp(+$('#sh').value||5,3,9)};db.set(P('cfg'),c);Object.assign(CFG,c);toast('저장했습니다.');modal('')});on('#x',()=>modal(''))}
+ modal(`<h2>⚙️ 게임 설정</h2><div class="setrow">문제 제한 시간(초, 0=없음) <input id="st" type="number" min="0" max="60" value="${CFG.timer??15}"></div><div class="setrow">기본 하트 수 <input id="sh" type="number" min="3" max="9" value="${CFG.heart??5}"></div><p class="small">새로 시작하는 학생부터 하트 수가 적용돼요. </p><button id="sv" class="big">저장</button><button id="x" class="w">닫기</button>`,'dark');
+
+ on('#sv',()=>{const c={timer:clamp(+$('#st').value||0,0,60),heart:clamp(+$('#sh').value||5,3,9)};db.set(P('cfg'),c);Object.assign(CFG,c);toast('저장했습니다.');modal('')});on('#x',()=>modal(''))}
 function tevents(){
  modal(`<h2>🎁 라이브 이벤트</h2><div class="evs"><button class="big" data-e="bonus">🎁 전체 보너스 코인 +50</button><button class="big" data-e="double">⚡ 더블 코인 (60초)</button><button class="big" data-e="storm">🌪️ 몬스터 폭풍 (60초)</button></div><div class="row"><input id="mt" maxlength="40" placeholder="학생 화면에 띄울 공지"><button id="mg" class="w s">공지</button></div><button id="x" class="w">닫기</button>`,'dark');
  const fire=ev=>{ev.id=String(now());db.set(P('event'),ev);toast('보냈습니다!');modal('')};

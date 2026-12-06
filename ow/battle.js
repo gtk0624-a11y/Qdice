@@ -1,5 +1,5 @@
 'use strict';
-/* ⑧ 대결·베팅·룰렛·보스·상호작용 */
+/* ⑧ 대결·룰렛·보스·상호작용 */
 const dblOn=()=>G.dbl>now();
 const rw=n=>Math.round(n*(dblOn()?2:1));
 const scaleBadge=()=>dblOn()?'<span class="dbl">⚡ 더블 이벤트 ×2</span>':'';
@@ -11,20 +11,19 @@ const critRate=()=>.15+(PL.items.sword?.2:0);
    opt: {enemy:{name,line,img}, bet:true/false, timer:초, noHeart:true(복습), free:true(힌트 무료)} → {ok,faint,crit,bet} */
 function askQ(qid,opt={}){return new Promise(async res=>{
  const q=qOf(qid);let bet=0,shield=false,hinted=false,answered=false,tleft=0,tmr;
- const useBet=!!opt.bet&&CFG.bet!==false&&PL.coins>=5;
+ const useBet=false;
  const timerMax=opt.timer===0?0:(opt.timer||CFG.timer||0)*(q.t==='match'?2.2:1);
  let freeHint=hasHintFree()&&!opt.noHeart;
  const order=q.t==='mcq'?shuffle(q.o.map((t,i)=>i)):[];
- const opts=useBet?[[0,'걸지 않음'],[10,'10'],[30,'30'],[PL.coins,'ALL-IN']]:[];
+ const opts=[];
  const en=opt.enemy;
  const render=()=>{
   const sh=PL.bag.shield>0&&!opt.noHeart?`<button class="s ${shield?'y':'w'}" id="bsh"><img class="px" src="${ICON.shield}" alt=""> 방패 ${shield?'켜짐':PL.bag.shield}</button>`:'';
   const hn=q.t==='mcq'&&!opt.noHeart&&(PL.bag.hint>0||freeHint)?`<button class="s w" id="bhn"><img class="px" src="${ICON.bulb}" alt=""> 힌트 ${freeHint?'(무료)':PL.bag.hint}</button>`:'';
-  const betRow=useBet?`<div class="bets"><span>🎲 코인 걸기</span>${opts.map(([v,l])=>`<button class="s ${bet===v&&(v>0||bet===0)?'y':'w'}${l==='ALL-IN'?' allin':''}" data-bet="${v}" ${v>PL.coins||(l==='ALL-IN'&&PL.coins<5)?'disabled':''}>${l}</button>`).join('')}</div>`:'';
+  const betRow='';
   const body=q.t==='mcq'?`<div class="opts">${order.map((oi,k)=>`<button class="op" data-o="${oi}" id="o${oi}"><b>${'①②③④⑤'[k]}</b> ${esc(q.o[oi])}</button>`).join('')}</div>`:`<div class="match" id="mt"></div>`;
   modal(`<div class="bhead">${en?`<div class="en">${en.img?`<img class="px" src="${en.img}" alt="">`:''}<div><b>${esc(en.name)}</b><br><small>${esc(en.line||'')}</small></div></div>`:`<div class="en"><b>${esc(opt.title||'문제')}</b></div>`}${scaleBadge()}${timerMax?'<div class="tbar"><u id="tb"></u></div>':''}</div>
    ${q.img&&SP[q.img]?`<img class="px qimg" src="${SP[q.img].src}" alt="">`:''}<div class="qq">${esc(q.q)}</div>${body}<div class="tools">${betRow}<div class="tl">${hn}${sh}</div></div>`,'dark battle');
-  on('[data-bet]',b=>{bet=+b.dataset.bet;sfx(bet===PL.coins&&bet>=5&&b.classList.contains('allin')?'allin':'pick');render()});
   on('#bsh',()=>{shield=!shield;sfx('pick');render()});
   on('#bhn',()=>{if(hinted)return;if(freeHint)freeHint=false;else PL.bag.hint--;hinted=true;sfx('heal');const wrong=order.filter(i=>i!==q.a);shuffle(wrong).slice(0,2).forEach(i=>{const e=$('#o'+i);if(e){e.disabled=true;e.classList.add('gone')}});hud();save()});
   if(q.t==='mcq'){on('.op',b=>finish(+b.dataset.o===q.a,+b.dataset.o,b));if(hinted){const wrong=order.filter(i=>i!==q.a);shuffle(wrong).slice(0,2).forEach(i=>{const e=$('#o'+i);if(e){e.disabled=true;e.classList.add('gone')}})}}
@@ -58,8 +57,8 @@ function askQ(qid,opt={}){return new Promise(async res=>{
     if(shield&&PL.bag.shield>0){PL.bag.shield--;shielded=true}else loseHeart(1);sfx('bad')}else sfx('bad')}
   hud();save();checkQuests();
   const faint=!opt.noHeart&&PL.hp<=0;
-  const msg=ok?`<div class="res ok">${crit?'💥 크리티컬! 정답!':'⭕ 정답!'}${G.combo>=2?` 🔥${G.combo}연속`:''}${gain?`<br><small>베팅 성공 +${gain}코인!</small>`:''}</div>`
-   :`<div class="res no">${timeout?'⏰ 시간 초과!':'❌ 아쉬워요!'}${lost?`<br><small>베팅 ${lost}코인을 잃었어요…</small>`:''}${shielded?'<br><small>🛡 방패가 하트를 지켰어요!</small>':''}</div>`;
+  const msg=ok?`<div class="res ok">${crit?'💥 크리티컬! 정답!':'⭕ 정답!'}${G.combo>=2?` 🔥${G.combo}연속`:''}</div>`
+   :`<div class="res no">${timeout?'⏰ 시간 초과!':'❌ 아쉬워요!'}${shielded?'<br><small>🛡 방패가 하트를 지켰어요!</small>':''}</div>`;
   const ans=q.t==='mcq'?`<div class="ans">정답: ${esc(q.o[q.a])}</div>`:'';
   const tl=document.querySelector('.tools');if(tl)tl.style.display='none';const qi=document.querySelector('.qimg');if(qi)qi.style.display='none';const box=document.querySelector('#modal .box');
   box.insertAdjacentHTML('beforeend',`<div class="fb">${msg}${ans}<div class="ex">💡 ${esc(q.ex||'')}</div><button id="nx" class="big">${faint?'정신을 잃었어요… ▶':'계속 ▶'}</button></div>`);
@@ -81,7 +80,7 @@ async function startMonBattle(m){
  const qid=pick(pool.filter(id=>id!==G.lastQ))||pick(pool);G.lastQ=qid;
  music('battle');sfx('warn');
  const img=monSprite(m).toDataURL();
- const r=await askQ(qid,{enemy:{name:`Lv.${m.lv} ${def.name}`,line:def.line,img},bet:true});
+ const r=await askQ(qid,{enemy:{name:`Lv.${m.lv} ${def.name}`,line:def.line,img}});
  if(r.faint){await faint();return}
  if(r.ok){m.dead=1;m.back=Date.now()+30000;PL.kills++;
   const base=rw(Math.round((8+m.lv*5)*comboMul()*(r.crit?2:1)));PL.coins+=base;addExp(rw(10+m.lv*6));
@@ -100,15 +99,14 @@ const PRIZES=[
  {id:'hint',w:10,icon:'bulb',name:'힌트 전구',f:()=>PL.bag.hint++},
  {id:'shield',w:8,icon:'shield',name:'수호 방패',f:()=>PL.bag.shield++},
  {id:'heart',w:9,icon:'heart',name:'하트 회복',f:()=>{PL.hp=maxHp()}},
- {id:'jackpot',w:5,icon:'coin',name:'💎 잭팟 코인 200',f:()=>PL.coins+=rw(200)},
+ {id:'jackpot',w:5,icon:'coin',name:'💎 대박 코인 200',f:()=>PL.coins+=rw(200)},
 ];
 function spinRoulette(){return new Promise(async res=>{
  const tot=PRIZES.reduce((a,p)=>a+p.w,0);let r=Math.random()*tot,win=PRIZES[0];for(const p of PRIZES){if((r-=p.w)<0){win=p;break}}
  modal(`<h2>🎰 행운 룰렛</h2><div class="rl"><div class="slot"><img class="px" id="ri" src="${ICON.coin}" alt=""></div><div id="rn">돌리는 중…</div></div>`,'dark roul');
  sfx('spin');let i=0,delay=55;const total=26+ri(0,6);
  for(let n=0;n<total;n++){i=(i+1)%PRIZES.length;const p=n===total-1?win:PRIZES[i];$('#ri').src=ICON[p.icon];$('#rn').textContent=p.name;sfx('tick');delay=n>total-9?delay*1.28:delay;await sleep(delay);}
- // 아깝게 지나가는 연출 (잭팟 근처)
- win.f();hud();save();sfx(win.id==='jackpot'?'jackpot':'chest');if(win.id==='jackpot')buzz(200);
+  win.f();hud();save();sfx(win.id==='jackpot'?'jackpot':'chest');if(win.id==='jackpot')buzz(200);
  $('#rn').innerHTML=`<b class="big2">${win.name}</b><br><small>획득!</small>`;
  $('.roul').insertAdjacentHTML('beforeend','<button id="rk" class="big">좋아요! ▶</button>');
  on('#rk',()=>{modal('');res(win)});
@@ -116,7 +114,7 @@ function spinRoulette(){return new Promise(async res=>{
 async function openChest(e){
  G.busy=true;sfx('chest');
  const ids=[].concat(U1.pools.A,U1.pools.B,U1.pools.C).filter(id=>qOf(id).t==='mcq');
- const r=await askQ(pick(ids),{title:'📦 보물 상자의 자물쇠 문제!',bet:false});
+ const r=await askQ(pick(ids),{title:'📦 보물 상자의 자물쇠 문제!'});
  if(r.faint){await faint();return}
  if(r.ok){PL.chests.push(e.id);G.ents=G.ents.filter(x=>x!==e);G.busy=true;await spinRoulette();checkQuests();save()}
  else{await say([['sys','앗! 미믹이었어요! 하트가 깎였지만 상자는 아직 남아 있어요. 다시 도전해 보세요.']])}
@@ -128,7 +126,7 @@ async function pedestal(e){
  if(e.lit)return say([['sys','이 석판은 이미 깨어났어요. ✨']]);
  G.busy=true;music('battle');
  await say([['sys','석판에 새겨진 문제가 빛납니다! 모두 맞혀야 석판이 깨어나요.']]);
- for(const qid of e.q){const r=await askQ(qid,{title:'🗿 석판의 문제',bet:true});
+ for(const qid of e.q){const r=await askQ(qid,{title:'🗿 석판의 문제'});
   if(r.faint){await faint();return}
   if(!r.ok){await say([['kk','아깝네요! 해설을 읽고 다시 도전해요. 하트는 쉬면서 회복 포션을 써도 좋아요.']]);music('dungeon');G.busy=false;return}
   PL.coins+=rw(6);addExp(rw(8))}
@@ -140,9 +138,9 @@ async function pedestal(e){
 /* ── 수호자 ── */
 async function guardian(e){
  const R=e.room,g=U1.guards[R],rm=U1.rooms[R];G.busy=true;music('boss');sfx('warn');
- await say([['sys',`「${g.name}」: ${g.line}`],['kk','세 문제를 모두 맞히면 조각을 얻을 수 있어요! 크게 걸면 크게 벌어요…!']]);
+ await say([['sys',`「${g.name}」: ${g.line}`],['kk','세 문제를 모두 맞히면 조각을 얻을 수 있어요!']]);
  const img=BIG[g.kind].toDataURL();
- for(let i=0;i<3;i++){const r=await askQ(U1.guardQ[R][i],{enemy:{name:`${g.name} (${i+1}/3)`,line:g.line,img},bet:true});
+ for(let i=0;i<3;i++){const r=await askQ(U1.guardQ[R][i],{enemy:{name:`${g.name} (${i+1}/3)`,line:g.line,img}});
   if(r.faint){await faint();return}
   if(!r.ok){await say([['sys',`${g.name}가 비웃습니다. 「덤벼 보라고!」`]]);music('dungeon');G.grace=1.5;G.busy=false;return}
   PL.coins+=rw(15);addExp(rw(12))}
@@ -160,7 +158,7 @@ async function bossBattle(){
  const img=BOSSIMG.toDataURL();
  const phases=[['p1','1단계 · 개념의 시험'],['p2','2단계 · 딜레마의 시험']];
  for(let pi=Math.min(PL.bossPhase||0,2);pi<2;pi++){const [k,nm]=phases[pi];
-  for(const qid of U1.bossQ[k]){const r=await askQ(qid,{enemy:{name:`${U1.boss.name} · ${nm}`,line:U1.boss.line,img},bet:true,timer:CFG.timer?CFG.timer+5:0});
+  for(const qid of U1.bossQ[k]){const r=await askQ(qid,{enemy:{name:`${U1.boss.name} · ${nm}`,line:U1.boss.line,img},timer:CFG.timer?CFG.timer+5:0});
    if(r.faint){await faint();return}
    if(!r.ok){await say([['sys','변덕 군주가 크게 웃습니다. 「그 정도냐!」 다시 도전해 보세요. (진행 단계는 저장돼요)']]);PL.bossPhase=pi;save(true);music('field');G.busy=false;return}
    PL.coins+=rw(25);addExp(rw(20))}
@@ -185,7 +183,7 @@ async function ending(){
 }
 
 /* ── 오답 복습 ── */
-async function reviewQ(id){G.busy=true;const r=await askQ(id,{title:'📝 오답 노트 복습',noHeart:true,bet:false,timer:0});
+async function reviewQ(id){G.busy=true;const r=await askQ(id,{title:'📝 오답 노트 복습',noHeart:true,timer:0});
  if(r.ok){delete PL.wrong[id];PL.review++;PL.coins+=rw(20);toast('복습 성공! 코인 +'+rw(20));checkQuests();hud();save()}G.busy=false}
 
 /* ── 상호작용 ── */
