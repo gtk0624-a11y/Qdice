@@ -1186,7 +1186,7 @@ const SACT = {
   set(d){ S.t[d.f]=d.v; saveS(); render(); },
   next(){ if(S.step===1){ S.token=(S.myth||'').trim().length>=40?1:0; } go(S.step+1); },
   prev(){ go(Math.max(1,S.step-1)); },
-  roll(d){ ac(); const key=d.k, o=wpick(TBL[key]); S.t[key]=o.k; S.spins=S.spins||{}; S.spins[key]={at:now(),target:TBL[key].findIndex(x=>x.k===o.k)}; saveS(); animFor(2700); render(); setTimeout(()=>{ sfx(o.r==='l'?'win':o.r==='r'?'flip':'boom'); },2300); },
+  roll(d){ ac(); const key=d.k, o=wpick(TBL[key]); S.t[key]=o.k; S.spins=S.spins||{}; S.spins[key]={at:now(),target:TBL[key].findIndex(x=>x.k===o.k)}; saveS(); animFor(2700); render(); setTimeout(()=>{ sfx(o.r==='l'?'win':o.r==='r'?'flip':'boom'); },2300); setTimeout(()=>{ lastTick=-1; render(); },2550); },
   reroll(d){ ac(); S.token=0; delete S.t[d.k]; SACT.roll(d); },
   async submit(){ const n=makeNation(S.sid,+S.num,S.name,S.t,{nname:S.nname.trim(),flag:S.flag,myth:S.myth.trim(),grp:S.grp||''}); S.submitted=true; saveS();
     const upd={[`nations/${S.sid}`]:n}; ['terr','res','folk'].forEach(k=>{ const o=opt(k,S.t[k]); if(o&&o.r==='l') upd[`feed/f${Date.now()}${k}`]={t:`✨ 전설 등장! ${n.nname}이(가) 「${o.n}」을(를) 뽑았다!`,at:Date.now()}; });
