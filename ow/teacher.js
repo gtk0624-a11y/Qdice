@@ -44,7 +44,7 @@ function tevents(){
 function dl(name,text,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:mime||'text/plain;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 const csv=r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',');
 async function essays(){const v=await db.get(P('essays'));const arr=Object.values(v||{});if(!arr.length)return toast('아직 제출된 판결문이 없어요.');
- dl(`판결문_${ROOM}.csv`,[csv(['번호·별명','글자수','제출시각','주제','판결문'])].concat(arr.map(e=>csv([e.name,(e.text||'').length,new Date(e.t).toLocaleString('ko-KR'),e.topic,e.text]))).join('\r\n'),'text/csv;charset=utf-8');
+ dl(`판결문_${ROOM}.csv`,[csv(['번호·별명','글자수','자동점검점수','제출시각','주제','판결문'])].concat(arr.map(e=>csv([e.name,(e.text||'').length,e.score||'',new Date(e.t).toLocaleString('ko-KR'),e.topic,e.text]))).join('\r\n'),'text/csv;charset=utf-8');
  dl(`판결문_${ROOM}.txt`,arr.map(e=>`■ ${e.name} (${(e.text||'').length}자)\r\n${e.text}\r\n`).join('\r\n----------\r\n'));
  toast('CSV와 TXT를 내려받았습니다. 하이러닝 AI 채점에 붙여 넣어 쓰세요.',5000)}
 function csvOut(){const arr=Object.values(TP).filter(v=>v&&v.name);dl(`진행표_${ROOM}.csv`,[csv(['학생','레벨','EXP','코인','조각A','조각B','조각C','보스','정답','전체','최고콤보','오답수'])].concat(arr.map(v=>csv([v.name,v.lv,v.exp,v.coins,v.cleared&&v.cleared.A?1:0,v.cleared&&v.cleared.B?1:0,v.cleared&&v.cleared.C?1:0,v.boss?1:0,v.right,v.total,v.bestCombo,Object.keys(v.wrong||{}).length]))).join('\r\n'),'text/csv;charset=utf-8')}

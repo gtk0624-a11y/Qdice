@@ -1,6 +1,6 @@
 'use strict';
 /* ⑥ 월드: 플레이어 상태 · 이동 · 몬스터 · 그리기 */
-const VW=320,VH=240,STEP=.16;
+const VW=320,VH=240,STEP=.13;
 let PL=null,ME=null;
 let CFG={bet:true,timer:15,heart:5};
 const S={players:{}};
@@ -19,7 +19,7 @@ function fixPlayer(){const d=newPlayer({name:PL.name,av:PL.av});for(const k in d
 
 let saveT;
 function save(immediate){if(!PL||!ME)return;PL.t=now();clearTimeout(saveT);if(immediate)return flush();saveT=setTimeout(flush,700)}
-function flush(){if(!PL||!ME)return;const pub=Object.assign({},PL,{essay:PL.essay?{len:PL.essay.len||(PL.essay.text||'').length,t:PL.essay.t}:null});db.set(P('players/'+ME),pub);db.set(P('rank/'+ME),{name:PL.name,lv:PL.lv,exp:PL.exp,coins:PL.coins})}
+function flush(){if(!PL||!ME)return;const pub=Object.assign({},PL,{essay:PL.essay?{len:PL.essay.len||(PL.essay.text||'').length,t:PL.essay.t,score:PL.essay.score||0}:null});db.set(P('players/'+ME),pub);db.set(P('rank/'+ME),{name:PL.name,lv:PL.lv,exp:PL.exp,coins:PL.coins})}
 setInterval(()=>{if(PL&&ME&&Date.now()-G.lastSave>15000){G.lastSave=Date.now();flush()}},3000);
 
 /* 코인·경험치·하트 */
@@ -79,8 +79,8 @@ function pressA(){
 function tryMove(d){
  G.dir=d;const [dx,dy]=DIR[d],nx=PL.x+dx,ny=PL.y+dy;
  const m=monAt(nx,ny);if(m)return startMonBattle(m);
- const e=entAt(nx,ny);if(e)return interact(e);
- if(tileAt(nx,ny)==='G')return interact({t:'gate',x:nx,y:ny});
+ const e=entAt(nx,ny);if(e){if(e.t==='chest'||e.t==='hid')return interact(e);return}
+ if(tileAt(nx,ny)==='G')return;
  if(solid(nx,ny))return;
  G.fx=PL.x;G.fy=PL.y;PL.x=nx;PL.y=ny;G.mv=STEP;if((PL.x+PL.y)%2)sfx('step');
 }
@@ -165,6 +165,8 @@ function draw(dt){
  // 어둠(방 안)·위험(하트 1)
  if(G.id!=='field'){const g=ctx.createRadialGradient(px-cx+8,py-cy+8,40,px-cx+8,py-cy+8,150);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(5,3,15,.62)');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
  if(PL.hp<=1&&PL.hp>0){const a=.12+.1*Math.sin(G.tick/200);const g=ctx.createRadialGradient(VW/2,VH/2,90,VW/2,VH/2,200);g.addColorStop(0,'rgba(255,0,40,0)');g.addColorStop(1,`rgba(255,0,40,${a+.25})`);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
+ // 말 걸기 안내(A)
+ if(!G.busy&&G.mv===0){const [fx,fy]=DIR[G.dir],ex=PL.x+fx,ey=PL.y+fy,fe=entAt(ex,ey),isG=tileAt(ex,ey)==='G';if((fe&&fe.t!=='chest'&&fe.t!=='hid')||isG){const bx=ex*T-cx+8,by=ey*T-cy-(fe&&(fe.t==='npc')?16:2);ctx.fillStyle='#fff';ctx.fillRect(bx-7,by-12,14,11);ctx.fillStyle='#2b1b3d';ctx.font='9px Galmuri11,sans-serif';ctx.textAlign='center';ctx.fillText('A',bx,by-3);ctx.fillStyle='#fff';ctx.fillRect(bx-1,by-1,2,2)}}
  // 지도 이름 배너
  if(G.bannerT>0){ctx.globalAlpha=Math.min(1,G.bannerT);ctx.fillStyle='rgba(15,10,40,.75)';ctx.fillRect(60,16,200,22);ctx.strokeStyle='#ffd84d';ctx.strokeRect(60.5,16.5,199,21);ctx.fillStyle='#fff';ctx.font='10px Galmuri11,sans-serif';ctx.fillText(G.banner,160,31);ctx.globalAlpha=1}
 }

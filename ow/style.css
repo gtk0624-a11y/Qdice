@@ -33,7 +33,7 @@ h1,h2{margin:.2em 0;font-size:1.25em}
 .ch{display:flex;gap:.4em;flex-wrap:wrap;margin-top:.4em}
 /* 조이스틱 */
 #pad,#act{display:none;position:absolute;bottom:1em;z-index:5;touch-action:none}
-.touch #pad{display:block;left:1em;width:7.2em;height:7.2em;border-radius:50%;background:#fff2;border:.14em solid #fff6}
+.touch #pad{display:none;left:1em;width:7.2em;height:7.2em;border-radius:50%;background:#fff2;border:.14em solid #fff6}
 #pad i{position:absolute;left:50%;top:50%;width:3em;height:3em;margin:-1.5em;border-radius:50%;background:#ffd84dcc;border:.14em solid #fff}
 .touch #act{display:block;right:1em;width:4.6em;height:4.6em;border-radius:50%;background:#ff5a8acc;font-size:1.3em;box-shadow:none}
 #toast{position:absolute;left:50%;top:4.2em;transform:translateX(-50%);z-index:30;background:#000d;border:.12em solid #ffd84d;padding:.4em .9em;border-radius:.5em;display:none;max-width:90%;text-align:center}
@@ -85,3 +85,9 @@ h1,h2{margin:.2em 0;font-size:1.25em}
 .evs button{margin:.3em 0}
 
 .op:disabled{opacity:.9}.op.gone{opacity:.15}
+
+.hpb{position:relative;height:1.2em;background:#0006;border:.1em solid #ff8a8a;border-radius:.6em;overflow:hidden;margin:.3em 0}.hpb u{display:block;height:100%;background:linear-gradient(#ff5a5a,#b02a3a);transition:width .5s}.hpb i{position:absolute;inset:0;text-align:center;font-style:normal;font-size:.75em;line-height:1.6em;text-shadow:.1em .1em 0 #000}
+.chk{display:flex;flex-wrap:wrap;gap:.25em;margin:.3em 0}.chk i{font-style:normal;background:#3a2a66;padding:.1em .5em;border-radius:1em;font-size:.72em}.chk i.on{background:#2ea05a}
+#pad.float{display:block!important}
+
+#pad.float{display:block!important;left:auto;bottom:auto;width:7.2em;height:7.2em;border-radius:50%;background:#fff2;border:.14em solid #fff6}

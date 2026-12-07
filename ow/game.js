@@ -29,14 +29,21 @@ async function boot(){
   on('#go',()=>startGame(info));on('#nw',()=>{ls.set('ow_me_'+ROOM,'');ls.set('ow_pid_'+ROOM,'');joinScreen()});return}catch(e){}}
  joinScreen();
 }
-/* 터치 조이스틱·A 버튼 */
-(function(){const pad=$('#pad'),knob=pad.firstElementChild;let id=null,cx=0,cy=0;
- const setDir=(x,y)=>{const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy),r=pad.clientWidth/2;let k=Math.min(d,r*.5);const nx=d?dx/d*k:0,ny=d?dy/d*k:0;knob.style.transform=`translate(${nx}px,${ny}px)`;
-  ['up','down','left','right'].forEach(n=>setHeld(n,false));if(d>r*.22){const dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');setHeld(dir,true)}};
- pad.addEventListener('pointerdown',e=>{id=e.pointerId;pad.setPointerCapture(id);const b=pad.getBoundingClientRect();cx=b.left+b.width/2;cy=b.top+b.height/2;setDir(e.clientX,e.clientY);e.preventDefault()});
- pad.addEventListener('pointermove',e=>{if(e.pointerId===id)setDir(e.clientX,e.clientY)});
- const up=e=>{if(e.pointerId!==id)return;id=null;knob.style.transform='';['up','down','left','right'].forEach(n=>setHeld(n,false))};pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
- $('#act').addEventListener('pointerdown',e=>{e.preventDefault();pressA()});
- $('#stage').addEventListener('pointerdown',e=>{if(window._dlgNext&&e.target.closest('#dlg'))return});
+/* 터치 조이스틱: 화면 어디든 누르면 그 자리에서 시작(플로팅), 조금만 밀어도 반응 */
+(function(){const pad=$('#pad'),knob=pad.firstElementChild,st=$('#stage');let id=null,ox=0,oy=0,dir=null;
+ const dirs=['up','down','left','right'];
+ const set=d=>{if(d===dir)return;dir=d;dirs.forEach(n=>setHeld(n,false));if(d)setHeld(d,true)};
+ const move=(x,y)=>{const dx=x-ox,dy=y-oy,d=Math.hypot(dx,dy),r=pad.clientWidth/2,k=Math.min(d,r*.6);knob.style.transform=d?`translate(${dx/d*k}px,${dy/d*k}px)`:'';
+  if(d<8){set(null);return}
+  let nd;if(Math.abs(dx)>Math.abs(dy)*1.15)nd=dx>0?'right':'left';else if(Math.abs(dy)>Math.abs(dx)*1.15)nd=dy>0?'down':'up';else nd=dir&&((dir==='left'||dir==='right')===(Math.abs(dx)>=Math.abs(dy)))?dir:(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));
+  set(nd)};
+ const free=e=>{if(e.pointerType==='mouse')return false;if(G.mode!=='world'||G.busy)return false;const t=e.target;return !t.closest('button,#modal.on,#dlg.on,#act,#hud button')};
+ st.addEventListener('pointerdown',e=>{if(id!==null||!free(e))return;id=e.pointerId;const b=st.getBoundingClientRect();ox=e.clientX;oy=e.clientY;
+  pad.style.left=(ox-b.left-pad.offsetWidth/2)+'px';pad.style.bottom='auto';pad.style.top=(oy-b.top-pad.offsetHeight/2)+'px';pad.classList.add('float');try{st.setPointerCapture(id)}catch(_){}move(e.clientX,e.clientY);e.preventDefault()});
+ st.addEventListener('pointermove',e=>{if(e.pointerId===id)move(e.clientX,e.clientY)});
+ const up=e=>{if(e.pointerId!==id)return;id=null;set(null);knob.style.transform='';pad.classList.remove('float');pad.style.cssText=''};
+ st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+ $('#act').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pressA()});
+ // 마우스(PC)는 키보드가 기본
 })();
 boot();
