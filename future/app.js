@@ -83,7 +83,7 @@ const health=()=>Math.round(SPOTS.reduce((n,_,i)=>n+spotGood(i),0)/SPOTS.length*
 
 /* ⑤ 게임 세계 */
 const cv=$('#cv'),g=cv.getContext('2d');
-const me={x:320,y:300,dir:1,walk:0,stun:0,safe:0,shake:0,combo:0,comboT:0,hp:5,sent:0,last:'',alive:0,air:4,rank:0,flash:0,flashCol:'#fff',banner:0,bannerText:'',surged:false,tick:0,down:false,job:0,jobSpot:-1,used:0,accT:0,lk:0,jam:0,wr:[],x3:0,x5:0,dbl:0,spd:0,guard:0,shield:0,atkCd:0,defCd:0,stk:0,foe:null,rev:0,hold:null};
+const me={x:320,y:300,dir:1,walk:0,stun:0,safe:0,shake:0,combo:0,comboT:0,hp:5,sent:0,last:'',alive:0,air:4,rank:0,flash:0,flashCol:'#fff',banner:0,bannerText:'',surged:false,tick:0,down:false,job:0,jobSpot:-1,used:0,accT:0,lk:0,jam:0,wr:[],x3:0,x5:0,dbl:0,spd:0,guard:0,shield:0,atkCd:0,defCd:0,stk:0,foe:null,rev:0,hold:null,nextRk:40};
 let things=[],falls=[],fires=[],fx=[],bits=[],keys={},joy=null,cam={x:0,y:0,s:1},frameT=0,chT=0,spawnT=0,others={},pending=[];
 function resize(){cv.width=innerWidth;cv.height=innerHeight}addEventListener('resize',resize);resize();
 const float=(text,x,y,col='#fff',size=14)=>fx.push({text,x,y,col,size,t:1.3});
@@ -113,10 +113,10 @@ function bank(){if(!playing()||me.down||!me.pot)return;const v=me.pot;me.pot=0;m
 function lose(why){const v=me.pot;if(!v)return;me.pot=0;me.run=0;bump('lost',v);banner(`💸 ${v}점 날아감!`,2.2);float(why,me.x,me.y-80,'#ff9a9a',16);
  flash('#e0102a',.8);me.shake=.9;beep(300,.2,'sawtooth',.2);setTimeout(()=>beep(180,.3,'sawtooth',.2),180);setTimeout(()=>beep(90,.6,'sawtooth',.22),400);buzz([300,100,300]);if(v>=200)news(`😱 ${nick(ME)} ${v}점이 파도에 날아갔습니다!`)}
 
-function enterPhase(){const n=chNo();Object.assign(me,{x:rand(220,420),y:rand(180,260),stun:0,safe:2,shake:0,combo:0,comboT:0,hp:5,alive:0,air:4,rank:0,banner:0,surged:false,down:false,walk:0,job:0,jobSpot:-1,used:0,meetUsed:0,lk:0,jam:0,wr:[],spd:0,dbl:0,x3:0,x5:0,guard:0,shield:0,atkCd:0,defCd:0,stk:0,foe:null,rev:0,pot:0,run:0,warn:-1,over:null});
+function enterPhase(){const n=chNo();Object.assign(me,{x:rand(220,420),y:rand(180,260),stun:0,safe:2,shake:0,combo:0,comboT:0,hp:5,alive:0,air:4,rank:0,banner:0,surged:false,down:false,walk:0,job:0,jobSpot:-1,used:0,meetUsed:0,lk:0,jam:0,wr:[],spd:0,dbl:0,x3:0,x5:0,guard:0,shield:0,atkCd:0,defCd:0,stk:0,foe:null,rev:0,nextRk:40,pot:0,run:0,warn:-1,over:null});
  things=[];falls=[];fires=[];fx=[];bits=[];others={};joy=null;keys={};chT=0;spawnT=0;
  if(n===1){FACT.forEach(([x,y])=>things.push({k:'factory',x,y,hit:0}));TREES.forEach(([x,y])=>things.push({k:'sprout',x,y,hit:0,gone:0}))}
- rewardLine='';if(n>1&&st(ME)['nk'+(n-1)]!=null&&!st(ME)['rw'+n]){set('rw'+n,1);const it=pickItem(tierOf(st(ME)['nk'+(n-1)]));it[1]();rewardLine=`<p style="color:#ffd428">📖 정리글 보상 (${TN[tierOf(st(ME)['nk'+(n-1)])-1]}) → <b>${it[0]}</b></p>`}
+ rewardLine='';if(n>1&&st(ME)['nk'+(n-1)]!=null&&!st(ME)['rw'+n]){set('rw'+n,1);const it=pickItem(tierOf(st(ME)['nk'+(n-1)]));it[1]();logItem('정리글 보상',it);rewardLine=`<p style="color:#ffd428">📖 정리글 보상 (${TN[tierOf(st(ME)['nk'+(n-1)])-1]}) → <b>${it[0]}</b></p>`}
  acts([]);sendPos(true)}
 function sendPos(force){if((MODE!=='student'&&MODE!=='solo')||!ME)return;const t=Date.now();if(!force&&t-me.sent<(pids().length>15?340:220))return;const v=[me.x|0,me.y|0,me.dir].join(',');if(!force&&v===me.last)return;me.sent=t;me.last=v;db.set(P('pos/'+ME),v)}
 const bossNow=()=>{const b=S.meta?.boss;return b&&now()<b.t0+BOSS_TOTAL?b:null};
@@ -145,6 +145,7 @@ function update(dt){
  [flood,shadow,shooter][n-1](dt);
  const rk=myRank();if(rk&&pids().length>1&&chT>4){if(me.rank&&rk<me.rank){banner('▲ '+rk+'위!',1);jingle([523,659,784,1047])}
   else if(me.rank&&rk>me.rank&&chT-(me.over||0)>6){me.over=chT;const who=ranking()[rk-2];if(who){toast(`💢 ${nick(who[0])}이(가) 나를 제쳤습니다! 지금 ${rk}위`,1800);beep(220,.15,'sawtooth',.12);setTimeout(()=>beep(160,.25,'sawtooth',.12),130);buzz(80)}}me.rank=rk}
+ if(chT>=me.nextRk&&pids().length>1&&!bossNow()){me.nextRk=chT+45;const t3=ranking().slice(0,3).map(([p,v],i)=>`${['🥇','🥈','🥉'][i]}${nick(p)} ${v}`).join('  ');toast(`🏆 중간 순위  ${t3}  ·  나 ${myRank()}위`,4500);beep(660,.1,'triangle',.12)}
  if(n!==3)sendPos();
 }
 /* 1장: 잠기는 섬 */
@@ -306,6 +307,7 @@ const ITEMS=[
  ['💰 보너스 +80',()=>gain(80,me.x,me.y-70,'#ffd428',22),1],['⚔ 공격·방어 즉시 충전',()=>{me.atkCd=0;me.defCd=0},1],
  ['🔥 점수 ×3 (12초)',()=>{me.x3=12},2],['🛡🛡 방패 3회',()=>{me.guard=3},2],['👻 무적 8초',()=>{me.safe=8},2],['💣 폭탄 (버튼으로 투척)',()=>{me.hold='bomb'},2],
  ['💎 점수 ×5 (8초)',()=>{me.x5=8},3],['💰 대박 +250',()=>gain(250,me.x,me.y-70,'#ffd428',24),3],['🧲 1등 점수 뺏기 (버튼으로 사용)',()=>{me.hold='drain'},3]];
+const logItem=(src,it)=>{const n=chNo();set('itlog',((st(ME).itlog||'')+(st(ME).itlog?'|':'')+n+'|'+src+'|'+it[0]).replace(/\|{2,}/g,'|'))};
 const pickItem=(min=1,noHold=false)=>{const L=ITEMS.filter(i=>i[2]>=min&&!(noHold&&/폭탄|뺏기/.test(i[0])));return L[Math.random()*L.length|0]};
 function useHold(){const k=me.hold;if(!k||!playing()||me.down||me.stun)return;const ids=pids().filter(p=>p!==ME);if(!ids.length)return toast('상대가 없습니다.');
  if(k==='bomb'){let t=ids.filter(p=>others[p]&&Math.hypot(others[p].x-me.x,others[p].y-me.y)<190);if(chNo()===3||!t.length)t=ids.slice().sort(()=>Math.random()-.5).slice(0,2);t.forEach(p=>db.set(P(`inbox/${p}/${uid()}`),{t:'bomb',from:ME,at:now()}));float('💣 투척!',me.x,me.y-70,'#ff9a9a',24);burst(me.x,me.y-20,'#ffb36b',16);beep(220,.3,'sawtooth',.2)}
@@ -342,9 +344,13 @@ function openScreen(){const e=ENDING[endingNo()],ph=phase();
  setTimeout(()=>{if(phase()!==ph||!$('#after'))return;const good=endingNo()===2;if(good)jingle([523,659,784,1047,1319]);else beep(90,.9,'sawtooth',.2);
   $('#bx').textContent=e[1];$('#after').innerHTML=`<h2 style="font-size:23px;color:${good?'#a8f08a':'#ff6b5e'}">${e[0]}</h2><p style="font-size:16px">“${e[2]}”</p><p class="small">${resultLine()}<br>이 아이에게 답장을 씁니다.</p>`},5200)}
 const gradeHTML=()=>{const r=S.grade[ME];return r&&r.sent?`<div class="box" style="background:#fff;color:#0b1f4b"><b>📮 선생님의 채점</b><p>개념 이해 ${r.a} · 근거 ${r.b} · 설득력 ${r.c}<br>${esc(r.fb||'')}</p></div>`:''};
+const itemFx=l=>/×5/.test(l)?'8초 동안 얻는 점수가 5배 → 한 번에 큰 역전':/×3/.test(l)?'12초 동안 점수 3배':/×2/.test(l)?'15초 동안 점수 2배':/대박/.test(l)?'즉시 +250점':/보너스/.test(l)?'즉시 +80점':/방패/.test(l)?'공격·폭탄을 막아 점수 손실 방지':/무적/.test(l)?'8초 동안 아무에게도 당하지 않음':/질주/.test(l)?'12초 동안 이동 1.5배':/폭탄/.test(l)?'가까운 친구를 기절·감점시켜 내 순위 상승':/뺏기/.test(l)?'1등에게서 40점 빼앗음':/충전/.test(l)?'공격·방어 대기시간 없이 바로 사용':'게임에 도움';
+function itemReport(){const raw=(st(ME).itlog||'').split('|').filter(Boolean),L=[];for(let i=0;i+2<raw.length;i+=3)L.push([raw[i],raw[i+1],raw[i+2]]);
+ const nk=[1,2,3].map(n=>st(ME)['nk'+n]).map((k,i)=>k==null?'':`정리${i+1} 개념어 ${k}개→${TN[tierOf(k)-1]}`).filter(Boolean).join(' · ');
+ return `<div style="text-align:left;background:#fff8d6;border:2px solid #0b1f4b;padding:5px 7px;font-size:12px;color:#0b1f4b;max-height:22vh;overflow:auto"><b>🎁 내가 얻은 아이템 ${L.length}개</b>${nk?`<div>${nk}</div>`:''}${L.map(([n,s,l])=>`<div>${n}장 ${s}: <b>${esc(l)}</b><br>&nbsp;&nbsp;→ ${itemFx(l)}</div>`).join('')||'<div>아직 없습니다. 정리글에 개념어를 많이 쓰면 다음 장에 좋은 아이템을 받습니다.</div>'}<div style="margin-top:3px">💡 글에 쓴 개념어도 같은 원리: 개념어가 많을수록 점수가 높아집니다.</div></div>`}
 function writeScreen(){const c=cfg(),k='fut_essay_'+ROOM+ME,old=ls.get(k)||S.essay[ME]?.text||'',e=ENDING[endingNo()];
  modal(`<h2>📝 ${esc(c.topic)}</h2><p class="small" style="background:#fff;border:2px dashed #d8483f;padding:6px;text-align:left">${e[1]} <b>${e[0]}</b> “${e[2]}”</p><div class="small" style="text-align:left"><b>R 역할</b> ${esc(c.role)} · <b>A 독자</b> ${esc(c.aud)}<br><b>F 형식</b> ${esc(c.form)} · <b>T 주제</b> ${esc(c.topic)}<br><b>S 할 일</b> ${esc(c.verb)}<br>${c.minLen}자 이상, 낱말 3개 이상</div>
- <div class="row"><button class="w s" id="help">📖 개념 보기</button>${[1,2,3].some(n=>note(n))?'<button class="w s" id="mine">내 정리 문장 넣기</button>':''}</div><textarea id="es" style="height:28vh">${esc(old)}</textarea><div class="small" id="cnt"></div><div class="row"><button id="send">상자에 넣어 보내기</button><button class="w s" id="chatb">💬 채팅</button></div><div id="gr">${gradeHTML()}</div>`,'wide');
+ ${itemReport()}<div class="row"><button class="w s" id="help">📖 개념 보기</button>${[1,2,3].some(n=>note(n))?'<button class="w s" id="mine">내 정리 문장 넣기</button>':''}</div><textarea id="es" style="height:28vh">${esc(old)}</textarea><div class="small" id="cnt"></div><div class="row"><button id="send">상자에 넣어 보내기</button><button class="w s" id="chatb">💬 채팅</button></div><div id="gr">${gradeHTML()}</div>`,'wide');
  const ta=$('#es'),count=t=>words().filter(w=>t.includes(w)).length,ok=t=>t.length>=c.minLen&&count(t)>=Math.min(3,words().length);
  const upd=()=>{const t=ta.value;$('#cnt').textContent=`${t.length}/${c.minLen}자 · 낱말 ${count(t)}/3 ${ok(t)?'✅':''}`;ls.set(k,t)};ta.oninput=upd;upd();
  on('#send',()=>{const t=ta.value.trim();if(!ok(t))return toast(`${c.minLen}자 이상, 개념어 3개 이상이 필요합니다.`);db.set(P('essay/'+ME),{text:t.slice(0,3000),at:now()});{const kw=noteKw(t);set('es',Math.min(300,kw.length*30)+Math.min(60,Math.round(t.length/6)))}jingle([523,784]);toast('보냈습니다. 고쳐서 다시 낼 수 있습니다.')});
@@ -392,7 +398,7 @@ function bossUI(){if(!started||!S.meta)return;const b=bossNow();
  if(el<BOSS_ANSWER){const sig=b.id+'q'+(mine??'')+(tv?Object.keys(res).length:'');
   if(bossSig!==sig){if(!bossSig){[0,150,300,450].forEach((t,i)=>setTimeout(()=>beep(200+i*130,.18,'sawtooth',.18),t));buzz([200,100,200])}bossSig=sig;chatOpen=false;joy=null;$('#pad').style.display='none';
    modal(`<h2 style="color:#ff6b5e;font-size:22px">⚡ ${who} 난입!</h2><p style="font-size:18px">“${taunt}”</p>${opts.map((o,i)=>tv?`<div class="tag">${'①②③④'[i]} ${o}</div>`:`<button class="${mine===i?'':'w'} s" data-b="${i}" ${mine!=null?'disabled':''}>${'①②③④'[i]} ${o}</button>`).join('')}<div id="bsec" style="font-size:32px"></div><div class="small">${tv?`답한 학생 ${Object.keys(res).length}/${pids().length}`:mine!=null?'숨죽이고 기다리세요…':'빨리 맞힐수록 점수가 큽니다!'}</div>`,'dark');
-   on('[data-b]',e=>{const v=+e.dataset.b;S.boss[b.id]=Object.assign({},res,{[ME]:v});db.set(P(`boss/${b.id}/${ME}`),v);if(v===ans&&bossPaid!==b.id){bossPaid=b.id;bump.raw=1;bump('score',50+Math.round((BOSS_ANSWER-(now()-b.t0))/200));bump.raw=0;bump('quiz');bossItem=pickItem(1,true);bossItem[1]()}beep(520,.1)})}
+   on('[data-b]',e=>{const v=+e.dataset.b;S.boss[b.id]=Object.assign({},res,{[ME]:v});db.set(P(`boss/${b.id}/${ME}`),v);if(v===ans&&bossPaid!==b.id){bossPaid=b.id;bump.raw=1;bump('score',50+Math.round((BOSS_ANSWER-(now()-b.t0))/200));bump.raw=0;bump('quiz');bossItem=pickItem(1,true);bossItem[1]();logItem('사상가',bossItem)}beep(520,.1)})}
   const sec=Math.ceil((BOSS_ANSWER-el)/1000);if($('#bsec')&&bossSec!==sec){bossSec=sec;$('#bsec').textContent=sec;thump();if(sec<=5)beep(1000,.1)}return}
  if(bossSig!==b.id+'r'){bossSig=b.id+'r';const v=Object.values(res),hitn=v.filter(x=>x===ans).length;
   modal(`<h2>${who}의 대답</h2><p class="late" style="font-size:20px;color:#ffd428">${'①②③④'[ans]} ${opts[ans]}</p><p class="late" style="animation-delay:.8s">${why}</p><p class="late" style="animation-delay:1.6s">맞힌 학생 <b>${hitn}</b>/${pids().length}명${tv?'':mine===ans?`<br><span style="color:#a8f08a;font-size:20px">정답! 점수 획득</span><br><span style="color:#ffd428;font-size:18px">🎁 아이템: ${bossItem?bossItem[0]:''}</span>`:'<br><span style="color:#ff6b5e">아쉽습니다</span>'}</p>`,'dark');
