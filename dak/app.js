@@ -4,7 +4,7 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyAPJAMUITr6w0H63Ze1L1eViCsuq3zXlbE",authDoma
  databaseURL:"https://nation-game-cf684-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"nation-game-cf684",
  storageBucket:"nation-game-cf684.firebasestorage.app",messagingSenderId:"947361689624",appId:"1:947361689624:web:9f09cd27fbd2334ae0136d"};
 const PIN='0624',W=640,H=480;
-const DEF={min:3,speed:150,chat:true,minLen:200,words:'인간 중심,동물 중심,생명 중심,생태 중심,도덕적 고려,내재적 가치,도구적 가치,싱어,레건,슈바이처,테일러,레오폴드,칸트,데카르트',
+const DEF={min:3,min1:3,min2:3,min3:3,min4:3,rhythm:1.5,pvp:true,speed:150,chat:true,minLen:200,words:'인간 중심,동물 중심,생명 중심,생태 중심,도덕적 고려,내재적 가치,도구적 가치,싱어,레건,슈바이처,테일러,레오폴드,칸트,데카르트',
  topic:'도덕적 고려의 원은 어디까지여야 할까?',role:'내가 환생한 존재',aud:'원을 긋는 사람들',form:'탄원서',verb:'사상가 1명의 개념을 근거로 설득하고, 반대 의견 하나에 답하기'};
 const FLOW=['lobby','ch1','w1','ch2','w2','ch3','w3','ch4','w4','vote','spin','write','end'];
 const PHASE={lobby:'대기',ch1:CH[0].name,w1:'정리 1',ch2:CH[1].name,w2:'정리 2',ch3:CH[2].name,w3:'정리 3',ch4:CH[3].name,w4:'정리 4',vote:'원 긋기',spin:'환생 공개',write:'서·논술',end:'마침'};
@@ -88,12 +88,13 @@ const float=(text,x,y,col='#fff',size=14)=>fx.push({text,x,y,col,size,t:1.3});
 const burst=(x,y,col,n=10)=>{for(let i=0;i<n;i++)bits.push({x,y,vx:rand(-90,90),vy:rand(-140,10),col,t:rand(.35,.7)})};
 const flash=(col,v=.5)=>{me.flash=v;me.flashCol=col};
 const banner=(t,s=2.2)=>{me.banner=s;me.bannerText=t};
-function gain(v,x=me.x,y=me.y-60,col='#ffe27a',size=15){bump('score',v);float('+'+v,x,y,col,size)}
+function gain(v,x=me.x,y=me.y-60,col='#ffe27a',size=15){bump('score',v);float((v>0?'+':'')+v,x,y,col,size)}
 function combo(){me.combo=me.comboT>0?me.combo+1:1;me.comboT=2.4;if(me.combo>(st(ME).combo||0))set('combo',me.combo);
  beep(420+Math.min(me.combo,30)*28,.09,'square',.07);
  if(me.combo%5===0){banner(me.combo+' COMBO!',1);flash('#ffd428',.35);jingle([660,880,1175]);buzz(60)}
  return Math.min(3,1+Math.floor(me.combo/5))}
-const surging=()=>chNo()&&left()>0&&left()<=Math.min(25,cfg().min*20);
+const chMin=n=>{const c=cfg();return clamp(+c['min'+n]||+c.min||3,.5,20)};
+const surging=()=>chNo()&&left()>0&&left()<=Math.min(25,chMin(chNo())*20);
 const spot=()=>({x:rand(60,580),y:rand(90,430)});
 const KINDS={tree:{label:'🪓 베기',hp:4,pts:10,size:62},pig:{label:'🍖 잡기',hp:5,pts:18,size:36},fish:{label:'🎣 낚기',hp:3,pts:8,size:28}};
 
@@ -124,7 +125,7 @@ function update(dt){
  let ix=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),iy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
  if(joy){ix=joy.dx;iy=joy.dy}
  if(frozen()){me.walk=0;return}
- me.stun=Math.max(0,me.stun-dt);me.safe=Math.max(0,me.safe-dt);me.comboT=Math.max(0,me.comboT-dt);if(!me.comboT)me.combo=0;
+ me.stun=Math.max(0,me.stun-dt);me.atkCd=Math.max(0,(me.atkCd||0)-dt);me.defCd=Math.max(0,(me.defCd||0)-dt);me.shield=Math.max(0,(me.shield||0)-dt);me.safe=Math.max(0,me.safe-dt);me.comboT=Math.max(0,me.comboT-dt);if(!me.comboT)me.combo=0;
  if(n!==3&&!me.stun){const l=Math.max(1,Math.hypot(ix,iy)),v=cfg().speed*(n===4&&isWolf(ME)?1.08:1);me.x=clamp(me.x+ix/l*v*dt,18,W-18);me.y=clamp(me.y+iy/l*v*dt,60,H-8);if(ix)me.dir=ix>0?1:-1;me.walk=(ix||iy)?me.walk+dt*11:0}else me.walk=0;
  if(!n){sendPos();return}
  chT+=dt;
@@ -139,7 +140,7 @@ const nearThing=()=>{let b=null,d=52;for(const t of things){if(t.gone>0||!KINDS[
 function farm(dt){things.forEach(t=>{t.hit=Math.max(0,t.hit-dt);if(t.gone>0){t.gone-=dt;if(t.gone<=0){t.gone=0;t.hp=KINDS[t.k].hp}return}
   if(t.k==='pig'){t.x+=t.vx*dt;t.y+=t.vy*dt;if(t.x<50||t.x>560)t.vx*=-1;if(t.y<90||t.y>440)t.vy*=-1;t.x=clamp(t.x,50,560);t.y=clamp(t.y,90,440)}});
  houses=Math.min(8,Math.floor(sum('cut')/Math.max(1,pids().length)/4));
- if(!st(ME).mom&&chT>Math.min(40,cfg().min*20))momChoice()}
+ if(!st(ME).mom&&chT>Math.min(40,chMin(1)*20))momChoice()}
 function chop(){if(!playing()||me.stun)return;const t=nearThing();if(!t)return;const K=KINDS[t.k];t.hp--;t.hit=.18;me.shake=.12;burst(t.x,t.y-20,t.k==='tree'?'#b98a4a':t.k==='pig'?'#f7a8b8':'#bfe8ff',6);beep(180+Math.random()*60,.06,'sawtooth',.1);buzz(20);
  if(t.hp>0)return;const m=combo()*(surging()?2:1);gain(K.pts*m,t.x,t.y-40,m>1?'#ff8a3a':'#ffe27a',14+m*2);bump('cut');t.gone=t.k==='tree'?14:9;burst(t.x,t.y-24,'#ffd428',16);me.shake=.25;actSig=null}
 function momChoice(){S.st[ME]=Object.assign({},st(ME),{mom:'open'});joy=null;
@@ -168,8 +169,8 @@ function revive(why){me.down=true;joy=null;$('#pad').style.display='none';const 
   else{b.className='r';let s=6;const tick=()=>{if(!$('#rv')||phase()!==ph)return;$('#rv').innerHTML=`정답: <b>${right}</b> · ${s}초 뒤 부활`;if(s--<=0)return back();setTimeout(tick,1000)};tick()}})}
 /* 3장 리듬 */
 const hitY=()=>cv.height-Math.max(150,cv.height*.2);
-function rhythm(dt){spawnT-=dt;const fast=surging(),fall=Math.max(1.25,2.1-chT/160)*(fast?.82:1);
- if(spawnT<=0){spawnT=Math.max(.42,.86-chT/260)*(fast?.8:1);const axeRate=clamp(.22+(S.meta.cut||0)/150+chT/700,.22,.45),kind=Math.random()<axeRate?2:Math.random()<.5?0:1;notes.push({lane:Math.random()*3|0,kind,age:0,fall})}
+function rhythm(dt){spawnT-=dt;const fast=surging(),R=clamp(+cfg().rhythm||1.5,.6,3),fall=Math.max(1.25,2.1-chT/160)/R*(fast?.82:1);
+ if(spawnT<=0){spawnT=Math.max(.42,.86-chT/260)/Math.sqrt(R)*(fast?.8:1);const axeRate=clamp(.22+(S.meta.cut||0)/150+chT/700,.22,.45),kind=Math.random()<axeRate?2:Math.random()<.5?0:1;notes.push({lane:Math.random()*3|0,kind,age:0,fall})}
  notes.forEach(n=>{n.age+=dt;if(!n.done&&n.age>n.fall+.2){n.done=true;n.miss=true;me.combo=0;me.comboT=0;
    if(n.kind===2){me.hp--;bump('axed');me.shake=.5;flash('#e0102a',.55);beep(90,.3,'sawtooth',.22);buzz(150);if(me.hp<=0)revive('도끼에 쓰러졌다!')}else float('놓침',laneX(n.lane),hitY()-40,'#9aa3ad',16)}});
  notes=notes.filter(n=>!n.done||(n.miss&&n.age<n.fall+.35))}
@@ -194,6 +195,16 @@ function wild(dt){const wolf=isWolf(ME),dry=surging();
 function eaten(){me.combo=0;me.stun=2;me.safe=5;me.shake=.7;flash('#e0102a',.7);bump('down');float('잡아먹혔다…',me.x,me.y-60,'#ff9a9a',18);beep(100,.5,'sawtooth',.2);buzz(220);Object.assign(me,spot())}
 function prey(){let b=null,d=50;for(const r of things){if(r.gone>0||r.k!=='rabbit')continue;const k=Math.hypot(r.x-me.x,r.y-me.y);if(k<d){d=k;b={npc:r}}}
  for(const p in others){if(!S.players[p]||isWolf(p))continue;const k=Math.hypot(others[p].x-me.x,others[p].y-me.y);if(k<d){d=k;b={pid:p}}}return b}
+/* ⚔ 서로 공격·방어: 가까운 친구를 공격하면 점수 25를 빼앗고, 방어(🛡 1.6초)에 막히면 오히려 내가 기절 */
+function nearFoe(){let b=null,d=100;for(const p in others){if(!S.players[p])continue;const k=Math.hypot(others[p].x-me.x,others[p].y-me.y);if(k<d){d=k;b=p}}return b}
+const pvpOn=()=>cfg().pvp&&[1,2,4].includes(chNo())&&playing()&&!me.down;
+function attack(){if(!pvpOn()||me.stun||me.atkCd>0)return;const p=nearFoe();if(!p)return toast('가까이에 공격할 친구가 없습니다.');me.atkCd=4;me.stun=.35;me.dir=others[p].x>=me.x?1:-1;
+ db.set(P(`inbox/${p}/${uid()}`),{t:'hit',from:ME,at:now()});float('⚔',me.x+me.dir*30,me.y-50,'#ff9a9a',24);beep(420,.08,'square',.16);buzz(30)}
+function defend(){if(!pvpOn()||me.defCd>0)return;me.shield=1.6;me.defCd=6;float('🛡',me.x,me.y-70,'#7fd0ff',24);beep(660,.08,'triangle',.15);setTimeout(()=>beep(880,.08,'triangle',.15),70)}
+function onPvp(m){if(!pvpOn()||!m.from||!S.players[m.from])return;const back=t=>db.set(P(`inbox/${m.from}/${uid()}`),{t,from:ME,at:now()});
+ if(me.safe>0)return back('blocked');
+ if(me.shield>0){me.shield=0;gain(15,me.x,me.y-70,'#7fd0ff',20);float('막았다!',me.x,me.y-95,'#7fd0ff',20);bump('block');beep(900,.12,'square',.18);buzz(60);return back('blocked')}
+ me.stun=1.3;me.combo=0;me.shake=.5;flash('#e0102a',.5);gain(-25,me.x,me.y-60,'#ff9a9a',20);bump('hurt');beep(150,.25,'sawtooth',.2);buzz(150);back('stole')}
 function hunt(){if(!playing()||me.stun)return;const t=prey();if(!t)return toast('가까이에 토끼가 없습니다.');
  if(t.pid){db.set(P(`inbox/${t.pid}/${uid()}`),{t:'eat',from:ME,at:now()})}else t.npc.gone=4;
  me.hunger=0;me.stun=.5;bump('kill');const m=combo();gain(25*m);burst(me.x,me.y-20,'#fff',14);me.shake=.3;beep(300,.2,'sawtooth',.14);buzz(60);
@@ -227,7 +238,7 @@ function draw(){
    if(k.done){g.strokeStyle='#5e3b20';for(let i=-30;i<=30;i+=12){g.beginPath();g.moveTo(k.x+i,k.y-26);g.lineTo(k.x+i,k.y+26);g.moveTo(k.x-26,k.y+i);g.lineTo(k.x+26,k.y+i);g.stroke()}}});
  foes.forEach(h=>draws.push({y:h.y,f:()=>{stamp(h.wolf?'wolf':'hunter',h.x,h.y,h.wolf?40:48,{flip:me.x<h.x,bob:Math.abs(Math.sin(frameT*9+h.v))*3,alpha:h.rest?.55:1});if(!h.rest&&Math.hypot(h.x-me.x,h.y-me.y)<150)label('❗',h.x,h.y-52,'#ff6b5e',16)}}));
  if(!tv||!chNo()){for(const p in others)if(S.players[p]){const o=others[p];draws.push({y:o.y,f:()=>body(p,o.x,o.y,o.walk,o.dir,false)})}
-  if(!tv&&started)draws.push({y:me.y,f:()=>{body(ME,me.x,me.y,me.walk,me.dir,true);if(me.stun)label('💫',me.x,me.y-76,'#fff',18)}})}
+  if(!tv&&started)draws.push({y:me.y,f:()=>{body(ME,me.x,me.y,me.walk,me.dir,true);if(me.stun)label('💫',me.x,me.y-76,'#fff',18);if(me.shield>0)label('🛡',me.x,me.y-30,'#7fd0ff',40)}})}
  draws.sort((a,b)=>a.y-b.y).forEach(d=>d.f());
  bits.forEach(b=>{g.fillStyle=b.col;g.fillRect(b.x-2,b.y-2,5,5)});
  fx.forEach(f=>label(f.text,f.x,f.y,f.col,f.size));
@@ -264,12 +275,18 @@ function board(vw,vh){const list=ranking().slice(0,8),n=chNo(),w=Math.min(620,vw
 let prevT=0;function loop(t){const dt=Math.min(.05,(t-prevT)/1000||0);prevT=t;frameT+=dt;update(dt);draw();requestAnimationFrame(loop)}
 
 /* ⑦ 조작: 화면을 누른 채 끌면 이동 / 3장은 줄을 눌러 박자 */
-const pad=$('#pad');
-cv.onpointerdown=e=>{if(MODE==='teacher')return;e.preventDefault();
- if(chNo()===3){const i=Math.floor((e.clientX-(cv.width/2-laneW()*1.5))/laneW());if(i>=0&&i<3)hit(i);return}
- try{cv.setPointerCapture(e.pointerId)}catch(_){}joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};pad.style.display='block';pad.style.left=e.clientX-52+'px';pad.style.top=e.clientY-52+'px';pad.firstChild.style.transform=''};
-cv.onpointermove=e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.x,dy=e.clientY-joy.y;const l=Math.hypot(dx,dy),k=l>40?40/l:1;dx*=k;dy*=k;joy.dx=Math.abs(dx)<7?0:dx/40;joy.dy=Math.abs(dy)<7?0:dy/40;pad.firstChild.style.transform=`translate(${dx}px,${dy}px)`};
-cv.onpointerup=cv.onpointercancel=e=>{if(joy&&e.pointerId===joy.id){joy=null;pad.style.display='none'}};
+const pad=$('#pad'),R_J=46;
+function joyStart(e){joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,at:Date.now()};pad.style.display='block';pad.style.left=e.clientX-52+'px';pad.style.top=e.clientY-52+'px';pad.firstChild.style.transform=''}
+function joyEnd(){joy=null;pad.style.display='none'}
+/* 창 전체에서 받아 한 번 놓쳐도 다시 잡히게 함 (버튼·창 위에서 시작한 터치는 제외) */
+addEventListener('pointerdown',e=>{if(MODE==='teacher'||!started)return;const t=e.target;if(t.closest&&t.closest('button,input,textarea,select,#modal,#nav,#toast'))return;
+ if(chNo()===3){const i=Math.floor((e.clientX-(cv.width/2-laneW()*1.5))/laneW());if(i>=0&&i<3)hit(i);e.preventDefault();return}
+ e.preventDefault();joyStart(e)},{passive:false});
+addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.x,dy=e.clientY-joy.y;const l=Math.hypot(dx,dy);
+ if(l>R_J*1.6){const k=(l-R_J*1.6)/l;joy.x+=dx*k;joy.y+=dy*k;dx=e.clientX-joy.x;dy=e.clientY-joy.y;pad.style.left=joy.x-52+'px';pad.style.top=joy.y-52+'px'}
+ const l2=Math.hypot(dx,dy),k2=l2>R_J?R_J/l2:1;dx*=k2;dy*=k2;joy.dx=Math.abs(dx)<4?0:dx/R_J;joy.dy=Math.abs(dy)<4?0:dy/R_J;pad.firstChild.style.transform=`translate(${dx}px,${dy}px)`});
+['pointerup','pointercancel','touchend','touchcancel'].forEach(ev=>addEventListener(ev,e=>{if(!joy)return;if(e.pointerId===undefined||e.pointerId===joy.id)joyEnd()}));
+addEventListener('blur',joyEnd);document.addEventListener('visibilitychange',()=>{if(document.hidden)joyEnd()});
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;keys[e.key]=true;if(!e.repeat){const i='jkl'.indexOf(e.key);if(i>=0)hit(i);if(e.key===' ')(chNo()===1?chop:chNo()===4&&isWolf(ME)?hunt:()=>{})()}});
 addEventListener('keyup',e=>keys[e.key]=false);
 /* 행동 버튼 (누르는 즉시 반응) */
@@ -278,10 +295,11 @@ function acts(list){const sig=list.map(a=>a[0]+a[2]).join();if(sig===actSig)retu
  el.querySelectorAll('button').forEach(b=>{const f=()=>list[+b.dataset.act][1]();if(MODE==='teacher')b.onclick=f;else b.onpointerdown=e=>{e.preventDefault();f()}})}
 function context(){if(!started||!playing()||me.down){$('#acts').className='';acts([]);return}const n=chNo();
  $('#acts').className=n===3?'lanes':'';
- if(n===1){const t=nearThing();acts(t?[[KINDS[t.k].label,chop,'r big']]:[])}
+ const pv=n!==3&&cfg().pvp?[['⚔ 공격'+(nearFoe()?'!':''),attack,'r'+(me.atkCd>0?' off':'')],['🛡 방어',defend,'w'+(me.defCd>0?' off':'')]]:[];
+ if(n===1){const t=nearThing();acts([...(t?[[KINDS[t.k].label,chop,'r big']]:[]),...pv])}
  else if(n===3)acts([0,1,2].map(i=>['탭!',()=>hit(i),'w big']));
- else if(n===4&&isWolf(ME))acts([['🐺 사냥!',hunt,'r big']]);
- else acts([])}
+ else if(n===4)acts([...(isWolf(ME)?[['🐺 사냥!',hunt,'r big']]:[]),...pv]);
+ else acts(pv)}
 setInterval(()=>{if(MODE!=='teacher'&&started)context()},120);
 
 /* ⑧ 화면: 안내·정리 카드·투표·환생·논술 */
@@ -367,14 +385,14 @@ function chatBox(back){chatOpen=true;chatSeen=chats().length;const can=MODE==='t
 
 /* ⑪ 교사 */
 const setMeta=p=>{S.meta=Object.assign({},S.meta,p);return db.set(P('meta'),S.meta)};
-function enter(ph){const p={phase:ph,boss:null,end:0};if(ph.startsWith('ch'))p.end=now()+cfg().min*60000;
+function enter(ph){const p={phase:ph,boss:null,end:0};if(ph.startsWith('ch'))p.end=now()+chMin(+ph[2])*60000;
  if(ph==='ch2')p.cut=Math.round(sum('cut')/Math.max(1,pids().length));
  if(ph==='spin')p.circle=classCircle();setMeta(p)}
 function next(){const ph=phase();if(ph==='lobby'&&!pids().length)return toast('아직 들어온 학생이 없습니다.');const i=FLOW.indexOf(ph);if(i<FLOW.length-1)enter(FLOW[i+1])}
 function prev(){const i=FLOW.indexOf(phase());if(i>0)enter(FLOW[i-1])}
-function settings(){const c=cfg(),F=[['min','장마다 시간(분)','number'],['speed','이동 속도','number'],['minLen','논술 최소 글자','number'],['words','개념어(쉼표)'],['topic','T 주제'],['role','R 역할'],['aud','A 독자'],['form','F 형식'],['verb','S 할 일']];
- modal(`<h2>⚙️ 수업 설정</h2><table>${F.map(f=>`<tr><td style="white-space:nowrap">${f[1]}</td><td><input id="f_${f[0]}" type="${f[2]||'text'}" value="${esc(c[f[0]])}"></td></tr>`).join('')}<tr><td>학생 채팅</td><td><input type="checkbox" id="f_chat" style="width:auto" ${c.chat?'checked':''}></td></tr></table><div class="row"><button id="save">저장</button><button class="w s" id="reset">기본값</button><button class="w s" id="x">닫기</button></div>`,'wide');
- on('#save',()=>{const v={};F.forEach(f=>{let x=$('#f_'+f[0]).value;if(f[2]){x=+x;if(!(x>0))x=DEF[f[0]]}v[f[0]]=x});v.min=clamp(v.min,1,20);v.speed=clamp(v.speed,70,260);v.chat=$('#f_chat').checked;ls.set('dak_cfg',JSON.stringify(v));setMeta({cfg:v});toast('저장했습니다.');enterTeacher()});
+function settings(){const c=cfg(),F=[['min1','1장 시간(분, 0.5~20)','number'],['min2','2장 시간(분)','number'],['min3','3장 시간(분)','number'],['min4','4장 시간(분)','number'],['rhythm','리듬 속도(배, 1~3)','number'],['speed','이동 속도','number'],['minLen','논술 최소 글자','number'],['words','개념어(쉼표)'],['topic','T 주제'],['role','R 역할'],['aud','A 독자'],['form','F 형식'],['verb','S 할 일']];
+ modal(`<h2>⚙️ 수업 설정</h2><table>${F.map(f=>`<tr><td style="white-space:nowrap">${f[1]}</td><td><input id="f_${f[0]}" type="${f[2]||'text'}" value="${esc(c[f[0]])}"></td></tr>`).join('')}<tr><td>서로 공격·방어(1·2·4장)</td><td><input type="checkbox" id="f_pvp" style="width:auto" ${c.pvp?'checked':''}></td></tr><tr><td>학생 채팅</td><td><input type="checkbox" id="f_chat" style="width:auto" ${c.chat?'checked':''}></td></tr></table><div class="row"><button id="save">저장</button><button class="w s" id="reset">기본값</button><button class="w s" id="x">닫기</button></div>`,'wide');
+ on('#save',()=>{const v={};F.forEach(f=>{let x=$('#f_'+f[0]).value;if(f[2]){x=+x;if(!(x>0))x=DEF[f[0]]}v[f[0]]=x});[1,2,3,4].forEach(n=>v['min'+n]=clamp(v['min'+n],.5,20));v.rhythm=clamp(v.rhythm,.6,3);v.pvp=$('#f_pvp').checked;v.speed=clamp(v.speed,70,260);v.chat=$('#f_chat').checked;ls.set('dak_cfg',JSON.stringify(v));setMeta({cfg:v});toast('저장했습니다.');enterTeacher()});
  on('#reset',()=>{ls.set('dak_cfg','{}');setMeta({cfg:null});enterTeacher()});on('#x',enterTeacher)}
 const auto=p=>{const t=S.essay[p]?.text||'';return{len:t.length,w:words().filter(w=>t.includes(w))}};
 function gradeList(){const sub=pids().filter(p=>S.essay[p]);
@@ -420,12 +438,12 @@ function enterTeacher(){const ph=phase();wallSig=voteSig='';if(ph==='lobby')qrBo
 /* TV 긴장 음악: 남은 시간이 줄수록 빨라집니다 */
 let bgmAt=0,bgmN=0;
 setInterval(()=>{if(MODE!=='teacher'||!started||!chNo()||bossNow())return;const t=left();if(!t||Date.now()<bgmAt)return;
- if(t<=10){bgmAt=Date.now()+1000;thump();return}const r=Math.min(1,t/(cfg().min*60));bgmAt=Date.now()+240+r*620;bgmN++;beep(bgmN%2?82:87,.22,'triangle',.22);if(r<.5)setTimeout(()=>beep(bgmN%4<2?330:392,.07,'square',.04),120)},60);
+ if(t<=10){bgmAt=Date.now()+1000;thump();return}const r=Math.min(1,t/(chMin(chNo())*60));bgmAt=Date.now()+240+r*620;bgmN++;beep(bgmN%2?82:87,.22,'triangle',.22);if(r<.5)setTimeout(()=>beep(bgmN%4<2?330:392,.07,'square',.04),120)},60);
 
 /* ⑫ 연결 */
 let gen=0,lastPhase='',seenInbox=null;
 function onInbox(v){S.inbox=v||{};if(seenInbox===null){seenInbox=new Set(Object.keys(S.inbox));return}
- for(const k in S.inbox){if(seenInbox.has(k))continue;seenInbox.add(k);if(S.inbox[k].t==='eat'&&chNo()===4&&!me.safe)eaten()}}
+ for(const k in S.inbox){if(seenInbox.has(k))continue;seenInbox.add(k);const m=S.inbox[k];if(m.t==='eat'&&chNo()===4&&!me.safe)eaten();else if(m.t==='hit')onPvp(m);else if(m.t==='stole'&&now()-m.at<11000){gain(25,me.x,me.y-60,'#a8f08a',20);bump('hits');jingle([523,659,784])}else if(m.t==='blocked'){me.stun=1.6;gain(-10,me.x,me.y-60,'#ff9a9a',16);float('막혔다!',me.x,me.y-90,'#9aa3ad',18)}}}
 function connect(ready){const my=++gen;let first=true;lastPhase='';started=false;seenInbox=null;Object.assign(S,{meta:null,players:{},pos:{},st:{},inbox:{},chat:{},boss:{},vote:{},note:{},essay:{},grade:{}});for(const k in htmlCache)delete htmlCache[k];actSig=null;
  const sub=(k,f)=>db.on(P(k),v=>{if(my!==gen)return;f(v)});
  const changed=k=>{if(!started)return;if(k==='chat'&&chatOpen)chatList();if(MODE==='teacher'){if(k==='note'&&/^w\d$/.test(phase())&&$('#modal .chat'))wall();if(k==='vote'&&phase()==='vote'&&$('#modal').className==='on')voteBoard()}if(k==='grade'&&MODE!=='teacher'&&$('#gr'))$('#gr').innerHTML=gradeHTML();if(k!=='pos')ui()};
