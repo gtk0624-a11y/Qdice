@@ -76,7 +76,7 @@ async function faint(){
 
 /* ── 몬스터와 대결 ── */
 async function startMonBattle(m){
- if(G.busy||m.dead||G.mode!=='world')return;G.busy=true;const def=U1.mons[m.kind],pool=U1.pools[def.pool].filter(id=>qOf(id).t==='mcq'||Math.random()<.3);
+ if(G.busy||m.dead||G.mode!=='world')return;if(m.gold)return goldBattle(m);G.busy=true;const def=U1.mons[m.kind],pool=U1.pools[def.pool].filter(id=>qOf(id).t==='mcq'||Math.random()<.3);
  const qid=pick(pool.filter(id=>id!==G.lastQ))||pick(pool);G.lastQ=qid;
  music('battle');sfx('warn');
  const img=monSprite(m).toDataURL();
@@ -87,11 +87,30 @@ async function startMonBattle(m){
   const base=rw(Math.round((8+m.lv*5)*comboMul()*(r.crit?2:1)));PL.coins+=base;addExp(rw(10+m.lv*6));
   float(`+${base}`,m.x,m.y,'#ffd84d');sfx('coin');
   if(Math.random()<.12){PL.bag.potion++;toast('🧪 몬스터가 포션을 떨어뜨렸어요!')}
+  if(PL.kills%8===0)setTimeout(placeTreasure,2500);
   hud();save();checkQuests();
  }else{G.grace=2.2}
  music(G.id==='field'?'field':'dungeon');G.busy=false;
 }
 
+/* ── 황금 슬라임(돌발 이벤트): 문제 2개 연속 정답 → 확정 대박 + 룰렛 + 보물 지도 ── */
+async function goldBattle(m){G.busy=true;music('battle');sfx('warn');
+ const ids=[].concat(U1.pools.A,U1.pools.B,U1.pools.C).filter(id=>qOf(id).t==='mcq'),img=monSprite(m).toDataURL();
+ await say([['sys','✨ 황금 슬라임이다! 문제 2개를 연달아 맞히면 확정 대박이에요!']]);
+ for(let i=0;i<2;i++){const r=await askQ(pick(ids.filter(id=>id!==G.lastQ)),{enemy:{name:`✨ 황금 슬라임 (${i+1}/2)`,line:'반짝반짝! 놓치지 마!',img}});
+  if(r.faint){m.dead=1;m.back=Infinity;await faint();return}
+  if(!r.ok){m.dead=1;m.back=Infinity;await say([['sys','황금 슬라임이 반짝이며 도망쳐 버렸어요… 해설을 읽고 다음엔 꼭 잡아요!']]);music('field');G.busy=false;return}}
+ m.dead=1;m.back=Infinity;PL.kills++;const c=rw(150);PL.coins+=c;addExp(rw(40));sfx('jackpot');float(`✨ +${c}`,m.x,m.y,'#fff6a8');hud();save();checkQuests();
+ await spinRoulette();placeTreasure();music('field');G.busy=false}
+/* ── 보물 상자(지도): 문제 1개 정답 → 코인 120 + 포션/방패 + 룰렛 ── */
+async function treasure(){G.busy=true;sfx('chest');
+ await say([['sys','📍 여기가 지도에 표시된 곳이에요! 땅속에서 보물 상자가 나타났어요.']]);
+ const ids=[].concat(U1.pools.A,U1.pools.B,U1.pools.C).filter(id=>qOf(id).t==='mcq');
+ const r=await askQ(pick(ids),{title:'🗺 보물 상자의 자물쇠 문제!'});
+ if(r.faint){await faint();return}
+ if(!r.ok){await say([['sys','자물쇠가 열리지 않았어요. 이 자리에서 다시 도전할 수 있어요. (한 칸 나갔다 들어오세요)']]);G.busy=false;return}
+ PL.tmap=null;const c=rw(120);PL.coins+=c;PL.bag.potion++;PL.bag.shield++;addExp(rw(30));sfx('jackpot');hud();save();
+ await say([['sys',`🗺 보물 발견! 코인 +${c}, 포션 +1, 방패 +1`]]);await spinRoulette();G.busy=false}
 /* ── 개념 도감 (학습 보상) ── */
 const MAST=[[.25,'m25','포션 1 + 코인 30',{potion:1,coins:30}],[.5,'m50','방패 1 + 힌트 1 + 코인 60',{shield:1,hint:1,coins:60}],[.75,'m75','방패 1 + 코인 100',{shield:1,coins:100}],[1,'m100','포션 2 + 코인 150',{potion:2,coins:150}]];
 function checkMast(){if(!PL)return;const n=Object.keys(PL.mast).length,tot=Object.keys(U1.Q).length;
@@ -99,7 +118,7 @@ function checkMast(){if(!PL)return;const n=Object.keys(PL.mast).length,tot=Objec
 /* 군주 격파 순서 보상(고정) + 학습점수 등급 보너스(고정) — 교사가 바꾸려면 아래 숫자만 수정 */
 const ORDER_RW=[500,300,200,120,120,60];
 const GRADE_RW={S:{c:250,potion:2,shield:2},A:{c:150,potion:1,shield:1},B:{c:80,potion:1,shield:0},C:{c:0,potion:0,shield:0}};
-const rewardInfo=()=>`<div class="qrow"><b>👑 군주 격파 순위 보상</b><br><small>1등 코인 500 · 2등 300 · 3등 200 · 4~5등 120 · 이후 60<br>+ 학습점수 등급 보너스 S ${GRADE_RW.S.c}(포션2·방패2) · A ${GRADE_RW.A.c} · B ${GRADE_RW.B.c}<br>내 학습점수 <b>${lsOf(PL)}</b> (${gradeOf(lsOf(PL))}등급 후보) · 정답률·콤보·판결문·하트·복습·도감으로 정해져요</small></div><div class="qrow"><b>📖 개념 도감 ${Object.keys(PL.mast).length}/${Object.keys(U1.Q).length}</b><br><small>처음 맞힌 문제가 도감에 등록돼요. 25% 포션+코인 · 50% 방패+힌트 · 75% 방패+코인100 · 100% 포션2+코인150</small></div>`;
+const rewardInfo=()=>`<div class="qrow"><b>✨ 돌발 이벤트</b><br><small>1~1.5분마다 들판에 황금 슬라임 출현(문제 2개 연속 정답 → 코인 150+룰렛). 몬스터 8마리마다 보물 지도 → 표시된 곳에서 코인 120+포션+방패</small></div>`+`<div class="qrow"><b>👑 군주 격파 순위 보상</b><br><small>1등 코인 500 · 2등 300 · 3등 200 · 4~5등 120 · 이후 60<br>+ 학습점수 등급 보너스 S ${GRADE_RW.S.c}(포션2·방패2) · A ${GRADE_RW.A.c} · B ${GRADE_RW.B.c}<br>내 학습점수 <b>${lsOf(PL)}</b> (${gradeOf(lsOf(PL))}등급 후보) · 정답률·콤보·판결문·하트·복습·도감으로 정해져요</small></div><div class="qrow"><b>📖 개념 도감 ${Object.keys(PL.mast).length}/${Object.keys(U1.Q).length}</b><br><small>처음 맞힌 문제가 도감에 등록돼요. 25% 포션+코인 · 50% 방패+힌트 · 75% 방패+코인100 · 100% 포션2+코인150</small></div>`;
 
 /* ── 상자 + 룰렛 ── */
 const PRIZES=[

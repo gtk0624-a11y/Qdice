@@ -9,7 +9,7 @@ const DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const cvs=$('#cv'),ctx=cvs.getContext('2d');ctx.imageSmoothingEnabled=false;
 
 /* ── 플레이어 ── */
-function newPlayer(info){return{name:info.name,av:info.av,hp:CFG.heart||5,coins:30,exp:0,lv:1,cleared:{},items:{},bag:{potion:1,hint:1,shield:0},mast:{},pity:0,hid:[],chests:[],ped:{},kills:0,right:0,total:0,bestCombo:0,wrong:{},review:0,qdone:{},boss:0,bossPhase:0,essay:null,map:'field',x:17,y:24,t:0,joined:Date.now()}}
+function newPlayer(info){return{name:info.name,av:info.av,hp:CFG.heart||5,coins:30,exp:0,lv:1,cleared:{},items:{},bag:{potion:1,hint:1,shield:0},mast:{},pity:0,tmap:null,hid:[],chests:[],ped:{},kills:0,right:0,total:0,bestCombo:0,wrong:{},review:0,qdone:{},boss:0,bossPhase:0,essay:null,map:'field',x:17,y:24,t:0,joined:Date.now()}}
 const maxHp=()=>(CFG.heart||5)+(PL&&PL.items.scale?1:0);
 const lvOf=exp=>{let l=0;U1.LV.forEach((v,i)=>{if(exp>=v)l=i});return l+1};
 const titleOf=()=>U1.TITLES[Math.min(PL.lv,U1.TITLES.length)-1];
@@ -65,6 +65,14 @@ const monAt=(x,y)=>G.ents.find(e=>e.t==='mon'&&!e.dead&&e.x===x&&e.y===y);
 function solid(x,y){const c=tileAt(x,y);if(c===undefined)return true;if(TILE_DEF[c][1])return true;const e=entAt(x,y);return !!e}
 function isOccupied(x,y,self){return solid(x,y)||G.ents.some(e=>e!==self&&e.t==='mon'&&!e.dead&&e.x===x&&e.y===y)||(PL.x===x&&PL.y===y)}
 
+/* ── 돌발 이벤트: 황금 슬라임 · 보물 지도 ── */
+function randSpot(minD=8){if(G.id!=='field')return null;for(let n=0;n<300;n++){const x=ri(1,G.grid[0].length-2),y=ri(1,G.grid.length-2),c=tileAt(x,y);
+  if(c===undefined||TILE_DEF[c][1]||TILE_DEF[c][0]==='water'||['A','B','C','E','G'].includes(c))continue;
+  if(G.ents.some(e=>e.x===x&&e.y===y)||Math.abs(x-PL.x)+Math.abs(y-PL.y)<minD)continue;return[x,y]}return null}
+function spawnGold(){if(G.ents.some(e=>e.gold))return;const p=randSpot(10);if(!p)return;
+ const m=mon(['slime',3,p[0],p[1],99],'gold'+now());m.gold=1;m.expire=Date.now()+40000;G.ents.push(m);sfx('warn');banner('✨ 황금 슬라임 출현!');toast('✨ 황금 슬라임이 나타났어요! 40초 안에 잡으면 대박!',3500)}
+function placeTreasure(){if(PL.tmap)return;const p=randSpot(12);if(!p)return;PL.tmap={x:p[0],y:p[1]};save();sfx('jackpot');toast('🗺 보물 지도를 얻었어요! 화면 아래 화살표를 따라가 보세요.',4000)}
+const treasureTxt=()=>{if(!PL.tmap||G.id!=='field')return '';const dx=PL.tmap.x-PL.x,dy=PL.tmap.y-PL.y,d=Math.abs(dx)+Math.abs(dy);return `보물 ${d}칸 ${dy<-1?'↑':dy>1?'↓':''}${dx<-1?'←':dx>1?'→':''}`}
 /* ── 입력 ── */
 const KEYMAP={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'};
 addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;const d=KEYMAP[e.key];if(d){e.preventDefault();G.keys=G.keys.filter(k=>k!==d);G.keys.push(d);G.held=d}
@@ -93,6 +101,7 @@ function arrive(){
  const ch=tileAt(PL.x,PL.y);
  if(G.id==='field'){const dr=U1.DOORS[PL.x+','+PL.y];if(dr)return enterRoom(dr.to)}
  else if(ch==='E'){leaveRoom();return}
+ if(G.id==='field'&&PL.tmap&&PL.tmap.x===PL.x&&PL.tmap.y===PL.y&&!G.busy)return treasure();
  const m=monAt(PL.x,PL.y);if(m&&G.grace<=0)startMonBattle(m);
  save();
 }
@@ -106,6 +115,10 @@ function leaveRoom(){G.busy=true;sfx('door');const to=G.id,b=U1.BACK[to];loadMap
 /* ── 몬스터 움직임 ── */
 function updateMons(dt){
  for(const m of G.ents){if(m.t!=='mon')continue;
+  if(m.gold){if(Date.now()>m.expire){m.dead=1;m.back=Infinity;toast('✨ 황금 슬라임이 사라졌어요…',2000);continue}
+   if(m.mv>0){m.mv=Math.max(0,m.mv-dt);continue}m.cd-=dt;if(m.cd>0)continue;m.cd=.32;
+   const ds=shuffle(['up','down','left','right']).map(d=>{const [dx,dy]=DIR[d],nx=m.x+dx,ny=m.y+dy;return[d,nx,ny,Math.abs(nx-PL.x)+Math.abs(ny-PL.y)]}).sort((a,b)=>b[3]-a[3]);
+   for(const [d,nx,ny] of ds){if(isOccupied(nx,ny,m)||TILE_DEF[tileAt(nx,ny)||'#'][0]==='water'||['A','B','C','E','G'].includes(tileAt(nx,ny)))continue;m.fx=m.x;m.fy=m.y;m.x=nx;m.y=ny;m.mv=STEP*1.5;break}continue}
   if(m.dead){if(Date.now()>m.back){m.dead=0;m.x=m.hx;m.y=m.hy;m.fx=m.x;m.fy=m.y;m.mv=0}continue}
   if(m.mv>0){m.mv=Math.max(0,m.mv-dt);if(m.mv===0&&m.x===PL.x&&m.y===PL.y&&G.grace<=0&&!G.busy)startMonBattle(m);continue}
   m.cd-=dt;if(m.cd>0)continue;m.cd=rand(.45,.85)-(m.lv>=3?.15:0);
@@ -134,6 +147,7 @@ function frame(t){
    if(G.mv>0){G.mv=Math.max(0,G.mv-dt);if(G.mv===0)arrive()}
    else if(G.held)tryMove(G.held);
    updateMons(dt);
+   if(G.id==='field'){if(!G.nextGold)G.nextGold=Date.now()+25000;if(Date.now()>G.nextGold){G.nextGold=Date.now()+rand(60000,90000);spawnGold()}}
   }
  }
  if(PL&&G.mode!=='boot')draw(dt);
@@ -158,7 +172,8 @@ function draw(dt){
  // 물체·몬스터·플레이어를 아래쪽부터 겹쳐 그림
  const list=[];
  for(const e of G.ents){if(e.t==='mon'){if(e.dead)continue;const [mx,my]=lerpPos(e.x,e.y,e.fx,e.fy,e.mv);list.push({y:my,f:()=>{const s=monSprite(e),bob=Math.sin(G.tick/180+e.x*3)*1.2;drawShadow(mx-cx+8,my-cy+14,10);ctx.drawImage(s,Math.round(mx-cx),Math.round(my-cy-1+bob));
-   if(e.lv>1){ctx.fillStyle='#ffd84d';for(let i=0;i<e.lv;i++)ctx.fillRect(mx-cx+3+i*4,my-cy-3,3,2)}}})}
+   if(e.gold){const t=G.tick/120;ctx.fillStyle='rgba(255,216,77,.35)';ctx.beginPath();ctx.ellipse(mx-cx+8,my-cy+9,11,9,0,0,6.3);ctx.fill();ctx.fillStyle='#fff6a8';for(let i=0;i<4;i++)ctx.fillRect(mx-cx+8+Math.cos(t+i*1.6)*11,my-cy+8+Math.sin(t+i*1.6)*9,2,2)}
+   if(e.lv>1&&!e.gold){ctx.fillStyle='#ffd84d';for(let i=0;i<e.lv;i++)ctx.fillRect(mx-cx+3+i*4,my-cy-3,3,2)}}})}
   else list.push({y:e.y*T,f:()=>drawEnt(e,cx,cy)})}
  list.push({y:py+.5,f:()=>{const av=SP[avKey(PL.av)+'_m'];if(!av)return;const bob=G.mv>0?Math.abs(Math.sin(G.mv/STEP*3.14))*-2:Math.sin(G.tick/400)*.5;drawShadow(px-cx+8,py-cy+15,12);
    ctx.save();if(G.dir==='left'||(G.dir==='right'&&false)){}ctx.drawImage(av,Math.round(px-cx+8-av.width/2),Math.round(py-cy+16-av.height+bob+1));ctx.restore()}});
@@ -172,6 +187,9 @@ function draw(dt){
  if(PL.hp<=1&&PL.hp>0){const a=.12+.1*Math.sin(G.tick/200);const g=ctx.createRadialGradient(VW/2,VH/2,90,VW/2,VH/2,200);g.addColorStop(0,'rgba(255,0,40,0)');g.addColorStop(1,`rgba(255,0,40,${a+.25})`);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
  // 말 걸기 안내(A)
  if(!G.busy&&G.mv===0){const [fx,fy]=DIR[G.dir],ex=PL.x+fx,ey=PL.y+fy,fe=entAt(ex,ey),isG=tileAt(ex,ey)==='G';if((fe&&fe.t!=='chest'&&fe.t!=='hid')||isG){const bx=ex*T-cx+8,by=ey*T-cy-(fe&&(fe.t==='npc')?16:2);ctx.fillStyle='#fff';ctx.fillRect(bx-7,by-12,14,11);ctx.fillStyle='#2b1b3d';ctx.font='9px Galmuri11,sans-serif';ctx.textAlign='center';ctx.fillText('A',bx,by-3);ctx.fillStyle='#fff';ctx.fillRect(bx-1,by-1,2,2)}}
+ // 보물 표시
+ if(PL.tmap&&G.id==='field'){const tx=PL.tmap.x*T-cx,ty=PL.tmap.y*T-cy;if(tx>-16&&tx<VW&&ty>-16&&ty<VH){const a=.6+.4*Math.sin(G.tick/180);ctx.globalAlpha=a;ctx.fillStyle='#ff4d4d';ctx.fillRect(tx+3,ty+3,2,10);ctx.fillRect(tx+11,ty+3,2,10);ctx.fillRect(tx+5,ty+5,2,6);ctx.fillRect(tx+9,ty+5,2,6);ctx.fillRect(tx+7,ty+7,2,2);ctx.globalAlpha=1}
+  ctx.fillStyle='rgba(15,10,40,.75)';ctx.fillRect(100,VH-18,120,14);ctx.fillStyle='#ffd84d';ctx.font='9px Galmuri11,sans-serif';ctx.textAlign='center';ctx.fillText('🗺 '+treasureTxt(),160,VH-8)}
  // 지도 이름 배너
  if(G.bannerT>0){ctx.globalAlpha=Math.min(1,G.bannerT);ctx.fillStyle='rgba(15,10,40,.75)';ctx.fillRect(60,16,200,22);ctx.strokeStyle='#ffd84d';ctx.strokeRect(60.5,16.5,199,21);ctx.fillStyle='#fff';ctx.font='10px Galmuri11,sans-serif';ctx.fillText(G.banner,160,31);ctx.globalAlpha=1}
 }
