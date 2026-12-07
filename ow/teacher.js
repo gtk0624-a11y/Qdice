@@ -22,12 +22,12 @@ function tpaint(){
  const arr=Object.entries(TP).filter(([k,v])=>v&&v.name).sort((a,b)=>(b[1].exp||0)-(a[1].exp||0));
  const live=arr.filter(([k,v])=>now()-(v.t||0)<120000).length,done=arr.filter(([k,v])=>v.boss).length;
  const rows=arr.map(([k,v],i)=>{const sh=['A','B','C'].map(r=>v.cleared&&v.cleared[r]?'<b class="g">●</b>':'<b>○</b>').join(' ');const acc=v.total?Math.round(v.right/v.total*100):0;const wr=Object.keys(v.wrong||{}).length;const act=now()-(v.t||0)<120000;
-  return `<tr><td>${i+1}</td><td>${act?'🟢':'⚪'} ${esc(v.name)}</td><td>Lv.${v.lv||1}</td><td>${v.exp||0}</td><td>${v.coins||0}</td><td>${sh}</td><td>${v.boss?'🏆 클리어':v.bossPhase?'보스 '+v.bossPhase+'/3':'-'}</td><td>${acc}%<small> (${v.right||0}/${v.total||0})</small></td><td>${wr}</td><td>${v.bestCombo||0}</td><td><small>${ago(v.t)}</small></td></tr>`}).join('');
+  return `<tr><td>${i+1}</td><td>${act?'🟢':'⚪'} ${esc(v.name)}</td><td>Lv.${v.lv||1}</td><td>${v.exp||0}</td><td>${v.coins||0}</td><td>${sh}</td><td>${v.boss?'🏆 클리어':v.bossPhase?'보스 '+v.bossPhase+'/3':'-'}</td><td>${lsOf(v)}</td><td>${v.bossOrder?v.bossOrder+'번째 · '+(v.grade||''):'-'}</td><td>${acc}%<small> (${v.right||0}/${v.total||0})</small></td><td>${wr}</td><td>${v.bestCombo||0}</td><td><small>${ago(v.t)}</small></td></tr>`}).join('');
  const sig=JSON.stringify([rows,CFG,ROOM]);if(sig===tsig)return;tsig=sig;
- $('#tp').innerHTML=`<div class="tph"><div><h1>${U1.title}</h1><small>${U1.sub} · 방 코드 <b class="rc">${ROOM}</b></small></div><div class="tpb"><button class="w s" id="tq">QR·주소</button><button class="w s" id="ts">⚙️ 설정</button><button class="w s" id="te">🎁 이벤트</button><button class="w s" id="ta">📝 서논술 내려받기</button><button class="w s" id="tx">진행표 CSV</button></div></div>
+ $('#tp').innerHTML=`<div class="tph"><div><h1>${U1.title}</h1><small>${U1.sub} · 방 코드 <b class="rc">${ROOM}</b></small></div><div class="tpb"><button class="w s" id="tq">QR·주소</button><button class="w s" id="ts">⚙️ 설정</button><button class="w s" id="te">🎁 이벤트</button><button class="w s" id="ta">📝 서논술 내려받기</button><button class="w s" id="tw">🏆 시상</button><button class="w s" id="tx">진행표 CSV</button></div></div>
  <div class="tps"><span>참여 <b>${arr.length}</b>명</span><span>접속 중 <b>${live}</b>명</span><span>보스 클리어 <b>${done}</b>명</span></div>
- <div class="tpt"><table><thead><tr><th>#</th><th>학생</th><th>레벨</th><th>EXP</th><th>코인</th><th>조각 A B C</th><th>보스</th><th>정답률</th><th>오답</th><th>콤보</th><th>접속</th></tr></thead><tbody>${rows||'<tr><td colspan="11">아직 접속한 학생이 없어요. QR을 보여 주세요.</td></tr>'}</tbody></table></div>${FOOT}`;
- on('#tq',qrBox);on('#ts',tsettings);on('#te',tevents);on('#ta',essays);on('#tx',csvOut);
+ <div class="tpt"><table><thead><tr><th>#</th><th>학생</th><th>레벨</th><th>EXP</th><th>코인</th><th>조각 A B C</th><th>보스</th><th>학습점수</th><th>격파</th><th>정답률</th><th>오답</th><th>콤보</th><th>접속</th></tr></thead><tbody>${rows||'<tr><td colspan="13">아직 접속한 학생이 없어요. QR을 보여 주세요.</td></tr>'}</tbody></table></div>${FOOT}`;
+ on('#tq',qrBox);on('#ts',tsettings);on('#te',tevents);on('#ta',essays);on('#tx',csvOut);on('#tw',awardBox);
 }
 function qrBox(){const q=qrcode(0,'M');q.addData(joinURL());q.make();
  modal(`<h2>학생 접속</h2><div class="row"><div class="qr">${q.createSvgTag({cellSize:4,margin:8,scalable:true})}</div><div><p>방 코드</p><div class="bigcode">${ROOM}</div><button class="w s" id="cp">주소 복사</button><p class="small">${esc(joinURL())}</p></div></div><button id="x" class="w">닫기</button>`,'dark wide');
@@ -42,9 +42,12 @@ function tevents(){
  on('[data-e]',b=>{const t=b.dataset.e;fire(t==='bonus'?{type:'bonus',amount:50}:{type:t,until:now()+60000})});
  on('#mg',()=>{const t=$('#mt').value.trim();if(t)fire({type:'msg',text:t})});on('#x',()=>modal(''))}
 function dl(name,text,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:mime||'text/plain;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function awardBox(){const arr=Object.values(TP).filter(v=>v&&v.name&&v.boss),m=['🥇','🥈','🥉'];
+ const a=[...arr].sort((x,y)=>lsOf(y)-lsOf(x)).slice(0,5),b=[...arr].sort((x,y)=>(x.bossAt||0)-(y.bossAt||0)).slice(0,5);
+ modal(`<h2>🏆 시상</h2><div class="qrow"><b>배움왕 (학습점수 TOP5)</b>${a.map((v,i)=>`<div class="rk"><b>${m[i]||i+1}</b> ${esc(v.name)} <small>${lsOf(v)}점 · ${v.grade||''}</small></div>`).join('')||'<small>아직 없음</small>'}</div><div class="qrow"><b>군주 격파 순서</b>${b.map((v,i)=>`<div class="rk"><b>${m[i]||i+1}</b> ${esc(v.name)}</div>`).join('')||'<small>아직 없음</small>'}</div><button id="x" class="w">닫기</button>`,'dark');on('#x',()=>modal(''))}
 const csv=r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',');
 async function essays(){const v=await db.get(P('essays'));const arr=Object.values(v||{});if(!arr.length)return toast('아직 제출된 판결문이 없어요.');
  dl(`판결문_${ROOM}.csv`,[csv(['번호·별명','글자수','자동점검점수','제출시각','주제','판결문'])].concat(arr.map(e=>csv([e.name,(e.text||'').length,e.score||'',new Date(e.t).toLocaleString('ko-KR'),e.topic,e.text]))).join('\r\n'),'text/csv;charset=utf-8');
  dl(`판결문_${ROOM}.txt`,arr.map(e=>`■ ${e.name} (${(e.text||'').length}자)\r\n${e.text}\r\n`).join('\r\n----------\r\n'));
  toast('CSV와 TXT를 내려받았습니다. 하이러닝 AI 채점에 붙여 넣어 쓰세요.',5000)}
-function csvOut(){const arr=Object.values(TP).filter(v=>v&&v.name);dl(`진행표_${ROOM}.csv`,[csv(['학생','레벨','EXP','코인','조각A','조각B','조각C','보스','정답','전체','최고콤보','오답수'])].concat(arr.map(v=>csv([v.name,v.lv,v.exp,v.coins,v.cleared&&v.cleared.A?1:0,v.cleared&&v.cleared.B?1:0,v.cleared&&v.cleared.C?1:0,v.boss?1:0,v.right,v.total,v.bestCombo,Object.keys(v.wrong||{}).length]))).join('\r\n'),'text/csv;charset=utf-8')}
+function csvOut(){const arr=Object.values(TP).filter(v=>v&&v.name);dl(`진행표_${ROOM}.csv`,[csv(['학생','레벨','EXP','코인','조각A','조각B','조각C','보스','정답','전체','최고콤보','오답수','학습점수','격파순서','학습등급','도감'])].concat(arr.map(v=>csv([v.name,v.lv,v.exp,v.coins,v.cleared&&v.cleared.A?1:0,v.cleared&&v.cleared.B?1:0,v.cleared&&v.cleared.C?1:0,v.boss?1:0,v.right,v.total,v.bestCombo,Object.keys(v.wrong||{}).length,lsOf(v),v.bossOrder||'',v.grade||'',Object.keys(v.mast||{}).length]))).join('\r\n'),'text/csv;charset=utf-8')}

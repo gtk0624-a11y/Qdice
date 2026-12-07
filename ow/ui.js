@@ -56,7 +56,7 @@ const questVal=k=>k==='kills'?PL.kills:k==='hid'?PL.hid.length:k==='combo'?PL.be
 function checkQuests(){for(const q of U1.quests){const key='q:'+q.id;if(PL.qdone[key])continue;if(questVal(q.key)>=q.need){PL.qdone[key]=1;const r=q.reward;
   if(r.coins)PL.coins+=r.coins;for(const k of ['potion','hint','shield'])if(r[k])PL.bag[k]+=r[k];
   sfx('jackpot');toast(`🎉 퀘스트 완료! 「${q.name}」 보상을 받았어요.`,3600);hud();save()}}}
-function questHTML(){return U1.quests.map(q=>{const v=Math.min(questVal(q.key),q.need),done=PL.qdone['q:'+q.id];
+function questHTML(){return rewardInfo()+U1.quests.map(q=>{const v=Math.min(questVal(q.key),q.need),done=PL.qdone['q:'+q.id];
  const rw=Object.entries(q.reward).map(([k,n])=>({coins:'코인',potion:'포션',hint:'힌트',shield:'방패'}[k])+' '+n).join(' · ');
  return `<div class="qrow${done?' done':''}"><b>${done?'✅':'📌'} ${q.name}</b> <small>${q.desc} (${v}/${q.need})</small><br><small>보상: ${rw}</small></div>`}).join('')}
 function openQuests(){G.busy=true;modal(`<h2>📜 퀘스트 게시판</h2>${questHTML()}<button id="x" class="w">닫기</button>`,'dark');on('#x',()=>{modal('');G.busy=false})}
@@ -65,7 +65,10 @@ function openQuests(){G.busy=true;modal(`<h2>📜 퀘스트 게시판</h2>${ques
 function rankRows(n=5){const arr=Object.entries(S.players).filter(([k,v])=>v&&v.name).map(([k,v])=>[k,v]);arr.sort((a,b)=>(b[1].exp||0)-(a[1].exp||0)||(b[1].coins||0)-(a[1].coins||0));
  const me=arr.findIndex(([k])=>k===ME);
  return {top:arr.slice(0,n),me:me+1,total:arr.length}}
-function rankHTML(){const r=rankRows(5);return `<p class="small">우리 반 ${r.total}명 중 내 순위 <b>${r.me||'-'}위</b> (경험치 순)</p>`+r.top.map(([k,v],i)=>`<div class="rk${k===ME?' me':''}"><b>${i+1}</b> ${esc(v.name)} <small>Lv.${v.lv||1} · ${v.exp||0}EXP · ${v.coins||0}코인</small></div>`).join('')}
+function bossBoard(){const arr=Object.entries(S.players).filter(([k,v])=>v&&v.bt>0);if(!arr.length)return '<div class="qrow"><b>⚔️ 변덕 군주 격파</b><br><small>아직 아무도 격파하지 못했어요. 첫 번째 주인공이 되어 보세요!</small></div>';
+ const byLs=[...arr].sort((a,b)=>(b[1].ls||0)-(a[1].ls||0)),byT=[...arr].sort((a,b)=>a[1].bt-b[1].bt),row=(k,t)=>`<div class="rk${k===ME?' me':''}">${t}</div>`;
+ return `<div class="qrow"><b>🏆 배움왕 (학습점수)</b>${byLs.slice(0,5).map(([k,v],i)=>row(k,`<b>${i+1}</b> ${esc(v.name)} <small>${v.ls||0}점 · ${v.gr||''}등급</small>`)).join('')}</div><div class="qrow"><b>⚔️ 군주 격파 순서</b>${byT.slice(0,5).map(([k,v],i)=>row(k,`<b>${i+1}</b> ${esc(v.name)} <small>${v.gr||''}등급</small>`)).join('')}</div>`}
+function rankHTML(){const r=rankRows(5);return `<p class="small">우리 반 ${r.total}명 중 내 순위 <b>${r.me||'-'}위</b> (경험치 순)</p>`+r.top.map(([k,v],i)=>`<div class="rk${k===ME?' me':''}"><b>${i+1}</b> ${esc(v.name)} <small>Lv.${v.lv||1} · ${v.exp||0}EXP · ${v.coins||0}코인</small></div>`).join('')+bossBoard()}
 
 /* 메뉴 */
 let menuTab='bag';

@@ -9,17 +9,22 @@ const DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const cvs=$('#cv'),ctx=cvs.getContext('2d');ctx.imageSmoothingEnabled=false;
 
 /* ── 플레이어 ── */
-function newPlayer(info){return{name:info.name,av:info.av,hp:CFG.heart||5,coins:30,exp:0,lv:1,cleared:{},items:{},bag:{potion:1,hint:1,shield:0},hid:[],chests:[],ped:{},kills:0,right:0,total:0,bestCombo:0,wrong:{},review:0,qdone:{},boss:0,bossPhase:0,essay:null,map:'field',x:17,y:24,t:0,joined:Date.now()}}
+function newPlayer(info){return{name:info.name,av:info.av,hp:CFG.heart||5,coins:30,exp:0,lv:1,cleared:{},items:{},bag:{potion:1,hint:1,shield:0},mast:{},pity:0,hid:[],chests:[],ped:{},kills:0,right:0,total:0,bestCombo:0,wrong:{},review:0,qdone:{},boss:0,bossPhase:0,essay:null,map:'field',x:17,y:24,t:0,joined:Date.now()}}
 const maxHp=()=>(CFG.heart||5)+(PL&&PL.items.scale?1:0);
 const lvOf=exp=>{let l=0;U1.LV.forEach((v,i)=>{if(exp>=v)l=i});return l+1};
 const titleOf=()=>U1.TITLES[Math.min(PL.lv,U1.TITLES.length)-1];
 const allCleared=()=>!!(PL.cleared.A&&PL.cleared.B&&PL.cleared.C);
 const qOf=id=>U1.Q[id];
-function fixPlayer(){const d=newPlayer({name:PL.name,av:PL.av});for(const k in d)if(PL[k]===undefined)PL[k]=d[k];PL.bag=Object.assign({potion:0,hint:0,shield:0},PL.bag);PL.hid=PL.hid||[];PL.chests=PL.chests||[];PL.wrong=PL.wrong||{};PL.ped=PL.ped||{};PL.items=PL.items||{};PL.cleared=PL.cleared||{}}
+function fixPlayer(){const d=newPlayer({name:PL.name,av:PL.av});for(const k in d)if(PL[k]===undefined)PL[k]=d[k];PL.bag=Object.assign({potion:0,hint:0,shield:0},PL.bag);PL.hid=PL.hid||[];PL.mast=PL.mast||{};PL.chests=PL.chests||[];PL.wrong=PL.wrong||{};PL.ped=PL.ped||{};PL.items=PL.items||{};PL.cleared=PL.cleared||{}}
 
+/* 학습점수: 정답률·연속 정답·판결문·남은 하트·오답 복습·개념 도감 (몬스터 사냥 횟수는 점수에 넣지 않음) */
+const GRADE_MIN={S:1000,A:800,B:600};
+function lsOf(p){const tot=p.total||0,acc=tot?(p.right||0)/tot:0;
+ return Math.round(acc*400*Math.min(1,tot/20))+Math.min(p.bestCombo||0,15)*10+(p.essay?(p.essay.score||0)*3:0)+(p.boss?(p.hp||0)*20:0)+Math.min(p.review||0,10)*15+Math.min(Object.keys(p.mast||{}).length,30)*8}
+const gradeOf=v=>v>=GRADE_MIN.S?'S':v>=GRADE_MIN.A?'A':v>=GRADE_MIN.B?'B':'C';
 let saveT;
 function save(immediate){if(!PL||!ME)return;PL.t=now();clearTimeout(saveT);if(immediate)return flush();saveT=setTimeout(flush,700)}
-function flush(){if(!PL||!ME)return;const pub=Object.assign({},PL,{essay:PL.essay?{len:PL.essay.len||(PL.essay.text||'').length,t:PL.essay.t,score:PL.essay.score||0}:null});db.set(P('players/'+ME),pub);db.set(P('rank/'+ME),{name:PL.name,lv:PL.lv,exp:PL.exp,coins:PL.coins})}
+function flush(){if(!PL||!ME)return;const pub=Object.assign({},PL,{essay:PL.essay?{len:PL.essay.len||(PL.essay.text||'').length,t:PL.essay.t,score:PL.essay.score||0}:null});db.set(P('players/'+ME),pub);db.set(P('rank/'+ME),{name:PL.name,lv:PL.lv,exp:PL.exp,coins:PL.coins,ls:lsOf(PL),bt:PL.bossAt||0,bo:PL.bossOrder||0,gr:PL.grade||''})}
 setInterval(()=>{if(PL&&ME&&Date.now()-G.lastSave>15000){G.lastSave=Date.now();flush()}},3000);
 
 /* 코인·경험치·하트 */

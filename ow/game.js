@@ -1,6 +1,8 @@
 'use strict';
 /* ⑨ 시작·불러오기·교사 이벤트 */
-async function refreshRank(){const v=await db.get(P('rank'));S.players=v||{};return S.players}
+async function refreshRank(){const v=await db.get(P('rank')),old=S.players||{};S.players=v||{};
+ if(PL&&G.mode==='world'&&Object.keys(old).length)for(const k in S.players){const n=S.players[k];if(k!==ME&&n&&n.bt&&!(old[k]&&old[k].bt)){toast(`⚔️ ${n.name} 님이 변덕 군주를 ${n.bo}번째로 격파했어요!`,4000);sfx('warn')}}
+ return S.players}
 async function startGame(info){
  G.mode='loading';modal('<h2>불러오는 중…</h2><p class="small">잠시만 기다려 주세요.</p>','dark');
  const cfg=await Promise.race([db.get(P('cfg')),sleep(3500).then(()=>null)]);if(cfg)Object.assign(CFG,cfg);

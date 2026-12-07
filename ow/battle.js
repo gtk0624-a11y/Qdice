@@ -50,7 +50,7 @@ function askQ(qid,opt={}){return new Promise(async res=>{
    for(let i=0;i<4;i++){sfx('tick');await sleep(i<2?230:380)}}
   if(q.t==='mcq'){const c=$('#o'+q.a);if(c)c.classList.add('right');if(btn&&!ok)btn.classList.add('wrong')}
   PL.total++;let crit=false,lost=0,gain=0,shielded=false;
-  if(ok){PL.right++;G.combo++;PL.bestCombo=Math.max(PL.bestCombo,G.combo);crit=!opt.noHeart&&Math.random()<critRate();
+  if(ok){if(!PL.mast[qid]){PL.mast[qid]=1;setTimeout(checkMast,2000);toast(`📖 새 개념 도감 등록! (${Object.keys(PL.mast).length}/${Object.keys(U1.Q).length})`,1800)}PL.right++;G.combo++;PL.bestCombo=Math.max(PL.bestCombo,G.combo);crit=!opt.noHeart&&Math.random()<critRate();
    if(bet>0){gain=bet*(bet===PL.coins&&bet>=20?3:1)*(dblOn()?2:1);PL.coins+=gain}
    sfx(crit?'jackpot':G.combo>=3?'win':'ok');if(crit)buzz(120)}
   else{G.combo=0;if(!opt.noHeart){PL.wrong[qid]=(PL.wrong[qid]||0)+1;if(bet>0){lost=bet;PL.coins=Math.max(0,PL.coins-bet)}
@@ -83,6 +83,7 @@ async function startMonBattle(m){
  const r=await askQ(qid,{enemy:{name:`Lv.${m.lv} ${def.name}`,line:def.line,img}});
  if(r.faint){await faint();return}
  if(r.ok){m.dead=1;m.back=Date.now()+30000;PL.kills++;
+  if(PL.kills%5===0){const g=rw(30);PL.coins+=g;PL.bag.potion++;setTimeout(()=>toast(`🎁 처치 ${PL.kills}마리 확정 보상! 코인 +${g}, 포션 +1`,3200),1500)}
   const base=rw(Math.round((8+m.lv*5)*comboMul()*(r.crit?2:1)));PL.coins+=base;addExp(rw(10+m.lv*6));
   float(`+${base}`,m.x,m.y,'#ffd84d');sfx('coin');
   if(Math.random()<.12){PL.bag.potion++;toast('🧪 몬스터가 포션을 떨어뜨렸어요!')}
@@ -90,6 +91,15 @@ async function startMonBattle(m){
  }else{G.grace=2.2}
  music(G.id==='field'?'field':'dungeon');G.busy=false;
 }
+
+/* ── 개념 도감 (학습 보상) ── */
+const MAST=[[.25,'m25','포션 1 + 코인 30',{potion:1,coins:30}],[.5,'m50','방패 1 + 힌트 1 + 코인 60',{shield:1,hint:1,coins:60}],[.75,'m75','방패 1 + 코인 100',{shield:1,coins:100}],[1,'m100','포션 2 + 코인 150',{potion:2,coins:150}]];
+function checkMast(){if(!PL)return;const n=Object.keys(PL.mast).length,tot=Object.keys(U1.Q).length;
+ for(const [f,k,t,r] of MAST){if(PL.qdone[k]||n<Math.ceil(tot*f))continue;PL.qdone[k]=1;if(r.coins)PL.coins+=r.coins;for(const x of ['potion','hint','shield'])if(r[x])PL.bag[x]+=r[x];sfx('jackpot');toast(`📖 개념 도감 ${Math.round(f*100)}% 달성! ${t}`,4200)}hud();save()}
+/* 군주 격파 순서 보상(고정) + 학습점수 등급 보너스(고정) — 교사가 바꾸려면 아래 숫자만 수정 */
+const ORDER_RW=[500,300,200,120,120,60];
+const GRADE_RW={S:{c:250,potion:2,shield:2},A:{c:150,potion:1,shield:1},B:{c:80,potion:1,shield:0},C:{c:0,potion:0,shield:0}};
+const rewardInfo=()=>`<div class="qrow"><b>👑 군주 격파 순위 보상</b><br><small>1등 코인 500 · 2등 300 · 3등 200 · 4~5등 120 · 이후 60<br>+ 학습점수 등급 보너스 S ${GRADE_RW.S.c}(포션2·방패2) · A ${GRADE_RW.A.c} · B ${GRADE_RW.B.c}<br>내 학습점수 <b>${lsOf(PL)}</b> (${gradeOf(lsOf(PL))}등급 후보) · 정답률·콤보·판결문·하트·복습·도감으로 정해져요</small></div><div class="qrow"><b>📖 개념 도감 ${Object.keys(PL.mast).length}/${Object.keys(U1.Q).length}</b><br><small>처음 맞힌 문제가 도감에 등록돼요. 25% 포션+코인 · 50% 방패+힌트 · 75% 방패+코인100 · 100% 포션2+코인150</small></div>`;
 
 /* ── 상자 + 룰렛 ── */
 const PRIZES=[
@@ -103,6 +113,7 @@ const PRIZES=[
 ];
 function spinRoulette(){return new Promise(async res=>{
  const tot=PRIZES.reduce((a,p)=>a+p.w,0);let r=Math.random()*tot,win=PRIZES[0];for(const p of PRIZES){if((r-=p.w)<0){win=p;break}}
+ if((PL.pity||0)>=3){const good=PRIZES.filter(p=>['shield','heart','jackpot'].includes(p.id));win=pick(good);PL.pity=0}else PL.pity=['c20','c50'].includes(win.id)?(PL.pity||0)+1:0;
  modal(`<h2>🎰 행운 룰렛</h2><div class="rl"><div class="slot"><img class="px" id="ri" src="${ICON.coin}" alt=""></div><div id="rn">돌리는 중…</div></div>`,'dark roul');
  sfx('spin');let i=0,delay=55;const total=26+ri(0,6);
  for(let n=0;n<total;n++){i=(i+1)%PRIZES.length;const p=n===total-1?win:PRIZES[i];$('#ri').src=ICON[p.icon];$('#rn').textContent=p.name;sfx('tick');delay=n>total-9?delay*1.28:delay;await sleep(delay);}
@@ -159,7 +170,7 @@ async function bossFaint(){const ps=PH_START[Math.min(PL.bossPhase||0,2)];PL.bos
 async function bossBattle(){
  if(PL.boss)return;G.busy=true;music('boss');
  if(PL.bossHp==null||PL.bossHp<=0||PL.bossPhase==null)PL.bossHp=PH_START[PL.bossPhase||0];
- await say([['sys',`「${U1.boss.name}」: ${U1.boss.line}`],['dodi','수업 시간에 배운 개념과 판단력으로 싸우는 거야. 맞히면 군주의 체력이 깎이고, 틀리면 하트가 2개씩 깎이면서 군주가 체력을 회복해!'],['dodi','1단계 개념 6문제 → 2단계 딜레마 4문제 → 3단계 논술 판결문. 쓰러지면 코인이 절반 줄고 그 단계부터 다시 해야 한단다.']]);
+ await say([['sys',`「${U1.boss.name}」: ${U1.boss.line}`],['dodi','수업 시간에 배운 개념과 판단력으로 싸우는 거야. 맞히면 군주의 체력이 깎이고, 틀리면 하트가 2개씩 깎이면서 군주가 체력을 회복해!'],['dodi','1단계 개념 6문제 → 2단계 딜레마 4문제 → 3단계 논술 판결문. 쓰러지면 코인이 절반 줄고 그 단계부터 다시 해야 한단다.'],['dodi','🏆 군주를 격파한 순서대로 보상이 정해져 있어! 1등 코인 500, 2등 300, 3등 200, 4~5등 120, 그 뒤는 60. 거기에 학습점수 등급(S·A·B) 보너스도 받는단다. 서두르기보다 정확하게 배운 걸 쓰는 게 점수가 더 높아!']]);
  const img=BOSSIMG.toDataURL();
  const mcqs=r=>shuffle(U1.pools[r].filter(id=>qOf(id).t==='mcq')).slice(0,2);
  const sets=[()=>shuffle([...mcqs('A'),...mcqs('B'),...mcqs('C')]),()=>shuffle([...U1.bossQ.p2,'M1'])];
@@ -196,16 +207,26 @@ function essayBattle(){return new Promise(res=>{
    await say([['sys',`판결문이 약해요! (${r.score}점) 군주의 반격으로 하트 -2. 아래 체크 항목을 채워서 다시 제출해 보세요. 쓴 글은 저장돼 있어요.`]]);
    if(PL.hp<=0){await bossFaint();return}
    return essayBattle().then(res)}
+  return bossWin(r,text).then(res)})})}
+async function bossWin(r,text){const E=U1.essay,key='ow_essay_'+ROOM+'_'+ME;
   PL.essay={text,len:text.length,t:now(),score:r.score};db.set(P('essays/'+ME),{name:PL.name,text,t:now(),topic:E.topic,score:r.score});
   PL.bossHp=0;PL.boss=1;PL.bossPhase=3;
-  const heartB=PL.hp*20,scB=r.score,total=300+heartB+scB;PL.coins+=rw(total);addExp(rw(300));PL.bossReward=total;save(true);ls.set(key,'');
-  ending(r.score,heartB,total).then(res)})})}
-async function ending(score,heartB,total){
+  await refreshRank();
+  const t0=now(),before=Object.entries(S.players).filter(([k,v])=>k!==ME&&v&&v.bt>0&&v.bt<t0).length;
+  PL.bossAt=t0;PL.bossOrder=before+1;
+  const ls=lsOf(PL),gr=gradeOf(ls),G_=GRADE_RW[gr],ob=ORDER_RW[Math.min(PL.bossOrder,ORDER_RW.length)-1];PL.grade=gr;
+  const heartB=PL.hp*20,scB=r.score,total=300+heartB+scB+ob+G_.c;
+  PL.coins+=rw(total);addExp(rw(300));PL.bag.potion+=G_.potion;PL.bag.shield+=G_.shield;PL.bossReward=total;save(true);ls_set(key);
+  S.players[ME]=Object.assign({},S.players[ME],{name:PL.name,lv:PL.lv,exp:PL.exp,coins:PL.coins,ls,bt:PL.bossAt,bo:PL.bossOrder,gr});
+  return ending(r.score,heartB,total,{order:PL.bossOrder,ob,gr,G_,ls});
+}
+const ls_set=key=>ls.set(key,'');
+async function ending(score,heartB,total,X){
  sfx('jackpot');music('field');
  await say([['sys',`「${U1.boss.name}」가 쓰러졌습니다.`],['kk',U1.boss.win],['dodi','판결문은 선생님께 잘 전달됐단다. 정말 수고했어! 🎉']]);
- await refreshRank();
+ await refreshRank();S.players[ME]=Object.assign({},S.players[ME],{name:PL.name,lv:PL.lv,exp:PL.exp,coins:PL.coins,ls:X.ls,bt:PL.bossAt,bo:PL.bossOrder,gr:X.gr});
  modal(`<h2>🎉 1단원 클리어!</h2><div class="stat"><div>${portrait('me')}</div><div><b>${esc(PL.name)}</b> · Lv.${PL.lv} ${titleOf()}<br><small>정답 ${PL.right}/${PL.total} · 최고 콤보 ${PL.bestCombo}<br>코인 ${PL.coins} · 꿈송이 ${PL.hid.length}/${U1.HID.length}</small></div></div>
- <div class="qrow"><b>🏆 보스 격파 보상</b><br><small>기본 300 + 남은 하트 ${heartB} + 판결문 ${score}점 = <b>코인 ${total}</b> · 경험치 300 · 칭호 「도덕 판관」</small></div>${rankHTML()}<p class="small">오답 노트를 복습하면 코인을 더 받아요. 다음 단원은 공사 중입니다. 🚧</p><button id="x" class="big">마을로 돌아가기</button>`,'dark');
+ <div class="qrow"><b>🏆 군주 격파 ${X.order}번째!</b><br><small>기본 300 + 남은 하트 ${heartB} + 판결문 ${score}점 + 격파 순위 ${X.ob} + 학습등급 ${X.gr}(${X.ls}점) ${X.G_.c} = <b>코인 ${total}</b><br>경험치 300${X.G_.potion?' · 포션 +'+X.G_.potion:''}${X.G_.shield?' · 방패 +'+X.G_.shield:''} · 칭호 「도덕 판관」</small></div>${rankHTML()}<p class="small">오답 노트를 복습하면 코인을 더 받아요. 다음 단원은 공사 중입니다. 🚧</p><button id="x" class="big">마을로 돌아가기</button>`,'dark');
  on('#x',()=>{modal('');loadMap('field',8,6);G.busy=false});
 }
 
