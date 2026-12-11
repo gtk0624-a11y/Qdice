@@ -66,6 +66,12 @@
   .st { display:flex; align-items:center; gap:6px; padding:6px 12px; border-bottom:1px solid #f2f4f9; cursor:pointer; }
   .st:hover { background:#f6f8ff; }
   .st.sel { background:#fff1b8; }
+  .st.moved { background:#dfe7ff; box-shadow:inset 3px 0 0 var(--acc); }
+  .st.dragging { opacity:.45; }
+  .card.dropok { outline:2px dashed var(--acc); }
+  .rosterbox { margin-top:8px; display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:6px; }
+  .rosterbox .rc { border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:12px; }
+  .rosterbox .rc b { display:block; margin-bottom:3px; }
   .st .nm { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .st .sub { color:var(--sub); font-size:11px; }
   .st .lk { border:none; background:none; padding:0 2px; font-size:12px; opacity:0; transition:opacity .12s; }
@@ -782,7 +788,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     headers: [], rows: [],
     students: [], noToIdx: new Map(), hasScore: false, autoSep: [], autoTog: [],
     stages: [], cur: 0,
-    lockedMap: new Map(), selected: -1
+    lockedMap: new Map(), selected: -1, dragIdx: -1, lastSwap: null
   };
 
   function el(tag, props, kids) {
@@ -1011,6 +1017,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   function runStage(label, locks, seed, replaceIndex, settings) {
+    state.lastSwap = null;
     var st = settings || readSettings();
     if (st.errs.length) { showMsg('#msgSettings', st.errs.slice(0, 6).map(function (m) { return ['e', m]; })); return; }
     if (!state.students.length) return;
@@ -1075,6 +1082,17 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       el('div', { class: 'lab', text: '이 차수의 추가 분리 (한 줄에 두 명, 예: 1-3 2-3)' }), sep,
       el('div', { class: 'lab', text: '이 차수의 추가 함께 (선택)' }), tog
     ]));
+    var cur = curStage();
+    if (cur && cur.assign) {
+      var rb = el('div', { class: 'rosterbox' });
+      for (var c = 0; c < cur.settings.K; c++) {
+        var names = membersOf(cur, c).map(function (i) { return state.students[i].name; });
+        rb.appendChild(el('div', { class: 'rc' }, [el('b', { text: (c + 1) + '반 · ' + names.length + '명' }),
+          document.createTextNode(names.join(', '))]));
+      }
+      box.appendChild(el('div', { class: 'lab', text: '지금 명단 (' + cur.label + ' 기준)' }));
+      box.appendChild(rb);
+    }
     box.appendChild(el('div', { class: 'msg', id: 'msgNext' }));
     box.appendChild(el('div', { class: 'actions' }, [
       el('button', { class: 'primary', text: k + '차 나누기', onclick: function () { runNextStage(k); } }),
@@ -1178,6 +1196,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function classCard(st, k, useStrata) {
     var rp = st.report;
     var card = el('div', { class: 'card' });
+    card.addEventListener('dragover', function (ev) { if (state.dragIdx > -1) { ev.preventDefault(); card.classList.add('dropok'); } });
+    card.addEventListener('dragleave', function () { card.classList.remove('dropok'); });
+    card.addEventListener('drop', function (ev) {
+      card.classList.remove('dropok');
+      if (state.dragIdx < 0) return;
+      ev.preventDefault(); state.dragIdx = -1;
+      showMsg('#msgSettings', [['e', '옮길 때는 다른 반 친구 한 명 위에 놓아 주세요. 한 명이 가면 그 반의 한 명이 같이 옮겨 갑니다.']]);
+    });
     var PAL = [['#e6ecff','#3446b8'],['#e2f6ee','#0f7a58'],['#fff0d9','#9a5b00'],['#fde7ef','#b0285f'],['#ece6fb','#5a3fb0'],
                ['#e1f3f8','#126c86'],['#f2f3d8','#6c7012'],['#fbe5dd','#a8431f'],['#e8ebef','#444c5c'],['#f0e4f5','#7a2f93']];
     var pal = PAL[k % PAL.length];
@@ -1199,9 +1225,23 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       var locked = state.lockedMap.has(i);
       var subParts = [s.no, s.gender];
       if (useStrata) subParts.push(CA.stratLabel(st.strat.S, st.strat.bucket[i]));
+      var moved = state.lastSwap && state.lastSwap.indexOf(i) > -1;
       var row = el('div', {
-        class: 'st' + (state.selected === i ? ' sel' : '') + (locked ? ' locked' : ''),
-        onclick: (function (idx) { return function () { onStudentClick(idx); }; })(i)
+        class: 'st' + (state.selected === i ? ' sel' : '') + (locked ? ' locked' : '') + (moved ? ' moved' : ''),
+        draggable: true,
+        onclick: (function (idx) { return function () { onStudentClick(idx); }; })(i),
+        ondragstart: (function (idx) { return function (ev) {
+          state.dragIdx = idx; ev.dataTransfer.setData('text/plain', String(idx)); ev.dataTransfer.effectAllowed = 'move';
+          ev.currentTarget.classList.add('dragging');
+        }; })(i),
+        ondragend: function (ev) { ev.currentTarget.classList.remove('dragging'); },
+        ondragover: function (ev) { ev.preventDefault(); ev.stopPropagation(); },
+        ondrop: (function (idx) { return function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          var from = state.dragIdx; state.dragIdx = -1;
+          if (from === undefined || from < 0) return;
+          doSwap(from, idx);
+        }; })(i)
       }, [
         el('span', { class: 'nm', text: s.name }),
         el('span', { class: 'sub', text: subParts.filter(Boolean).join(' · ') }),
@@ -1231,16 +1271,28 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     if (state.selected === idx) { state.selected = -1; render(); return; }
     var a = state.selected;
     state.selected = -1;
-    if (st.assign[a] === st.assign[idx]) { render(); return; }
+    doSwap(a, idx);
+  }
+
+  // 두 학생을 맞바꿉니다. 한 명이 가면 상대 반에서 한 명이 반드시 같이 옮겨 갑니다.
+  function doSwap(a, idx) {
+    var st = curStage();
+    if (!st || !st.assign) return;
+    if (a === idx) { render(); return; }
+    if (st.assign[a] === st.assign[idx]) { showMsg('#msgSettings', [['w', '같은 반 친구끼리는 옮길 필요가 없습니다.']]); render(); return; }
     if (state.lockedMap.has(a) || state.lockedMap.has(idx)) {
       showMsg('#msgSettings', [['e', '잠금된 학생은 옮길 수 없습니다.']]);
       render(); return;
     }
     var chk = CA.canSwapManual(state.students, st.assign, a, idx, st.settings.sep, null);
     if (!chk.ok) { showMsg('#msgSettings', [['e', chk.reason]]); render(); return; }
+    var ca = st.assign[a], cb = st.assign[idx];
     var tmp = st.assign[a]; st.assign[a] = st.assign[idx]; st.assign[idx] = tmp;
     st.report = CA.summarize(state.students, st.assign, st.settings.K, st.settings.sep, st.settings.together, st.strat);
-    showMsg('#msgSettings', [['ok', nameOf(state.students[a].no) + ' ↔ ' + nameOf(state.students[idx].no) + ' 바꿨습니다.']]);
+    state.lastSwap = [a, idx];
+    var na = state.students[a].name, nb = state.students[idx].name;
+    showMsg('#msgSettings', [['ok',
+      na + ' (' + (ca + 1) + '반 → ' + (cb + 1) + '반)  ↔  ' + nb + ' (' + (cb + 1) + '반 → ' + (ca + 1) + '반)  맞바꿨습니다.']]);
     render();
   }
 
