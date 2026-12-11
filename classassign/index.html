@@ -77,6 +77,14 @@
   .rosterbox .rc b { display:block; margin-bottom:3px; }
   .rosterbox .rc { max-height:300px; overflow:auto; }
   .rosterbox .rl { line-height:1.6; }
+  #nextPanel { width:100%; box-sizing:border-box; }
+  #nextPanel .npWrap { display:grid; grid-template-columns:minmax(240px,320px) minmax(0,1fr); gap:14px; align-items:start; }
+  #nextPanel .npR { min-width:0; }
+  #nextPanel .npR .rosterbox { margin-top:4px; }
+  #nextPanel .npR .rc { min-width:0; }
+  #nextPanel .npR .rc { max-height:62vh; overflow:auto; }
+  @media (max-width: 900px) { #nextPanel .npWrap { grid-template-columns:1fr; } }
+
   .st .nm { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .st .sub { color:var(--sub); font-size:11px; }
   .st .lk { border:none; background:none; padding:0 2px; font-size:12px; opacity:0; transition:opacity .12s; }
@@ -1065,6 +1073,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function openNextPanel() {
     var box = $('#nextPanel');
     box.innerHTML = '';
+    var wrap = el('div', { class: 'npWrap' });
+    var L = el('div', { class: 'npL' }), R = el('div', { class: 'npR' });
+    wrap.appendChild(L); wrap.appendChild(R);
+    box.appendChild(wrap);
     var k = state.stages.length + 1, base = sidebarValues();
     var kSel = el('select', { id: 'nK' });
     for (var n = 2; n <= 10; n++) kSel.appendChild(el('option', { value: String(n), text: n + '반' }));
@@ -1080,22 +1092,23 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     };
     var sep = el('textarea', { id: 'nSep', placeholder: '1-3 2-3' }); sep.value = base.sepText;
     var tog = el('textarea', { id: 'nTog', placeholder: '1-7 1-8' }); tog.value = base.togText;
-    box.appendChild(el('h3', { text: k + '차 조건 정하기' }));
-    box.appendChild(el('div', { class: 'hint', text: '1차 조건으로 채워 두었습니다. 이 차수에만 바꿔 쓸 수 있습니다.' }));
-    box.appendChild(el('div', { class: 'cgroup' }, [
+    L.appendChild(el('h3', { text: k + '차 조건 정하기' }));
+    L.appendChild(el('div', { class: 'hint', text: '1차 조건으로 채워 두었습니다. 이 차수에만 바꿔 쓸 수 있습니다.' }));
+    L.appendChild(el('div', { class: 'cgroup' }, [
       el('div', { class: 'crow' }, [el('b', { text: '몇 반으로 나눌까요?' }), kSel]),
       el('div', { class: 'crow' }, [el('b', { text: '성적을 몇 단계로 나눌까요?' }), sSel]),
       chk('nG', '남녀 수를 고르게', base.gender),
       chk('nB', '반 인원을 같게', base.bal),
       chk('nT', '“함께” 친구를 같은 반에', base.tog)
     ]));
-    box.appendChild(el('div', { class: 'cgroup' }, [
+    L.appendChild(el('div', { class: 'cgroup' }, [
       el('div', { class: 'lab', text: '이 차수의 추가 분리 (한 줄에 두 명, 예: 1-3 2-3)' }), sep,
       el('div', { class: 'lab', text: '이 차수의 추가 함께 (선택)' }), tog
     ]));
     var cur = curStage();
     if (cur && cur.assign) {
       var rb = el('div', { class: 'rosterbox' });
+      rb.style.gridTemplateColumns = 'repeat(' + cur.settings.K + ', minmax(0,1fr))';
       var numOf = function (i) { var m = String(state.students[i].no).match(/(\d+)$/); return m ? Number(m[1]) : 0; };
       for (var c = 0; c < cur.settings.K; c++) {
         var ids = membersOf(cur, c).slice().sort(function (x, y) { return numOf(x) - numOf(y); });
@@ -1103,11 +1116,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         ids.forEach(function (i) { card2.appendChild(el('div', { class: 'rl', text: noLabel(state.students[i].no) + ' ' + state.students[i].name })); });
         rb.appendChild(card2);
       }
-      box.appendChild(el('div', { class: 'lab', text: '지금 명단 (' + cur.label + ' 기준)' }));
-      box.appendChild(rb);
+      R.appendChild(el('div', { class: 'lab', text: '지금 명단 (' + cur.label + ' 기준)' }));
+      R.appendChild(rb);
     }
-    box.appendChild(el('div', { class: 'msg', id: 'msgNext' }));
-    box.appendChild(el('div', { class: 'actions' }, [
+    L.appendChild(el('div', { class: 'msg', id: 'msgNext' }));
+    L.appendChild(el('div', { class: 'actions' }, [
       el('button', { class: 'primary', text: k + '차 나누기', onclick: function () { runNextStage(k); } }),
       el('button', { text: '취소', onclick: function () { box.hidden = true; } }),
       el('button', { text: '1차로 돌아가기', onclick: function () {
