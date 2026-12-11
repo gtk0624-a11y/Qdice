@@ -818,9 +818,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   function curStage() { return state.stages[state.cur] || null; }
+  // 내부 키 "1-17"을 화면에서는 "1반 17번"으로 보여 준다
+  function noLabel(no) {
+    var m = String(no).match(/^(\d+)-(\d+)$/);
+    return m ? m[1] + '반 ' + Number(m[2]) + '번' : String(no);
+  }
+
   function nameOf(no) {
     var i = state.noToIdx.get(String(no));
-    return i === undefined ? String(no) : state.students[i].name + '(' + no + ')';
+    return i === undefined ? noLabel(no) : state.students[i].name + '(' + noLabel(no) + ')';
   }
 
   /* ---------- ① 명단 ---------- */
@@ -1247,7 +1253,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     membersOf(st, k).forEach(function (i) {
       var s = state.students[i];
       var locked = state.lockedMap.has(i);
-      var subParts = [s.no, s.gender];
+      var subParts = [noLabel(s.no), s.gender];
       if (useStrata) subParts.push(CA.stratLabel(st.strat.S, st.strat.bucket[i]));
       var mv = st.manual && st.manual.get(i);
       var row = el('div', {
@@ -1362,7 +1368,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       membersOf(st, c).forEach(function (i) {
         var s = state.students[i];
         var mv = st.manual && st.manual.get(i);
-        data.push([s.no, s.name, s.gender, s.score === null ? '' : s.score,
+        data.push([noLabel(s.no), s.name, s.gender, s.score === null ? '' : s.score,
           useStrata ? CA.stratLabel(st.strat.S, st.strat.bucket[i]) : '',
           mv ? (mv.from + 1) + '반에서 옮김' + (mv.reason ? ' (' + mv.reason + ')' : '') : '']);
       });
