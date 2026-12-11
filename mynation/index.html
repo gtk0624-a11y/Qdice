@@ -766,6 +766,7 @@ const sfx = k => { try{ SFX[k]&&SFX[k](); }catch(e){} };
    ⑥ 공통 화면 도구
    ========================================================= */
 const $app = document.getElementById('app');
+{ const D0=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML'); Object.defineProperty($app,'innerHTML',{configurable:true,get(){ return D0.get.call(this); },set(h){ if(this._h===h&&this.firstChild) return; this._h=h; D0.set.call(this,h); }}); }
 { const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML'); let last=null; Object.defineProperty($app,'innerHTML',{configurable:true,get(){return d.get.call(this);},set(v){ if(v===last) return; last=v; d.set.call(this,v); }}); }
 let toastTimer=null;
 function toast(msg){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.remove(),2600); }
@@ -900,7 +901,7 @@ function startTeacher(){
 const timers={};
 function recover(){
   const m=DATA.meta; if(!m||m.phase!=='play') return; const r=m.round;
-  for(const k of ['cmd','crisis','summit','war']){ const x=resOf(r,k); if(x&&!x.applied){ const key=r+k; const w=Math.max(0,x.applyAt-now()); if(!timers[key]){ timers[key]=setTimeout(()=>hostApply(k),w); animFor(w+3500); } } }
+  for(const k of ['cmd','crisis','summit','war']){ const x=resOf(r,k); if(x&&!x.applied){ const key=r+k; const w=Math.max(0,x.applyAt-now()); const tm=timers[key]; if(!tm||tm.at!==x.applyAt||(now()>x.applyAt+6000&&!(applying[key]&&Date.now()-applying[key]<10000))){ if(tm) clearTimeout(tm.id); timers[key]={at:x.applyAt,id:setTimeout(()=>hostApply(k),w)}; animFor(w+3500); } } }
 }
 function canNext(){ const m=DATA.meta||{}; if(m.phase!=='play') return true; const k={cmd_res:'cmd',crisis_res:'crisis',summit_res:'summit',war_res:'war'}[m.step]; if(k){ const x=resOf(m.round,k); return !!(x&&x.applied); } return true; }
 function nextLabel(){ const m=DATA.meta||{}, cfg=cfgOf(), r=m.round||0;
@@ -910,8 +911,17 @@ function nextLabel(){ const m=DATA.meta||{}, cfg=cfgOf(), r=m.round||0;
 
 /* ---------- 진행 (심판) ---------- */
 async function setMeta(o){ await backend.update(`rooms/${ROOM}/meta`,o); }
+let NXBUSY=false, NXAT=0;
 async function hostNext(){
-  const m=DATA.meta||{}, r=m.round||0, cfg=cfgOf(); if(!canNext()){ toast('판정 반영 중이에요. 잠시만요!'); return; }
+  if(NXBUSY||Date.now()-NXAT<1200) return; NXBUSY=true;
+  try{ await hostNext0(); }catch(e){ console.error(e); toast('⚠️ 저장이 안 됐어요. 인터넷 확인 후 다시 눌러 주세요.'); }
+  finally{ NXBUSY=false; NXAT=Date.now(); }
+}
+async function hostNext0(){
+  const m=DATA.meta||{}, r=m.round||0, cfg=cfgOf();
+  if(!canNext()){ const k={cmd_res:'cmd',crisis_res:'crisis',summit_res:'summit',war_res:'war'}[m.step]; const x=k&&resOf(r,k);
+    if(x&&!x.applied){ const t=now(); await backend.update(`rooms/${ROOM}`,{[`res/${r}/${k}/applyAt`]:t,[`res/${r}/${k}/revealAt`]:Math.min(x.revealAt||t,t-((x.events||[]).length+1)*EV_MS)}); applying[r+k]=0; await hostApply(k); }
+    return; }
   if(m.phase==='build') return confirmCont();
   switch(m.step){
     case 'round_start': return startCmd();
@@ -1008,14 +1018,14 @@ async function resolveCmd(){
     if(iv.welfare<=25){ addTo(delta,sid,{trust:-3}); notes[sid].push('📉 민심 이탈! 복지가 바닥이에요'); }
     if(iv.safe<=25){ addTo(delta,sid,{eco:-3}); notes[sid].push('📉 치안 악화로 경제가 흔들려요'); }
     if(iv.trust<=25&&bld[sid]>0){ bld[sid]--; notes[sid].push('🔥 시위·폭동으로 시설이 파괴됐어요'); } }
-  { const cl=events.filter(e=>e.type==='claim').slice(0,5), im=events.filter(e=>e.type!=='claim'&&e.type!=='move'); events.length=0; cl.concat(im).forEach(e=>events.push(e)); }
   { const cnt=(o,s)=>{ let k=0; for(const t2 in o) if(o[t2]===s) k++; return k; }; const TH=[[4,'지역 강국',{eco:4,safe:3,trust:2}],[8,'대륙의 강자',{eco:6,safe:4,mil:3}],[12,'초강대국',{eco:8,safe:5,trust:4}]]; for(const n of L){ if(!alive[n.sid]) continue; const a0=cnt(ownCopy,n.sid), a1=cnt(own,n.sid); addTo(delta,n.sid,{eco:Math.floor(a1/4)}); for(const [k,ti,bn] of TH){ if(a0<k&&a1>=k){ addTo(delta,n.sid,bn); notes[n.sid].push(`🏙️ 영토 ${k}칸 돌파! '${ti}' 보너스!`); events.push({sid:n.sid,type:'milestone',n:k}); } } } }
+  { const PRI={conquer:0,betray:1,attack:2,pact:3,trade:4,milestone:5,combo:6,claim:7,blocked:9}; const cl=events.filter(e=>e.type==='claim').slice(0,4), im=events.filter(e=>e.type!=='claim'&&e.type!=='move'&&e.type!=='blocked').sort((a,b)=>(PRI[a.type]??8)-(PRI[b.type]??8)); events.length=0; im.slice(0,9).concat(cl).slice(0,12).forEach(e=>events.push(e)); }
   const pactOut={}; L.forEach(n=>{ const p=pacts[n.sid]; pactOut[n.sid]=p&&p.until>=r?p:null; }); const newOwn={}; for(const t in own) if(own[t]!==ownCopy[t]) newOwn[t]=own[t];
   const armies={}; for(const n of L){ if(army[n.sid]) armies[n.sid]=army[n.sid]; }
   const dead=L.filter(n=>!alive[n.sid]).map(n=>n.sid);
   const t=now(), dur=events.length*EV_MS+1500;
   await backend.update(`rooms/${ROOM}`,{[`res/${r}/cmd`]:{acts,delta,notes,st,events,own:newOwn,armies,goods,bld,pacts:pactOut,dead,revealAt:t+300,applyAt:t+300+dur,applied:false},'meta/step':'cmd_res'});
-  sfx('boom'); animFor(dur+3000); timers[r+'cmd']=setTimeout(()=>hostApply('cmd'),dur+400);
+  sfx('boom'); animFor(dur+3000); recover();
 }
 async function startCrisis(){
   const c=pickCrisis(), at=now()+400;
@@ -1026,7 +1036,7 @@ async function resolveCrisis(){
   const D=DATA, m=D.meta, r=m.round, c=CR(m.cr); const ch=(D.choices&&D.choices[r]&&D.choices[r].c)||{};
   const bets=(D.choices&&D.choices[r]&&D.choices[r].b)||{}; const out={}, delta={}, st={}; for(const n of nationsList(D)){ let idx=ch[n.sid]; if(idx==null&&n.bot) idx=Math.floor(R()*3); idx=idx==null?-1:+idx; const x=crisisOne(n,c,idx,R()); const bet=!!bets[n.sid]||(n.bot&&R()<.25); const win=x.out==='great'||x.out==='ok'; out[n.sid]={opt:idx,out:x.out,score:x.score,bet:bet?(win?'win':'lose'):''}; { let dd=bet?roundD(mergeD(x.delta,win?{eco:6,trust:5,cult:3}:{eco:-6,trust:-8,safe:-4})):x.delta; const cmod=(CH(r).mod||{}).crisis; if(cmod){ dd=Object.assign({},dd); for(const k in dd) if(dd[k]<0) dd[k]=Math.round(dd[k]*cmod); } delta[n.sid]=dd; } }
   const t=now(); await backend.update(`rooms/${ROOM}`,{[`res/${r}/crisis`]:{cr:c.id,out,delta,revealAt:t+300,applyAt:t+APPLY_MS,applied:false},'meta/step':'crisis_res'});
-  sfx('boom'); animFor(9000); timers[r+'crisis']=setTimeout(()=>hostApply('crisis'),APPLY_MS+100);
+  sfx('boom'); animFor(9000); recover();
 }
 function repsOf(){ const rk=ranking(DATA), seen={}, reps=[]; for(const x of rk){ const c=x.n.cont; if(!seen[c]){ seen[c]=1; reps.push(x.n.sid); } } return reps; }
 async function startSummit(){
@@ -1053,7 +1063,7 @@ async function resolveSummit(){
   for(const sid in delta) delta[sid]=roundD(delta[sid]);
   const t=now()+600, applyAt=t+maxN*FLIP_MS+TAIL_MS;
   await backend.update(`rooms/${ROOM}`,{[`res/${r}/summit`]:{prob:prob.id,world,groups:outG,delta,st,goods:goodsUp,revealAt:t,applyAt,applied:false},'meta/step':'summit_res'});
-  animFor(applyAt-now()+3500); timers[r+'summit']=setTimeout(()=>hostApply('summit'),applyAt-now()+100);
+  animFor(applyAt-now()+3500); recover();
 }
 async function startWar(){ await setMeta({step:'war',dl:now()+WAR_SECS*1000}); sfx('war'); }
 async function resolveWar(){
@@ -1074,14 +1084,14 @@ async function resolveWar(){
   for(const sid in delta) delta[sid]=roundD(delta[sid]);
   const t=now()+600, applyAt=t+Math.max(1,wars.length)*WAR_MS+2000;
   await backend.update(`rooms/${ROOM}`,{[`res/${r}/war`]:{wars,fortify,delta,st,owner,revealAt:t,applyAt,applied:false},'meta/step':'war_res'});
-  sfx('war'); animFor(applyAt-now()+3500); timers[r+'war']=setTimeout(()=>hostApply('war'),applyAt-now()+100);
+  sfx('war'); animFor(applyAt-now()+3500); recover();
 }
 async function toRank(){ await setMeta({step:'rank'}); sfx('win'); }
 async function endGame(){ await backend.update(`rooms/${ROOM}`,{'meta/phase':'end','meta/step':'end'}); sfx('win'); }
 
 // 판정 결과를 능력치에 반영 (한 번만)
 async function hostApply(kind){
-  const D=DATA, m=D.meta; if(!m) return; const r=m.round; const res=resOf(r,kind); if(!res||res.applied||applying[r+kind]) return; applying[r+kind]=1;
+  const D=DATA, m=D.meta; if(!m) return; const r=m.round; const res=resOf(r,kind); if(!res||res.applied||(applying[r+kind]&&Date.now()-applying[r+kind]<10000)) return; applying[r+kind]=Date.now();
   const D2=clean(D); const before=ranksOf(D2), upd={};
   for(const sid in (res.delta||{})){ const n=D2.nations[sid]; if(!n) continue; n.ind=addInd(n.ind,res.delta[sid]); upd[`nations/${sid}/ind`]=n.ind; }
   if(res.st) for(const sid in res.st){ const n=D2.nations[sid]; if(!n) continue; const s=Object.assign({},n.st||{}); for(const k in res.st[sid]) s[k]=(s[k]||0)+res.st[sid][k]; n.st=s; upd[`nations/${sid}/st`]=s; }
@@ -1198,7 +1208,7 @@ function tTV(m){
   if(m.step==='war_res'&&x.war){ const idx=Math.floor(Math.max(0,now()-x.war.revealAt)/WAR_MS); if(!x.war.applied&&idx>=0&&x.war.wars[idx]) war=[x.war.wars[idx].a,x.war.wars[idx].d]; }
   if(m.phase==='end') return tEnd();
   const feed0=Object.values(D.feed||{}).sort((a,b)=>a.at-b.at).slice(-4); const NN=D.nations||{}; const chatF=Object.values(D.chat||{}).sort((a,b)=>a.at-b.at).slice(-3).map(c=>({t:`💬 ${(NN[c.f]||{}).nname||''} → ${c.t==='all'?'전체':(NN[c.t]||{}).nname||''}: ${c.x}`,at:c.at})); const feed=feed0.concat(chatF).sort((a,b)=>a.at-b.at).slice(-5).reverse();
-  const nl=nextLabel(), can=canNext();
+  const nl=canNext()?nextLabel():'⏩ 연출 건너뛰고 결과 보기', can=true;
   return `<div class="tv">${hdr()}<div class="tvbar"><span class="pill big">라운드 ${r}/${cfgOf().rounds}</span><span class="pill">${STEPNAME[m.step]||''}</span><span class="sp"></span><button class="btn acc big" data-act="next" ${can?'':'disabled'}>${nl}</button></div>
    <div class="tvbody"><div class="tvmap">${mapHTML(D,{tv:true,delta,pop,war,ev:curEv(m,D)})}${contLegend(D.world)}</div><div class="tvpanel">${stepPanel(m)}</div></div>
    <div class="ticker">${feed.map(f=>`<span>${esc(f.t)}</span>`).join('')||'<span class="muted">속보가 여기에 나와요</span>'}</div></div>`;
@@ -1207,7 +1217,7 @@ function tEnd(){
   const D=DATA, rk=ranking(D); const ess=D.essay||{}; const N=nationsList(D).filter(n=>!n.bot);
   const wrap = TAB==='essay' ? `<div class="card"><h2>📝 학생 논술 (${Object.keys(ess).length}/${N.length}명 제출)</h2>${N.map(n=>{ const e=ess[n.sid]; return `<div class="essay"><div class="row">${flagHTML(n.flag,'sm')}<b>${n.num}번 ${esc(n.name)}</b> <span class="muted">${esc(n.nname)} · ${e?esc(e.fmt==='speech'?'정상회담 연설문':'전쟁 정당성 보고서'):'미제출'}</span><span class="sp"></span>${e?`<span class="pill live">개념 ${e.concepts.length}개: ${e.concepts.map(esc).join(', ')}</span>`:''}</div>${e?`<p>${esc(e.text)}</p>`:''}</div>`; }).join('')||'<p class="muted">학생 나라가 없어요</p>'}</div>`
    : `<div class="card"><h2>🏆 최종 순위</h2><div class="rtable">${rk.map((x,i)=>{ const e=endingOf(x.n); return `<div class="rr"><span class="no">${i+1}</span>${flagHTML(x.n.flag,'sm')}<b>${esc(x.n.nname)}</b><span class="muted">${esc(x.n.name||'')}</span><span class="sp"></span><span class="pill">${e.e} ${e.n}</span><span class="sc">${x.score}점</span></div>`; }).join('')}</div></div>`;
-  const avgT=nationsList(D).reduce((s,n)=>s+n.ind.trust,0)/Math.max(1,nationsList(D).length); const wars=Object.values(D.res||{}).filter(Boolean).reduce((s,r)=>s+((r.war&&r.war.wars)?r.war.wars.length:0),0);
+  const avgT=nationsList(D).reduce((s,n)=>s+n.ind.trust,0)/Math.max(1,nationsList(D).length); const wars=Object.values(D.res||{}).filter(Boolean).reduce((s,r)=>s+((r.war&&r.war.wars)?r.war.wars.length:0),0)+nationsList(D).reduce((s,n)=>s+((n.st&&n.st.attack)||0),0);
   const ending=avgT>=55&&wars<=2?{e:'🕊️',n:'공존 엔딩',d:'서로를 믿고 위기를 함께 넘은 세계였어요.'}:avgT<42||wars>=6?{e:'🔥',n:'패권 엔딩',d:'힘과 배신이 세계를 지배했어요. 우리는 왜 서로를 믿지 못했을까요?'}:{e:'⚖️',n:'긴장 속 균형 엔딩',d:'협력과 경쟁이 팽팽하게 이어진 세계였어요.'};
   return `<div class="twrap">${hdr()}<div class="card center" style="background:#1f2a44;color:#fff"><div class="bigemoji">${ending.e}</div><h1>${ending.n}</h1><p>${ending.d}</p><p class="muted" style="color:#cfd6e6">세계 평균 신뢰 ${Math.round(avgT)} · 전쟁 ${wars}회</p></div>
    <div class="tabs"><button class="${TAB!=='essay'?'on':''}" data-act="tab" data-v="main">순위·엔딩</button><button class="${TAB==='essay'?'on':''}" data-act="tab" data-v="essay">논술 보기</button><button data-act="csv">📥 기록 내려받기(CSV)</button></div>${wrap}</div>`;
@@ -1323,6 +1333,7 @@ function vPlay(m){
   const n=myNation(), r=m.round; let body='';
   const x=k=>resOf(r,k);
   if(m.step==='round_start'){ const W=WORLD||{}; body=`<div class="card center"><div class="bigemoji">🌅</div><div class="bigemoji" style="font-size:2.4rem">${CH(r).e}</div><h2>라운드 ${r} — ${CH(r).n}</h2><p>${esc(CH(r).txt)}</p><div class="banner warn">${esc(CH(r).tip)}</div>${r===1?`<p class="muted">당신의 나라는 <b>${CONTS[n.cont%8]}</b>에 있어요.</p>`:''}${mapHTML(DATA,{me:S.sid})}</div>`; }
+  else if(m.step==='cmd'&&(n.alive===false||!n.army)){ body=`<div class="card center"><div class="bigemoji">🏚️</div><h2>${esc(n.nname)}의 수도가 함락되었어요</h2><p>군대는 흩어졌지만 국민은 남아 있어요. 이번 명령 시간은 쉬고, <b>위기 대응과 정상회담에는 계속 참여</b>해 나라의 이름을 지켜 주세요.</p><p class="muted">논술에서 '멸망한 나라의 국민'의 처지를 써 보면 좋은 근거가 돼요.</p>${mapHTML(DATA,{me:S.sid})}</div>`; }
   else if(m.step==='cmd'){
     const acts=S.picks['m'+r]||[]; const left=AP-acts.length; const over=now()>m.dl+500; const war=r>=((m.cfg&&m.cfg.warFrom)||2);
     const pos=planPos(DATA,n,acts); const {W,H}=WH(DATA); const own=(WORLD&&WORLD.own)||{}; const cm=capMap(DATA);
@@ -1479,8 +1490,12 @@ function startStudent(){
 function dispatch(t){
   const A = MODE==='teacher'?TACT:SACT; const f=A[t.dataset.act]; if(f) f(t.dataset,t);
 }
+let PD=null;
+document.addEventListener('pointerdown',e=>{ const t=e.target.closest&&e.target.closest('[data-act]'); PD=t&&t.tagName!=='SELECT'&&t.tagName!=='OPTION'?{el:t,ds:Object.assign({},t.dataset),dis:!!t.disabled,at:Date.now()}:null; },true);
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-act]'); if(!t||t.tagName==='SELECT'||t.tagName==='OPTION') return;
+  let t=e.target.closest('[data-act]');
+  if(!t&&PD&&!PD.el.isConnected&&Date.now()-PD.at<1500&&!PD.dis){ const pd=PD; PD=null; ac(); dispatch({dataset:pd.ds,disabled:false,value:''}); return; }
+  PD=null; if(!t||t.tagName==='SELECT'||t.tagName==='OPTION') return;
   if(t.disabled) return; ac(); dispatch(t);
 });
 document.addEventListener('change',e=>{ const t=e.target; if(t.tagName==='SELECT'&&t.dataset.act) dispatch(t); });
