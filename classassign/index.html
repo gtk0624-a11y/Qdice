@@ -827,7 +827,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   var FIELDS = [
-    ['no', '번호 (필수)', /번호|^no$/i],
+    ['id', '학번 (전학년 명단이면 꼭 고르기)', /학번/],
+    ['no', '번호 (학번이 없을 때)', /번호|^no$/i],
     ['name', '이름 (필수)', /이름|성명/],
     ['gender', '성별', /성별/],
     ['score', '성적·점수 (선택)', /점수|성적|총점|평균/]
@@ -853,21 +854,24 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   $('#btnCheck').addEventListener('click', checkRoster);
 
   function checkRoster() {
-    var iNo = Number($('#map_no').value), iName = Number($('#map_name').value);
+    var iId = Number($('#map_id').value), iNo = Number($('#map_no').value), iName = Number($('#map_name').value);
     var iG = Number($('#map_gender').value), iS = Number($('#map_score').value);
-    if (iNo < 0 || iName < 0) { showMsg('#msgRoster', [['e', '번호 열과 이름 열은 꼭 골라 주세요.']]); return; }
+    if ((iId < 0 && iNo < 0) || iName < 0) { showMsg('#msgRoster', [['e', '학번(또는 번호) 열과 이름 열을 골라 주세요.']]); return; }
     var cell = function (r, i) { return i < 0 ? '' : r[i]; };
     var students = state.rows.map(function (r) {
       var sv = cell(r, iS);
       var num = (sv === '' ? null : Number(String(sv).replace(/,/g, '')));
       return {
-        no: String(cell(r, iNo)).trim(),
+        no: String(cell(r, iId >= 0 ? iId : iNo)).trim(),
         name: String(cell(r, iName)).trim(),
         gender: String(cell(r, iG)).trim(),
         score: (num === null || isNaN(num)) ? null : num
       };
     });
     var v = CA.validateStudents(students);
+    if (v.errors.some(function (m) { return m.indexOf('두 번 나옵니다') > -1; })) {
+      v.errors.unshift('같은 번호가 여러 명 있습니다. 1학년 전체 명단은 번호가 반마다 겹치니 “학번” 열을 골라 주세요.');
+    }
     var items = [];
     if (v.errors.length) {
       v.errors.slice(0, 8).forEach(function (m) { items.push(['e', m]); });
