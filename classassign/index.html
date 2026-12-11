@@ -1109,7 +1109,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     box.appendChild(el('div', { class: 'msg', id: 'msgNext' }));
     box.appendChild(el('div', { class: 'actions' }, [
       el('button', { class: 'primary', text: k + '차 나누기', onclick: function () { runNextStage(k); } }),
-      el('button', { text: '취소', onclick: function () { box.hidden = true; } })
+      el('button', { text: '취소', onclick: function () { box.hidden = true; } }),
+      el('button', { text: '1차로 돌아가기', onclick: function () {
+        box.hidden = true; state.cur = 0; state.selected = -1; render();
+      } })
     ]));
     box.hidden = false;
     if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
