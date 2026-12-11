@@ -67,6 +67,17 @@
   .st:hover { background:#f6f8ff; }
   .st.sel { background:#fff1b8; }
   .st.manual { background:#fff3e0; box-shadow:inset 4px 0 0 #e07a1f; }
+  .dlg.wide { width:min(760px,94vw); max-height:88vh; display:flex; flex-direction:column; }
+  .ptable { overflow:auto; max-height:56vh; border:1px solid #e3e5f0; border-radius:10px; }
+  .ptable table { border-collapse:collapse; width:100%; font-size:14px; }
+  .ptable th { position:sticky; top:0; background:#f3f4fb; padding:6px; text-align:left; }
+  .ptable td { padding:1px 3px; border-top:1px solid #eef0f6; }
+  .ptable td input { width:100%; border:1px solid transparent; padding:3px 6px; border-radius:6px; font:inherit; background:transparent; }
+  .ptable td input:focus { border-color:#4F5FE0; background:#fff; outline:none; }
+  .ptable td.low input { background:#FFF3C4; }
+  .ptable tr.dup td { background:#FDE2E2; }
+  .ptable button.x { border:0; background:none; color:#b44; cursor:pointer; padding:2px 6px; }
+  .dlg .cnt { margin-left:auto; color:#6a6a85; font-size:13px; align-self:center; }
   .st .why { color:#9a5b00; font-size:12px; font-weight:600; }
   .st .sub { flex:none; white-space:nowrap; }
   .reason { display:flex; gap:6px; flex-wrap:wrap; align-items:center; background:#fff8ec; border:1px solid #f0c98a; border-radius:10px; padding:8px; margin-bottom:8px; font-size:13px; }
@@ -136,8 +147,8 @@
    <div class="sidescroll">
     <section class="box">
       <h2><i>1</i>명단 넣기</h2>
-      <div class="drop" id="drop"><b>엑셀 파일을 여기에 놓으세요</b><br>또는 클릭해서 고르기</div>
-      <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
+      <div class="drop" id="drop"><b>엑셀 파일이나 명단 사진을 여기에 놓으세요</b><br>또는 클릭해서 고르기 · 사진은 여러 장 가능</div>
+      <input type="file" id="file" accept=".xlsx,.xls,.csv,image/*" multiple hidden>
       <div class="hint" id="fileName"></div>
       <div id="mapBox"></div>
       <div class="row"><span></span><button id="btnCheck" disabled>명단 확인</button></div>
@@ -858,10 +869,221 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('on'); });
   });
   drop.addEventListener('drop', function (e) {
-    var f = e.dataTransfer.files[0];
-    if (f) readFile(f);
+    pickFiles(e.dataTransfer.files);
   });
-  fileIn.addEventListener('change', function () { if (fileIn.files[0]) readFile(fileIn.files[0]); });
+  fileIn.addEventListener('change', function () { pickFiles(fileIn.files); });
+
+  function pickFiles(list) {
+    var fs = Array.prototype.slice.call(list || []);
+    if (!fs.length) return;
+    var imgs = fs.filter(function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|heic|webp|bmp)$/i.test(f.name); });
+    if (imgs.length) { readPhotos(imgs); return; }
+    readFile(fs[0]);
+  }
+
+  /* ---------- 사진으로 명단 넣기 (글자 인식은 이 브라우저 안에서만) ---------- */
+  var OCR_VER = '5.1.1';
+  function loadOcr() {
+    return new Promise(function (ok, bad) {
+      if (window.Tesseract) return ok();
+      var sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@' + OCR_VER + '/dist/tesseract.min.js';
+      sc.onload = function () { ok(); };
+      sc.onerror = function () { bad(new Error('net')); };
+      document.head.appendChild(sc);
+    });
+  }
+  // 사진을 크게·흑백·선명하게 만들어 인식률을 올립니다.
+  function prepImage(f) {
+    return new Promise(function (ok, bad) {
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        var sc = Math.min(3, Math.max(1, 2400 / Math.max(im.width, im.height)));
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
+        var g = cv.getContext('2d'); g.drawImage(im, 0, 0, cv.width, cv.height);
+        var w = cv.width, h = cv.height;
+        var d = g.getImageData(0, 0, w, h), a = d.data, n = w * h;
+        var gy = new Float32Array(n), ii = new Float64Array((w + 1) * (h + 1));
+        for (var p = 0; p < n; p++) gy[p] = 0.299 * a[p * 4] + 0.587 * a[p * 4 + 1] + 0.114 * a[p * 4 + 2];
+        for (var y = 0; y < h; y++) { var rs = 0; for (var x = 0; x < w; x++) { rs += gy[y * w + x]; ii[(y + 1) * (w + 1) + x + 1] = ii[y * (w + 1) + x + 1] + rs; } }
+        var R = 25, dark = new Uint8Array(n);
+        for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+          var x0 = Math.max(0, x - R), x1 = Math.min(w, x + R + 1), y0 = Math.max(0, y - R), y1 = Math.min(h, y + R + 1);
+          var mean = (ii[y1 * (w + 1) + x1] - ii[y0 * (w + 1) + x1] - ii[y1 * (w + 1) + x0] + ii[y0 * (w + 1) + x0]) / ((x1 - x0) * (y1 - y0));
+          dark[y * w + x] = gy[y * w + x] < mean * 0.82 ? 1 : 0;
+        }
+        // 표의 칸 선(아주 긴 가로·세로 줄)을 지웁니다. 글자 획은 짧아서 남습니다.
+        var L = 90, keep = dark.slice(), s0;
+        for (y = 0; y < h; y++) { s0 = -1; for (x = 0; x <= w; x++) { var on = x < w && dark[y * w + x];
+          if (on && s0 < 0) s0 = x; if (!on && s0 >= 0) { if (x - s0 > L) for (var q = s0; q < x; q++) keep[y * w + q] = 0; s0 = -1; } } }
+        for (x = 0; x < w; x++) { s0 = -1; for (y = 0; y <= h; y++) { var on2 = y < h && dark[y * w + x];
+          if (on2 && s0 < 0) s0 = y; if (!on2 && s0 >= 0) { if (y - s0 > L) for (var q2 = s0; q2 < y; q2++) keep[q2 * w + x] = 0; s0 = -1; } } }
+        for (p = 0; p < n; p++) { var v = keep[p] ? 0 : 255; a[p * 4] = a[p * 4 + 1] = a[p * 4 + 2] = v; }
+        g.putImageData(d, 0, 0);
+        if (window.__ocrDebug) window.__ocrDebug.push(cv.toDataURL());
+        URL.revokeObjectURL(url); ok(cv);
+      };
+      im.onerror = function () { bad(new Error('img')); };
+      im.src = url;
+    });
+  }
+  var NOT_NAME = /^(남|여|남자|여자|상|중|하|반|번호|이름|성명|성별|점수|성적|학번|비고|합계|평균)$/;
+  // 인식된 한 줄을 반·번호·이름·성별·점수로 나눕니다.
+  function parseLine(words) {
+    var toks = [], merged = [];
+    // 한글은 글자 하나씩 잘려 나오므로, 붙어 있는 한글 글자를 한 단어로 합칩니다.
+    words.forEach(function (w) {
+      var t = String(w.text), last = merged[merged.length - 1];
+      if (last && /^[가-힣]+$/.test(t) && /^[가-힣]+$/.test(last.text)) { last.text += t; last.confidence = Math.min(last.confidence, w.confidence); }
+      else merged.push({ text: t, confidence: w.confidence });
+    });
+    merged.forEach(function (w) {
+      String(w.text).split(/[\s|,.:;·()\[\]{}｜ㅣ]+/).forEach(function (t) {
+        if (!t) return;
+        var m = t.match(/^([가-힣]{2,5})(남|여)$/);
+        if (m) { toks.push({ t: m[1], c: Math.min(w.confidence, 74) }); toks.push({ t: m[2], c: 70 }); }
+        else toks.push({ t: t, c: w.confidence });
+      });
+    });
+    var row = { cls: '', no: '', name: '', gender: '', score: '', low: {} };
+    var nameAt = -1;
+    toks.forEach(function (o, i) {
+      var t = o.t.replace(/[^0-9가-힣A-Za-z]/g, '');
+      if (nameAt < 0 && /^[가-힣]{2,5}$/.test(t) && !NOT_NAME.test(t)) { row.name = t; nameAt = i; if (o.c < 60) row.low.name = 1; }
+    });
+    if (nameAt < 0) return null;
+    var before = [], after = [];
+    toks.forEach(function (o, i) {
+      var t = o.t.replace(/[^0-9가-힣A-Za-z]/g, '');
+      if (i === nameAt || !t) return;
+      if (/^(낭|납|님)$/.test(t)) { t = '남'; o.c = 50; }
+      if (/^(남|여|남자|여자|M|F)$/i.test(t)) { row.gender = /^(여|여자|F)$/i.test(t) ? '여' : '남'; if (o.c < 25) row.low.gender = 1; return; }
+      if (/^\d+$/.test(t)) (i < nameAt ? before : after).push({ t: t, c: o.c });
+      else if (i > nameAt && /^(상|중|하|[A-E])$/.test(t) && !row.score) row.score = t;
+    });
+    if (before.length === 1 && before[0].t.length >= 4) {
+      var id = before[0].t; row.cls = String(+id.slice(-4, -2)); row.no = String(+id.slice(-2)); row.idFromStudentNo = true;
+    } else if (before.length >= 2) {
+      row.cls = String(+before[before.length - 2].t); row.no = String(+before[before.length - 1].t);
+    } else if (before.length === 1) { row.no = String(+before[0].t); }
+    if (after.length && !row.score) {
+      var sv = after[0].t;
+      if (+sv > 100 && sv.length === 3) { sv = sv.slice(1); row.low.score = 1; }
+      row.score = sv; if (sv.length === 1 || after[0].c < 30) row.low.score = 1;
+    }
+    if (!row.gender) row.low.gender = 1;
+    return row;
+  }
+  function readPhotos(files) {
+    showMsg('#msgRoster', [['ok', '사진 글자 인식 준비 중… (처음 한 번은 인식 엔진을 내려받느라 조금 걸립니다)']]);
+    loadOcr().then(function () {
+      return Tesseract.createWorker('kor', 1, {
+        workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@' + OCR_VER + '/dist/worker.min.js',
+        corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@' + OCR_VER,
+        langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/kor@1.0.0/4.0.0_best_int'
+      });
+    }).then(function (worker) {
+      var all = [], k = 0;
+      function next() {
+        if (k >= files.length) { worker.terminate(); openPhotoTable(all, files.length); return; }
+        var f = files[k], photoNo = k + 1; k++;
+        showMsg('#msgRoster', [['ok', '사진 ' + photoNo + '/' + files.length + ' 글자 읽는 중…']]);
+        prepImage(f).then(function (cv) { return worker.recognize(cv); }).then(function (res) {
+          var lines = (res.data && res.data.lines) || [];
+          var rows = [], titleCls = '', clsCol = false;
+          lines.forEach(function (ln) {
+            var tx = String(ln.text || '').replace(/\s/g, '');
+            // 제목·머리글 줄은 학생이 아닙니다. 제목의 "○반"은 이 사진의 반으로 씁니다.
+            if (/학년|명렬|명단|이름|성명|성별|점수|번호/.test(tx)) {
+              var mc = tx.match(/(\d{1,2})반/); if (mc && !titleCls) titleCls = String(+mc[1]);
+              if (/(^|[|｜ㅣ])반([|｜ㅣ]|번호)/.test(tx)) clsCol = true;
+              return;
+            }
+            var r = parseLine(ln.words || []); if (r) rows.push(r);
+          });
+          rows.forEach(function (r) {
+            if (!clsCol && !(r.idFromStudentNo)) r.cls = titleCls || String(photoNo);
+            r.photo = photoNo;
+          });
+          fixSequence(rows);
+          all = all.concat(rows); next();
+        }).catch(function () { all.push({ cls: String(photoNo), no: '', name: '', gender: '', score: '', low: { name: 1 }, photo: photoNo }); next(); });
+      }
+      next();
+    }).catch(function () {
+      showMsg('#msgRoster', [['e', '사진 인식 엔진을 불러오지 못했습니다. 인터넷에 연결된 상태에서 다시 해 주세요. (사진은 어디에도 보내지 않습니다)']]);
+    });
+  }
+  // 번호는 보통 1,2,3… 순서이므로, 칸 선이 1로 읽혀 112처럼 된 번호를 바로잡고 빠진 번호는 빈 줄로 채웁니다.
+  function fixSequence(rows) {
+    var out = [], prev = 0;
+    rows.forEach(function (r) {
+      var exp = prev + 1, v = +r.no;
+      if (r.no !== '' && (v === exp + 1 || v === exp + 2)) {
+        // 정말 빠진 번호: 빈 줄을 끼워 넣어 선생님이 채우게 합니다.
+        for (var k = exp; k < v; k++) out.push({ cls: r.cls, no: String(k), name: '', gender: '', score: '', low: { name: 1, gender: 1, score: 1 }, photo: r.photo });
+      } else if (v !== exp) { r.no = String(exp); r.low.no = 1; }
+      if (!r.gender && !r.score) r.low.name = 1;
+      out.push(r); prev = +r.no;
+    });
+    rows.length = 0; Array.prototype.push.apply(rows, out);
+  }
+
+  function openPhotoTable(rows, nPhotos) {
+    var cols = [['cls', '반'], ['no', '번호'], ['name', '이름'], ['gender', '성별'], ['score', '성적']];
+    var ov = el('div', { class: 'ovl' }), dl = el('div', { class: 'dlg wide' });
+    var tb = el('tbody');
+    function addRow(r) {
+      var tr = el('tr');
+      cols.forEach(function (c) {
+        var inp = el('input', { type: 'text', value: r[c[0]] || '' });
+        inp.value = r[c[0]] || '';
+        var td = el('td', { class: (r.low && r.low[c[0]]) || (c[0] === 'name' && !r.name) ? 'low' : '' }, [inp]);
+        inp.addEventListener('input', function () { td.className = ''; });
+        tr.appendChild(td);
+      });
+      tr.appendChild(el('td', {}, [el('button', { class: 'x', text: '✕', title: '이 줄 지우기', onclick: function () { tr.remove(); count(); } })]));
+      tb.appendChild(tr);
+    }
+    var cnt = el('span', { class: 'cnt' });
+    function count() {
+      var seen = {}, dup = 0;
+      Array.prototype.forEach.call(tb.children, function (tr) {
+        var v = tr.querySelectorAll('input'), key = v[0].value.trim() + '-' + v[1].value.trim();
+        tr.classList.remove('dup');
+        if (seen[key]) { tr.classList.add('dup'); seen[key].classList.add('dup'); dup++; } else seen[key] = tr;
+      });
+      cnt.textContent = '학생 ' + tb.children.length + '명' + (dup ? ' · 반·번호 겹침 ' + dup + '곳(빨간 줄)' : '');
+    }
+    tb.addEventListener('input', count);
+    rows.forEach(addRow);
+    dl.appendChild(el('h3', { text: '사진에서 읽은 명단을 확인해 주세요' }));
+    dl.appendChild(el('p', { class: 'hint', text: '사진 ' + nPhotos + '장에서 ' + rows.length + '명을 읽었습니다. 노란 칸은 글자가 흐려 자신 없는 곳입니다. 칸을 눌러 바로 고치세요. 반은 사진 제목(예: 1학년 3반)에서 읽고, 제목이 없으면 올린 순서대로 1반, 2반…으로 넣었습니다.' }));
+    dl.appendChild(el('div', { class: 'ptable' }, [el('table', {}, [
+      el('thead', {}, [el('tr', {}, cols.map(function (c) { return el('th', { text: c[1] }); }).concat([el('th')]))]), tb])]));
+    count();
+    dl.appendChild(el('div', { class: 'row', style: 'margin-top:10px;justify-content:flex-start;gap:8px' }, [
+      el('button', { class: 'primary', text: '이대로 쓰기', onclick: function () {
+        var out = [];
+        Array.prototype.forEach.call(tb.children, function (tr) {
+          var v = Array.prototype.map.call(tr.querySelectorAll('input'), function (i) { return i.value.trim(); });
+          if (v[2]) out.push([v[0], v[1], v[2], v[3], v[4]]);
+        });
+        if (!out.length) { alertBox('이름이 있는 줄이 없습니다.'); return; }
+        ov.remove();
+        state.headers = ['반', '번호', '이름', '성별', '점수'];
+        state.rows = out;
+        $('#fileName').textContent = '사진 ' + nPhotos + '장 · 학생 ' + out.length + '명';
+        buildMapping();
+      } }),
+      el('button', { text: '+ 줄 추가', onclick: function () { addRow({}); count(); tb.lastChild.querySelector('input').focus(); } }),
+      el('button', { text: '취소', onclick: function () { ov.remove(); showMsg('#msgRoster', []); } }),
+      cnt
+    ]));
+    ov.appendChild(dl); document.body.appendChild(ov);
+  }
+  function alertBox(t) { showMsg('#msgRoster', [['e', t]]); }
 
   function readFile(f) {
     var r = new FileReader();
