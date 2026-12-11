@@ -66,7 +66,10 @@
   .st { display:flex; align-items:center; gap:6px; padding:6px 12px; border-bottom:1px solid #f2f4f9; cursor:pointer; }
   .st:hover { background:#f6f8ff; }
   .st.sel { background:#fff1b8; }
-  .st.moved { background:#dfe7ff; box-shadow:inset 3px 0 0 var(--acc); }
+  .st.manual { background:#fff3e0; box-shadow:inset 4px 0 0 #e07a1f; }
+  .st .why { color:#9a5b00; font-size:12px; font-weight:600; }
+  .reason { display:flex; gap:6px; flex-wrap:wrap; align-items:center; background:#fff8ec; border:1px solid #f0c98a; border-radius:10px; padding:8px; margin-bottom:8px; font-size:13px; }
+  .reason input { flex:1; min-width:180px; }
   .st.dragging { opacity:.45; }
   .card.dropok { outline:2px dashed var(--acc); }
   .rosterbox { margin-top:8px; display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:6px; }
@@ -1028,7 +1031,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         options: st.options, locks: locks, seed: seed, timeLimitMs: 8000
       });
       var strat = CA.makeStrata(state.students, st.options.strata);
-      var stage = { label: label, settings: st, locks: locks, seed: seed, res: res, strat: strat };
+      var stage = { label: label, settings: st, locks: locks, seed: seed, res: res, strat: strat, manual: new Map() };
       if (res.status === 'ok') {
         stage.assign = res.assign;
         stage.report = res.report;
@@ -1152,6 +1155,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       box.appendChild(emp);
       return;
     }
+    if (state.reasonFor && st.manual) {
+      var inp = el('input', { type: 'text', placeholder: '옮긴 이유 (예: 짝 분리, 학습 도움)' });
+      var rbox = el('div', { class: 'reason' }, [
+        el('span', { text: '방금 옮긴 두 학생의 이유를 적을까요?' }), inp,
+        el('button', { class: 'primary', text: '이유 저장', onclick: function () {
+          var v = inp.value.trim();
+          state.reasonFor.forEach(function (i) { var m = st.manual.get(i); if (m) m.reason = v; });
+          state.reasonFor = null; render();
+        } }),
+        el('button', { text: '건너뛰기', onclick: function () { state.reasonFor = null; render(); } })
+      ]);
+      box.appendChild(rbox);
+    }
     if (st.res.status !== 'ok') {
       box.appendChild(el('div', { class: 'box-bad', text: st.res.message }));
       (st.res.groups || []).forEach(function (g) {
@@ -1233,9 +1249,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       var locked = state.lockedMap.has(i);
       var subParts = [s.no, s.gender];
       if (useStrata) subParts.push(CA.stratLabel(st.strat.S, st.strat.bucket[i]));
-      var moved = state.lastSwap && state.lastSwap.indexOf(i) > -1;
+      var mv = st.manual && st.manual.get(i);
       var row = el('div', {
-        class: 'st' + (state.selected === i ? ' sel' : '') + (locked ? ' locked' : '') + (moved ? ' moved' : ''),
+        class: 'st' + (state.selected === i ? ' sel' : '') + (locked ? ' locked' : '') + (mv ? ' manual' : ''),
         draggable: true,
         onclick: (function (idx) { return function () { onStudentClick(idx); }; })(i),
         ondragstart: (function (idx) { return function (ev) {
@@ -1252,6 +1268,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         }; })(i)
       }, [
         el('span', { class: 'nm', text: s.name }),
+        el('span', { class: 'why', text: mv && mv.reason ? '(' + mv.reason + ')' : '' }),
         el('span', { class: 'sub', text: subParts.filter(Boolean).join(' · ') }),
         el('button', {
           class: 'lk', title: locked ? '잠금 해제' : '잠금 (다음 차수에서 그대로 둠)',
@@ -1295,7 +1312,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     var chk = CA.canSwapManual(state.students, st.assign, a, idx, st.settings.sep, null);
     if (!chk.ok) { showMsg('#msgSettings', [['e', chk.reason]]); render(); return; }
     var ca = st.assign[a], cb = st.assign[idx];
+    if (!st.manual) st.manual = new Map();
     var tmp = st.assign[a]; st.assign[a] = st.assign[idx]; st.assign[idx] = tmp;
+    [a, idx].forEach(function (i) {
+      if (!st.manual.has(i)) st.manual.set(i, { from: i === a ? ca : cb, reason: '' });
+    });
+    state.reasonFor = [a, idx];
     st.report = CA.summarize(state.students, st.assign, st.settings.K, st.settings.sep, st.settings.together, st.strat);
     state.lastSwap = [a, idx];
     var na = state.students[a].name, nb = state.students[idx].name;
@@ -1336,11 +1358,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), '요약');
 
     for (var c = 0; c < K; c++) {
-      var data = [['번호', '이름', '성별', '성적', '구간']];
+      var data = [['번호', '이름', '성별', '성적', '구간', '수동 이동']];
       membersOf(st, c).forEach(function (i) {
         var s = state.students[i];
+        var mv = st.manual && st.manual.get(i);
         data.push([s.no, s.name, s.gender, s.score === null ? '' : s.score,
-          useStrata ? CA.stratLabel(st.strat.S, st.strat.bucket[i]) : '']);
+          useStrata ? CA.stratLabel(st.strat.S, st.strat.bucket[i]) : '',
+          mv ? (mv.from + 1) + '반에서 옮김' + (mv.reason ? ' (' + mv.reason + ')' : '') : '']);
       });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), (c + 1) + '반');
     }
