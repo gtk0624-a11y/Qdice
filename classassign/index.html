@@ -928,6 +928,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   $('#btnCheck').addEventListener('click', function () { checkRoster(); });
 
+  // 상·중·하(또는 A~E) 등급을 점수처럼 바꿔 구간 나누기에 씁니다. 모르는 값이면 null
+  function gradeScore(t) {
+    var m = { '상': 3, '중': 2, '하': 1, 'A': 5, 'B': 4, 'C': 3, 'D': 2, 'E': 1 };
+    var k = String(t).trim().toUpperCase();
+    return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null;
+  }
+
   function checkRoster(prefix) {
     var iId = Number($('#map_id').value), iNo = Number($('#map_no').value), iName = Number($('#map_name').value);
     var iCls = Number($('#map_cls').value);
@@ -945,7 +952,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     var students = state.rows.map(function (r) {
       var sv = cell(r, iS);
       var num = (sv === '' ? null : Number(String(sv).replace(/,/g, '')));
+      if (num === null || isNaN(num)) num = gradeScore(String(sv));
       return {
+        scoreText: String(sv).trim(),
         no: keyOf(r),
         name: String(cell(r, iName)).trim(),
         gender: String(cell(r, iG)).trim(),
@@ -991,8 +1000,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     state.stages = []; state.cur = 0; state.lockedMap = new Map(); state.selected = -1;
     $('#selStrata').disabled = !state.hasScore;
     $('#strataNote').textContent = state.hasScore
-      ? '명단에 점수가 있으면 구간별로 고르게 나눕니다.'
-      : '점수 열이 없어 구간 나누기를 쓸 수 없습니다.';
+      ? '숫자 점수 또는 상·중·하(A~E)로 구간을 고르게 나눕니다.'
+      : (iS < 0
+          ? '“성적·점수” 열을 고르면 구간을 나눌 수 있습니다.'
+          : '점수 열에서 숫자나 상·중·하(A~E)를 찾지 못해 구간을 나눌 수 없습니다.');
     v.warnings.slice(0, 5).forEach(function (m) { items.push(['w', m]); });
     items.unshift(['ok', '학생 ' + students.length + '명을 확인했습니다.']);
     if (state.autoSep.length) items.push(['ok', '엑셀 “분리” 열에서 ' + state.autoSep.length + '쌍을 읽었습니다.']);
@@ -1447,7 +1458,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       membersOf(st, c).forEach(function (i) {
         var s = state.students[i];
         var mv = st.manual && st.manual.get(i);
-        data.push([noLabel(s.no), s.name, s.gender, s.score === null ? '' : s.score,
+        data.push([noLabel(s.no), s.name, s.gender, s.scoreText !== undefined ? s.scoreText : (s.score === null ? '' : s.score),
           useStrata ? CA.stratLabel(st.strat.S, st.strat.bucket[i]) : '',
           mv ? (mv.from + 1) + '반에서 옮김' + (mv.reason ? ' (' + mv.reason + ')' : '') : '']);
       });
