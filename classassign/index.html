@@ -88,6 +88,13 @@
   .drop { padding:12px 10px; }
   textarea { height:46px; }
   .lab { margin:8px 0 3px; }
+  .cgroup { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:10px 0; }
+  .crow { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:6px 0; }
+  .crow b, .ctitle { font-size:13px; font-weight:700; }
+  .crow select, .crow input { width:130px; }
+  .ck { display:flex; align-items:center; gap:8px; font-size:13px; margin:6px 0; cursor:pointer; }
+  .ctitle { display:block; margin-bottom:4px; }
+
   .actions[hidden] { display:none; }
   [hidden] { display:none !important; }
 </style>
@@ -113,28 +120,41 @@
 
     <section class="box">
       <h2><i>2</i>조건 정하기</h2>
-      <div class="row"><span>학년</span><input type="text" id="txtGrade" value="1학년"></div>
-      <div class="row"><span>학급 수</span>
-        <select id="selK">
-          <option value="2">2반</option><option value="3" selected>3반</option><option value="4">4반</option>
-          <option value="5">5반</option><option value="6">6반</option><option value="7">7반</option>
-          <option value="8">8반</option><option value="9">9반</option><option value="10">10반</option>
-        </select>
+      <div class="cgroup">
+        <div class="crow"><b>학년</b><input type="text" id="txtGrade" value="1학년"></div>
+        <div class="crow"><b>몇 반으로 나눌까요?</b>
+          <select id="selK">
+            <option value="2">2반</option><option value="3" selected>3반</option><option value="4">4반</option>
+            <option value="5">5반</option><option value="6">6반</option><option value="7">7반</option>
+            <option value="8">8반</option><option value="9">9반</option><option value="10">10반</option>
+          </select>
+        </div>
       </div>
-      <div class="row"><span>성적 구간</span>
-        <select id="selStrata" disabled>
-          <option value="0">쓰지 않음</option><option value="2">2단계</option>
-          <option value="3" selected>3단계 (상·중·하)</option><option value="5">5단계</option>
-        </select>
+
+      <div class="cgroup">
+        <div class="crow"><b>성적을 몇 단계로 나눌까요?</b>
+          <select id="selStrata" disabled>
+            <option value="0">나누지 않음</option><option value="2">2단계 (상·하)</option>
+            <option value="3" selected>3단계 (상·중·하)</option><option value="5">5단계</option>
+          </select>
+        </div>
+        <div class="hint" id="strataNote">성적이 있으면 각 단계에서 골고루 나눕니다.</div>
       </div>
-      <div class="hint" id="strataNote">명단에 점수가 있으면 구간별로 고르게 나눕니다.</div>
-      <div class="row"><span>성별 고르게</span><input type="checkbox" id="chkGender" checked></div>
-      <div class="row"><span>인원·분포 맞추기</span><input type="checkbox" id="chkBal" checked></div>
-      <div class="row"><span>함께 요청 반영</span><input type="checkbox" id="chkTog" checked></div>
-      <div class="lab">분리할 쌍 · 한 줄에 두 명 (예: 1-3 2-3 = 1반 3번과 2반 3번)</div>
-      <textarea id="txtSep" placeholder="1-3 2-3&#10;1-5 3-21"></textarea>
-      <div class="lab">함께 있을 쌍 (선택)</div>
-      <textarea id="txtTog" placeholder="7 8"></textarea>
+
+      <div class="cgroup">
+        <label class="ck"><input type="checkbox" id="chkGender" checked> 남녀 수를 고르게</label>
+        <label class="ck"><input type="checkbox" id="chkBal" checked> 반 인원을 같게</label>
+        <label class="ck"><input type="checkbox" id="chkTog" checked> “함께” 친구를 같은 반에</label>
+      </div>
+
+      <div class="cgroup">
+        <b class="ctitle">같이 두면 안 되는 친구 · 같이 두면 좋은 친구</b>
+        <div class="hint">엑셀에 “분리”, “함께” 열이 있으면 자동으로 읽습니다. 아래는 추가로 적을 때만 쓰세요.</div>
+        <div class="lab">추가 분리 (한 줄에 두 명, 예: 1-3 2-3 = 1반 3번과 2반 3번)</div>
+        <textarea id="txtSep" placeholder="1-3 2-3"></textarea>
+        <div class="lab">추가 함께 (선택)</div>
+        <textarea id="txtTog" placeholder="1-7 1-8"></textarea>
+      </div>
       <div class="msg" id="msgSettings"></div>
     </section>
 
@@ -758,7 +778,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   var state = {
     headers: [], rows: [],
-    students: [], noToIdx: new Map(), hasScore: false,
+    students: [], noToIdx: new Map(), hasScore: false, autoSep: [], autoTog: [],
     stages: [], cur: 0,
     lockedMap: new Map(), selected: -1
   };
@@ -839,7 +859,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     ['no', '번호 (학번이 없을 때)', /번호|^no$/i],
     ['name', '이름 (필수)', /이름|성명/],
     ['gender', '성별', /성별/],
-    ['score', '성적·점수 (선택)', /점수|성적|총점|평균/]
+    ['score', '성적·점수 (선택)', /점수|성적|총점|평균/],
+    ['sep', '분리 (같이 있으면 안 되는 친구, 없으면 비움)', /분리/],
+    ['tog', '함께 (같이 있으면 좋은 친구, 없으면 비움)', /함께/]
   ];
 
   function buildMapping() {
@@ -910,6 +932,27 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     state.students = students;
     state.noToIdx = new Map();
     students.forEach(function (s, i) { state.noToIdx.set(s.no, i); });
+    // 엑셀의 분리·함께 열 읽기: 상대 번호는 "5", "1-5", "1반 5번", 학번 모두 가능
+    var sepErr = [];
+    var readCol = function (ci, label) {
+      var out = [];
+      if (ci < 0) return out;
+      state.rows.forEach(function (r, i) {
+        String(cell(r, ci)).trim().split(/[,\s\/~]+/).filter(Boolean).forEach(function (tok) {
+          var key = null, m = tok.match(/^(\d+)\s*(?:반|-)\s*(\d+)$/);
+          if (m) key = m[1] + '-' + String(Number(m[2]));
+          else if (/^\d+$/.test(tok)) {
+            key = (iId < 0 && iCls >= 0) ? String(cell(r, iCls)).replace(/[^0-9]/g, '') + '-' + String(Number(tok)) : String(Number(tok));
+          }
+          var j = key === null ? undefined : state.noToIdx.get(key);
+          if (j === undefined) { sepErr.push((i + 2) + '행 ' + label + ': “' + tok + '” 학생을 명단에서 찾지 못했습니다.'); return; }
+          if (j !== i) out.push([Math.min(i, j), Math.max(i, j)]);
+        });
+      });
+      return out;
+    };
+    state.autoSep = readCol(Number($('#map_sep').value), '분리');
+    state.autoTog = readCol(Number($('#map_tog').value), '함께');
     state.hasScore = students.some(function (s) { return s.score !== null; });
     state.stages = []; state.cur = 0; state.lockedMap = new Map(); state.selected = -1;
     $('#selStrata').disabled = !state.hasScore;
@@ -918,6 +961,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       : '점수 열이 없어 구간 나누기를 쓸 수 없습니다.';
     v.warnings.slice(0, 5).forEach(function (m) { items.push(['w', m]); });
     items.unshift(['ok', '학생 ' + students.length + '명을 확인했습니다.']);
+    if (state.autoSep.length) items.push(['ok', '엑셀 “분리” 열에서 ' + state.autoSep.length + '쌍을 읽었습니다.']);
+    if (state.autoTog.length) items.push(['ok', '엑셀 “함께” 열에서 ' + state.autoTog.length + '쌍을 읽었습니다.']);
+    sepErr.slice(0, 5).forEach(function (m) { items.push(['w', m]); });
     if (prefix) items = prefix.concat(items);
     showMsg('#msgRoster', items);
     render();
@@ -927,6 +973,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function readSettings() {
     var sp = CA.parsePairs($('#txtSep').value, state.noToIdx);
     var tp = CA.parsePairs($('#txtTog').value, state.noToIdx);
+    var uniq = function (arr) {
+      var seen = {}; return arr.filter(function (p) { var k = p[0] + '-' + p[1]; if (seen[k]) return false; seen[k] = true; return true; });
+    };
+    sp.pairs = uniq(sp.pairs.concat(state.autoSep || []));
+    tp.pairs = uniq(tp.pairs.concat(state.autoTog || []));
     var errs = sp.errors.map(function (e) { return '분리: ' + e; })
       .concat(tp.errors.map(function (e) { return '함께: ' + e; }));
     return {
