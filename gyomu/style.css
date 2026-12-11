@@ -1647,3 +1647,7 @@ html[data-skin="clean"][data-plain]{--ink:#1A1A1A!important;--ink2:#1A1A1A!impor
 html[data-skin="clean"][data-plain] .num,html[data-skin="clean"][data-plain] .sum b,html[data-skin="clean"][data-plain] .calt,html[data-skin="clean"][data-plain] .dt,html[data-skin="clean"][data-plain] .pc b{font-family:inherit!important;font-variant-numeric:tabular-nums}
 html[data-skin="clean"][data-plain] .hot2{color:#1A1A1A!important}
 html[data-skin="clean"][data-plain] .mu{color:#6B6B6B!important}
+/* v246: 시계 숫자가 좁은 칸에서 두 줄로 꺾이지 않게 */
+html[data-skin="clean"] .mast2 #tfclock .ct,html[data-skin="clean"] #tfclock .ct{white-space:nowrap!important;flex:none!important;font-variant-numeric:tabular-nums;word-break:keep-all}
+html[data-skin="clean"] .mast2 #tfclock .cb{white-space:nowrap!important;flex:none}
+html[data-skin="clean"] .mast2 #tfclock>*:not(.ct):not(.cb){min-width:0;flex:0 1 auto}
