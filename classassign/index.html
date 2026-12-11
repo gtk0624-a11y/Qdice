@@ -1185,7 +1185,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function membersOf(st, k) {
     var list = [];
     state.students.forEach(function (s, i) { if (st.assign[i] === k) list.push(i); });
+    var gRank = function (i) {
+      var g = String(state.students[i].gender || '').trim();
+      if (/^(남|m|male|남자)/i.test(g)) return 0;
+      if (/^(여|f|female|여자)/i.test(g)) return 1;
+      return 2;
+    };
     list.sort(function (x, y) {
+      var gx = gRank(x), gy = gRank(y);
+      if (gx !== gy) return gx - gy;
       var nx = Number(state.students[x].no), ny = Number(state.students[y].no);
       if (!isNaN(nx) && !isNaN(ny) && nx !== ny) return nx - ny;
       return String(state.students[x].no).localeCompare(String(state.students[y].no));
