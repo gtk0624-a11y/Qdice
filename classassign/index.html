@@ -75,6 +75,8 @@
   .rosterbox { margin-top:8px; display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:6px; }
   .rosterbox .rc { border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:12px; }
   .rosterbox .rc b { display:block; margin-bottom:3px; }
+  .rosterbox .rc { max-height:300px; overflow:auto; }
+  .rosterbox .rl { line-height:1.6; }
   .st .nm { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .st .sub { color:var(--sub); font-size:11px; }
   .st .lk { border:none; background:none; padding:0 2px; font-size:12px; opacity:0; transition:opacity .12s; }
@@ -1094,10 +1096,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     var cur = curStage();
     if (cur && cur.assign) {
       var rb = el('div', { class: 'rosterbox' });
+      var numOf = function (i) { var m = String(state.students[i].no).match(/(\d+)$/); return m ? Number(m[1]) : 0; };
       for (var c = 0; c < cur.settings.K; c++) {
-        var names = membersOf(cur, c).map(function (i) { return state.students[i].name; });
-        rb.appendChild(el('div', { class: 'rc' }, [el('b', { text: (c + 1) + '반 · ' + names.length + '명' }),
-          document.createTextNode(names.join(', '))]));
+        var ids = membersOf(cur, c).slice().sort(function (x, y) { return numOf(x) - numOf(y); });
+        var card2 = el('div', { class: 'rc' }, [el('b', { text: (c + 1) + '반 · ' + ids.length + '명' })]);
+        ids.forEach(function (i) { card2.appendChild(el('div', { class: 'rl', text: noLabel(state.students[i].no) + ' ' + state.students[i].name })); });
+        rb.appendChild(card2);
       }
       box.appendChild(el('div', { class: 'lab', text: '지금 명단 (' + cur.label + ' 기준)' }));
       box.appendChild(rb);
@@ -1258,7 +1262,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       var mv = st.manual && st.manual.get(i);
       var row = el('div', {
         class: 'st' + (state.selected === i ? ' sel' : '') + (locked ? ' locked' : '') + (mv ? ' manual' : ''),
-        draggable: true,
+        draggable: 'true',
         onclick: (function (idx) { return function () { onStudentClick(idx); }; })(i),
         ondragstart: (function (idx) { return function (ev) {
           state.dragIdx = idx; ev.dataTransfer.setData('text/plain', String(idx)); ev.dataTransfer.effectAllowed = 'move';
