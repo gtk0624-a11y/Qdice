@@ -70,6 +70,10 @@
   .st .why { color:#9a5b00; font-size:12px; font-weight:600; }
   .reason { display:flex; gap:6px; flex-wrap:wrap; align-items:center; background:#fff8ec; border:1px solid #f0c98a; border-radius:10px; padding:8px; margin-bottom:8px; font-size:13px; }
   .reason input { flex:1; min-width:180px; }
+  .ovl { position:fixed; inset:0; background:rgba(20,25,40,.35); display:flex; align-items:center; justify-content:center; z-index:50; }
+  .dlg { background:#fff; border-radius:14px; padding:18px 20px; width:min(440px,92vw); box-shadow:0 10px 30px rgba(20,25,40,.25); }
+  .dlg h3 { margin:0 0 6px; font-size:16px; }
+  .dlg input[type=text] { width:100%; box-sizing:border-box; margin:4px 0 10px; }
   .st.dragging { opacity:.45; }
   .card.dropok { outline:2px dashed var(--acc); }
   .rosterbox { margin-top:8px; display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:6px; }
@@ -1272,7 +1276,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           ev.preventDefault(); ev.stopPropagation();
           var from = state.dragIdx; state.dragIdx = -1;
           if (from === undefined || from < 0) return;
-          doSwap(from, idx);
+          requestSwap(from, idx);
         }; })(i)
       }, [
         el('span', { class: 'nm', text: s.name }),
@@ -1304,11 +1308,50 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     if (state.selected === idx) { state.selected = -1; render(); return; }
     var a = state.selected;
     state.selected = -1;
-    doSwap(a, idx);
+    requestSwap(a, idx);
   }
 
   // 두 학생을 맞바꿉니다. 한 명이 가면 상대 반에서 한 명이 반드시 같이 옮겨 갑니다.
-  function doSwap(a, idx) {
+  // 맞바꾸기 전에 확인: "이 학생을 이동시키겠습니까?" + 이유 (다음부터 묻지 않기 가능)
+  function requestSwap(a, idx) {
+    var st = curStage();
+    if (!st || !st.assign || a === idx) { render(); return; }
+    if (st.assign[a] === st.assign[idx]) { showMsg('#msgSettings', [['w', '같은 반 친구끼리는 옮길 필요가 없습니다.']]); render(); return; }
+    if (state.lockedMap.has(a) || state.lockedMap.has(idx)) { showMsg('#msgSettings', [['e', '잠금된 학생은 옮길 수 없습니다.']]); render(); return; }
+    var chk = CA.canSwapManual(state.students, st.assign, a, idx, st.settings.sep, null);
+    if (!chk.ok) { showMsg('#msgSettings', [['e', chk.reason]]); render(); return; }
+    var skip = false;
+    try { skip = localStorage.getItem('classassign.skipMoveAsk') === '1'; } catch (e) { skip = false; }
+    if (skip) { doSwap(a, idx); return; }
+    askMove(a, idx, function (reason, dontAsk) {
+      if (dontAsk) { try { localStorage.setItem('classassign.skipMoveAsk', '1'); } catch (e) { /* 저장 불가 환경은 무시 */ } }
+      doSwap(a, idx, reason);
+    });
+  }
+
+  function askMove(a, idx, done) {
+    var st = curStage();
+    var na = state.students[a].name, nb = state.students[idx].name;
+    var ca = st.assign[a] + 1, cb = st.assign[idx] + 1;
+    var ov = el('div', { class: 'ovl' });
+    var inp = el('input', { type: 'text', placeholder: '예: 짝 분리, 학습 도움, 본인 요청' });
+    var dont = el('input', { type: 'checkbox', id: 'dontAsk' });
+    var close = function () { ov.remove(); };
+    ov.appendChild(el('div', { class: 'dlg' }, [
+      el('h3', { text: '이 학생을 이동시키겠습니까?' }),
+      el('div', { class: 'hint', text: na + ' (' + ca + '반 → ' + cb + '반)  ↔  ' + nb + ' (' + cb + '반 → ' + ca + '반)  두 명이 서로 맞바뀝니다.' }),
+      el('div', { class: 'lab', text: '이유를 적어 주세요' }), inp,
+      el('label', { class: 'ck' }, [dont, document.createTextNode(' 다음부터 이 질문 하지 않기')]),
+      el('div', { class: 'actions' }, [
+        el('button', { class: 'primary', text: '이동', onclick: function () { close(); done(inp.value.trim(), dont.checked); } }),
+        el('button', { text: '취소', onclick: close })
+      ])
+    ]));
+    document.body.appendChild(ov);
+    inp.focus();
+  }
+
+  function doSwap(a, idx, reason) {
     var st = curStage();
     if (!st || !st.assign) return;
     if (a === idx) { render(); return; }
@@ -1325,7 +1368,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     [a, idx].forEach(function (i) {
       if (!st.manual.has(i)) st.manual.set(i, { from: i === a ? ca : cb, reason: '' });
     });
-    state.reasonFor = [a, idx];
+    if (reason !== undefined) {
+      [a, idx].forEach(function (i) { var m = st.manual.get(i); if (m) m.reason = reason; });
+      state.reasonFor = null;
+    } else {
+      state.reasonFor = [a, idx];
+    }
     st.report = CA.summarize(state.students, st.assign, st.settings.K, st.settings.sep, st.settings.together, st.strat);
     state.lastSwap = [a, idx];
     var na = state.students[a].name, nb = state.students[idx].name;
