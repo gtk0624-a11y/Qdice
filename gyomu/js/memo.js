@@ -28,8 +28,11 @@ const BGS = [['village', '마을과 열기구'], ['carnival', '놀이동산'], [
 function memoApply() {
   const v = memoId(), r = document.documentElement;
   if (S && S.profile && !S.profile.cleanV) { S.profile.cleanV = 1; if (S.profile.skin !== 'classic') S.profile.skin = 'clean'; } /* v238: 처음 한 번 단정 스타일로 바꿈 (옛 수첩을 쓰던 분은 그대로) */
-  r.dataset.skin = (S && S.profile && S.profile.skin === 'classic') ? 'classic' : (S && S.profile && S.profile.skin === 'planner') ? 'planner' : 'clean';
-  { const b = S && S.profile ? (S.profile.bgImg === undefined ? 'village' : S.profile.bgImg) : ''; if (BGS.some(x => x[0] === b)) r.dataset.bgimg = b; else delete r.dataset.bgimg; } /* v239: 그림 배경(단정 스타일에서만 보임) */
+  if (S && S.profile && !S.profile.plainV) { S.profile.plainV = 1; if (S.profile.skin !== 'classic' && S.profile.skin !== 'planner') S.profile.skin = 'plain'; } /* v246: 처음 한 번 깔끔 스타일로 바꿈 (옛 수첩·플래너를 쓰던 분은 그대로) */
+  const sk = S && S.profile ? S.profile.skin : '';
+  r.dataset.skin = sk === 'classic' ? 'classic' : sk === 'planner' ? 'planner' : 'clean';
+  if (sk === 'plain') r.dataset.plain = '1'; else delete r.dataset.plain; /* 깔끔 = 단정 바탕 + 흰 바탕·얇은 선·장식 빼기 */
+  { const b = S && S.profile ? (S.profile.bgImg === undefined ? 'village' : S.profile.bgImg) : ''; if (sk !== 'plain' && BGS.some(x => x[0] === b)) r.dataset.bgimg = b; else delete r.dataset.bgimg; } /* v239: 그림 배경(단정 스타일에서만 보임) */
   r.dataset.msh = String(Math.floor(v / 10)); r.style.setProperty('--mbg', MPAL[v % 10][1]); r.style.setProperty('--mac', MPAL[v % 10][2]);
 }
 A.memoPick = () => {
@@ -48,7 +51,7 @@ A.memoPick = () => {
 };
 { const _r = render; render = function () { memoApply(); _r.apply(this, arguments); }; if (typeof TF !== 'undefined') TF.render = render; }
 
-A.skinToggle = () => { const c = S.profile.skin; S.profile.skin = c === 'classic' ? 'clean' : c === 'planner' ? 'classic' : 'planner'; commit(); }; /* 단정 → 플래너 → 옛 수첩 → 단정 */
+A.skinToggle = () => { const c = S.profile.skin; S.profile.skin = c === 'plain' ? 'clean' : c === 'classic' ? 'plain' : c === 'planner' ? 'classic' : 'planner'; commit(); }; /* 깔끔 → 단정 → 플래너 → 옛 수첩 → 깔끔 */
 
 A.bgPick = () => {
   const d = document.createElement('dialog'); d.className = 'dlg wide'; const cur = S.profile.bgImg === undefined ? 'village' : S.profile.bgImg;
@@ -57,3 +60,22 @@ A.bgPick = () => {
   d.addEventListener('click', e => { const b = e.target.closest('[data-bgp]'); if (!b) return; S.profile.bgImg = b.dataset.bgp; if (S.profile.skin !== 'clean' && b.dataset.bgp) { S.profile.skin = 'clean'; toast('그림 배경은 「단정」 화면에서 보여서 단정으로 바꿨습니다.'); } memoApply(); save(); render(); d.querySelectorAll('.bgc.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); });
   d.addEventListener('close', () => d.remove()); d.showModal();
 };
+
+/* v246: 깔끔 스타일에서는 단추·제목 앞의 그림 글자(이모지)를 빼서 화면을 차분하게 보여 줍니다. 입력칸·포스트잇 글은 건드리지 않습니다. */
+(function () {
+  const RE = /^(\s*)(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*\s*)+(?=\S)/u;
+  const SKIP = 'textarea,input,select,[contenteditable],pre,code,.pst,.ncm,.bta';
+  const on = () => document.documentElement.dataset.plain === '1';
+  function fix(n) {
+    if (n.nodeType === 3) {
+      const p = n.parentElement; if (!p || p.closest(SKIP)) return;
+      const v = n.nodeValue; if (!RE.test(v)) return;
+      const w = v.replace(RE, '$1'); if (w.trim() && w !== v) n.nodeValue = w; return;
+    }
+    if (n.nodeType !== 1 || n.matches(SKIP)) return;
+    const tw = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), a = []; let t; while ((t = tw.nextNode())) a.push(t); a.forEach(fix);
+  }
+  const mo = new MutationObserver(ms => { if (!on()) return; ms.forEach(m => { if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(fix); }); });
+  const start = () => { mo.observe(document.body, { childList: true, subtree: true, characterData: true }); if (on()) fix(document.body); };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
