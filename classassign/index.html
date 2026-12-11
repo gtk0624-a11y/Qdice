@@ -204,6 +204,7 @@
       <div class="hint" id="nextHint" hidden>“다음 차수”를 누르면 그 차수의 조건을 정하는 칸이 나옵니다. 🔒로 고정한 학생은 그대로 둡니다.</div>
       <div class="actions">
         <button id="againBtn" disabled>다른 결과 찾기</button>
+        <button id="undoBtn" disabled title="방금 옮긴 것을 되돌립니다 (Ctrl+Z)">↶ 되돌리기</button>
         <button id="nextBtn" class="primary" disabled>다음 차수 (🔒 유지)</button>
         <button id="exportBtn" disabled>엑셀로 저장</button>
       </div>
@@ -1351,6 +1352,32 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     inp.focus();
   }
 
+  // 되돌리기: 맞바꾸기 전 상태를 차수마다 쌓아 두었다가 한 단계씩 되돌립니다
+  function pushHistory(st) {
+    if (!st.history) st.history = [];
+    var manual = new Map();
+    if (st.manual) st.manual.forEach(function (v, k) { manual.set(k, Object.assign({}, v)); });
+    st.history.push({ assign: st.assign.slice(), manual: manual, report: st.report });
+    if (st.history.length > 200) st.history.shift();
+  }
+
+  function undoLast() {
+    var st = curStage();
+    if (!st || !st.history || !st.history.length) return;
+    var snap = st.history.pop();
+    st.assign = snap.assign;
+    st.manual = snap.manual;
+    st.report = snap.report;
+    state.reasonFor = null;
+    showMsg('#msgSettings', [['ok', '방금 옮긴 것을 되돌렸습니다.' + (st.history.length ? '' : ' 더 되돌릴 것이 없습니다.')]]);
+    render();
+  }
+  $('#undoBtn').addEventListener('click', undoLast);
+  document.addEventListener('keydown', function (e) {
+    var t = e.target && e.target.tagName;
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z') && t !== 'INPUT' && t !== 'TEXTAREA') { e.preventDefault(); undoLast(); }
+  });
+
   function doSwap(a, idx, reason) {
     var st = curStage();
     if (!st || !st.assign) return;
@@ -1363,6 +1390,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     var chk = CA.canSwapManual(state.students, st.assign, a, idx, st.settings.sep, null);
     if (!chk.ok) { showMsg('#msgSettings', [['e', chk.reason]]); render(); return; }
     var ca = st.assign[a], cb = st.assign[idx];
+    pushHistory(st);
     if (!st.manual) st.manual = new Map();
     var tmp = st.assign[a]; st.assign[a] = st.assign[idx]; st.assign[idx] = tmp;
     [a, idx].forEach(function (i) {
@@ -1389,6 +1417,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     $('#runBtn').disabled = !(state.students.length && state.stages.length === 0);
     $('#nextBtn').disabled = !(ok && state.stages.length > 0 && state.stages.length < 4 && state.cur === state.stages.length - 1);
     $('#againBtn').disabled = !st;
+    $('#undoBtn').disabled = !(st && st.history && st.history.length);
     $('#exportBtn').disabled = !ok;
     $('#nextHint').hidden = !(st && state.stages.length < 4);
   }
