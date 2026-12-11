@@ -119,9 +119,9 @@
     </section>
 
     <section class="box">
-      <h2><i>2</i>조건 정하기 <small style="font-weight:500;color:var(--sub)">(1차·2차 공통, 바꾸면 다음 차수부터 적용)</small></h2>
+      <h2><i>2</i>조건 정하기 <small style="font-weight:500;color:var(--sub)">(1차 조건)</small></h2>
       <div class="cgroup">
-        <div class="crow"><b>학년</b><input type="text" id="txtGrade" value="1학년"></div>
+        <div class="crow"><b>학년</b><select id="txtGrade"><option value="1학년" selected>1학년</option><option value="2학년">2학년</option><option value="3학년">3학년</option><option value="4학년">4학년</option><option value="5학년">5학년</option><option value="6학년">6학년</option></select></div>
         <div class="crow"><b>몇 반으로 나눌까요?</b>
           <select id="selK">
             <option value="2">2반</option><option value="3" selected>3반</option><option value="4">4반</option>
@@ -176,7 +176,8 @@
   <main class="main">
     <div class="top">
       <div class="tabs" id="tabs"></div>
-      <div class="hint" id="nextHint" hidden>2차 이상은 왼쪽 ② “조건 정하기”를 바꾼 뒤 “다음 차수”를 누르면 그 조건으로 나눕니다. 🔒로 고정한 학생은 그대로 둡니다.</div>
+      <div class="cgroup" id="nextPanel" hidden></div>
+      <div class="hint" id="nextHint" hidden>“다음 차수”를 누르면 그 차수의 조건을 정하는 칸이 나옵니다. 🔒로 고정한 학생은 그대로 둡니다.</div>
       <div class="actions">
         <button id="againBtn" disabled>다른 결과 찾기</button>
         <button id="nextBtn" class="primary" disabled>다음 차수 (🔒 유지)</button>
@@ -971,9 +972,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   /* ---------- ② 조건 ---------- */
-  function readSettings() {
-    var sp = CA.parsePairs($('#txtSep').value, state.noToIdx);
-    var tp = CA.parsePairs($('#txtTog').value, state.noToIdx);
+  function sidebarValues() {
+    return { K: $('#selK').value, strata: $('#selStrata').value, gender: $('#chkGender').checked,
+      bal: $('#chkBal').checked, tog: $('#chkTog').checked, sepText: $('#txtSep').value, togText: $('#txtTog').value };
+  }
+
+  function readSettings(v) {
+    v = v || sidebarValues();
+    var sp = CA.parsePairs(v.sepText, state.noToIdx);
+    var tp = CA.parsePairs(v.togText, state.noToIdx);
     var uniq = function (arr) {
       var seen = {}; return arr.filter(function (p) { var k = p[0] + '-' + p[1]; if (seen[k]) return false; seen[k] = true; return true; });
     };
@@ -982,13 +989,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     var errs = sp.errors.map(function (e) { return '분리: ' + e; })
       .concat(tp.errors.map(function (e) { return '함께: ' + e; }));
     return {
-      K: Number($('#selK').value),
+      K: Number(v.K),
       grade: ($('#txtGrade').value.trim() || '학년').replace(/[\\\/:*?"<>|]/g, ''),
       options: {
-        strata: state.hasScore ? Number($('#selStrata').value) : 0,
-        gender: $('#chkGender').checked,
-        balance: $('#chkBal').checked,
-        together: $('#chkTog').checked
+        strata: state.hasScore ? Number(v.strata) : 0,
+        gender: v.gender,
+        balance: v.bal,
+        together: v.tog
       },
       sep: sp.pairs,
       together: tp.pairs.map(function (p) { return [p[0], p[1], 1]; }),
@@ -1003,8 +1010,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     return arr;
   }
 
-  function runStage(label, locks, seed, replaceIndex) {
-    var st = readSettings();
+  function runStage(label, locks, seed, replaceIndex, settings) {
+    var st = settings || readSettings();
     if (st.errs.length) { showMsg('#msgSettings', st.errs.slice(0, 6).map(function (m) { return ['e', m]; })); return; }
     if (!state.students.length) return;
     showMsg('#msgSettings', [['w', '계산 중입니다…']]);
@@ -1037,10 +1044,58 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   $('#runBtn').addEventListener('click', function () {
     runStage('1차', null, Math.floor(Math.random() * 2000000000) + 1, null);
   });
-  $('#nextBtn').addEventListener('click', function () {
-    var k = state.stages.length + 1;
-    runStage(k + '차', locksArray(), Math.floor(Math.random() * 2000000000) + 1, null);
-  });
+  function openNextPanel() {
+    var box = $('#nextPanel');
+    box.innerHTML = '';
+    var k = state.stages.length + 1, base = sidebarValues();
+    var kSel = el('select', { id: 'nK' });
+    for (var n = 2; n <= 10; n++) kSel.appendChild(el('option', { value: String(n), text: n + '반' }));
+    kSel.value = base.K;
+    var sSel = el('select', { id: 'nS', disabled: !state.hasScore });
+    [['0', '나누지 않음'], ['2', '2단계 (상·하)'], ['3', '3단계 (상·중·하)'], ['5', '5단계']].forEach(function (o) {
+      sSel.appendChild(el('option', { value: o[0], text: o[1] }));
+    });
+    sSel.value = base.strata;
+    var chk = function (id, label, on) {
+      var c = el('input', { type: 'checkbox', id: id }); c.checked = on;
+      return el('label', { class: 'ck' }, [c, document.createTextNode(' ' + label)]);
+    };
+    var sep = el('textarea', { id: 'nSep', placeholder: '1-3 2-3' }); sep.value = base.sepText;
+    var tog = el('textarea', { id: 'nTog', placeholder: '1-7 1-8' }); tog.value = base.togText;
+    box.appendChild(el('h3', { text: k + '차 조건 정하기' }));
+    box.appendChild(el('div', { class: 'hint', text: '1차 조건으로 채워 두었습니다. 이 차수에만 바꿔 쓸 수 있습니다.' }));
+    box.appendChild(el('div', { class: 'cgroup' }, [
+      el('div', { class: 'crow' }, [el('b', { text: '몇 반으로 나눌까요?' }), kSel]),
+      el('div', { class: 'crow' }, [el('b', { text: '성적을 몇 단계로 나눌까요?' }), sSel]),
+      chk('nG', '남녀 수를 고르게', base.gender),
+      chk('nB', '반 인원을 같게', base.bal),
+      chk('nT', '“함께” 친구를 같은 반에', base.tog)
+    ]));
+    box.appendChild(el('div', { class: 'cgroup' }, [
+      el('div', { class: 'lab', text: '이 차수의 추가 분리 (한 줄에 두 명, 예: 1-3 2-3)' }), sep,
+      el('div', { class: 'lab', text: '이 차수의 추가 함께 (선택)' }), tog
+    ]));
+    box.appendChild(el('div', { class: 'msg', id: 'msgNext' }));
+    box.appendChild(el('div', { class: 'actions' }, [
+      el('button', { class: 'primary', text: k + '차 나누기', onclick: function () { runNextStage(k); } }),
+      el('button', { text: '취소', onclick: function () { box.hidden = true; } })
+    ]));
+    box.hidden = false;
+    if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
+  }
+
+  function runNextStage(k) {
+    var v = {
+      K: $('#nK').value, strata: $('#nS').value, gender: $('#nG').checked, bal: $('#nB').checked,
+      tog: $('#nT').checked, sepText: $('#nSep').value, togText: $('#nTog').value
+    };
+    var st = readSettings(v);
+    if (st.errs.length) { showMsg('#msgNext', st.errs.slice(0, 6).map(function (m) { return ['e', m]; })); return; }
+    $('#nextPanel').hidden = true;
+    runStage(k + '차', locksArray(), Math.floor(Math.random() * 2000000000) + 1, null, st);
+  }
+
+  $('#nextBtn').addEventListener('click', openNextPanel);
   $('#againBtn').addEventListener('click', function () {
     var s = curStage(); if (!s) return;
     runStage(s.label, s.locks, (s.seed + 1) >>> 0, state.cur);
