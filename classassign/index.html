@@ -131,8 +131,8 @@
       <div class="row"><span>성별 고르게</span><input type="checkbox" id="chkGender" checked></div>
       <div class="row"><span>인원·분포 맞추기</span><input type="checkbox" id="chkBal" checked></div>
       <div class="row"><span>함께 요청 반영</span><input type="checkbox" id="chkTog" checked></div>
-      <div class="lab">분리할 쌍 · 한 줄에 번호 두 개 (예: 3 12)</div>
-      <textarea id="txtSep" placeholder="3 12&#10;5 21"></textarea>
+      <div class="lab">분리할 쌍 · 한 줄에 두 명 (예: 1-3 2-3 = 1반 3번과 2반 3번)</div>
+      <textarea id="txtSep" placeholder="1-3 2-3&#10;1-5 3-21"></textarea>
       <div class="lab">함께 있을 쌍 (선택)</div>
       <textarea id="txtTog" placeholder="7 8"></textarea>
       <div class="msg" id="msgSettings"></div>
@@ -716,8 +716,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     String(text || '').split(/\r?\n/).forEach(function (line, li) {
       var t = line.trim();
       if (!t) return;
-      var parts = t.split(/[\s,\-~\/]+/).filter(Boolean);
-      if (parts.length !== 2) { errors.push((li + 1) + '줄: 번호 두 개를 적어 주세요.'); return; }
+      var parts = t.split(/[\s,~\/]+/).filter(Boolean);
+      if (parts.length === 1 && parts[0].indexOf('-') > -1) parts = parts[0].split('-');
+      if (parts.length !== 2) { errors.push((li + 1) + '줄: 학생 두 명을 적어 주세요. 예: 1-3 2-3'); return; }
       var a = noToIdx.get(parts[0]), b = noToIdx.get(parts[1]);
       if (a === undefined || b === undefined) {
         errors.push((li + 1) + '줄: 명단에 없는 번호가 있습니다 (' + parts[0] + ', ' + parts[1] + ').');
@@ -815,8 +816,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         var rows = XLSX.utils.sheet_to_json(sh, { header: 1, defval: '', raw: true })
           .filter(function (r2) { return r2.some(function (c) { return String(c).trim() !== ''; }); });
         if (rows.length < 2) { showMsg('#msgRoster', [['e', '명단에 학생 줄이 없습니다. 첫 줄은 제목, 그 아래가 학생입니다.']]); return; }
-        state.headers = rows[0].map(function (h) { return String(h).trim(); });
-        state.rows = rows.slice(1);
+        var hi = 0, isHead = function (r2) {
+          var t = r2.map(function (x) { return String(x).replace(/\s/g, ''); });
+          return t.some(function (x) { return /이름|성명/.test(x); }) &&
+                 t.some(function (x) { return /학번|번호|^반$/.test(x); });
+        };
+        for (var q = 0; q < Math.min(rows.length, 15); q++) { if (isHead(rows[q])) { hi = q; break; } }
+        state.headers = rows[hi].map(function (h) { return String(h).trim(); });
+        state.rows = rows.slice(hi + 1);
         $('#fileName').textContent = f.name + ' · 학생 ' + state.rows.length + '줄';
         buildMapping();
       } catch (err) {
@@ -828,6 +835,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   var FIELDS = [
     ['id', '학번 (전학년 명단이면 꼭 고르기)', /학번/],
+    ['cls', '반 (학번이 없을 때)', /^(반|학급)$/],
     ['no', '번호 (학번이 없을 때)', /번호|^no$/i],
     ['name', '이름 (필수)', /이름|성명/],
     ['gender', '성별', /성별/],
@@ -837,32 +845,52 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function buildMapping() {
     var box = $('#mapBox');
     box.innerHTML = '';
+    var det = el('details', { class: 'auto' }, [el('summary', { text: '자동으로 찾은 열 (틀리면 눌러서 바꾸기)' })]);
+    var found = [];
     FIELDS.forEach(function (f) {
-      var guess = state.headers.findIndex(function (h) { return f[2].test(h); });
+      var guess = state.headers.findIndex(function (h) { return f[2].test(String(h).replace(/\s/g, '')); });
       var opts = [el('option', { value: '-1', text: '(없음)' })];
       state.headers.forEach(function (h, i) {
         opts.push(el('option', { value: String(i), text: h || ('열 ' + (i + 1)) }));
       });
       var sel = el('select', { id: 'map_' + f[0] }, opts);
       sel.value = String(guess);
-      box.appendChild(el('div', { class: 'row' }, [el('span', { text: f[1] }), sel]));
+      det.appendChild(el('div', { class: 'row' }, [el('span', { text: f[1] }), sel]));
+      if (guess >= 0) found.push(f[1].split(' ')[0] + ' → ' + (state.headers[guess] || '열 ' + (guess + 1)));
     });
+    box.appendChild(det);
     $('#btnCheck').disabled = false;
-    showMsg('#msgRoster', []);
+    var nameOk = Number($('#map_name').value) >= 0;
+    var noOk = Number($('#map_id').value) >= 0 || Number($('#map_no').value) >= 0;
+    if (!nameOk || !noOk) {
+      det.open = true;
+      showMsg('#msgRoster', [['e', '이름과 학번(또는 번호) 열을 찾지 못했습니다. 아래에서 골라 주세요.']]);
+      return;
+    }
+    checkRoster([['ok', '열을 자동으로 찾았습니다: ' + found.join(' · ')]]);
   }
 
-  $('#btnCheck').addEventListener('click', checkRoster);
+  $('#btnCheck').addEventListener('click', function () { checkRoster(); });
 
-  function checkRoster() {
+  function checkRoster(prefix) {
     var iId = Number($('#map_id').value), iNo = Number($('#map_no').value), iName = Number($('#map_name').value);
+    var iCls = Number($('#map_cls').value);
     var iG = Number($('#map_gender').value), iS = Number($('#map_score').value);
     if ((iId < 0 && iNo < 0) || iName < 0) { showMsg('#msgRoster', [['e', '학번(또는 번호) 열과 이름 열을 골라 주세요.']]); return; }
     var cell = function (r, i) { return i < 0 ? '' : r[i]; };
+    var keyOf = function (r) {
+      if (iId >= 0) return String(cell(r, iId)).trim();
+      if (iCls >= 0) {
+        var c = String(cell(r, iCls)).replace(/[^0-9]/g, ''), n = String(cell(r, iNo)).replace(/[^0-9]/g, '');
+        return c && n ? c + '-' + String(Number(n)) : '';
+      }
+      return String(cell(r, iNo)).trim();
+    };
     var students = state.rows.map(function (r) {
       var sv = cell(r, iS);
       var num = (sv === '' ? null : Number(String(sv).replace(/,/g, '')));
       return {
-        no: String(cell(r, iId >= 0 ? iId : iNo)).trim(),
+        no: keyOf(r),
         name: String(cell(r, iName)).trim(),
         gender: String(cell(r, iG)).trim(),
         score: (num === null || isNaN(num)) ? null : num
@@ -890,6 +918,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       : '점수 열이 없어 구간 나누기를 쓸 수 없습니다.';
     v.warnings.slice(0, 5).forEach(function (m) { items.push(['w', m]); });
     items.unshift(['ok', '학생 ' + students.length + '명을 확인했습니다.']);
+    if (prefix) items = prefix.concat(items);
     showMsg('#msgRoster', items);
     render();
   }
