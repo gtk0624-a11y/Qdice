@@ -119,7 +119,7 @@
     </section>
 
     <section class="box">
-      <h2><i>2</i>조건 정하기</h2>
+      <h2><i>2</i>조건 정하기 <small style="font-weight:500;color:var(--sub)">(1차·2차 공통, 바꾸면 다음 차수부터 적용)</small></h2>
       <div class="cgroup">
         <div class="crow"><b>학년</b><input type="text" id="txtGrade" value="1학년"></div>
         <div class="crow"><b>몇 반으로 나눌까요?</b>
@@ -176,6 +176,7 @@
   <main class="main">
     <div class="top">
       <div class="tabs" id="tabs"></div>
+      <div class="hint" id="nextHint" hidden>2차 이상은 왼쪽 ② “조건 정하기”를 바꾼 뒤 “다음 차수”를 누르면 그 조건으로 나눕니다. 🔒로 고정한 학생은 그대로 둡니다.</div>
       <div class="actions">
         <button id="againBtn" disabled>다른 결과 찾기</button>
         <button id="nextBtn" class="primary" disabled>다음 차수 (🔒 유지)</button>
@@ -1196,6 +1197,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     $('#nextBtn').disabled = !(ok && state.stages.length > 0 && state.stages.length < 4 && state.cur === state.stages.length - 1);
     $('#againBtn').disabled = !st;
     $('#exportBtn').disabled = !ok;
+    $('#nextHint').hidden = !(st && state.stages.length < 4);
   }
 
   /* ---------- 엑셀 저장 ---------- */
