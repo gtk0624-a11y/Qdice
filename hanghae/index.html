@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>우리 반 항해일지</title>
+<link rel="icon" href="ggumsong.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--navy:#0b1f4b;--deep:#101636;--sea:#123a7a;--sea2:#0f2f66;--yel:#ffd428;--ink:#fff8e7;--sub:#9fb3e0;--line:#2a4a8f;--ok:#7bd389;--bad:#ff7a7a;--card:#16275e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--deep);color:var(--ink);font-family:'Galmuri11',sans-serif;-webkit-font-smoothing:none;overflow-x:hidden}
+img.px,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
+button{font-family:inherit;cursor:pointer}
+.btn{background:var(--yel);color:var(--navy);border:4px solid var(--navy);border-radius:8px;box-shadow:0 5px 0 #000;padding:10px 16px;font-size:16px;font-weight:700;transition:transform .05s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn.sm{padding:6px 10px;font-size:14px;box-shadow:0 3px 0 #000}
+.btn:disabled{opacity:.5}
+input,select,textarea{font-family:inherit;font-size:16px;background:#0a1430;color:var(--ink);border:3px solid var(--line);border-radius:8px;padding:10px;width:100%}
+textarea{resize:vertical}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--yel);color:var(--navy);border:4px solid var(--navy);border-radius:8px;padding:12px 18px;font-size:16px;font-weight:700;z-index:99;box-shadow:0 5px 0 #000;max-width:92vw;text-align:center}
+.copy{font-size:12px;color:var(--sub);text-align:center;padding:10px;opacity:.8}
+
+/* ───── 모니터(TV) ───── */
+#tv{position:fixed;inset:0;display:flex;flex-direction:column;font-size:clamp(13px,1.05vw,30px)}
+.tvh{display:flex;align-items:center;gap:1.2em;padding:.7em 1.4em;background:var(--navy);border-bottom:.25em solid var(--yel)}
+.tvh .logo{display:flex;align-items:center;gap:.6em}
+.tvh .logo img{height:2.4em}
+.tvh .t1{font-size:1.7em;color:var(--yel);letter-spacing:.02em}
+.tvh .t2{font-size:.95em;color:var(--sub)}
+.tvh .mid{flex:1;text-align:center;font-size:1.5em}
+.tvh .rt{text-align:right;font-size:.95em;line-height:1.5}
+.badge{display:inline-block;padding:.1em .5em;border-radius:.3em;background:#0a1430;border:2px solid var(--line);font-size:.85em}
+.badge.on{color:var(--ok)} .badge.off{color:var(--bad)} .badge.demo{color:var(--yel)}
+.banner{background:#1d3b8a;color:var(--yel);text-align:center;padding:.35em;font-size:1.05em;border-bottom:2px solid var(--line)}
+.stage{flex:1;position:relative;overflow:hidden}
+.scr{position:absolute;inset:0;padding:1em 1.4em;opacity:0;transition:opacity .8s;pointer-events:none}
+.scr.on{opacity:1;pointer-events:auto}
+.tvf{display:flex;align-items:center;justify-content:space-between;padding:.4em 1.4em;background:var(--navy);font-size:.85em;color:var(--sub)}
+.dots span{display:inline-block;width:.8em;height:.8em;margin:0 .25em;background:#2a3a70;border:2px solid #000}
+.dots span.on{background:var(--yel)}
+
+/* 지도 */
+.map{position:relative;height:100%;display:flex;flex-direction:column}
+.harb{position:absolute;top:0;bottom:0;left:calc(var(--tl) + 1.8em);right:var(--tr);pointer-events:none;z-index:1}
+.harb .hl{position:absolute;top:2.6em;bottom:0;border-left:3px dashed rgba(255,212,40,.35);transform:translateX(-1px)}
+.harb .hn{position:absolute;top:0;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:.85em;line-height:1.15}
+.harb .hn b{color:var(--yel);display:block}
+.harb .hn small{color:var(--sub)}
+.rows{position:relative;margin-top:2.8em;flex:1;display:flex;flex-direction:column}
+.ghd{color:var(--yel);font-size:.95em;padding:.15em 0 .1em;border-bottom:2px solid var(--line)}
+.row{position:relative;display:flex;align-items:center}
+.row .lb{width:var(--tl);padding-right:.6em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
+.row .lb b{font-size:1em}
+.row .lb small{color:var(--sub);font-size:.8em;margin-left:.4em}
+.lane{position:absolute;left:calc(var(--tl) - 1.2em);right:0;top:8%;bottom:8%;border-radius:.3em;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 22px),linear-gradient(var(--sea),var(--sea2));overflow:hidden}
+.lane:before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%233b6fd0' d='M0 6h4v1H0zM4 5h4v1H4zM8 6h4v1H8zM16 3h4v1h-4zM20 2h4v1h-4zM24 3h4v1h-4z'/%3E%3C/svg%3E") repeat;background-size:64px 16px;opacity:.55;animation:wave 6s linear infinite}
+@keyframes wave{to{background-position:64px 0}}
+.trk{position:absolute;left:calc(var(--tl) + 1.8em);right:var(--tr);top:0;bottom:0;pointer-events:none}
+.ship{position:absolute;bottom:4%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:.3em;transition:left 2s ease}
+.ship img{display:block;animation:bob 2.4s ease-in-out infinite}
+.ship.wind img{animation:bob 1.1s ease-in-out infinite}
+.ship .v{font-size:.9em;color:var(--ink);background:rgba(10,20,48,.75);padding:0 .3em;border-radius:.2em;white-space:nowrap;margin-bottom:.2em}
+.ship .v b{color:var(--yel)}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-12%) rotate(1.5deg)}}
+.spark{position:absolute;right:-.2em;top:-.6em;color:var(--yel);font-size:.9em;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* 돌풍 */
+.gusts{display:flex;gap:2%;height:100%;align-items:stretch;padding-top:1em}
+.gc{flex:1;background:var(--card);border:.25em solid var(--line);border-radius:.6em;padding:1.2em 1.6em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;box-shadow:0 .4em 0 #000}
+.gc.r1{border-color:var(--yel)}
+.gc .rk{font-size:1.2em;color:var(--yel)}
+.gc .nm{font-size:2em}
+.gc .sp{color:var(--sub)}
+.gc .pt{font-size:3em;color:var(--yel)}
+.gc .bn{background:var(--yel);color:var(--navy);padding:.1em .6em;border-radius:.3em}
+.winds{width:100%;display:flex;flex-direction:column;gap:.45em;margin-top:.8em}
+.wd{display:flex;align-items:center;gap:.5em;font-size:.95em}
+.wd .k{width:4.2em;color:var(--sub)}
+.wd .bar{flex:1;height:1em;background:#0a1430;border:2px solid #000;position:relative}
+.wd .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--c,#7bd389)}
+.wd .n{width:3.6em;text-align:right}
+.empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;font-size:1.6em;color:var(--sub);text-align:center}
+.empty img{height:6em}
+
+/* 소식 */
+.news{display:flex;gap:2%;height:100%}
+.nl{flex:1;background:var(--card);border:.25em solid var(--line);border-radius:.6em;overflow:hidden;position:relative}
+.nl .in{position:absolute;left:0;right:0;top:0;padding:1em 1.4em}
+.nl .it{font-size:1.45em;padding:.55em 0;border-bottom:2px dashed var(--line);line-height:1.35}
+.nl .it:before{content:"▶ ";color:var(--yel)}
+.qrp{width:28%;background:var(--ink);color:var(--navy);border-radius:.6em;border:.25em solid var(--yel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8em;padding:1em;text-align:center}
+.qrp .q{background:#fff;padding:.6em}
+.qrp .q img,.qrp .q canvas{width:13em!important;height:13em!important;image-rendering:pixelated}
+.qrp b{font-size:1.5em}
+
+/* 다음 항구 */
+.hv{display:grid;grid-template-columns:1.1fr 1fr;gap:2%;height:100%}
+.hc{background:var(--card);border:.25em solid var(--line);border-radius:.6em;padding:1.4em;display:flex;flex-direction:column;gap:.7em}
+.hc .dd{font-size:4.5em;color:var(--yel);line-height:1}
+.hc .hn2{font-size:2.4em}
+.hc .ev{color:var(--sub);font-size:1.2em}
+.hc .rw{background:#0a1430;border:2px dashed var(--yel);border-radius:.4em;padding:.7em;font-size:1.15em}
+.gauge{height:2.2em;background:#0a1430;border:3px solid #000;border-radius:.3em;position:relative;overflow:hidden}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,var(--yel) 0 .8em,#ffbf00 .8em 1.6em);transition:width 2s}
+.gauge span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000,3px 3px 0 #000}
+.gb{display:flex;align-items:center;gap:.6em;font-size:1.05em}
+.gb .k{width:3.5em;color:var(--yel)}
+.gb .bar{flex:1;height:1.3em;background:#0a1430;border:2px solid #000;position:relative}
+.gb .bar i{position:absolute;left:0;top:0;bottom:0;background:#4fc3f7}
+.gb .n{width:7em;text-align:right;color:var(--sub);font-size:.9em}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2em,1fr));gap:.4em}
+.mini div{background:#0a1430;border:2px solid var(--line);border-radius:.3em;padding:.25em;text-align:center;font-size:.9em}
+.mini div.ok{border-color:var(--yel);color:var(--yel)}
+
+/* 항적 */
+.tracks{display:grid;gap:1em;height:100%;grid-template-columns:repeat(var(--cols,4),1fr);grid-auto-rows:1fr}
+.tc{background:var(--card);border:.2em solid var(--line);border-radius:.5em;padding:.6em .8em;display:flex;flex-direction:column;min-height:0}
+.tc .h{display:flex;justify-content:space-between;align-items:center}
+.tc .h b{color:var(--yel);font-size:1.1em}
+.tc svg{flex:1;width:100%;min-height:0}
+
+/* ───── 우리 반 화면 ───── */
+#cv{height:100vh;display:flex;flex-direction:column;font-size:clamp(14px,1.2vw,28px);overflow:hidden}
+.cvb{flex:1;min-height:0;display:grid;grid-template-columns:1.2fr 1fr;gap:1.2em;padding:1.2em}
+@media (max-width:800px){#cv{height:auto;min-height:100vh;overflow:visible}.cvb{grid-template-columns:1fr}}
+.cvs{background:linear-gradient(var(--sea),var(--sea2));border:.25em solid var(--line);border-radius:.6em;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1em;min-height:50vh}
+.cvs .big{font-size:4em;color:var(--yel)}
+.steps{display:flex;gap:.4em;width:100%;margin-top:1em}
+.steps div{flex:1;text-align:center;font-size:.85em;padding:.4em .2em;background:#0a1430;border:2px solid var(--line);border-radius:.3em}
+.steps div.ok{border-color:var(--yel);color:var(--yel)}
+
+/* ───── 교사·학생 (휴대폰) ───── */
+.ph{max-width:560px;margin:0 auto;padding:14px 14px 96px}
+.ph h1{font-size:22px;color:var(--yel);margin:6px 0 2px}
+.ph .sub{color:var(--sub);font-size:14px;margin-bottom:12px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.card h2{font-size:17px;color:var(--yel);margin-bottom:10px}
+.lbl{display:block;font-size:14px;color:var(--sub);margin:10px 0 5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:8px 12px;border-radius:8px;border:3px solid var(--line);background:#0a1430;color:var(--ink);font-size:15px}
+.chip.on{background:var(--yel);color:var(--navy);border-color:var(--navy)}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+.cg button{padding:12px 4px;border-radius:8px;border:3px solid var(--line);background:#0a1430;color:var(--ink);font-size:16px;position:relative}
+.cg button i{position:absolute;left:4px;top:4px;width:8px;height:8px;border:1px solid #000}
+.cg button.on{border-color:var(--yel);background:#24367a}
+.stars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stars button{padding:16px 2px;border-radius:10px;border:4px solid var(--navy);background:var(--yel);color:var(--navy);font-size:17px;box-shadow:0 4px 0 #000;line-height:1.3}
+.stars button.z{background:#2a3a70;color:var(--ink);border-color:var(--line)}
+.stars button:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.li{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.li .g{flex:1}
+.li.x{opacity:.45;text-decoration:line-through}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--navy);border-top:4px solid var(--yel);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;background:none;border:0;color:var(--sub);padding:10px 0 12px;font-size:13px;line-height:1.5}
+.tabs button b{display:block;font-size:20px}
+.tabs button.on{color:var(--yel)}
+.ck{display:flex;align-items:center;gap:10px;padding:12px;border:3px solid var(--line);border-radius:10px;margin:8px 0;background:#0a1430;font-size:17px}
+.ck input{width:24px;height:24px;accent-color:#ffd428}
+table.st{width:100%;border-collapse:collapse;font-size:13px}
+table.st th,table.st td{border-bottom:1px solid var(--line);padding:6px 3px;text-align:center;white-space:nowrap}
+table.st th{color:var(--yel);position:sticky;top:0;background:var(--card)}
+.tw{overflow:auto;max-height:65vh}
+.note{font-size:13px;color:var(--sub);line-height:1.6}
+.res{margin-top:10px;padding:10px;border-radius:8px;background:#0a1430;border:2px dashed var(--yel);font-size:15px;line-height:1.6}
+
+/* ───── 처음 화면 ───── */
+.land{max-width:760px;margin:0 auto;padding:28px 18px}
+.land h1{color:var(--yel);font-size:30px;margin:10px 0}
+.land p{line-height:1.8;color:var(--ink)}
+.land .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.land a.btn{display:block;text-align:center;text-decoration:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast hide"></div>
+<script>
+'use strict';
+/* © 김정환 · M.A.D.T (Moral And Digital Teacher) — 우리 반 항해일지 */
+const APP = 'hanghae';
+const COPY = '© 김정환 · M.A.D.T';
+const Q = new URLSearchParams(location.search);
+(function(){ const m = location.hash.match(/api=([^&]+)/); if (m) { try { localStorage.setItem(APP + '_api', decodeURIComponent(m[1])); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); } })();
+const DEMO = Q.get('demo') === '1';
+const API = DEMO ? '' : (Q.get('api') || localStorage.getItem(APP + '_api') || '');
+const MODE = Q.get('mode') || (Q.get('class') ? 'class' : 'tv');
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('#app');
+let toastT;
+function toast(msg, ms) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), ms || 2400); }
+function siteUrl(q) { return location.origin + location.pathname + (q || '') + (API ? '#api=' + encodeURIComponent(API) : (DEMO ? (q ? '&' : '?') + 'demo=1' : '')); }
+
+/* ───────── 도트 그림 ───────── */
+const SHIP = [
+  '...........F........',
+  '...........FF.......',
+  '...........FFF......',
+  '...........M........',
+  '........SSSMSSS.....',
+  '.......SSSSMSSSS....',
+  '......SSSSSMSSSSS...',
+  '.....SSSSSSMSSSSSS..',
+  '....SSSSSSSMSSSSSSS.',
+  '...........M........',
+  'HHHHHHHHHHHHHHHHHHHH',
+  '.HCCCCCCCCCCCCCCCCH.',
+  '..HHHHHHHHHHHHHHHH..',
+  '...hhhhhhhhhhhhhh...'
+];
+const SHIP_W = [
+  '...........F........',
+  '...........FF.......',
+  '...........FFF......',
+  '...........M........',
+  '.......SSSSMSSSSS...',
+  '.....SSSSSSMSSSSSSS.',
+  '....SSSSSSSMSSSSSSSS',
+  '....SSSSSSSMSSSSSSSS',
+  '.....SSSSSSMSSSSSSS.',
+  '...........M........',
+  'HHHHHHHHHHHHHHHHHHHH',
+  '.HCCCCCCCCCCCCCCCCH.',
+  '..HHHHHHHHHHHHHHHH..',
+  '...hhhhhhhhhhhhhh...'
+];
+const ISLE = [
+  '.....RR.....',
+  '.....YY.....',
+  '....RWWR....',
+  '.....WW.....',
+  '.....RR.....',
+  '.....WW.....',
+  '...GGRRGG...',
+  '.GGGGGGGGGG.',
+  'SSSSSSSSSSSS'
+];
+const SPR = {};
+function sprite(grid, pal) {
+  const key = grid.join('') + JSON.stringify(pal);
+  if (SPR[key]) return SPR[key];
+  const c = document.createElement('canvas'); c.width = grid[0].length; c.height = grid.length;
+  const g = c.getContext('2d');
+  grid.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));
+  return (SPR[key] = c.toDataURL());
+}
+function shipImg(color, wind) { return sprite(wind ? SHIP_W : SHIP, { F: color, M: '#6b4226', S: '#fff8e7', H: '#8b5a2b', C: color, h: 'rgba(255,255,255,.35)' }); }
+function isleImg() { return sprite(ISLE, { R: '#e4572e', Y: '#ffd428', W: '#fff8e7', G: '#4caf50', S: '#e8c872' }); }
+
+/* ───────── 서버 ───────── */
+async function getData() {
+  if (DEMO) return Demo.data();
+  const r = await fetch(API + (API.includes('?') ? '&' : '?') + 'action=data&t=' + Date.now());
+  const j = JSON.parse(await r.text());
+  if (!j.ok) throw new Error(j.error || '데이터 오류');
+  try { localStorage.setItem(APP + '_last', JSON.stringify(j)); } catch (e) {}
+  return j;
+}
+async function post(body) {
+  if (DEMO) return Demo.post(body);
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  return JSON.parse(await r.text());
+}
+
+/* ───────── 시연 데이터 ───────── */
+const Demo = (() => {
+  const SH = ['푸른고래호', '반짝별호', '꿈송이호', '노을새호', '바람개비호', '은하수호', '해바라기호', '파도꽃호'];
+  const CO = ['#e4572e', '#ffd428', '#4fc3f7', '#7bd389', '#b388ff', '#ff8fab', '#ffa94d', '#63e6be'];
+  const harbors = [
+    { name: '출항', event: '입학식 · 기준선 측정', date: '2027-03-02', target: 0, reward: '반 배 이름·깃발 정하기' },
+    { name: '첫 등대', event: '학부모총회', date: '2027-04-08', target: 60, reward: '총회 날 교실 앞 항해일지 게시' },
+    { name: '시험의 섬', event: '1차 지필평가', date: '2027-04-30', target: 120, reward: '시험 끝난 날 반별 간식' },
+    { name: '바람의 섬', event: '체육대회 · 현장체험', date: '2027-05-21', target: 200, reward: '응원 소품 지원' },
+    { name: '안개 해협', event: '모의평가 · 수행평가', date: '2027-06-25', target: 280, reward: '점심 우선 배식 1주' },
+    { name: '귀항', event: '2차 지필 · 방학식', date: '2027-07-16', target: 360, reward: '항해 영상 상영, 반별 항해 증서' }
+  ];
+  let seed = 7; const R = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const cur = 11, classes = [];
+  for (let g = 1; g <= 3; g++) for (let c = 1; c <= 7; c++) {
+    const i = classes.length, rate = 8 + R() * 22, weeks = [];
+    let best = 0, total = 0;
+    for (let w = 1; w <= cur; w++) {
+      if (w <= 3 || w === 8) { weeks.push(null); continue; }
+      let raw = Math.max(0, rate * (0.6 + R() * 0.8) + (w - 4) * R() * 1.5);
+      const bonus = best > 0 && raw > best; best = Math.max(best, raw);
+      const pts = Math.round((bonus ? raw * 1.5 : raw) * 10) / 10; weeks.push(pts); total += pts;
+    }
+    total = Math.round(total * 10) / 10;
+    const wk = weeks[cur - 1] || 0, a = Math.round(wk * 0.38 * 10) / 10, t = Math.round(wk * 0.3 * 10) / 10, l = Math.round(wk * 0.22 * 10) / 10;
+    let hi = -1; harbors.forEach((h, k) => { if (total >= h.target) hi = k; });
+    classes.push({ id: g + '-' + c, grade: g, cls: c, name: g + '학년 ' + c + '반', ship: SH[i % 8], color: CO[i % 8], total, week: wk,
+      winds: { a, t, l, r: Math.round((wk - a - t - l) * 10) / 10, sum: wk, bonus: R() < 0.2 }, weeks, best: Math.round(best * 10) / 10, harbor: hi, wind: R() < 0.45 });
+  }
+  const gusts = classes.slice().sort((x, y) => y.week - x.week).slice(0, 3).map(x => ({ id: x.id, pts: x.week }));
+  const sum = classes.reduce((s, x) => s + x.total, 0);
+  const news = [
+    '2학년 3반 역대 최고 주간 기록 경신 중! 이번 주 ×1.5', '1학년 4반 수학 형성평가 자기 최고점 경신 14명', '3학년 2반 오늘 생활 미션 3개 모두 달성',
+    '1학년 2반 반짝별호, \'시험의 섬\' 도착', '💌 2학년 5반에게 · 체육대회 응원 연습 때 목이 쉬도록 같이 외쳐줘서 고마워!', '💌 1학년 1반에게 · 청소 시간에 복도까지 닦아준 거 다 봤어요',
+    '3학년 6반 영어 형성평가 자기 최고점 경신 9명', '💌 3학년 4반에게 · 급식실에서 줄 잘 서서 후배들이 보고 배워요'
+  ];
+  const data = { ok: true, school: '꿈결중학교 (시연)', updated: '시연', today: '2027-05-12', week: cur, totalWeeks: 20, base: [2, 3], rest: false, phase: 'sailing', gustWeek: cur,
+    weights: { a: 40, t: 30, l: 20, r: 10 }, harbors, classes, gusts, news, goal: { sum: Math.round(sum), target: Math.round(classes.length * 360 * 0.8), ratio: 80, reward: '방학식 날 학교 전체 이벤트' } };
+  const stars = [], pend = [{ id: 'd1', date: '2027-05-12', to: '2-3', from: '2-1', text: '2-3반 합창 연습 소리 너무 좋았어요!' }, { id: 'd2', date: '2027-05-12', to: '1-4', from: '1-2', text: '체육 시간에 공 정리 같이 해줘서 고마워' }];
+  const mis = {};
+  return {
+    data: async () => JSON.parse(JSON.stringify(data)),
+    post: async b => {
+      await new Promise(r => setTimeout(r, 250));
+      if (b.action === 'praise') return (b.text || '').trim().length < 5 ? { ok: false, error: '칭찬을 5자 이상 써 주세요.' } : { ok: true };
+      if (b.pin !== '0624') return { ok: false, auth: false, error: '암호가 맞지 않습니다. (시연 암호 0624)' };
+      switch (b.action) {
+        case 'login': return { ok: true, today: data.today, classes: classes.map(c => ({ id: c.id, name: c.name, grade: c.grade, cls: c.cls, ship: c.ship, color: c.color, size: 25, missions: ['지각 없는 날', '청소 통과', '잔반 줄이기'] })) };
+        case 'star': { const n = new Date(), ts = data.today + ' ' + n.toTimeString().slice(0, 8) + '.' + String(n.getMilliseconds()).padStart(3, '0'); stars.unshift({ ts, cls: b.cls, subject: b.subject, star: b.star, cancel: false }); return { ok: true, ts }; }
+        case 'undoStar': { const s = stars.find(x => x.ts === b.ts); if (s) s.cancel = true; return { ok: true }; }
+        case 'myStars': return { ok: true, list: stars };
+        case 'getMission': return { ok: true, done: mis[b.cls + b.date] || [], date: b.date };
+        case 'mission': mis[b.cls + b.date] = b.done; return { ok: true, saved: b.done.length };
+        case 'exam': return { ok: true, count: b.rows.length, breaks: Math.round(b.rows.length * 0.4), first: 0 };
+        case 'praiseList': return { ok: true, list: pend.filter(p => !b.cls || p.to === b.cls) };
+        case 'praiseSet': { const i = pend.findIndex(p => p.id === b.id); if (i >= 0) pend.splice(i, 1); return { ok: true }; }
+        case 'status': return { ok: true, data, detail: classes.map(c => ({ id: c.id, base: 1.8, baseN: 42, starsN: 18, starsAvg: 2.2, mis: 9, missionMax: 15, praise: 3, breakers: 6, size: 25 })) };
+      }
+      return { ok: false, error: '알 수 없는 요청' };
+    }
+  };
+})();
+
+/* ───────── 공통 계산 ───────── */
+const WN = [['a', '학업', '#4fc3f7'], ['t', '태도', '#ffd428'], ['l', '생활', '#7bd389'], ['r', '관계', '#ff8fab']];
+function finalT(d) { return d.harbors.length ? d.harbors[d.harbors.length - 1].target || 360 : 360; }
+function nextHarbor(d) { const h = d.harbors.filter(x => x.date && x.date >= d.today); return h[0] || d.harbors[d.harbors.length - 1]; }
+function dday(from, to) { const a = new Date(from + 'T00:00:00'), b = new Date(to + 'T00:00:00'); const n = Math.round((b - a) / 864e5); return n > 0 ? 'D-' + n : n === 0 ? 'D-DAY' : 'D+' + (-n); }
+function phaseText(d) {
+  if (d.phase === 'before' || d.phase === 'ready') return '출항 준비 중 · ' + d.base[0] + '~' + d.base[1] + '주차에 우리 반 출발선을 잽니다';
+  if (d.phase === 'baseline') return '기준선 측정 중 (' + d.base[0] + '~' + d.base[1] + '주차) · 지금 기록이 우리 반 출발선이 됩니다';
+  if (d.phase === 'after') return '1학기 항해 끝 · 모두 수고했어요!';
+  if (d.rest) return '이번 주는 쉬는 주 · 해리를 계산하지 않아요';
+  return '';
+}
+function winds(w, W) {
+  return '<div class="winds">' + WN.map(([k, n, c]) => { const v = (w && w[k]) || 0, mx = (W && W[k]) || 1; return '<div class="wd"><span class="k">' + n + '</span><span class="bar" style="--c:' + c + '"><i style="width:' + Math.min(100, v / mx * 100) + '%"></i></span><span class="n">' + v + '</span></div>'; }).join('') + '</div>';
+}
+
+/* ═════════ 1. 학생부 앞 모니터 ═════════ */
+const TV = {
+  d: null, idx: 0, gradeTurn: 0, live: true,
+  screens: [['map', '꿈결 앞바다 항해 지도'], ['gust', '이번 주 돌풍'], ['news', '바람 소식'], ['harbor', '다음 항구까지'], ['track', '반별 항적']],
+  async start() {
+    app.innerHTML = '<div id="tv"><div class="tvh"><div class="logo"><img class="px" id="tvLogo"><div><div class="t1">우리 반 항해일지</div><div class="t2" id="tvSchool"></div></div></div>' +
+      '<div class="mid" id="tvTitle"></div><div class="rt"><div id="tvWeek"></div><div><span id="tvClock"></span> <span class="badge" id="tvBadge"></span></div></div></div>' +
+      '<div class="banner hide" id="tvBanner"></div><div class="stage" id="tvStage"></div>' +
+      '<div class="tvf"><span id="tvUpd"></span><span class="dots" id="tvDots"></span><span>' + COPY + '</span></div></div>';
+    $('#tvLogo').src = shipImg('#ffd428', true);
+    const st = $('#tvStage');
+    this.screens.forEach(([k]) => { const s = document.createElement('div'); s.className = 'scr'; s.id = 's_' + k; st.appendChild(s); });
+    const clock = () => { const n = new Date(); $('#tvClock').textContent = n.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' }) + ' ' + n.toTimeString().slice(0, 5); };
+    clock(); setInterval(clock, 15000);
+    try { const l = localStorage.getItem(APP + '_last'); if (l && !DEMO) this.d = JSON.parse(l); } catch (e) {}
+    await this.load();
+    const fixed = parseInt(Q.get('screen'), 10);
+    this.idx = fixed >= 1 && fixed <= 5 ? fixed - 1 : 0;
+    this.show();
+    if (!fixed) setInterval(() => { this.idx = (this.idx + 1) % this.screens.length; this.show(); }, (parseInt(Q.get('sec'), 10) || 20) * 1000);
+    setInterval(() => this.load().then(() => this.render(this.screens[this.idx][0])), 60000);
+    window.addEventListener('resize', () => this.render(this.screens[this.idx][0]));
+  },
+  async load() {
+    try { this.d = await getData(); this.live = true; } catch (e) { this.live = false; }
+    const d = this.d, b = $('#tvBadge');
+    b.className = 'badge ' + (DEMO ? 'demo' : this.live ? 'on' : 'off');
+    b.textContent = DEMO ? '● 시연' : this.live ? '● 실시간' : '● 연결 끊김';
+    if (!d) { $('#tvStage').innerHTML = '<div class="empty"><img class="px" src="ggumsong.png">시트에 연결하지 못했습니다.<br><small>인터넷 연결과 웹 앱 배포(액세스: 모든 사용자)를 확인해 주세요.</small></div>'; return; }
+    $('#tvSchool').textContent = d.school || '';
+    $('#tvWeek').textContent = d.week > 0 ? d.week + '주차 / ' + d.totalWeeks + '주' : '학기 시작 전';
+    $('#tvUpd').textContent = d.updated && d.updated !== '시연' ? '갱신 ' + String(d.updated).slice(11, 16) : '';
+    const pt = phaseText(d), bn = $('#tvBanner'); bn.textContent = pt; bn.classList.toggle('hide', !pt);
+  },
+  show() {
+    if (!this.d) return;
+    const [k, t] = this.screens[this.idx];
+    if (k === 'track') this.gradeTurn++;
+    $('#tvTitle').textContent = t;
+    this.render(k);
+    document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === 's_' + k));
+    $('#tvDots').innerHTML = this.screens.map((_, i) => '<span class="' + (i === this.idx ? 'on' : '') + '"></span>').join('');
+  },
+  render(k) { if (this.d && this['r_' + k]) this['r_' + k]($('#s_' + k), this.d); },
+  classesShown(d) { const g = parseInt(Q.get('grade'), 10); return g ? d.classes.filter(c => c.grade === g) : d.classes; },
+
+  r_map(el, d) {
+    const cls = this.classesShown(d), F = finalT(d), grades = [...new Set(cls.map(c => c.grade))];
+    const H = el.clientHeight || window.innerHeight * 0.7, fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+    const avail = H - fs * 2 - fs * 2.8 - grades.length * fs * 1.5;
+    const rh = Math.max(16, Math.min(fs * 4, avail / Math.max(1, cls.length)));
+    const sh = Math.max(14, rh * 0.86), sw = sh * 20 / 14;
+    const tl = '13em', tr = '4.5em';
+    let h = '<div class="map" style="--tl:' + tl + ';--tr:' + tr + '"><div class="harb">' + d.harbors.map(x => {
+      const p = Math.min(100, x.target / F * 100);
+      return '<div class="hl" style="left:' + p + '%"></div><div class="hn" style="left:' + p + '%"><b>' + esc(x.name) + '</b><small>' + x.target + '해리</small></div>';
+    }).join('') + '</div><div class="rows">';
+    grades.forEach(g => {
+      h += '<div class="ghd">' + g + '학년</div>';
+      cls.filter(c => c.grade === g).forEach(c => {
+        const p = Math.min(100, c.total / F * 100);
+        h += '<div class="row" style="height:' + rh + 'px"><div class="lane"></div><div class="lb"><b>' + c.cls + '반</b><small>' + esc(c.ship) + '</small></div>' +
+          '<div class="trk"><div class="ship' + (c.wind ? ' wind' : '') + '" style="left:' + p + '%"><img class="px" src="' + shipImg(c.color, c.wind) + '" style="height:' + sh + 'px;width:' + sw + 'px">' +
+          (c.wind ? '<span class="spark">✦</span>' : '') + '<span class="v"><b>' + Math.round(c.total) + '</b>' + (rh > 30 ? ' 해리' : '') + '</span></div></div></div>';
+      });
+    });
+    el.innerHTML = h + '</div></div>';
+  },
+
+  r_gust(el, d) {
+    const g = d.gusts || [];
+    if (!g.length) { el.innerHTML = '<div class="empty"><img class="px" src="ggumsong.png">' + (d.phase === 'sailing' ? '이번 주 첫 바람을 기다리는 중!<br><small>수업 별, 생활 미션, 칭찬 카드가 바람이 됩니다</small>' : esc(phaseText(d))) + '</div>'; return; }
+    const lastWeek = d.gustWeek && d.gustWeek !== d.week;
+    el.innerHTML = '<div class="gusts">' + g.map((x, i) => {
+      const c = d.classes.find(k => k.id === x.id) || {};
+      const w = lastWeek ? null : c.winds;
+      return '<div class="gc r' + (i + 1) + '"><div class="rk">돌풍 ' + (i + 1) + (lastWeek ? ' · 지난주' : '') + '</div><img class="px" src="' + shipImg(c.color, true) + '" style="height:6em;width:8.6em;animation:bob 1.2s ease-in-out infinite">' +
+        '<div class="nm">' + esc(c.name) + '</div><div class="sp">' + esc(c.ship) + '</div><div class="pt">+' + x.pts + '<small style="font-size:.4em"> 해리</small></div>' +
+        (w && w.bonus ? '<div class="bn">역대 최고 기록 경신 중</div>' : '') + '<div class="sp">누적 ' + Math.round(c.total) + '해리' + (c.harbor >= 0 && d.harbors[c.harbor] ? ' · ' + esc(d.harbors[c.harbor].name) + ' 통과' : '') + '</div>' + (w ? winds(w, d.weights) : '') + '</div>';
+    }).join('') + '</div>';
+  },
+
+  r_news(el, d) {
+    const items = (d.news && d.news.length ? d.news : ['아직 소식이 없어요. 첫 바람의 주인공이 되어 보세요!']);
+    const list = items.map(t => '<div class="it">' + esc(t) + '</div>').join('');
+    el.innerHTML = '<div class="news"><div class="nl"><div class="in" id="nIn">' + list + (items.length > 5 ? list : '') + '</div></div>' +
+      '<div class="qrp"><b>칭찬 카드 보내기</b><div class="q" id="nQr"></div><div>휴대폰 카메라로 찍고<br>친구·다른 반을 칭찬해요<br><small>선생님 확인 후 이 화면에 떠요</small></div></div></div>';
+    const q = $('#nQr'); try { new QRCode(q, { text: siteUrl('?mode=praise'), width: 256, height: 256, correctLevel: QRCode.CorrectLevel.L }); } catch (e) { q.textContent = 'QR'; }
+    const inn = $('#nIn');
+    if (items.length > 5) { const half = inn.scrollHeight / 2; inn.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-' + half + 'px)' }], { duration: items.length * 3500, iterations: Infinity }); }
+  },
+
+  r_harbor(el, d) {
+    const h = nextHarbor(d), F = finalT(d);
+    const idx = d.harbors.indexOf(h), reached = d.classes.filter(c => c.harbor >= idx).length;
+    const gp = d.goal.target ? Math.min(100, d.goal.sum / d.goal.target * 100) : 0;
+    el.innerHTML = '<div class="hv"><div class="hc"><div style="display:flex;gap:1em;align-items:center"><img class="px" src="' + isleImg() + '" style="height:7em;width:9.3em"><div><div class="dd">' + (h.date ? dday(d.today, h.date) : '') + '</div><div class="ev">' + esc(h.date || '') + ' · ' + esc(h.event) + '</div></div></div>' +
+      '<div class="hn2">' + esc(h.name) + ' <small style="color:var(--sub);font-size:.5em">목표 ' + h.target + '해리</small></div>' +
+      '<div class="rw">도착하면 → ' + esc(h.reward || '') + '</div>' +
+      '<div style="font-size:1.3em">도착한 반 <b style="color:var(--yel)">' + reached + '</b> / ' + d.classes.length + '</div>' +
+      '<div class="mini">' + d.classes.map(c => '<div class="' + (c.harbor >= idx ? 'ok' : '') + '">' + c.id + '<br>' + (c.harbor >= idx ? '도착' : Math.max(0, Math.ceil(h.target - c.total)) + ' 남음') + '</div>').join('') + '</div></div>' +
+      '<div class="hc"><div style="font-size:1.6em;color:var(--yel)">우리 학교 전체 목표</div><div style="color:var(--sub)">모든 반 해리를 합쳐 ' + d.goal.target + '해리 (마지막 항구 ' + F + '해리 × 반 수의 ' + d.goal.ratio + '%)</div>' +
+      '<div class="gauge"><i style="width:' + gp + '%"></i><span>' + d.goal.sum + ' / ' + d.goal.target + ' 해리 · ' + Math.round(gp) + '%</span></div>' +
+      '<div class="rw">달성하면 → ' + esc(d.goal.reward) + '</div>' +
+      '<div style="color:var(--sub);margin-top:.6em">학년별 평균 위치 (마지막 항구 ' + F + '해리 기준)</div>' +
+      [...new Set(d.classes.map(c => c.grade))].map(g => { const l = d.classes.filter(c => c.grade === g), avg = l.reduce((s2, c) => s2 + c.total, 0) / Math.max(1, l.length);
+        return '<div class="gb"><span class="k">' + g + '학년</span><span class="bar"><i style="width:' + Math.min(100, avg / F * 100) + '%"></i></span><span class="n">평균 ' + Math.round(avg) + '해리</span></div>'; }).join('') +
+      '<div style="margin-top:auto;display:flex;gap:1em;align-items:center"><img src="ggumsong.png" style="height:6em"><div style="font-size:1.25em;line-height:1.6">점수는 깎이지 않아요.<br>어제보다 나아진 만큼 배가 나아갑니다.<br><small style="color:var(--sub)">학업 ' + d.weights.a + ' · 태도 ' + d.weights.t + ' · 생활 ' + d.weights.l + ' · 관계 ' + d.weights.r + '</small></div></div></div></div>';
+  },
+
+  r_track(el, d) {
+    const all = this.classesShown(d), grades = [...new Set(all.map(c => c.grade))];
+    const g = grades[(this.gradeTurn - 1 + grades.length * 100) % grades.length], cls = all.filter(c => c.grade === g), F = finalT(d);
+    const cols = cls.length <= 4 ? cls.length : cls.length <= 8 ? 4 : cls.length <= 12 ? 4 : 5;
+    $('#tvTitle').textContent = '반별 항적 · ' + g + '학년';
+    el.innerHTML = '<div class="tracks" style="--cols:' + Math.max(1, cols) + '">' + cls.map(c => {
+      const n = c.weeks.length, pts = []; let acc = 0;
+      c.weeks.forEach((v, i) => { acc += v || 0; pts.push([i, acc]); });
+      const X = i => 4 + (i / Math.max(1, d.totalWeeks - 1)) * 92, Y = v => 96 - Math.min(1, v / F) * 90;
+      const line = pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
+      const hl = d.harbors.filter(x => x.target > 0).map(x => '<line x1="2" x2="98" y1="' + Y(x.target) + '" y2="' + Y(x.target) + '" stroke="#ffd428" stroke-opacity=".25" stroke-dasharray="2 2" stroke-width=".5"/>').join('');
+      const last = pts[pts.length - 1] || [0, 0];
+      return '<div class="tc"><div class="h"><b>' + c.cls + '반</b><span><img class="px" src="' + shipImg(c.color, c.wind) + '" style="height:1.4em;width:2em;vertical-align:middle"> ' + Math.round(c.total) + '해리</span></div>' +
+        '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + hl + (n ? '<polygon points="' + X(0) + ',96 ' + line + ' ' + X(last[0]) + ',96" fill="' + c.color + '" fill-opacity=".18"/><polyline points="' + line + '" fill="none" stroke="' + c.color + '" stroke-width="1.6" vector-effect="non-scaling-stroke" style="stroke-width:3px"/>' : '') + '</svg>' +
+        '<div style="font-size:.8em;color:var(--sub)">이번 주 +' + (c.week || 0) + ' · 최고 주간 ' + (c.best || 0) + '</div></div>';
+    }).join('') + '</div>';
+  }
+};
+
+/* ═════════ 2. 우리 반 화면 (교실 TV) ═════════ */
+const CV = {
+  async start() {
+    const id = Q.get('class');
+    const draw = async () => {
+      let d; try { d = await getData(); } catch (e) { app.innerHTML = '<div class="empty" style="height:100vh"><img class="px" src="ggumsong.png">연결하지 못했습니다.</div>'; return; }
+      const c = d.classes.find(x => x.id === id);
+      if (!c) { app.innerHTML = '<div class="empty" style="height:100vh">' + esc(id) + ' 반을 찾지 못했습니다.<br><small>주소 끝의 ?class=2-3 처럼 학년-반을 써 주세요.</small></div>'; return; }
+      const F = finalT(d), nx = d.harbors.find(h => h.target > c.total), toGo = nx ? Math.ceil(nx.target - c.total) : 0;
+      const wk = c.weeks.map((v, i) => [i + 1, v]).filter(x => x[1] != null), mx = Math.max(10, ...wk.map(x => x[1]));
+      const bars = wk.map((x, i) => { const bw = 100 / Math.max(1, wk.length); return '<rect x="' + (i * bw + bw * 0.15) + '" width="' + bw * 0.7 + '" y="' + (95 - x[1] / mx * 85) + '" height="' + (x[1] / mx * 85) + '" fill="' + c.color + '" fill-opacity="' + (x[0] === d.week ? 1 : 0.45) + '"' + (x[0] === d.week ? ' stroke="#fff" stroke-width="1" vector-effect="non-scaling-stroke"' : '') + '/>'; }).join('');
+      app.innerHTML = '<div id="cv"><div class="tvh"><div class="logo"><img class="px" src="' + shipImg(c.color, true) + '"><div><div class="t1">' + esc(c.name) + ' · ' + esc(c.ship) + '</div><div class="t2">' + esc(d.school) + ' 우리 반 항해일지</div></div></div><div class="mid"></div><div class="rt">' + (d.week > 0 ? d.week + '주차' : '') + ' <span class="badge ' + (DEMO ? 'demo' : 'on') + '">' + (DEMO ? '● 시연' : '● 실시간') + '</span></div></div>' +
+        (phaseText(d) ? '<div class="banner">' + esc(phaseText(d)) + '</div>' : '') +
+        '<div class="cvb"><div class="cvs"><div class="lane" style="left:0;top:0;bottom:0;border-radius:0"></div><div style="position:relative;text-align:center">' +
+        '<img class="px" src="' + shipImg(c.color, c.wind) + '" style="height:9em;width:12.8em;animation:bob ' + (c.wind ? 1.1 : 2.4) + 's ease-in-out infinite"><div class="big">' + Math.round(c.total) + ' 해리</div>' +
+        '<div style="font-size:1.3em">' + (nx ? '다음 항구 <b style="color:var(--yel)">' + esc(nx.name) + '</b>까지 ' + toGo + '해리' : '마지막 항구 도착!') + '</div>' +
+        (nx ? '<div style="color:var(--sub);margin-top:.3em">도착하면 → ' + esc(nx.reward) + '</div>' : '') + '</div>' +
+        '<div class="steps" style="position:relative">' + d.harbors.map((h, i) => '<div class="' + (c.harbor >= i ? 'ok' : '') + '">' + esc(h.name) + '<br><small>' + h.target + '</small></div>').join('') + '</div></div>' +
+        '<div style="display:flex;flex-direction:column;gap:1em;min-height:0"><div class="hc"><div style="font-size:1.3em;color:var(--yel)">이번 주 바람 +' + (c.week || 0) + (c.winds && c.winds.bonus ? ' <span class="badge" style="color:var(--yel)">역대 최고 ×1.5</span>' : '') + '</div>' + winds(c.winds, d.weights) + '</div>' +
+        '<div class="hc" style="flex:1;min-height:0"><div style="color:var(--yel)">주간 해리 (밝은 막대 = 이번 주)</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;flex:1;min-height:6em">' + bars + '</svg><div style="color:var(--sub);font-size:.85em">최고 주간 ' + (c.best || 0) + '해리 · 이 기록을 넘으면 그 주 ×1.5</div></div></div></div>' +
+        '<div class="copy">' + COPY + '</div></div>';
+    };
+    await draw(); setInterval(draw, 60000);
+  }
+};
+
+/* ═════════ 3. 교사 입력 (휴대폰) ═════════ */
+const TE = {
+  s: {}, classes: [], tab: 'star', grade: 0, sel: '',
+  saveS() { try { localStorage.setItem(APP + '_t', JSON.stringify(this.s)); } catch (e) {} },
+  async start() {
+    try { this.s = JSON.parse(localStorage.getItem(APP + '_t') || '{}'); } catch (e) { this.s = {}; }
+    if (this.s.pin) { const ok = await this.login(true); if (ok) return; }
+    this.loginView();
+  },
+  loginView(err) {
+    app.innerHTML = '<div class="ph"><h1>항해일지 · 교사 입력</h1><div class="sub">수업 끝에 별 하나, 10초면 끝납니다.' + (DEMO ? ' (시연 암호 0624)' : '') + '</div>' +
+      '<div class="card"><label class="lbl">교사 암호</label><input id="lp" type="password" inputmode="numeric" value="' + esc(this.s.pin || '') + '">' +
+      '<label class="lbl">이름 (기록에 남아요)</label><input id="ln" value="' + esc(this.s.name || '') + '" placeholder="예: 김정환">' +
+      '<label class="lbl">담당 과목</label><input id="lsj" value="' + esc(this.s.subject || '') + '" placeholder="예: 도덕">' +
+      (err ? '<div class="res" style="border-color:var(--bad)">' + esc(err) + '</div>' : '') +
+      '<div style="margin-top:14px"><button class="btn" id="lgo" style="width:100%">들어가기</button></div></div><div class="copy">' + COPY + '</div></div>';
+    $('#lgo').onclick = async () => {
+      this.s.pin = $('#lp').value.trim(); this.s.name = $('#ln').value.trim(); this.s.subject = $('#lsj').value.trim();
+      if (!this.s.name) { toast('이름을 써 주세요'); return; }
+      $('#lgo').disabled = true; await this.login(false); const b = $('#lgo'); if (b) b.disabled = false;
+    };
+  },
+  async login(silent) {
+    let r; try { r = await post({ action: 'login', pin: this.s.pin, teacher: this.s.name }); } catch (e) { if (!silent) this.loginView('시트에 연결하지 못했습니다. 인터넷을 확인해 주세요.'); return false; }
+    if (!r.ok) { if (!silent) this.loginView(r.error); else if (r.auth === false) { this.s.pin = ''; this.saveS(); } return false; }
+    this.classes = r.classes; this.today = r.today; this.saveS();
+    if (!this.grade) this.grade = this.s.home ? parseInt(this.s.home, 10) : (this.classes[0] || {}).grade || 1;
+    this.frame(); return true;
+  },
+  req(body) { return post(Object.assign({ pin: this.s.pin, teacher: this.s.name }, body)).catch(() => ({ ok: false, error: '연결이 불안정합니다. 다시 눌러 주세요.' })); },
+  frame() {
+    const T = [['star', '⭐', '수업 별'], ['mis', '✅', '생활 미션'], ['exam', '📝', '형성평가'], ['pra', '💌', '칭찬 승인'], ['stat', '📊', '현황']];
+    app.innerHTML = '<div class="ph" id="tb"></div><div class="tabs">' + T.map(([k, i, n]) => '<button data-t="' + k + '" class="' + (this.tab === k ? 'on' : '') + '"><b>' + i + '</b>' + n + '</button>').join('') + '</div>';
+    app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { this.tab = b.dataset.t; this.frame(); });
+    this['t_' + this.tab]($('#tb'));
+  },
+  head(t, sub) { return '<h1>' + t + '</h1><div class="sub">' + esc(this.s.name) + ' 선생님' + (sub ? ' · ' + sub : '') + ' · <a href="#" id="lo" style="color:var(--sub)">나가기</a></div>'; },
+  bindHead() { const l = $('#lo'); if (l) l.onclick = e => { e.preventDefault(); this.s.pin = ''; this.saveS(); this.loginView(); }; },
+  gradeChips() { const gs = [...new Set(this.classes.map(c => c.grade))]; return '<div class="chips" id="gch">' + gs.map(g => '<button class="chip ' + (g === this.grade ? 'on' : '') + '" data-g="' + g + '">' + g + '학년</button>').join('') + '</div>'; },
+  bindGrade(redraw) { app.querySelectorAll('#gch .chip').forEach(b => b.onclick = () => { this.grade = +b.dataset.g; redraw(); }); },
+  classSelect(id, val) { return '<select id="' + id + '">' + this.classes.map(c => '<option value="' + c.id + '"' + (c.id === val ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>'; },
+
+  t_star(el) {
+    const draw = () => {
+      const cl = this.classes.filter(c => c.grade === this.grade);
+      el.innerHTML = this.head('수업 별 주기', '과목 ' + esc(this.s.subject || '-')) +
+        '<div class="card"><h2>1. 반 고르기</h2>' + this.gradeChips() + '<div class="cg" style="margin-top:10px">' + cl.map(c => '<button data-c="' + c.id + '" class="' + (c.id === this.sel ? 'on' : '') + '"><i style="background:' + c.color + '"></i>' + (c.cls || c.id.split('-')[1]) + '반</button>').join('') + '</div>' +
+        '<h2 style="margin-top:16px">2. 오늘 이 반 수업은? ' + (this.sel ? '<span style="color:var(--ink)">(' + esc(this.sel) + ')</span>' : '') + '</h2>' +
+        '<div class="stars"><button class="z" data-s="0">바람<br>없음</button><button data-s="1">★</button><button data-s="2">★★</button><button data-s="3">★★★</button></div>' +
+        '<div class="note" style="margin-top:10px">별 0개는 감점이 아니라 "이번엔 바람 없음"입니다. 반마다 3월 기준선보다 높은 별만 해리가 됩니다.</div></div>' +
+        '<div class="card"><h2>오늘 내가 준 별</h2><div id="my"><div class="note">불러오는 중…</div></div></div>';
+      this.bindHead(); this.bindGrade(draw);
+      el.querySelectorAll('.cg button').forEach(b => b.onclick = () => { this.sel = b.dataset.c; draw(); });
+      el.querySelectorAll('.stars button').forEach(b => b.onclick = async () => {
+        if (!this.sel) { toast('먼저 반을 골라 주세요'); return; }
+        el.querySelectorAll('.stars button').forEach(x => x.disabled = true);
+        const s = +b.dataset.s, r = await this.req({ action: 'star', cls: this.sel, star: s, subject: this.s.subject });
+        el.querySelectorAll('.stars button').forEach(x => x.disabled = false);
+        if (r.ok) { toast(this.sel + '반에 ' + (s ? '★'.repeat(s) + ' 바람을 보냈어요' : '기록했어요')); this.sel = ''; draw(); } else toast(r.error);
+      });
+      this.loadMy();
+    };
+    draw();
+  },
+  async loadMy() {
+    const r = await this.req({ action: 'myStars' }), my = $('#my'); if (!my) return;
+    if (!r.ok) { my.innerHTML = '<div class="note">' + esc(r.error) + '</div>'; return; }
+    if (!r.list.length) { my.innerHTML = '<div class="note">아직 없어요.</div>'; return; }
+    my.innerHTML = r.list.map(x => '<div class="li' + (x.cancel ? ' x' : '') + '"><span class="g">' + esc(x.cls) + '반 ' + (x.star ? '★'.repeat(x.star) : '바람 없음') + ' <small style="color:var(--sub)">' + esc(x.subject || '') + ' ' + esc(String(x.ts).slice(11, 16)) + '</small></span>' + (x.cancel ? '<small>취소됨</small>' : '<button class="btn ghost sm" data-ts="' + esc(x.ts) + '">잘못 눌렀어요</button>') + '</div>').join('');
+    my.querySelectorAll('button[data-ts]').forEach(b => b.onclick = async () => { b.disabled = true; const r2 = await this.req({ action: 'undoStar', ts: b.dataset.ts }); toast(r2.ok ? '취소했어요' : r2.error); this.loadMy(); });
+  },
+
+  t_mis(el) {
+    const days = []; const t = new Date((this.today || new Date().toISOString().slice(0, 10)) + 'T00:00:00');
+    for (let i = 0; i < 7; i++) { const d = new Date(t - i * 864e5); if (d.getDay() === 0) break; if (d.getDay() !== 6) days.push(d); if (d.getDay() === 1) break; }
+    const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const home = this.s.home || (this.classes[0] || {}).id;
+    el.innerHTML = this.head('생활 미션 체크', '담임 종례 때') +
+      '<div class="card"><label class="lbl">우리 반 (다음에도 기억해요)</label>' + this.classSelect('mc', home) +
+      '<label class="lbl">날짜 (이번 주만)</label><select id="md">' + days.map((d, i) => '<option value="' + fmt(d) + '">' + (i === 0 ? '오늘 ' : '') + (d.getMonth() + 1) + '/' + d.getDate() + ' (' + '일월화수목금토'[d.getDay()] + ')</option>').join('') + '</select>' +
+      '<div id="mlist" style="margin-top:10px"></div><button class="btn" id="msave" style="width:100%;margin-top:10px">저장</button>' +
+      '<div class="note" style="margin-top:10px">미션은 시트 [반] 탭의 미션1~3에서 반마다 바꿀 수 있어요. 3월 학급회의에서 아이들이 직접 정하게 하세요.</div></div>';
+    this.bindHead();
+    const load = async () => {
+      const c = $('#mc').value, cl = this.classes.find(x => x.id === c) || { missions: [] };
+      this.s.home = c; this.saveS();
+      $('#mlist').innerHTML = '<div class="note">불러오는 중…</div>';
+      const r = await this.req({ action: 'getMission', cls: c, date: $('#md').value });
+      const done = r.ok ? r.done : [];
+      $('#mlist').innerHTML = cl.missions.length ? cl.missions.map(m => '<label class="ck"><input type="checkbox" value="' + esc(m) + '"' + (done.includes(m) ? ' checked' : '') + '>' + esc(m) + '</label>').join('') : '<div class="note">이 반은 미션이 비어 있어요. 시트 [반] 탭에 적어 주세요.</div>';
+    };
+    $('#mc').onchange = load; $('#md').onchange = load; load();
+    $('#msave').onclick = async () => {
+      const done = [...el.querySelectorAll('#mlist input:checked')].map(i => i.value);
+      $('#msave').disabled = true; const r = await this.req({ action: 'mission', cls: $('#mc').value, date: $('#md').value, done }); $('#msave').disabled = false;
+      toast(r.ok ? '저장했어요 · 미션 ' + r.saved + '개 달성' : r.error);
+    };
+  },
+
+  t_exam(el) {
+    const td = this.today || ''; const nm = '형성평가 ' + td.slice(5).replace('-', '/');
+    el.innerHTML = this.head('형성평가 붙여넣기', '자기 최고점 경신만 셉니다') +
+      '<div class="card"><label class="lbl">반</label>' + this.classSelect('ec', this.s.examCls || this.s.home) +
+      '<label class="lbl">과목</label><input id="es" value="' + esc(this.s.subject || '') + '">' +
+      '<label class="lbl">평가 이름</label><input id="en" value="' + esc(nm) + '">' +
+      '<label class="lbl">번호와 점수 (엑셀·시트에서 두 칸 복사해 붙여넣기)</label><textarea id="et" rows="9" placeholder="1	85&#10;2	90&#10;3	72&#10;…&#10;&#10;점수만 한 줄씩 붙여도 됩니다 (1번부터 차례로)"></textarea>' +
+      '<div class="note" id="ep">0명</div><button class="btn" id="ego" style="width:100%;margin-top:10px">보내기</button><div id="er"></div>' +
+      '<div class="note" style="margin-top:10px">점수는 시트 안에만 남고 어떤 화면에도 나오지 않습니다. 모니터에는 "최고점 경신 n명"만 나갑니다. 같은 과목에서 그 학생의 이전 최고점보다 높으면 경신입니다. 첫 기록은 출발점이 됩니다.</div></div>';
+    this.bindHead();
+    const parse = () => {
+      const lines = $('#et').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean), rows = [];
+      lines.forEach((l, i) => { const p = l.split(/[\s,]+/).map(Number).filter(x => isFinite(x)); if (p.length >= 2) rows.push([p[0], p[1]]); else if (p.length === 1) rows.push([i + 1, p[0]]); });
+      $('#ep').textContent = rows.length + '명 읽음' + (rows.length ? ' (예: ' + rows[0][0] + '번 ' + rows[0][1] + '점)' : ''); return rows;
+    };
+    $('#et').oninput = parse;
+    $('#ego').onclick = async () => {
+      const rows = parse(); if (!rows.length) { toast('점수를 붙여넣어 주세요'); return; }
+      this.s.examCls = $('#ec').value; this.saveS();
+      $('#ego').disabled = true; const r = await this.req({ action: 'exam', cls: $('#ec').value, subject: $('#es').value, name: $('#en').value, rows }); $('#ego').disabled = false;
+      if (r.ok) { $('#er').innerHTML = '<div class="res">' + r.count + '명 저장 · <b style="color:var(--yel)">자기 최고점 경신 ' + r.breaks + '명</b>' + (r.first ? ' · 첫 기록 ' + r.first + '명' : '') + (r.base ? '<br><small>지금은 기준선 기간이라 해리에는 들어가지 않고 출발점으로만 씁니다.</small>' : '') + '</div>'; $('#et').value = ''; parse(); }
+      else toast(r.error);
+    };
+  },
+
+  t_pra(el) {
+    const home = this.s.home || '';
+    el.innerHTML = this.head('칭찬 카드 승인', '승인하면 모니터에 떠요') +
+      '<div class="card"><div class="chips"><button class="chip ' + (!this.praAll ? 'on' : '') + '" id="pm">우리 반(' + esc(home || '미정') + ')</button><button class="chip ' + (this.praAll ? 'on' : '') + '" id="pa">전체</button></div><div id="pl" style="margin-top:10px"><div class="note">불러오는 중…</div></div></div>' +
+      '<div class="card"><h2>학생용 칭찬 카드 QR</h2><div style="background:#fff;padding:10px;width:max-content;margin:auto" id="pq"></div><div class="note" style="text-align:center;margin-top:8px">교실 TV에 띄우거나 인쇄해 붙이세요. 모니터 화면에도 나옵니다.</div></div>';
+    this.bindHead();
+    $('#pm').onclick = () => { this.praAll = false; this.t_pra(el); }; $('#pa').onclick = () => { this.praAll = true; this.t_pra(el); };
+    try { new QRCode($('#pq'), { text: siteUrl('?mode=praise'), width: 200, height: 200, correctLevel: QRCode.CorrectLevel.L }); } catch (e) {}
+    (async () => {
+      const r = await this.req({ action: 'praiseList', cls: this.praAll ? '' : home }), pl = $('#pl'); if (!pl) return;
+      if (!r.ok) { pl.innerHTML = '<div class="note">' + esc(r.error) + '</div>'; return; }
+      if (!r.list.length) { pl.innerHTML = '<div class="note">기다리는 카드가 없어요.</div>'; return; }
+      pl.innerHTML = r.list.map(p => '<div class="li" style="flex-wrap:wrap"><span class="g"><b style="color:var(--yel)">' + esc(p.to) + '반에게</b> <small style="color:var(--sub)">' + esc(p.from) + '반 학생 · ' + esc(p.date.slice(5)) + '</small><br>' + esc(p.text) + '</span><button class="btn sm" data-id="' + esc(p.id) + '" data-s="승인">승인</button><button class="btn ghost sm" data-id="' + esc(p.id) + '" data-s="반려">반려</button></div>').join('');
+      pl.querySelectorAll('button').forEach(b => b.onclick = async () => { b.disabled = true; const r2 = await this.req({ action: 'praiseSet', id: b.dataset.id, status: b.dataset.s }); toast(r2.ok ? b.dataset.s + '했어요' : r2.error); this.t_pra(el); });
+    })();
+  },
+
+  t_stat(el) {
+    el.innerHTML = this.head('현황', '교사만 보는 화면') + '<div class="card"><div id="sv"><div class="note">계산 중…</div></div></div>' +
+      '<div class="card"><h2>바로가기</h2><div style="display:grid;gap:8px"><a class="btn ghost sm" style="text-decoration:none;text-align:center" target="_blank" href="' + esc(siteUrl('')) + '">학생부 앞 모니터 화면</a>' +
+      '<a class="btn ghost sm" style="text-decoration:none;text-align:center" target="_blank" href="' + esc(siteUrl('?class=' + (this.s.home || '1-1'))) + '">우리 반 화면 (' + esc(this.s.home || '1-1') + ')</a></div></div>';
+    this.bindHead();
+    (async () => {
+      const r = await this.req({ action: 'status' }), sv = $('#sv'); if (!sv) return;
+      if (!r.ok) { sv.innerHTML = '<div class="note">' + esc(r.error) + '</div>'; return; }
+      const d = r.data, det = {}; r.detail.forEach(x => det[x.id] = x);
+      sv.innerHTML = '<div class="note" style="margin-bottom:8px">' + (d.week > 0 ? d.week + '주차' : '학기 전') + ' · ' + esc(phaseText(d) || '항해 중') + ' · 전교 ' + d.goal.sum + '/' + d.goal.target + '해리</div><div class="tw"><table class="st"><tr><th>반</th><th>누적</th><th>이번 주</th><th>학업</th><th>태도</th><th>생활</th><th>관계</th><th>기준 별</th><th>이번 주 별</th><th>미션</th><th>칭찬</th><th>경신</th></tr>' +
+        d.classes.map(c => { const x = det[c.id] || {}; return '<tr><td><b>' + c.id + '</b></td><td>' + Math.round(c.total) + '</td><td style="color:var(--yel)">' + (c.week || 0) + (c.winds && c.winds.bonus ? '↑' : '') + '</td><td>' + (c.winds.a || 0) + '</td><td>' + (c.winds.t || 0) + '</td><td>' + (c.winds.l || 0) + '</td><td>' + (c.winds.r || 0) + '</td><td>' + (x.base == null ? '-' : x.base) + '</td><td>' + (x.starsAvg == null ? '-' : x.starsAvg + ' (' + x.starsN + ')') + '</td><td>' + (x.mis || 0) + '/' + (x.missionMax || 0) + '</td><td>' + (x.praise || 0) + '</td><td>' + (x.breakers || 0) + '</td></tr>'; }).join('') +
+        '</table></div><div class="note" style="margin-top:8px">기준 별 = 기준선 주차 평균 별(없으면 2로 계산). 이번 주 별 = 평균(수업 수). ↑ = 역대 최고 주간 경신 중(×1.5).</div>';
+    })();
+  }
+};
+
+/* ═════════ 4. 학생 칭찬 카드 ═════════ */
+const PR = {
+  async start() {
+    let d; try { d = await getData(); } catch (e) { app.innerHTML = '<div class="ph"><h1>칭찬 카드</h1><div class="card">연결하지 못했어요. 잠시 뒤 다시 열어 주세요.</div></div>'; return; }
+    let me = {}; try { me = JSON.parse(localStorage.getItem(APP + '_me') || '{}'); } catch (e) {}
+    const opts = v => d.classes.map(c => '<option value="' + c.id + '"' + (c.id === v ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+    const form = () => {
+      app.innerHTML = '<div class="ph"><div style="text-align:center"><img class="px" src="' + shipImg('#ffd428', true) + '" style="height:60px;width:86px;animation:bob 1.4s ease-in-out infinite"></div><h1 style="text-align:center">칭찬 카드 보내기</h1><div class="sub" style="text-align:center">' + esc(d.school) + ' 우리 반 항해일지 · 칭찬은 받은 반의 바람이 돼요</div>' +
+        '<div class="card"><label class="lbl">누구를 칭찬할까요? (받는 반)</label><select id="pt">' + opts(me.to || me.cls) + '</select>' +
+        '<label class="lbl">칭찬 한마디 (5~80자, 이름 대신 한 일을 써 주세요)</label><textarea id="px" rows="4" maxlength="80" placeholder="예: 체육 시간에 넘어진 친구를 먼저 일으켜 줬어요"></textarea><div class="note" id="pc" style="text-align:right">0 / 80</div>' +
+        '<div style="display:flex;gap:8px"><div style="flex:2"><label class="lbl">내 반</label><select id="pf">' + opts(me.cls) + '</select></div><div style="flex:1"><label class="lbl">내 번호</label><input id="pn" type="number" inputmode="numeric" min="1" max="59" value="' + esc(me.num || '') + '"></div></div>' +
+        '<div class="note" style="margin-top:6px">이름은 저장하지 않아요. 하루 몇 장까지만 보낼 수 있어요.</div>' +
+        '<button class="btn" id="pgo" style="width:100%;margin-top:14px">보내기</button></div><div class="copy">' + COPY + '</div></div>';
+      $('#px').oninput = () => $('#pc').textContent = $('#px').value.length + ' / 80';
+      $('#pgo').onclick = async () => {
+        const b = { action: 'praise', to: $('#pt').value, fromCls: $('#pf').value, fromNum: $('#pn').value, text: $('#px').value };
+        if (!b.fromNum) { toast('내 번호를 써 주세요'); return; }
+        me = { cls: b.fromCls, num: b.fromNum, to: b.to }; try { localStorage.setItem(APP + '_me', JSON.stringify(me)); } catch (e) {}
+        $('#pgo').disabled = true; let r; try { r = await post(b); } catch (e) { r = { ok: false, error: '연결이 불안정해요. 다시 눌러 주세요.' }; } $('#pgo').disabled = false;
+        if (!r.ok) { toast(r.error, 3500); return; }
+        app.innerHTML = '<div class="ph" style="text-align:center;padding-top:60px"><img class="px" src="' + shipImg((d.classes.find(c => c.id === b.to) || {}).color || '#ffd428', true) + '" style="height:110px;width:157px;animation:bob 1s ease-in-out infinite"><h1>칭찬 카드를 띄웠어요!</h1><div class="sub">선생님이 확인하면 학생부 앞 모니터에 떠요.<br>' + esc(b.to) + '반 배에 바람이 불어요.</div><button class="btn" id="again" style="margin-top:20px">한 장 더 쓰기</button><div class="copy" style="margin-top:30px">' + COPY + '</div></div>';
+        $('#again').onclick = form;
+      };
+    };
+    form();
+  }
+};
+
+/* ═════════ 0. 처음 화면 (연결 전) ═════════ */
+function landing() {
+  app.innerHTML = '<div class="land"><img class="px" src="' + shipImg('#ffd428', true) + '" style="height:70px;width:100px"><h1>우리 반 항해일지</h1>' +
+    '<p>반마다 배 한 척. 1학기 학사일정이 항로이고, 3월 기준선보다 나아진 만큼만 배가 나아갑니다. 점수는 깎이지 않습니다.</p>' +
+    '<div class="card"><h2>시연 보기 (저장 없음)</h2><div class="grid"><a class="btn" href="?demo=1">학생부 앞 모니터</a><a class="btn ghost" href="?mode=teacher&demo=1">교사 입력 (암호 0624)</a><a class="btn ghost" href="?mode=praise&demo=1">학생 칭찬 카드</a><a class="btn ghost" href="?class=2-3&demo=1">우리 반 화면</a></div></div>' +
+    '<div class="card"><h2>우리 학교 시트 연결</h2><p class="note">구글 시트 [항해일지 → ② 링크 만들기]에서 받은 링크로 열면 자동 연결됩니다. 웹 앱 주소(…/exec)를 직접 붙여 넣어도 됩니다.</p>' +
+    '<input id="lu" placeholder="https://script.google.com/macros/s/…/exec" style="margin-top:8px"><button class="btn" id="lgo" style="margin-top:10px">연결하기</button></div>' +
+    '<div class="copy">' + COPY + '</div></div>';
+  $('#lgo').onclick = () => { const u = $('#lu').value.trim(); if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) { toast('…/exec 로 끝나는 웹 앱 주소를 넣어 주세요'); return; } localStorage.setItem(APP + '_api', u); location.reload(); };
+}
+
+/* ───────── 시작 ───────── */
+if (!DEMO && !API) landing();
+else if (MODE === 'teacher') TE.start();
+else if (MODE === 'praise') PR.start();
+else if (MODE === 'class') CV.start();
+else TV.start();
+</script>
+</body>
+</html>
