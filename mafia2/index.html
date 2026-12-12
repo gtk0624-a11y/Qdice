@@ -162,6 +162,65 @@ body.hurry::after{content:'';position:fixed;inset:0;pointer-events:none;box-shad
 .award .ae{font-size:30px}
 body.isboard .cine .ci2{font-size:clamp(22px,3vw,40px);line-height:1.5}
 body.isboard .cine .ci1{font-size:clamp(40px,6vw,80px)}
+
+/* 손맛 */
+.btn:active,.opt:active{transform:scale(1.05,.9)}
+.fx{position:fixed;z-index:97;pointer-events:none;transform:translate(-50%,-50%)}
+.fxnum{font-weight:900;font-size:34px;text-align:center;text-shadow:0 3px 0 #fff,0 0 14px rgba(255,255,255,.9);animation:numup 1.4s cubic-bezier(.2,1.6,.4,1) forwards;white-space:nowrap}
+.fxnum small{display:block;font-size:14px;font-weight:800}
+.fxnum.up{color:#f59f00} .fxnum.down{color:#e5586e;animation-name:numdown}
+@keyframes numup{0%{transform:translate(-50%,-50%) scale(.2)}18%{transform:translate(-50%,-80%) scale(1.5)}35%{transform:translate(-50%,-90%) scale(1)}100%{transform:translate(-50%,-190%) scale(1);opacity:0}}
+@keyframes numdown{0%{transform:translate(-50%,-50%) scale(1.6)}20%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,40%);opacity:0}}
+.fxstar{font-size:22px}
+.bump{animation:bump .45s cubic-bezier(.3,2,.5,1)} @keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.45,1.2)}60%{transform:scale(.9,1.1)}100%{transform:scale(1)}}
+.wobble{animation:wob .4s} @keyframes wob{25%{transform:translateX(-6px) rotate(-3deg)}50%{transform:translateX(6px) rotate(3deg)}75%{transform:translateX(-3px)}}
+body.hitstop *{animation-play-state:paused!important;transition:none!important}
+.shk{animation:shkA .3s} .shk2{animation:shkB .32s}
+@keyframes shkA{20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}}
+@keyframes shkB{15%{transform:translate(-12px,6px) rotate(-1deg)}30%{transform:translate(11px,-7px) rotate(1deg)}45%{transform:translate(-8px,-4px)}60%{transform:translate(7px,5px)}80%{transform:translate(-3px,2px)}}
+.fxstamp{font-size:44px;font-weight:900;border:6px solid;border-radius:16px;padding:6px 22px;background:rgba(255,255,255,.92);animation:stampin .3s cubic-bezier(.2,1.8,.4,1) forwards, fadeout .4s .9s forwards;white-space:nowrap}
+@keyframes stampin{from{transform:translate(-50%,-50%) scale(3) rotate(-25deg);opacity:0}to{transform:translate(-50%,-50%) scale(1) rotate(-8deg);opacity:1}}
+.fxlv{text-align:center;width:320px}
+.fxlv .pillar{position:absolute;left:50%;top:-60vh;width:120px;height:120vh;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(255,236,140,.85),transparent);animation:pillar 2s forwards;filter:blur(2px)}
+@keyframes pillar{0%{opacity:0;width:10px}20%{opacity:1;width:140px}100%{opacity:0;width:60px}}
+.fxlv .lvt{position:relative;font-size:46px;font-weight:900;color:#ffb300;text-shadow:0 4px 0 #7a4b00,0 0 20px #fff;animation:numup 2s cubic-bezier(.2,1.6,.4,1) forwards}
+.fxlv .lvn{position:relative;font-size:18px;font-weight:900;color:#3a2f52;background:#fff;border-radius:999px;padding:4px 14px;display:inline-block;animation:pop .5s .2s both}
+.needs{position:relative}
+.needs::after{content:'!';position:absolute;top:-12px;right:14px;width:30px;height:30px;border-radius:50% 50% 50% 4px;background:#ff5a7a;color:#fff;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.18);animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.say img{animation:bob 2.4s ease-in-out infinite}
+.chat div{animation:pop .3s}
+/* 낮밤 장면 */
+.cine.skyc{padding:0;background:#000}
+.cine.skyc .cin{position:static;animation:none;max-width:none;transform:none}
+.sky{position:absolute;inset:0;overflow:hidden}
+.sky.tonight{animation:toNight 2.6s ease-in-out forwards} .sky.today{animation:toDay 2.6s ease-in-out forwards}
+@keyframes toNight{0%{background:linear-gradient(#ffb36b,#ff7a59 60%,#8e5bd6)}100%{background:linear-gradient(#0b0a2b,#1d1858 60%,#2b2470)}}
+@keyframes toDay{0%{background:linear-gradient(#0b0a2b,#1d1858 60%,#2b2470)}100%{background:linear-gradient(#8ed1ff,#ffd9a8 70%,#ffb36b)}}
+.sky .sun,.sky .moon{position:absolute;left:50%;width:120px;height:120px;border-radius:50%;margin-left:-60px}
+.sky .sun{background:radial-gradient(circle,#fff6b0,#ffb300);box-shadow:0 0 80px #ffcf4d}
+.sky .moon{background:radial-gradient(circle at 35% 35%,#fffbe6,#e8dca0);box-shadow:0 0 60px rgba(255,248,200,.7)}
+.tonight .sun{animation:sunDown 2.4s ease-in forwards} .tonight .moon{animation:moonUp 2.4s .4s ease-out both}
+.today .moon{animation:sunDown 2.2s ease-in forwards} .today .sun{animation:moonUp 2.4s .4s ease-out both}
+@keyframes sunDown{from{top:18%}to{top:85%;opacity:.3}} @keyframes moonUp{from{top:90%;opacity:0}to{top:12%;opacity:1}}
+.sky .stars{position:absolute;inset:0;background:radial-gradient(2px 2px at 12% 20%,#fff,transparent),radial-gradient(2px 2px at 30% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 25%,#fff,transparent),radial-gradient(2px 2px at 72% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 42% 8%,#fff,transparent);opacity:0}
+.tonight .stars{animation:fadein2 1.6s 1s forwards} .today .stars{opacity:1;animation:fadeout 1.2s forwards}
+@keyframes fadein2{to{opacity:1}}
+.sky .hills{position:absolute;left:-10%;right:-10%;bottom:0;height:24%;background:#2d2a5e;border-radius:50% 50% 0 0}
+.today .hills{animation:hillDay 2.6s forwards} @keyframes hillDay{to{background:#5aa36b}}
+.sky .town{position:absolute;left:0;right:0;bottom:12%;height:80px}
+.sky .hs{position:absolute;bottom:0;background:#1b1840;border-radius:4px 4px 0 0}
+.sky .hs::before{content:'';position:absolute;left:-6px;right:-6px;top:-18px;height:20px;background:#1b1840;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.sky .hs b{position:absolute;left:30%;top:30%;width:12px;height:12px;background:#3a3480;border-radius:2px}
+.tonight .hs b{animation:lightOn .3s forwards} @keyframes lightOn{to{background:#ffd36e;box-shadow:0 0 12px #ffd36e}}
+.today .hs b{background:#ffd36e;animation:lightOff .3s forwards} @keyframes lightOff{to{background:#c9d8f0;box-shadow:none}}
+.sky .skytxt{position:absolute;left:0;right:0;top:50%;color:#fff;text-align:center;padding:0 16px;animation:pop .6s .5s both;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+/* 상자 시상식 */
+.chest{font-size:110px;line-height:1}
+.shakebox{animation:shk2 .1s infinite}
+.cine .rays{position:fixed;left:50%;top:45%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(rgba(255,230,120,.25) 0 10deg,transparent 10deg 20deg);animation:spin 6s linear infinite;pointer-events:none;border-radius:50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.floatup{animation:floatup .8s cubic-bezier(.2,1.6,.4,1)} @keyframes floatup{from{transform:translateY(80px) scale(.3);opacity:0}to{transform:none;opacity:1}}
 @media (max-width:520px){ .g4{grid-template-columns:repeat(3,1fr)} .code{font-size:38px} }
 </style>
 </head>
@@ -569,7 +628,7 @@ function joinView(){
 function sTop(){
   const v=myV(), timed=['night','talk','final'].includes(phase());
   return `<div class="topbar"><img src="${cimg()}" style="width:34px;height:34px;object-fit:contain" alt=""><div class="t">${esc(C.title)} <span class="muted small">${PHN[phase()]||''}${round()?` · ${round()}장`:''}</span></div>${vtag(v)}${timed?tmr():''}</div>
-  <div class="row" style="margin:-4px 0 8px"><span class="chip">${esc(labelOf(ME.pid))}</span><span class="chip hl">⭐ ${ptsOf(ME.pid)}점</span>${mult()>1&&round()?'<span class="chip m">🔥 마지막 장 점수 2배</span>':''}<span class="grow"></span>${modeBadge()}</div>`;
+  <div class="row" style="margin:-4px 0 8px"><span class="chip">${esc(labelOf(ME.pid))}</span><span class="chip hl" id="mypts">⭐ ${ptsOf(ME.pid)}점</span><span class="chip" id="mylv">Lv.${lvOf(ptsOf(ME.pid))} ${esc(lvName(lvOf(ptsOf(ME.pid))))}</span>${mult()>1&&round()?'<span class="chip m">🔥 마지막 장 점수 2배</span>':''}<span class="grow"></span>${modeBadge()}</div>`;
 }
 function roleBar(){
   const r=myRole(); if(!r||mySpec()) return '';
@@ -654,7 +713,7 @@ function quizCard(ghost){
   const Q=quizFor(pool, me+'|'+round()+'|'+((secOf(me)||{}).gid||0));
   if(!Q) return '';
   const done=a.qa!=null && a.qi===Q.i;
-  return `<div class="card"><h2>🧩 밤 퀴즈 ${ghost?'<span class="muted small">(유령 +5)</span>':''}</h2>
+  return `<div class="card ${done?'':'needs'}"><h2>🧩 밤 퀴즈 ${ghost?'<span class="muted small">(유령 +5)</span>':''}</h2>
     ${ghost?'':`<div class="muted small">맞히면 단서를 얻고, 틀리면 새벽에 <b>“깨어 있던 사람”</b> 명단에 이름이 올라요. 기회는 한 번!</div>`}
     <div class="q">${esc(Q.item.q)}</div>
     <div class="grid">${Q.order.map(k=>{ let cls=''; if(done){ if(k===0) cls='ok'; else if(k===a.qa) cls='no'; } return `<button class="opt left ${cls}" ${done?'disabled':''} data-act="quiz" data-a="${Q.i}:${k}">${esc(Q.item.o[k])}</button>`; }).join('')}</div>
@@ -684,7 +743,8 @@ function sNight(){
   } else {
     act=`<h2>🏘️ 시민은 눈을 감았어요</h2>${say('시민은 밤에 할 일이 없어요… 대신 <b>밤 퀴즈</b>를 맞히면 누가 시민 편인지 단서를 얻어요!')}`;
   }
-  return `${evCard()}<div class="card">${act}${a.t?`<div class="tip">✅ 선택: ${esc(labelOf(a.t))} (시간 안에 바꿀 수 있어요)</div>`:''}</div>${quizCard(false)}${r==='mafia'?mchatBox(v):''}`;
+  const need=['mafia','doctor','police'].includes(r)&&!a.t;
+  return `${evCard()}<div class="card ${need?'needs':''}">${act}${a.t?`<div class="tip">✅ 선택: ${esc(labelOf(a.t))} (시간 안에 바꿀 수 있어요)</div>`:''}</div>${quizCard(false)}${r==='mafia'?mchatBox(v):''}`;
 }
 function ghostBox(){
   const v=myV(), me=ME.pid;
@@ -724,7 +784,7 @@ function awakeHist(v){
 function sDawn(){
   const v=myV();
   const d=(VIL()[v]||{}).dawn, me=ME.pid, W=(DB.will||{})[me];
-  const willF = d&&d.r===round()&&d.killed===me ? `<div class="card"><h2>💀 유언 (한 번, 마을 모두에게 공개)</h2>${W&&W.r===round()?`<div class="q">“${esc(W.t)}”</div>`:`<div class="muted small">아직 정체는 못 봤어요. 살아 있을 때 느낀 의심을 남기세요.</div><textarea class="field" maxlength="80" data-bind="will" placeholder="예) 어제 3번이 말을 바꿨어요. 꼭 확인해 주세요.">${esc(D('will'))}</textarea><button class="btn block bad" style="margin-top:6px" data-act="sendWill">유언 남기기</button>`}</div>` : '';
+  const willF = d&&d.r===round()&&d.killed===me ? `<div class="card ${W&&W.r===round()?'':'needs'}"><h2>💀 유언 (한 번, 마을 모두에게 공개)</h2>${W&&W.r===round()?`<div class="q">“${esc(W.t)}”</div>`:`<div class="muted small">아직 정체는 못 봤어요. 살아 있을 때 느낀 의심을 남기세요.</div><textarea class="field" maxlength="80" data-bind="will" placeholder="예) 어제 3번이 말을 바꿨어요. 꼭 확인해 주세요.">${esc(D('will'))}</textarea><button class="btn block bad" style="margin-top:6px" data-act="sendWill">유언 남기기</button>`}</div>` : '';
   return `${evCard()}<div class="card"><h2>🌅 ${round()}장 새벽 — ${esc(vName(v))}</h2>${dawnHtml(v,true)}${winBanner(v)}</div>${willF}
     ${myRole()&&!mySpec()?`<div class="card"><h3>🕵️ 내 수첩 (나만 보여요)</h3>${myNotes()}${plogBox()}</div>`:''}`;
 }
@@ -736,7 +796,7 @@ function accForm(){
   const prText = custom ? D('f_pc') : (C.principles[+pi]||'');
   const fact=D('f_fact');
   if(a&&!UI.accEdit) return `<div class="card"><div class="row"><h2 class="grow">📜 내 고발장 <span class="wt">제출함 · ${a.ver}차</span></h2><button class="btn sm ghost" data-act="accEdit">✏️ 고치기</button></div><div class="muted small">투표권 확보! 아래 마을 고발장에서 반례를 달거나, 내 고발장에 반례가 오면 보강하세요.</div></div>`;
-  return `<div class="card" id="accform"><h2>📜 고발장 ${a?`<span class="wt">제출함 · ${a.ver}차</span>`:'<span class="chip m">아직 안 냄 (−10점 위험)</span>'}</h2>
+  return `<div class="card ${a?'':'needs'}" id="accform"><h2>📜 고발장 ${a?`<span class="wt">제출함 · ${a.ver}차</span>`:'<span class="chip m">아직 안 냄 (−10점 위험)</span>'}</h2>
     <div class="muted small">고발장 = 도덕 원리(대전제) + 사실 판단(소전제) → 도덕 판단(결론). 제출해야 투표권이 생겨요. 다시 내면 받은 반례가 사라지지만 그 사이 새 반례가 달릴 수 있어요.</div>
     <label class="lb">① 누구를 고발할까?</label>
     <div class="grid g4">${others.map(p=>`<button class="opt ${t===p?'sel':''}" data-act="fT" data-a="${p}">${esc(numOf(p))}번<small>${esc(nickOf(p))}</small></button>`).join('')}</div>
@@ -820,8 +880,8 @@ function sFinal(){
   let act='';
   if(me===d.p) act=`<h3>🗣️ 나의 변론</h3><div class="muted small">말로 변론하고, 핵심을 한 줄로 남기세요. 고발장의 원리에 반례를 대면 좋아요.</div><textarea class="field" maxlength="200" data-bind="dfn">${esc(D('dfn'))}</textarea><button class="btn block sun" style="margin-top:6px" data-act="sendDfn">변론 남기기</button>`;
   else if(canPlay()){ const f=finOf(me);
-    act=`<h3>🗳️ ${esc(labelOf(d.p))}을(를) 처형할까요?</h3><div class="grid g2"><button class="opt ${f&&f.y?'sel':''}" style="font-size:20px" data-act="fin" data-a="1">👍 찬성</button><button class="opt ${f&&!f.y?'sel':''}" style="font-size:20px" data-act="fin" data-a="0">✋ 반대</button></div>
-    <div class="muted small">마피아를 처형하면 찬성 +10, 시민을 처형하면 찬성 −10·반대 +10. 투표 안 하면 −5.</div>`; }
+    act=`<div class="${f?'':'needs'}" style="position:relative"><h3>🗳️ ${esc(labelOf(d.p))}을(를) 처형할까요?</h3><div class="grid g2"><button class="opt ${f&&f.y?'sel':''}" style="font-size:20px" data-act="fin" data-a="1">👍 찬성</button><button class="opt ${f&&!f.y?'sel':''}" style="font-size:20px" data-act="fin" data-a="0">✋ 반대</button></div>
+    <div class="muted small">마피아를 처형하면 찬성 +10, 시민을 처형하면 찬성 −10·반대 +10. 투표 안 하면 −5.</div></div>`; }
   let law='';
   if(myRole()==='lawyer'&&isAlive(me)&&!usedAb(me)&&!isOver(v)){ const o=(DB.obj||{})[me]; const on=o&&o.r===round();
     law=`<div class="card" style="border-color:var(--sun)"><h3>👨‍⚖️ 변호사 능력 (한 번만)</h3>${on?`<div class="tip">이의를 신청했어요! 처형이 결정되면 무효가 되고, 판결 때 내 정체가 공개돼요. <button class="btn sm ghost" data-act="objOff">취소</button></div>`:`<div class="muted small">처형이 결정되어도 무효로 만들어요. 단, 판결 때 내가 변호사인 게 공개되고, 마피아를 살리면 −20.</div><button class="btn block sun xl" style="margin-top:6px" data-act="objOn">✋ 이의 있음!</button>`}</div>`; }
@@ -852,7 +912,7 @@ function sSum(){
   const me=ME.pid, c=chap(), S=((DB.sum||{})[me]||{})['c'+round()]||{};
   const qs2=(c.chk||[]).slice(0,3);
   return `<div class="card">${sumCard()}</div>
-    <div class="card"><h2>✅ 확인 문제 (한 번에! 맞히면 +10)</h2>${qs2.map((q,i)=>{ const order=shuffle(q.o.map((_,k)=>k),seeded(me+'chk'+round()+i)); const ans=S['k'+i]; const done=ans!=null;
+    <div class="card ${Object.keys(S).length<qs2.length?'needs':''}"><h2>✅ 확인 문제 (한 번에! 맞히면 +10)</h2>${qs2.map((q,i)=>{ const order=shuffle(q.o.map((_,k)=>k),seeded(me+'chk'+round()+i)); const ans=S['k'+i]; const done=ans!=null;
       return `<div class="q">${i+1}. ${esc(q.q)}</div><div class="grid">${order.map(k=>{ let cls=''; if(done){ if(k===0) cls='ok'; else if(k===ans) cls='no'; } return `<button class="opt left ${cls}" ${done?'disabled':''} data-act="chk" data-a="${i}:${k}">${esc(q.o[k])}</button>`; }).join('')}</div>${done&&q.e?`<div class="muted small">${esc(q.e)}</div>`:''}`; }).join('')}</div>
     <div class="card"><h3>🏅 지금 순위 TOP 5</h3>${rankList(5)}</div>`;
 }
@@ -928,8 +988,8 @@ const SACT = {
   async sendWill(){ const t=String(D('will')).trim(); if(charLen(t)<5) return toast('5자 이상 남겨 주세요'); await wr({['will/'+ME.pid]:{r:round(),t:t.slice(0,80)}}); UI.d.will=''; dSave(); sfx.sting(); },
   async sendMchat(){ const t=String(D('mchat')).trim(); if(!t) return; if(Date.now()-lastChat<1500) return; lastChat=Date.now(); const v=myV(); if(!v||myRole()!=='mafia') return; UI.d.mchat=''; dSave(); await backend.push(`${BASE()}/mchat/${v}`,{p:ME.pid,t:t.slice(0,60),at:nowS()}); R(); },
   async betS(s){ if(phase()!=='final'||!canPlay()) return; UI.d.bet_s=s; const b=(DB.bet||{})[ME.pid]; if(b&&b.r===round()&&b.a) await wr({['bet/'+ME.pid]:{r:round(),s,a:b.a}}); R(); },
-  async betA(n){ if(phase()!=='final'||!canPlay()) return; const b=(DB.bet||{})[ME.pid]; const s=(b&&b.r===round()&&b.s)||D('bet_s'); if(+n&&!s) return toast('먼저 마피아/시민을 고르세요'); await wr({['bet/'+ME.pid]:+n?{r:round(),s,a:+n}:null}); if(+n){ sfx.drum(); vib(40); } },
-  async objOn(){ if(phase()!=='final'||myRole()!=='lawyer'||usedAb(ME.pid)) return; await wr({['obj/'+ME.pid]:{r:round()}}); sfx.sting(); vib([80,40,80]); toast('✋ 이의 있음! 처형이 결정되면 무효가 돼요'); },
+  async betA(n){ if(phase()!=='final'||!canPlay()) return; const b=(DB.bet||{})[ME.pid]; const s=(b&&b.r===round()&&b.s)||D('bet_s'); if(+n&&!s) return toast('먼저 마피아/시민을 고르세요'); await wr({['bet/'+ME.pid]:+n?{r:round(),s,a:+n}:null}); if(+n){ stamp(`🎲 ${n}점 베팅!`,'#8b7cf6'); } },
+  async objOn(){ if(phase()!=='final'||myRole()!=='lawyer'||usedAb(ME.pid)) return; await wr({['obj/'+ME.pid]:{r:round()}}); sfx.sting(); stamp('✋ 이의 있음!','#c78a00'); toast('처형이 결정되면 무효가 돼요'); },
   async objOff(){ await wr({['obj/'+ME.pid]:null}); },
   async quiz(arg){ if(phase()!=='night') return; const me=ME.pid; const [qi,k]=arg.split(':').map(Number); const a=actOf(me)||{r:round()}; if(a.qa!=null) return;
     await wr({['act/'+me]:Object.assign({},a,{r:round(),qi,qa:k})}); if(k===0){ sfx.ok(); vib(30); } else { sfx.no(); vib([80,40,80]); } },
@@ -945,7 +1005,7 @@ const SACT = {
     if(charLen(fact)<15) return toast('③ 사실 판단을 15자 이상 써 주세요');
     const ver=(old?old.ver:0)+1;
     await wr({['acc/'+me]:{r:round(),t,pi:pi==='c'?'c':+pi,pc:pi==='c'?pc:'',fact,ver,at:nowS()}});
-    UI.accEdit=false; sfx.ok(); vib(40); toast(old?'고발장을 고쳐 냈어요':'고발장 제출! 이제 반례를 조심하세요');
+    UI.accEdit=false; sfx.ok(); vib(40); stamp(old?'고발장 수정!':'고발!'); toast(old?'고발장을 고쳐 냈어요':'고발장 제출! 이제 반례를 조심하세요');
   },
   rbOpen(p){ UI.rbOpen=p||null; R(); },
   rbK(k){ UI.d.rb_k=k; R(); },
@@ -955,7 +1015,7 @@ const SACT = {
     const k=D('rb_k')||TESTS[0], txt=String(D('rb_txt')).trim();
     if(charLen(txt)<15) return toast('반례를 15자 이상 써 주세요');
     await wr({[`rb/${p}/r${round()}/${me}`]:{ver:a.ver,k,txt,at:nowS()}});
-    UI.d.rb_txt=''; UI.rbOpen=null; dSave(); sfx.ok(); toast('🧪 반례 명중!'); R();
+    UI.d.rb_txt=''; UI.rbOpen=null; dSave(); stamp('🧪 반례 명중!','#2fae8a'); R();
   },
   accEdit(){ UI.accEdit=true; R(); },
   reOpen(){ UI.reOpen=true; R(); },
@@ -964,7 +1024,7 @@ const SACT = {
   async sendChat(){ const t=String(D('chat')).trim(); if(!t) return; if(Date.now()-lastChat<2500) return toast('조금 천천히!'); lastChat=Date.now(); const v=myV(); if(!v) return;
     UI.d.chat=''; dSave(); await backend.push(`${BASE()}/chat/${v}`,{p:ME.pid,t:t.slice(0,80),at:nowS()}); R(); },
   async sendJr(){ const t=String(D('jr')).trim(); if(charLen(t)<15) return toast('15자 이상 써 주세요'); await wr({[`jr/${ME.pid}/r${round()}`]:t}); UI.d.jr=''; dSave(); toast('일지 제출!'); },
-  async fin(y){ if(phase()!=='final'||!canPlay()) return; await wr({['fin/'+ME.pid]:{r:round(),y:y==='1'}}); vib(30); },
+  async fin(y){ if(phase()!=='final'||!canPlay()) return; const f=finOf(ME.pid); await wr({['fin/'+ME.pid]:{r:round(),y:y==='1'}}); if(!f||f.y!==(y==='1')) stamp(y==='1'?'찬성 👍':'반대 ✋', y==='1'?'#e5586e':'#2e6a8e'); },
   async sendDfn(){ const t=String(D('dfn')).trim(); if(!t) return; await wr({['dfn/'+ME.pid]:{r:round(),txt:t.slice(0,200)}}); toast('변론을 남겼어요'); },
   async chk(arg){ if(phase()!=='sum') return; const [i,k]=arg.split(':').map(Number); const me=ME.pid; const S=((DB.sum||{})[me]||{})['c'+round()]||{}; if(S['k'+i]!=null) return;
     await wr({[`sum/${me}/c${round()}/k${i}`]:k}); if(k===0) sfx.ok(); else sfx.no(); },
@@ -1513,6 +1573,87 @@ const TACT = {
 };
 
 /* =========================================================
+   ⑨ 손맛 연출 — 튀는 점수·날아가는 별·히트스톱·흔들림·낮밤 장면·레벨업·상자 시상식
+   (가벼운 CSS 애니메이션만 사용: 태블릿·카톡 브라우저용)
+   ========================================================= */
+const LV_NAMES = ['새내기 주민','꿈결 주민','눈치 빠른 주민','견습 탐정','탐정','명탐정','논리 재판관','꿈결 현자','전설의 재판관'];
+const lvOf = pts => Math.max(1, Math.min(LV_NAMES.length, Math.floor(Math.max(0,pts)/60)+1));
+const lvName = lv => LV_NAMES[lv-1]||LV_NAMES[LV_NAMES.length-1];
+let lastTap={x:0,y:0,t:0};
+document.addEventListener('pointerdown',e=>{ lastTap={x:e.clientX,y:e.clientY,t:Date.now()}; },true);
+function origin(){ if(Date.now()-lastTap.t<4000&&lastTap.x) return {x:lastTap.x,y:lastTap.y}; return {x:innerWidth/2,y:innerHeight*0.45}; }
+function fxEl(cls, html, x, y){ const e=document.createElement('div'); e.className='fx '+cls; e.innerHTML=html; e.style.left=x+'px'; e.style.top=y+'px'; document.body.appendChild(e); return e; }
+/* 튀는 +N 과 날아가는 별 */
+function popNumber(d, text, delay=0){
+  setTimeout(()=>{
+    const o=origin(), up=d>=0;
+    const n=fxEl('fxnum '+(up?'up':'down'), `${up?'+':''}${d}<small>${esc(text||'')}</small>`, o.x, o.y);
+    setTimeout(()=>n.remove(),1500);
+    const tgt=document.getElementById('mypts');
+    if(up&&tgt){ const r=tgt.getBoundingClientRect(); const k=Math.min(7,2+Math.floor(d/10));
+      for(let i=0;i<k;i++){ const s=fxEl('fxstar','⭐',o.x,o.y); const dx=r.left+r.width/2-o.x, dy=r.top+r.height/2-o.y;
+        s.animate([{transform:'translate(-50%,-50%) scale(.6)',opacity:1},{transform:`translate(calc(-50% + ${dx*0.35+(Math.random()*80-40)}px), calc(-50% + ${dy*0.35-60-Math.random()*40}px)) scale(1.2)`,opacity:1,offset:.45},{transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.5)`,opacity:.9}],{duration:700+i*70,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});
+        setTimeout(()=>s.remove(),820+i*70); }
+      setTimeout(()=>{ bump(tgt); tone(880+Math.random()*200,.06,'triangle',.08); },700);
+    } else if(tgt){ shakeEl(tgt); }
+    if(up) tone(660,.08,'triangle',.12); else tone(180,.2,'sawtooth',.08);
+  }, delay);
+}
+function bump(el){ if(!el) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+function shakeEl(el){ if(!el) return; el.classList.remove('wobble'); void el.offsetWidth; el.classList.add('wobble'); }
+/* 히트스톱(0.09초 멈춤) → 화면 흔들림(0.25초) */
+function hitStop(strength=1, then){
+  document.body.classList.add('hitstop');
+  setTimeout(()=>{ document.body.classList.remove('hitstop'); const t=CINE||document.getElementById('app'); t.classList.remove('shk','shk2'); void t.offsetWidth; t.classList.add(strength>1?'shk2':'shk'); setTimeout(()=>t.classList.remove('shk','shk2'),320); then&&then(); },90);
+}
+/* 도장 쾅 */
+function stamp(text, color='#e5586e'){
+  const s=fxEl('fxstamp',esc(text),innerWidth/2,innerHeight*0.42); s.style.color=color; s.style.borderColor=color;
+  setTimeout(()=>{ hitStop(1); tone(90,.12,'sine',.5); vib(60); },260);
+  setTimeout(()=>s.remove(),1300);
+}
+/* 레벨업 빛기둥 */
+function levelUp(lv){
+  const p=fxEl('fxlv',`<div class="pillar"></div><div class="lvt">LEVEL UP!</div><div class="lvn">Lv.${lv} ${esc(lvName(lv))}</div>`,innerWidth/2,innerHeight*0.45);
+  [523,659,784,1047,1319].forEach((f,i)=>tone(f,.18,'square',.07,i*.08)); vib([40,30,40,30,120]);
+  setTimeout(()=>p.remove(),2200);
+}
+/* 낮·밤 하늘 장면 (해가 지고 달이 뜸 / 반대로) */
+function skyHtml(night, title, sub){
+  const houses=[0,1,2,3,4,5,6].map(i=>`<i class="hs" style="left:${6+i*13}%;height:${34+((i*37)%30)}px;width:${48+((i*23)%20)}px"><b style="animation-delay:${.6+i*.12}s"></b></i>`).join('');
+  return `<div class="sky ${night?'tonight':'today'}"><div class="stars"></div><div class="sun"></div><div class="moon"></div><div class="hills"></div><div class="town">${houses}</div>
+    <div class="skytxt"><div class="ci1">${title}</div>${sub?`<div class="ci2">${sub}</div>`:''}</div></div>`;
+}
+/* 상자 시상식 단계 */
+function chestStep(A, who, mine){
+  return [
+    {cls:'gold', html:`<div class="chest shakebox">🎁</div><div class="ci2">${esc(A.n)} 상자가 덜컹덜컹…</div>`, ms:1300, fx:()=>{ tone(200,.05,'square',.08); setTimeout(()=>tone(220,.05,'square',.08),300); setTimeout(()=>tone(240,.05,'square',.08),600); }},
+    {cls:'gold', html:`<div class="rays"></div><div class="cem floatup">${A.e}</div><div class="ci1">${esc(A.n)}</div><div class="ci2">${mine?'<b>바로 당신!</b> ':''}${esc(who)}<br><span style="font-size:.8em;opacity:.8">${esc(A.d)}</span></div>`, ms:2600, fx:()=>{ hitStop(1); confetti(40); [784,988,1175].forEach((f,i)=>tone(f,.2,'triangle',.13,i*.1)); }}
+  ];
+}
+function ceremonySteps(onlyMe){
+  const L=awardsList(); const st=[];
+  L.forEach(x=>{ if(onlyMe&&(!ME||x.p!==ME.pid)) return; st.push(...chestStep(x.A, labelOf(x.p), ME&&x.p===ME.pid)); });
+  return st;
+}
+/* 화면을 다시 그린 뒤: 점수·레벨 변화 감지 */
+const FXS={pts:null, lv:null, seen:null};
+function fxAfterRender(){
+  if(MODE!=='student'||!ME||!PL()[ME.pid]) return;
+  const p=ptsOf(ME.pid), lv=lvOf(p);
+  const L=(DB.plog||{})[ME.pid]||{}; const ks=Object.keys(L).sort();
+  if(FXS.pts==null){ FXS.pts=p; FXS.lv=lv; FXS.seen=ks.length?ks[ks.length-1]:''; return; }
+  if(p!==FXS.pts){
+    const fresh=ks.filter(k=>k>FXS.seen).slice(-4);
+    if(fresh.length) fresh.forEach((k,i)=>popNumber(L[k].d, L[k].t, i*420+(CINE?1800:0)));
+    else popNumber(p-FXS.pts,'',CINE?1800:0);
+    if(lv>FXS.lv) setTimeout(()=>levelUp(lv), fresh.length*420+(CINE?2400:600));
+    FXS.pts=p; FXS.lv=lv;
+  }
+  if(ks.length) FXS.seen=ks[ks.length-1];
+}
+
+/* =========================================================
    ⑧ 연결 · 이벤트 · 시작
    ========================================================= */
 let SUBBED='';
@@ -1521,6 +1662,7 @@ function subscribeRoom(){
   backend.on(BASE(), v=>{ DB=v||{}; R(); });
 }
 function afterRender(){
+  fxAfterRender();
   if(MODE==='student'){ bindHold(); const cl=document.getElementById('chatlog'); if(cl) cl.scrollTop=cl.scrollHeight; }
 }
 function onPhaseChange(oldK,newK){
@@ -1539,16 +1681,16 @@ function playCine(ph, vs, mine){
   const r=round(), ev=evNow(), E=ev&&EVENTS[ev];
   const me=ME?ME.pid:null;
   if(ph==='night'){
-    const st=[{html:T1('🌙',`${r}장 · 밤이 되었습니다`,'모두 고개를 숙이세요. 마피아가 움직입니다…'),ms:2200,fx:()=>{ sfx.beat(); vib([100,60,100]); setTimeout(()=>sfx.beat(),1000); }}];
+    const st=[{cls:'skyc',html:skyHtml(true,`🌙 ${r}장 · 밤이 되었습니다`,'모두 고개를 숙이세요. 마피아가 움직입니다…'),ms:3000,fx:()=>{ sfx.beat(); vib([100,60,100]); setTimeout(()=>sfx.beat(),1100); setTimeout(()=>sfx.beat(),2100); }}];
     if(E) st.push({cls:'gold',html:T1(E.e,`오늘의 사건 · ${esc(E.n)}`,esc(E.d)),ms:2800,fx:()=>sfx.sting()});
     return cine(st);
   }
   if(ph==='dawn'){
-    const st=[{html:T1('🌅','새벽이 밝았습니다<span class="dots"></span>','간밤에 무슨 일이…'),ms:2000,fx:()=>sfx.drum()}];
+    const st=[{cls:'skyc',html:skyHtml(false,'🌅 새벽이 밝았습니다<span class="dots"></span>','간밤에 무슨 일이…'),ms:2800,fx:()=>{ [392,523,659].forEach((f,i)=>tone(f,.25,'triangle',.1,i*.25)); setTimeout(()=>sfx.drum(),1500); }}];
     const lines=vs.map(v=>({v,d:(VIL()[v]||{}).dawn})).filter(x=>x.d&&x.d.r===r);
     if(mine&&lines[0]){ const d=lines[0].d;
-      if(d.killed===me) st.push({cls:'red',html:T1('💀','당신이 쓰러졌습니다','유령이 되기 전에 유언을 남기세요'),ms:3000,fx:()=>{ flash('#ff2244'); sfx.lose(); vib([300,100,300]); }});
-      else if(d.killed) st.push({cls:'red',html:T1('💀',`${esc(labelOf(d.killed))}님이 쓰러졌습니다`,''),ms:2600,fx:()=>{ flash('#ff2244'); sfx.sting(); vib(200); }});
+      if(d.killed===me) st.push({cls:'red',html:T1('💀','당신이 쓰러졌습니다','유령이 되기 전에 유언을 남기세요'),ms:3000,fx:()=>{ hitStop(2); flash('#ff2244'); sfx.lose(); vib([300,100,300]); }});
+      else if(d.killed) st.push({cls:'red',html:T1('💀',`${esc(labelOf(d.killed))}님이 쓰러졌습니다`,''),ms:2600,fx:()=>{ hitStop(2); flash('#ff2244'); sfx.sting(); vib(200); }});
       else if(d.saved) st.push({cls:'green',html:T1('💉','의사가 살렸습니다!','누군가 공격당했지만 살아남았어요'),ms:2600,fx:()=>{ flash('#2fae8a'); sfx.win(); }});
       else st.push({cls:'green',html:T1('🌤️','조용한 밤이었습니다',''),ms:2000});
       if(d.scoop) st.push({cls:'gold',html:T1('📰',`특종! ${esc(labelOf(d.scoop.t))}은(는)`,d.scoop.m?'<b style="font-size:1.6em;color:#ff8fa3">마피아다!</b>':'<b style="font-size:1.6em;color:#9ff0d4">마피아가 아니다!</b>'),ms:3000,fx:()=>{ sfx.sting(); vib(150); }});
@@ -1559,7 +1701,7 @@ function playCine(ph, vs, mine){
   if(ph==='final'){
     const ds=vs.map(v=>({v,d:(VIL()[v]||{}).def})).filter(x=>x.d&&x.d.r===r&&x.d.p);
     if(!ds.length) return;
-    if(mine){ const p=ds[0].d.p; return cine([{cls:'red',html:T1('🔥','최후 변론',(ds[0].d.tie?'🎰 동점! 운명의 룰렛이 골랐어요<br>':'')+(p===me?'<b style="font-size:1.5em">당신이 지목됐습니다!</b><br>살아남을 말을 준비하세요':`<b style="font-size:1.5em">${esc(labelOf(p))}</b>`)),ms:2600,fx:()=>{ sfx.drum(); vib(p===me?[300,100,300]:80); }}]); }
+    if(mine){ const p=ds[0].d.p; return cine([{cls:'red',html:T1('🔥','최후 변론',(ds[0].d.tie?'🎰 동점! 운명의 룰렛이 골랐어요<br>':'')+(p===me?'<b style="font-size:1.5em">당신이 지목됐습니다!</b><br>살아남을 말을 준비하세요':`<b style="font-size:1.5em">${esc(labelOf(p))}</b>`)),ms:2600,fx:()=>{ hitStop(1); sfx.drum(); vib(p===me?[300,100,300]:80); }}]); }
     return cine([{cls:'red',html:`<div class="ci1">🔥 최후 변론</div><div class="ci2" style="margin-top:12px">${ds.map(x=>`<div>🏡 ${esc(vName(x.v))}: <b>${esc(labelOf(x.d.p))}</b></div>`).join('')}</div>`,ms:3200,fx:()=>sfx.drum()}]);
   }
   if(ph==='exec'){
@@ -1567,14 +1709,14 @@ function playCine(ph, vs, mine){
     if(!es.length) return;
     const st=[{html:T1('⚖️','판결… 정체는<span class="dots"></span>',''),ms:2400,fx:()=>{ sfx.drum(); vib([60,60,60,60,60]); }}];
     if(mine){ const x=es[0], e=x.e;
-      if(e.p){ const m=e.role==='mafia'; st.push({cls:m?'green':'red',html:T1(m?'🎭':'😢',`${esc(labelOf(e.p))}님은`,`<div class="card3d"><div style="font-size:54px">${ROLES[e.role]?ROLES[e.role].e:''}</div><b style="font-size:32px">${m?'마피아였습니다!':(ROLES[e.role]?ROLES[e.role].n:'시민')+'이었습니다…'}</b></div>`),ms:3400,fx:()=>{ if(m){ confetti(); sfx.win(); } else { flash('#ff2244'); sfx.lose(); } vib([200,80,200]); }}); }
-      else if(e.obj) st.push({cls:'gold',html:T1('✋','이의 있음!',`변호사 ${esc(labelOf(e.obj))}이(가) 처형을 막았습니다!`),ms:3200,fx:()=>{ flash('#ffd36e'); sfx.sting(); vib([100,50,100]); }});
+      if(e.p){ const m=e.role==='mafia'; st.push({cls:m?'green':'red',html:T1(m?'🎭':'😢',`${esc(labelOf(e.p))}님은`,`<div class="card3d"><div style="font-size:54px">${ROLES[e.role]?ROLES[e.role].e:''}</div><b style="font-size:32px">${m?'마피아였습니다!':(ROLES[e.role]?ROLES[e.role].n:'시민')+'이었습니다…'}</b></div>`),ms:3400,fx:()=>{ hitStop(2); if(m){ confetti(); sfx.win(); } else { flash('#ff2244'); sfx.lose(); } vib([200,80,200]); }}); }
+      else if(e.obj) st.push({cls:'gold',html:T1('✋','이의 있음!',`변호사 ${esc(labelOf(e.obj))}이(가) 처형을 막았습니다!`),ms:3200,fx:()=>{ hitStop(2); flash('#ffd36e'); sfx.sting(); vib([100,50,100]); }});
       else st.push({html:T1('🤷',e.def?`${esc(labelOf(e.def))}님은 살아남았습니다`:'아무도 처형되지 않았습니다',e.def?`찬성 ${e.y} : 반대 ${e.n}`:'표가 갈렸어요'),ms:2400});
       if(x.V&&x.V.over&&x.V.overR===r) st.push(winStep(x.V.win));
     } else st.push({cls:'gold',html:`<div class="ci1">⚖️ ${r}장 판결</div><div class="ci2" style="text-align:left;margin-top:14px">${es.map(x=>`<div>🏡 ${esc(vName(x.v))}: ${x.e.p?`${esc(labelOf(x.e.p))} → ${x.e.role==='mafia'?'🎭 마피아!':'😢 '+(ROLES[x.e.role]?ROLES[x.e.role].n:'시민')}`:(x.e.obj?'✋ 이의 있음! 처형 무효':'🤷 처형 없음')}${x.V&&x.V.over&&x.V.overR===r?` · ${x.V.win==='m'?'🎭 마피아 승리':'🏘️ 시민 승리'}`:''}</div>`).join('')}</div>`,ms:5000,fx:()=>{ confetti(40); sfx.win(); }});
     return cine(st);
   }
-  if(ph==='end') return cine([{cls:'gold',html:T1('🏆','최종 결과 발표!',''),ms:2400,fx:()=>{ confetti(120); sfx.win(); }}]);
+  if(ph==='end'){ const cer=ceremonySteps(mine); return cine([{cls:'gold',html:T1('🏆',mine?'최종 결과 발표!':'🎖️ 꿈결마을 시상식',''),ms:2400,fx:()=>{ confetti(120); sfx.win(); }}].concat(cer)); }
 }
 function winStep(w){ return {cls:w==='m'?'red':'green',html:T1(w==='m'?'🎭':'🏘️',w==='m'?'마피아 승리!':'시민 승리!','다음 장에서 새 판이 시작돼요'),ms:3000,fx:()=>{ confetti(); w==='m'?sfx.lose():sfx.win(); }}; }
 const ACT = Object.assign({}, SACT, TACT);
