@@ -21,8 +21,12 @@ var T = {
   STAR:  { name: '별기록',   head: ['시각', '날짜', '반', '교사', '과목', '별', '상태'] },
   MIS:   { name: '미션기록', head: ['시각', '날짜', '반', '미션', '입력자'] },
   EXAM:  { name: '형성평가', head: ['시각', '날짜', '반', '과목', '평가명', '번호', '점수', '입력자'] },
-  PRA:   { name: '칭찬',     head: ['시각', '날짜', '받는 반', '보낸 반', '보낸 번호', '내용', '상태', '처리자', 'ID'] }
+  PRA:   { name: '칭찬',     head: ['시각', '날짜', '받는 반', '보낸 반', '보낸 번호', '내용', '상태', '처리자', 'ID'] },
+  AWD:   { name: '시상설정', head: ['부문', '점수 출처', '꿈송이 덕목', '설명', '수상 반 수', '보너스 해리'] },
+  EVT:   { name: '월간이벤트', head: ['월', '이벤트 이름', '가산 부문', '배수', '우승 추가 해리', '학사일정', '안내 문구'] },
+  REC:   { name: '인성추천', head: ['시각', '날짜', '반', '교사', '부문', '사유', '상태'] }
 };
+var SRC_KEYS = { '학업': 'a', '태도': 't', '생활': 'l', '관계': 'r' };
 
 var CFG_ROWS = [
   ['학교 이름', '꿈결중학교', '모니터 맨 위에 나옵니다.'],
@@ -40,7 +44,26 @@ var CFG_ROWS = [
   ['칭찬 하루 한도', '3', '학생 한 명이 하루에 보낼 수 있는 칭찬 카드 수'],
   ['최고 경신 배수', '1.5', '그 반의 역대 최고 주간 해리를 넘으면 그 주 해리 × 이 값'],
   ['전교 목표(%)', '80', '전교 해리 합계가 (반 수 × 마지막 항구 해리)의 이 비율을 넘으면 학교 보상'],
-  ['전교 보상', '방학식 날 학교 전체 이벤트', '모니터에 나오는 문구']
+  ['전교 보상', '방학식 날 학교 전체 이벤트', '모니터에 나오는 문구'],
+  ['인성 추천 하루 한도', '3', '교사 한 명이 하루에 보낼 수 있는 인성 추천 수'],
+  ['꿈송이 단계(수상 횟수)', '1,3,6,10', '시상을 이만큼 받으면 꿈송이가 자랍니다: 알 → 새싹 → 꿈송이 → 날개 → 별']
+];
+
+// 월간 시상 부문 (점수 출처: 학업·태도·생활·관계 = 바람 점수, 추천 = 선생님 인성 추천 건수)
+var AWD_ROWS = [
+  ['예절', '생활', '예의 꿈송이', '인사·공손한 말·약속 지키기 같은 생활 미션을 가장 꾸준히 해낸 반', 1, 10],
+  ['인성', '추천', '마음 꿈송이', '선생님이 추천한 꿈송이 덕목 실천 사례(배려·정직·책임)가 가장 많이 쌓인 반', 1, 10],
+  ['상호존중', '관계', '존중 꿈송이', '승인된 칭찬 카드를 가장 많이 받은 반', 1, 10],
+  ['수업태도', '태도', '열정 꿈송이', '수업 별이 우리 반 기준선보다 가장 많이 오른 반', 1, 10]
+];
+
+// 달마다 포인트 이벤트 (학사일정에 맞춤). 배수는 점수 출처가 학업·태도·생활·관계인 부문에 적용, 추천 부문은 '우승 추가 해리'로.
+var EVT_ROWS = [
+  ['3', '새 학기 첫인사 달', '예절', 1.5, 10, '입학식 · 학급 세우기', '만나면 먼저 인사해요! 생활 미션 해리 ×1.5'],
+  ['4', '서로 응원 달', '상호존중', 1.5, 10, '학부모총회 · 1차 지필평가', '시험 보는 친구에게 응원 카드를 보내요. 칭찬 해리 ×1.5'],
+  ['5', '하나 되는 체육대회 달', '인성', 1, 15, '체육대회 · 현장체험', '응원과 배려를 실천한 사례를 선생님이 추천해요. 우승 반 +15해리'],
+  ['6', '안개 속 집중 달', '수업태도', 1.5, 10, '모의평가 · 수행평가', '수업에 집중한 별이 ×1.5로 쌓여요'],
+  ['7', '귀항 감사 달', '상호존중', 1.5, 10, '2차 지필 · 방학식', '고마운 반에 감사 카드를 보내요. 칭찬 해리 ×1.5']
 ];
 
 var HAR_ROWS = [
@@ -62,6 +85,7 @@ function onOpen() {
     .addItem('② 링크 만들기 (모니터·교사·학생)', 'makeLinks')
     .addSeparator()
     .addItem('반 목록 다시 만들기 (학년·반 수 입력)', 'rebuildClasses')
+    .addItem('탭 보강 (프로그램을 새로 붙여넣은 뒤)', 'updateTabs')
     .addToUi();
 }
 
@@ -78,14 +102,19 @@ function firstSetup() {
     '학년별 반 수를 쉼표로 적어 주세요. (예: 1학년 8반, 2학년 8반, 3학년 7반 → 8,8,7)\n나중에 [반] 탭에서 직접 고쳐도 됩니다.', ui.ButtonSet.OK_CANCEL);
   if (g.getSelectedButton() === ui.Button.OK && String(g.getResponseText()).trim()) buildClasses_(String(g.getResponseText()));
   ui.alert('① 처음 설정 완료',
-    '탭(설정·반·항로·별기록·미션기록·형성평가·칭찬)을 만들었습니다.\n' +
-    '[설정] 탭의 학기 시작일, [항로] 탭의 날짜를 우리 학교 학사일정으로 고쳐 주세요.\n\n' +
+    '탭(설정·반·항로·시상설정·월간이벤트 + 기록 탭들)을 만들었습니다.\n' +
+    '[설정] 탭의 학기 시작일, [항로]·[월간이벤트] 탭의 날짜·달을 우리 학교 학사일정으로 고쳐 주세요.\n\n' +
     '다음 할 일 — 웹 앱 배포(한 번만)\n' +
     '1) 위쪽 메뉴 [확장 프로그램 → Apps Script]\n' +
     '2) 오른쪽 위 파란 단추 [배포 → 새 배포]\n' +
     '3) 톱니바퀴 → [웹 앱]\n' +
     '4) 실행: 나 / 액세스 권한: 모든 사용자 → [배포] → 권한 허용\n' +
     '5) 이 시트로 돌아와 [항해일지 → ② 링크 만들기]', ui.ButtonSet.OK);
+}
+
+function updateTabs() {
+  setup();
+  SpreadsheetApp.getUi().alert('탭을 보강했습니다.', '새로 생긴 탭(시상설정·월간이벤트·인성추천)과 빠진 [설정] 항목만 채웠습니다. 이미 있는 내용은 건드리지 않았습니다.\n웹 앱은 [배포 → 배포 관리 → ✏ → 새 버전 → 배포]를 한 번 해 주세요.', SpreadsheetApp.getUi().ButtonSet.OK);
 }
 
 function setup() {
@@ -99,10 +128,22 @@ function setup() {
     }
   });
   var cfg = ss.getSheetByName(T.CFG.name);
-  if (cfg.getLastRow() < 2) {
-    cfg.getRange(2, 1, CFG_ROWS.length, 3).setValues(CFG_ROWS);
-    cfg.getRange(2, 2, CFG_ROWS.length, 1).setNumberFormat('@').setValues(CFG_ROWS.map(function (r) { return [String(r[1])]; }));
-    cfg.setColumnWidth(1, 150); cfg.setColumnWidth(2, 200); cfg.setColumnWidth(3, 520);
+  var haveKeys = {}, firstCfg = cfg.getLastRow() < 2;
+  values_('CFG').forEach(function (r) { haveKeys[String(r[0]).trim()] = 1; });
+  var miss = CFG_ROWS.filter(function (r) { return !haveKeys[r[0]]; });
+  if (miss.length) {
+    var n0 = cfg.getLastRow();
+    cfg.getRange(n0 + 1, 2, miss.length, 1).setNumberFormat('@');
+    cfg.getRange(n0 + 1, 1, miss.length, 3).setValues(miss.map(function (r) { return [r[0], String(r[1]), r[2]]; }));
+  }
+  if (firstCfg) { cfg.setColumnWidth(1, 170); cfg.setColumnWidth(2, 200); cfg.setColumnWidth(3, 520); }
+  var awd = ss.getSheetByName(T.AWD.name);
+  if (awd.getLastRow() < 2) { awd.getRange(2, 1, AWD_ROWS.length, 6).setValues(AWD_ROWS); awd.setColumnWidth(4, 420); }
+  var evt = ss.getSheetByName(T.EVT.name);
+  if (evt.getLastRow() < 2) {
+    evt.getRange(2, 1, EVT_ROWS.length, 1).setNumberFormat('@');
+    evt.getRange(2, 1, EVT_ROWS.length, 7).setValues(EVT_ROWS);
+    evt.setColumnWidth(2, 170); evt.setColumnWidth(6, 200); evt.setColumnWidth(7, 420);
   }
   var har = ss.getSheetByName(T.HAR.name);
   if (har.getLastRow() < 2) {
@@ -112,7 +153,7 @@ function setup() {
   }
   var cls = ss.getSheetByName(T.CLS.name);
   if (cls.getLastRow() < 2) buildClasses_('6,6,6');
-  ['STAR', 'MIS', 'EXAM', 'PRA'].forEach(function (k) {
+  ['STAR', 'MIS', 'EXAM', 'PRA', 'REC'].forEach(function (k) {
     var sh = ss.getSheetByName(T[k].name);
     sh.getRange('A:C').setNumberFormat('@');
     if (k === 'PRA') sh.getRange('D:D').setNumberFormat('@');
@@ -192,7 +233,7 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
     var out = route_(b);
-    if (out && out.ok && b.action !== 'login' && b.action !== 'status' && b.action !== 'praiseList' && b.action !== 'myStars' && b.action !== 'getMission') {
+    if (out && out.ok && b.action !== 'login' && b.action !== 'status' && b.action !== 'praiseList' && b.action !== 'myStars' && b.action !== 'getMission' && b.action !== 'myRecs') {
       CacheService.getScriptCache().remove('pub');
     }
     return json_(out);
@@ -217,7 +258,8 @@ function route_(b) {
   switch (a) {
     case 'login': {
       var c = classes_();
-      return { ok: true, today: today_(), classes: c.map(function (x) { return { id: x.id, name: x.name, grade: x.grade, cls: x.cls, ship: x.ship, color: x.color, size: x.size, missions: x.missions }; }) };
+      return { ok: true, today: today_(), classes: c.map(function (x) { return { id: x.id, name: x.name, grade: x.grade, cls: x.cls, ship: x.ship, color: x.color, size: x.size, missions: x.missions }; }),
+        awardCats: awardCats_().map(function (a) { return { name: a.name, source: a.source, virtue: a.virtue }; }) };
     }
     case 'star': {
       var cls = cleanCls_(b.cls), st = parseInt(b.star, 10);
@@ -286,9 +328,37 @@ function route_(b) {
       }
       return { ok: false, error: '카드를 찾지 못했습니다.' };
     }
+    case 'rec': {
+      var rc = cleanCls_(b.cls), cat = String(b.cat || '').trim();
+      var acat = awardCats_().filter(function (x) { return x.name === cat && x.source === '추천'; })[0];
+      var txt = String(b.text || '').replace(/[\r\n\t]+/g, ' ').replace(/[<>]/g, '').trim();
+      if (!rc || !classById_(rc)) return { ok: false, error: '반을 골라 주세요.' };
+      if (!acat) return { ok: false, error: '추천할 수 있는 부문이 아닙니다. (시상설정 탭의 점수 출처가 추천인 부문)' };
+      if (txt.length < 5) return { ok: false, error: '사유를 5자 이상 써 주세요. 학생 이름 대신 한 일을 적어 주세요.' };
+      if (txt.length > 60) txt = txt.slice(0, 60);
+      var limR = num_(cfg_()['인성 추천 하루 한도'], 3), tdR = today_();
+      var sentR = values_('REC').filter(function (r) { return ds_(r[1]) === tdR && String(r[3]) === who && String(r[6]) !== '취소'; }).length;
+      if (sentR >= limR) return { ok: false, error: '오늘은 인성 추천을 ' + limR + '건까지 보낼 수 있어요.' };
+      var tsR = stamp_();
+      sheet_('REC').appendRow([tsR, tdR, rc, who, cat, txt, '']);
+      return { ok: true, ts: tsR };
+    }
+    case 'myRecs': {
+      var tdM = today_();
+      var lr = values_('REC').filter(function (r) { return ds_(r[1]) === tdM && String(r[3]) === who; })
+        .map(function (r) { return { ts: String(r[0]), cls: String(r[2]), cat: String(r[4]), text: String(r[5]), cancel: String(r[6]) === '취소' }; });
+      return { ok: true, list: lr.reverse() };
+    }
+    case 'undoRec': {
+      var shr = sheet_('REC'), vr = values_('REC');
+      for (var q = vr.length - 1; q >= 0; q--) {
+        if (String(vr[q][0]) === String(b.ts) && String(vr[q][3]) === who) { shr.getRange(q + 2, 7).setValue('취소'); return { ok: true }; }
+      }
+      return { ok: false, error: '취소할 추천을 찾지 못했습니다.' };
+    }
     case 'status': {
       var all = compute_();
-      return { ok: true, data: all.pub, detail: all.detail };
+      return { ok: true, data: all.pub, detail: all.detail, scores: all.scores };
     }
   }
   return { ok: false, error: '알 수 없는 요청' };
@@ -366,11 +436,14 @@ function compute_() {
   });
 
   var finalT = harbors.length ? harbors[harbors.length - 1].target : 360;
+  var awc = awardCats_(), evByMon = eventsByMonth_(), catByName = {};
+  awc.forEach(function (x) { catByName[x.name] = x; });
   var out = [], detail = [], news = [];
   Object.keys(by).forEach(function (id) {
     var o = by[id], k = o.k;
     var bAvg = o.baseN ? o.baseSum / o.baseN : 2;
-    var weeks = [], total = 0, best = 0, curW = { a: 0, t: 0, l: 0, r: 0, sum: 0, bonus: false };
+    var weeks = [], total = 0, best = 0, curW = { a: 0, t: 0, l: 0, r: 0, e: 0, sum: 0, bonus: false };
+    o.comp = {};
     var nm = k.missions.length;
     for (var w = 1; w <= lastW; w++) {
       if (w <= base[1] || rest[w]) { weeks.push(null); continue; }
@@ -382,9 +455,12 @@ function compute_() {
       var r = Math.min(cap, o.pra[w] || 0) / cap * W.r;
       var raw = a + t + l + r, bonus = best > 0 && raw > best, pts = bonus ? raw * mult : raw;
       best = Math.max(best, raw);
-      pts = Math.round(pts * 10) / 10;
+      o.comp[w] = { a: a, t: t, l: l, r: r };
+      var evm = evByMon[parseInt(weekMonthKey_(w).slice(5), 10)], eb = 0;
+      if (evm && evm.mult > 1) { var eac = catByName[evm.cat]; if (eac && SRC_KEYS[eac.source]) eb = o.comp[w][SRC_KEYS[eac.source]] * (evm.mult - 1); }
+      pts = Math.round((pts + eb) * 10) / 10;
       weeks.push(pts); total += pts;
-      if (w === cur) curW = { a: r1_(a), t: r1_(t), l: r1_(l), r: r1_(r), sum: pts, bonus: bonus };
+      if (w === cur) curW = { a: r1_(a), t: r1_(t), l: r1_(l), r: r1_(r), e: r1_(eb), sum: pts, bonus: bonus };
       if (w === cur && bonus) news.push({ p: 3, t: k.name + ' 역대 최고 주간 기록 경신 중! 이번 주 ×' + mult });
       if (w === cur) Object.keys(o.brkSubj).forEach(function (sk) {
         var sp = sk.split('|'); if (Number(sp[0]) !== w) return;
@@ -395,9 +471,7 @@ function compute_() {
     if (o.todayMis > 0) o.today = true;
     if (nm && o.todayMis >= nm) news.push({ p: 2, t: k.name + ' 오늘 생활 미션 ' + nm + '개 모두 달성' });
     total = Math.round(total * 10) / 10;
-    var hi = -1; harbors.forEach(function (h, i) { if (total >= h.target) hi = i; });
-    if (hi > 0) news.push({ p: 1, t: k.name + ' ' + k.ship + ', \'' + harbors[hi].name + '\' 도착' });
-    out.push({ id: id, grade: k.grade, cls: k.cls, name: k.name, ship: k.ship, color: k.color, total: total, week: curW.sum, winds: curW, weeks: weeks, best: r1_(best), harbor: hi, wind: o.today });
+    out.push({ id: id, grade: k.grade, cls: k.cls, name: k.name, ship: k.ship, color: k.color, total: total, week: curW.sum, winds: curW, weeks: weeks, best: r1_(best), harbor: -1, wind: o.today });
     var cs = o.stars[cur] || [];
     detail.push({ id: id, base: o.baseN ? r1_(bAvg) : null, baseN: o.baseN, starsN: cs.length, starsAvg: cs.length ? r1_(cs.reduce(function (s, x) { return s + x.s; }, 0) / cs.length) : null,
       mis: Object.keys(o.mis[cur] || {}).length, missionMax: nm * days, praise: o.pra[cur] || 0, breakers: Object.keys(o.brk[cur] || {}).length, size: k.size });
@@ -406,13 +480,75 @@ function compute_() {
   praiseNews.sort(function (a, b) { return a.d < b.d ? 1 : -1; }).filter(function (p) { var key = p.to + '|' + p.text; if (seen[key]) return false; seen[key] = 1; return true; }).slice(0, 12).forEach(function (p) {
     var k = by[p.to] ? by[p.to].k.name : p.to; news.push({ p: 0, t: '💌 ' + k + '에게 · ' + p.text });
   });
-  news.sort(function (a, b) { return b.p - a.p; });
-
   var gw = cur;
   var ranked = out.filter(function (x) { return (x.weeks[gw - 1] || 0) > 0; });
   if (!ranked.length && gw > 1) { gw = cur - 1; ranked = out.filter(function (x) { return (x.weeks[gw - 1] || 0) > 0; }); }
   ranked.sort(function (a, b) { return (b.weeks[gw - 1] || 0) - (a.weeks[gw - 1] || 0); });
   var gusts = ranked.slice(0, 3).map(function (x) { return { id: x.id, pts: x.weeks[gw - 1] }; });
+
+  // ── 월간 시상: 주의 목요일이 든 달로 묶어서 부문마다 그 달 점수가 가장 높은 반(들)을 뽑는다. 달이 끝나면 확정, 보너스 해리는 쌓이기만 한다.
+  var recCnt = {};
+  values_('REC').forEach(function (r) {
+    if (String(r[6]) === '취소') return;
+    var wk = weekOf_(ds_(r[1])); if (wk < 1) return;
+    var key = weekMonthKey_(wk) + '|' + String(r[4]) + '|' + String(r[2]);
+    recCnt[key] = (recCnt[key] || 0) + 1;
+  });
+  var monthKeys = [], seenM = {};
+  for (var wm = 1; wm <= totalW; wm++) { var mk0 = weekMonthKey_(wm); if (!seenM[mk0]) { seenM[mk0] = 1; monthKeys.push(mk0); } }
+  var curKey = cur >= 1 && cur <= totalW ? weekMonthKey_(cur) : '';
+  var termEnd = ds_(c['학기 끝일']), wins = {}, bonusAdd = {}, months = [], scores = {}, lastClosed = null;
+  var outBy = {}; out.forEach(function (x) { outBy[x.id] = x; });
+  monthKeys.forEach(function (mk, mi) {
+    var weeksIn = []; for (var w2 = 1; w2 <= totalW; w2++) if (weekMonthKey_(w2) === mk) weeksIn.push(w2);
+    var fw = weeksIn[0], lw = weeksIn[weeksIn.length - 1];
+    var endD = ds_(new Date(weekMonday_(lw).getTime() + 6 * 86400000));
+    var closed = td > endD || (mi === monthKeys.length - 1 && !!termEnd && td >= termEnd);
+    var started = cur >= fw, mnum = parseInt(mk.slice(5), 10), ev = evByMon[mnum] || null;
+    scores[mk] = {};
+    var cats = awc.map(function (ac) {
+      var sc = {};
+      out.forEach(function (x) {
+        var sv = 0;
+        if (ac.source === '추천') sv = recCnt[mk + '|' + ac.name + '|' + x.id] || 0;
+        else weeksIn.forEach(function (w3) { var cp = by[x.id].comp[w3]; if (cp) sv += cp[SRC_KEYS[ac.source]]; });
+        sc[x.id] = r1_(sv);
+      });
+      scores[mk][ac.name] = sc;
+      var order = out.map(function (x) { return { id: x.id, score: sc[x.id] }; }).filter(function (x) { return x.score > 0; }).sort(function (a, b) { return b.score - a.score; });
+      var winners = [];
+      if (started && order.length) { var cut = order[Math.min(ac.n, order.length) - 1].score; winners = order.filter(function (x) { return x.score >= cut; }); }
+      if (closed) winners.forEach(function (wn) {
+        var add = ac.bonus + (ev && ev.cat === ac.name ? ev.bonus : 0);
+        bonusAdd[wn.id] = (bonusAdd[wn.id] || 0) + add;
+        wins[wn.id] = wins[wn.id] || {}; wins[wn.id][ac.name] = (wins[wn.id][ac.name] || 0) + 1;
+        var xo = outBy[wn.id];
+        if (xo && lw >= 1 && lw <= xo.weeks.length) xo.weeks[lw - 1] = r1_((xo.weeks[lw - 1] || 0) + add);
+      });
+      return { name: ac.name, source: ac.source, virtue: ac.virtue, desc: ac.desc, n: ac.n, bonus: ac.bonus, winners: winners };
+    });
+    if (closed) lastClosed = { m: mnum, cats: cats };
+    months.push({ key: mk, m: mnum, label: mnum + '월', closed: !!closed, current: mk === curKey, started: started,
+      event: ev ? { name: ev.name, cat: ev.cat, mult: ev.mult, bonus: ev.bonus, when: ev.when, note: ev.note } : null, cats: cats });
+  });
+  if (lastClosed) lastClosed.cats.forEach(function (ct) {
+    if (ct.winners.length) news.push({ p: 3, t: '🏅 ' + lastClosed.m + '월 ' + ct.name + ' 시상 · ' + ct.winners.map(function (wn) { return by[wn.id].k.name; }).join(', ') });
+  });
+
+  // ── 합계·항구·꿈송이 단계 (시상 보너스까지 더한 뒤)
+  var th = String(c['꿈송이 단계(수상 횟수)'] || '1,3,6,10').split(/[,\s]+/).map(Number).filter(function (n) { return n > 0; });
+  var STAGE = ['꿈송이 알', '새싹 꿈송이', '꿈송이', '날개 꿈송이', '별 꿈송이'];
+  out.forEach(function (x) {
+    x.total = r1_(x.total + (bonusAdd[x.id] || 0));
+    var hi = -1; harbors.forEach(function (h, i) { if (x.total >= h.target) hi = i; });
+    x.harbor = hi;
+    var k = by[x.id].k;
+    if (hi > 0) news.push({ p: 1, t: k.name + ' ' + k.ship + ', \'' + harbors[hi].name + '\' 도착' });
+    var wmap = wins[x.id] || {}, cnt = 0; Object.keys(wmap).forEach(function (n) { cnt += wmap[n]; });
+    var si = 0; th.forEach(function (t2, i) { if (cnt >= t2) si = i + 1; });
+    x.wins = wmap; x.badges = cnt; x.stage = { n: si, name: STAGE[Math.min(si, STAGE.length - 1)] };
+  });
+  news.sort(function (a, b) { return b.p - a.p; });
 
   var sum = out.reduce(function (s, x) { return s + x.total; }, 0), ratio = num_(c['전교 목표(%)'], 80);
   var phase = cur < 1 ? 'before' : cur < base[0] ? 'ready' : cur <= base[1] ? 'baseline' : cur > totalW ? 'after' : 'sailing';
@@ -420,9 +556,10 @@ function compute_() {
     ok: true, school: String(c['학교 이름'] || ''), updated: stamp_(), today: td,
     week: cur, totalWeeks: totalW, base: base, rest: !!rest[cur], phase: phase, gustWeek: gw,
     weights: W, harbors: harbors, classes: out, gusts: gusts, news: news.slice(0, 24).map(function (n) { return n.t; }),
+    awards: { months: months, cats: awc, cur: curKey, stages: STAGE.slice(0, th.length + 1), thresholds: th },
     goal: { sum: Math.round(sum), target: Math.round(out.length * finalT * ratio / 100), ratio: ratio, reward: String(c['전교 보상'] || '') }
   };
-  return { pub: pub, detail: detail };
+  return { pub: pub, detail: detail, scores: scores };
 }
 
 /* ───────────── 도우미 ───────────── */
@@ -435,6 +572,30 @@ function classes_() {
     return { id: g + '-' + c, grade: g, cls: c, name: g + '학년 ' + c + '반', ship: String(r[2] || SHIPS[i % SHIPS.length]), color: /^#[0-9a-f]{3,6}$/i.test(String(r[3])) ? String(r[3]) : COLORS[i % COLORS.length],
       size: Math.max(1, parseInt(r[4], 10) || 25), missions: [r[5], r[6], r[7]].map(function (m) { return String(m || '').trim(); }).filter(String) };
   });
+}
+function awardCats_() {
+  return values_('AWD').filter(function (r) { return String(r[0]).trim() !== ''; }).map(function (r) {
+    var src = String(r[1] || '').trim();
+    return { name: String(r[0]).trim(), source: (SRC_KEYS[src] || src === '추천') ? src : '', virtue: String(r[2] || '').trim(), desc: String(r[3] || '').trim(),
+      n: Math.max(1, parseInt(r[4], 10) || 1), bonus: Math.max(0, num_(r[5], 10)) };
+  }).filter(function (x) { return x.source; });
+}
+function eventsByMonth_() {
+  var o = {};
+  values_('EVT').forEach(function (r) {
+    var m = parseInt(r[0], 10); if (!(m >= 1 && m <= 12)) return;
+    o[m] = { month: m, name: String(r[1] || ''), cat: String(r[2] || '').trim(), mult: Math.max(1, num_(r[3], 1)), bonus: Math.max(0, num_(r[4], 0)), when: String(r[5] || ''), note: String(r[6] || '') };
+  });
+  return o;
+}
+function weekMonday_(w) {
+  var s = ds_(cfg_cached_()['학기 시작일']), a = new Date(s + 'T00:00:00Z');
+  var mon = new Date(a.getTime() - ((a.getUTCDay() + 6) % 7) * 86400000);
+  return new Date(mon.getTime() + (w - 1) * 7 * 86400000);
+}
+function weekMonthKey_(w) {
+  var th = new Date(weekMonday_(w).getTime() + 3 * 86400000);
+  return th.getUTCFullYear() + '-' + ('0' + (th.getUTCMonth() + 1)).slice(-2);
 }
 function classById_(id) { var l = classes_(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
 function harbors_() {

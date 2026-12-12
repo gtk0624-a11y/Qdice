@@ -158,8 +158,8 @@ textarea{resize:vertical}
 .li .g{flex:1}
 .li.x{opacity:.45;text-decoration:line-through}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--navy);border-top:4px solid var(--yel);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{flex:1;background:none;border:0;color:var(--sub);padding:10px 0 12px;font-size:13px;line-height:1.5}
-.tabs button b{display:block;font-size:20px}
+.tabs button{flex:1;background:none;border:0;color:var(--sub);padding:10px 0 12px;font-size:12px;line-height:1.5}
+.tabs button b{display:block;font-size:19px}
 .tabs button.on{color:var(--yel)}
 .ck{display:flex;align-items:center;gap:10px;padding:12px;border:3px solid var(--line);border-radius:10px;margin:8px 0;background:#0a1430;font-size:17px}
 .ck input{width:24px;height:24px;accent-color:#ffd428}
@@ -169,6 +169,38 @@ table.st th{color:var(--yel);position:sticky;top:0;background:var(--card)}
 .tw{overflow:auto;max-height:65vh}
 .note{font-size:13px;color:var(--sub);line-height:1.6}
 .res{margin-top:10px;padding:10px;border-radius:8px;background:#0a1430;border:2px dashed var(--yel);font-size:15px;line-height:1.6}
+
+/* 이달의 시상 */
+.aw{display:flex;flex-direction:column;gap:.8em;height:100%}
+.aev{background:linear-gradient(90deg,#3a2a66,#16275e);border:.2em solid var(--yel);border-radius:.5em;padding:.55em 1em;display:flex;align-items:center;gap:1em;font-size:1.1em}
+.aev b{color:var(--yel);font-size:1.25em}
+.aev .tag{background:var(--yel);color:var(--navy);padding:.05em .6em;border-radius:.3em;white-space:nowrap}
+.acs{display:grid;grid-template-columns:repeat(4,1fr);gap:.9em;flex:1;min-height:0}
+.ac{background:var(--card);border:.2em solid var(--line);border-radius:.6em;padding:.8em .9em;display:flex;flex-direction:column;gap:.35em;min-height:0;position:relative;box-shadow:0 .3em 0 #000}
+.ac.ev{border-color:var(--yel)}
+.ac .hd{display:flex;justify-content:space-between;align-items:baseline;gap:.5em}
+.ac .hd b{font-size:1.7em;color:var(--yel)}
+.ac .vt{color:var(--sub);font-size:.85em;text-align:right}
+.ac .ds{color:var(--sub);font-size:.8em;line-height:1.45}
+.ac .rwd{font-size:.8em;color:var(--ok)}
+.ac .wn{margin:auto 0;display:flex;flex-direction:column;gap:.3em;align-items:center;text-align:center}
+.ac .wn .wr{display:flex;align-items:center;gap:.6em}
+.ac .wn .nm{font-size:1.8em}
+.ac .wn .st{font-size:.85em;color:var(--ok)}
+.ac .pv{font-size:.8em;color:var(--sub);border-top:2px dashed var(--line);padding-top:.35em;text-align:center}
+.ac .evb{position:absolute;right:-.3em;top:-.8em;background:var(--yel);color:var(--navy);border-radius:.3em;padding:0 .5em;font-size:.85em;border:2px solid #000}
+.hall{background:var(--card);border:.2em solid var(--line);border-radius:.6em;padding:.4em .8em;font-size:.9em}
+.hall table{width:100%;border-collapse:collapse}
+.hall th,.hall td{padding:.22em .4em;text-align:center;border-bottom:1px dashed var(--line)}
+.hall th{color:var(--yel)}
+.hall td.m{color:var(--yel);width:5em}
+.hall .col{color:var(--sub);padding-top:.35em;font-size:.95em}
+.bds{display:grid;grid-template-columns:repeat(4,1fr);gap:.5em}
+.bd{background:#0a1430;border:2px solid var(--line);border-radius:.4em;padding:.4em .2em;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.1em;font-size:.85em}
+.bd img{height:3em;filter:grayscale(1);opacity:.3}
+.bd.on{border-color:var(--yel)}
+.bd.on img{filter:none;opacity:1}
+.bd small{color:var(--sub)}
 
 /* ───── 처음 화면 ───── */
 .land{max-width:760px;margin:0 auto;padding:28px 18px}
@@ -300,15 +332,43 @@ const Demo = (() => {
   }
   const gusts = classes.slice().sort((x, y) => y.week - x.week).slice(0, 3).map(x => ({ id: x.id, pts: x.week }));
   const sum = classes.reduce((s, x) => s + x.total, 0);
+  const AC = [
+    { name: '예절', source: '생활', virtue: '예의 꿈송이', desc: '인사·공손한 말·약속 지키기 같은 생활 미션을 가장 꾸준히 해낸 반', n: 1, bonus: 10 },
+    { name: '인성', source: '추천', virtue: '마음 꿈송이', desc: '선생님이 추천한 꿈송이 덕목 실천 사례(배려·정직·책임)가 가장 많이 쌓인 반', n: 1, bonus: 10 },
+    { name: '상호존중', source: '관계', virtue: '존중 꿈송이', desc: '승인된 칭찬 카드를 가장 많이 받은 반', n: 1, bonus: 10 },
+    { name: '수업태도', source: '태도', virtue: '열정 꿈송이', desc: '수업 별이 우리 반 기준선보다 가장 많이 오른 반', n: 1, bonus: 10 }];
+  const EV = {
+    3: { name: '새 학기 첫인사 달', cat: '예절', mult: 1.5, bonus: 10, when: '입학식 · 학급 세우기', note: '만나면 먼저 인사해요! 생활 미션 해리 ×1.5' },
+    4: { name: '서로 응원 달', cat: '상호존중', mult: 1.5, bonus: 10, when: '학부모총회 · 1차 지필평가', note: '시험 보는 친구에게 응원 카드를 보내요. 칭찬 해리 ×1.5' },
+    5: { name: '하나 되는 체육대회 달', cat: '인성', mult: 1, bonus: 15, when: '체육대회 · 현장체험', note: '응원과 배려를 실천한 사례를 선생님이 추천해요. 우승 반 +15해리' },
+    6: { name: '안개 속 집중 달', cat: '수업태도', mult: 1.5, bonus: 10, when: '모의평가 · 수행평가', note: '수업에 집중한 별이 ×1.5로 쌓여요' },
+    7: { name: '귀항 감사 달', cat: '상호존중', mult: 1.5, bonus: 10, when: '2차 지필 · 방학식', note: '고마운 반에 감사 카드를 보내요. 칭찬 해리 ×1.5' } };
+  const wins = {};
+  const months = [3, 4, 5, 6, 7].map(m => {
+    const closed = m < 5, current = m === 5, started = m <= 5;
+    const cats = AC.map(ac => {
+      let winners = [];
+      if (started) {
+        const id = classes[Math.floor(R() * (closed ? 7 : classes.length))].id;
+        winners = [{ id, score: Math.round((4 + R() * 20) * 10) / 10 }];
+        if (closed) { wins[id] = wins[id] || {}; wins[id][ac.name] = (wins[id][ac.name] || 0) + 1; }
+      }
+      return Object.assign({}, ac, { winners });
+    });
+    return { key: '2027-0' + m, m, label: m + '월', closed, current, started, event: EV[m], cats };
+  });
+  const STAGE = ['꿈송이 알', '새싹 꿈송이', '꿈송이', '날개 꿈송이', '별 꿈송이'], TH = [1, 3, 6, 10];
+  classes.forEach(c => { const w = wins[c.id] || {}; let n = 0; Object.keys(w).forEach(k => n += w[k]); let si = 0; TH.forEach((t, i) => { if (n >= t) si = i + 1; }); c.wins = w; c.badges = n; c.stage = { n: si, name: STAGE[si] }; });
   const news = [
+    '🏅 4월 상호존중 시상 · ' + (months[1].cats[2].winners[0] ? classes.find(c => c.id === months[1].cats[2].winners[0].id).name : ''),
     '2학년 3반 역대 최고 주간 기록 경신 중! 이번 주 ×1.5', '1학년 4반 수학 형성평가 자기 최고점 경신 14명', '3학년 2반 오늘 생활 미션 3개 모두 달성',
     '1학년 2반 반짝별호, \'시험의 섬\' 도착', '💌 2학년 5반에게 · 체육대회 응원 연습 때 목이 쉬도록 같이 외쳐줘서 고마워!', '💌 1학년 1반에게 · 청소 시간에 복도까지 닦아준 거 다 봤어요',
     '3학년 6반 영어 형성평가 자기 최고점 경신 9명', '💌 3학년 4반에게 · 급식실에서 줄 잘 서서 후배들이 보고 배워요'
   ];
   const data = { ok: true, school: '꿈결중학교 (시연)', updated: '시연', today: '2027-05-12', week: cur, totalWeeks: 20, base: [2, 3], rest: false, phase: 'sailing', gustWeek: cur,
-    weights: { a: 40, t: 30, l: 20, r: 10 }, harbors, classes, gusts, news, goal: { sum: Math.round(sum), target: Math.round(classes.length * 360 * 0.8), ratio: 80, reward: '방학식 날 학교 전체 이벤트' } };
+    weights: { a: 40, t: 30, l: 20, r: 10 }, harbors, classes, gusts, news, awards: { months, cats: AC, cur: '2027-05', stages: STAGE, thresholds: TH }, goal: { sum: Math.round(sum), target: Math.round(classes.length * 360 * 0.8), ratio: 80, reward: '방학식 날 학교 전체 이벤트' } };
   const stars = [], pend = [{ id: 'd1', date: '2027-05-12', to: '2-3', from: '2-1', text: '2-3반 합창 연습 소리 너무 좋았어요!' }, { id: 'd2', date: '2027-05-12', to: '1-4', from: '1-2', text: '체육 시간에 공 정리 같이 해줘서 고마워' }];
-  const mis = {};
+  const mis = {}, recs = [];
   return {
     data: async () => JSON.parse(JSON.stringify(data)),
     post: async b => {
@@ -316,7 +376,7 @@ const Demo = (() => {
       if (b.action === 'praise') return (b.text || '').trim().length < 5 ? { ok: false, error: '칭찬을 5자 이상 써 주세요.' } : { ok: true };
       if (b.pin !== '0624') return { ok: false, auth: false, error: '암호가 맞지 않습니다. (시연 암호 0624)' };
       switch (b.action) {
-        case 'login': return { ok: true, today: data.today, classes: classes.map(c => ({ id: c.id, name: c.name, grade: c.grade, cls: c.cls, ship: c.ship, color: c.color, size: 25, missions: ['지각 없는 날', '청소 통과', '잔반 줄이기'] })) };
+        case 'login': return { ok: true, today: data.today, classes: classes.map(c => ({ id: c.id, name: c.name, grade: c.grade, cls: c.cls, ship: c.ship, color: c.color, size: 25, missions: ['지각 없는 날', '청소 통과', '잔반 줄이기'] })), awardCats: AC.map(a => ({ name: a.name, source: a.source, virtue: a.virtue })) };
         case 'star': { const n = new Date(), ts = data.today + ' ' + n.toTimeString().slice(0, 8) + '.' + String(n.getMilliseconds()).padStart(3, '0'); stars.unshift({ ts, cls: b.cls, subject: b.subject, star: b.star, cancel: false }); return { ok: true, ts }; }
         case 'undoStar': { const s = stars.find(x => x.ts === b.ts); if (s) s.cancel = true; return { ok: true }; }
         case 'myStars': return { ok: true, list: stars };
@@ -325,7 +385,10 @@ const Demo = (() => {
         case 'exam': return { ok: true, count: b.rows.length, breaks: Math.round(b.rows.length * 0.4), first: 0 };
         case 'praiseList': return { ok: true, list: pend.filter(p => !b.cls || p.to === b.cls) };
         case 'praiseSet': { const i = pend.findIndex(p => p.id === b.id); if (i >= 0) pend.splice(i, 1); return { ok: true }; }
-        case 'status': return { ok: true, data, detail: classes.map(c => ({ id: c.id, base: 1.8, baseN: 42, starsN: 18, starsAvg: 2.2, mis: 9, missionMax: 15, praise: 3, breakers: 6, size: 25 })) };
+        case 'rec': { if ((b.text || '').trim().length < 5) return { ok: false, error: '사유를 5자 이상 써 주세요. 학생 이름 대신 한 일을 적어 주세요.' }; const n = new Date(), ts = data.today + ' ' + n.toTimeString().slice(0, 8) + '.' + String(n.getMilliseconds()).padStart(3, '0'); recs.unshift({ ts, cls: b.cls, cat: b.cat, text: b.text, cancel: false }); return { ok: true, ts }; }
+        case 'myRecs': return { ok: true, list: recs };
+        case 'undoRec': { const x = recs.find(r => r.ts === b.ts); if (x) x.cancel = true; return { ok: true }; }
+        case 'status': return { ok: true, scores: { '2027-05': Object.fromEntries(AC.map(a => [a.name, Object.fromEntries(classes.slice(0, 9).map((c, i) => [c.id, Math.round((12 - i + R() * 3) * 10) / 10]))])) }, data, detail: classes.map(c => ({ id: c.id, base: 1.8, baseN: 42, starsN: 18, starsAvg: 2.2, mis: 9, missionMax: 15, praise: 3, breakers: 6, size: 25 })) };
       }
       return { ok: false, error: '알 수 없는 요청' };
     }
@@ -345,13 +408,15 @@ function phaseText(d) {
   return '';
 }
 function winds(w, W) {
-  return '<div class="winds">' + WN.map(([k, n, c]) => { const v = (w && w[k]) || 0, mx = (W && W[k]) || 1; return '<div class="wd"><span class="k">' + n + '</span><span class="bar" style="--c:' + c + '"><i style="width:' + Math.min(100, v / mx * 100) + '%"></i></span><span class="n">' + v + '</span></div>'; }).join('') + '</div>';
+  let rows = WN.map(([k, n, c]) => { const v = (w && w[k]) || 0, mx = (W && W[k]) || 1; return '<div class="wd"><span class="k">' + n + '</span><span class="bar" style="--c:' + c + '"><i style="width:' + Math.min(100, v / mx * 100) + '%"></i></span><span class="n">' + v + '</span></div>'; }).join('');
+  if (w && w.e > 0) rows += '<div class="wd"><span class="k">이벤트</span><span class="bar" style="--c:#b388ff"><i style="width:' + Math.min(100, w.e / ((W && W.l) || 20) * 100) + '%"></i></span><span class="n">+' + w.e + '</span></div>';
+  return '<div class="winds">' + rows + '</div>';
 }
 
 /* ═════════ 1. 학생부 앞 모니터 ═════════ */
 const TV = {
   d: null, idx: 0, gradeTurn: 0, live: true,
-  screens: [['map', '꿈결 앞바다 항해 지도'], ['gust', '이번 주 돌풍'], ['news', '바람 소식'], ['harbor', '다음 항구까지'], ['track', '반별 항적']],
+  screens: [['map', '꿈결 앞바다 항해 지도'], ['gust', '이번 주 돌풍'], ['award', '이달의 시상'], ['news', '바람 소식'], ['harbor', '다음 항구까지'], ['track', '반별 항적']],
   async start() {
     app.innerHTML = '<div id="tv"><div class="tvh"><div class="logo"><img class="px" id="tvLogo"><div><div class="t1">우리 반 항해일지</div><div class="t2" id="tvSchool"></div></div></div>' +
       '<div class="mid" id="tvTitle"></div><div class="rt"><div id="tvWeek"></div><div><span id="tvClock"></span> <span class="badge" id="tvBadge"></span></div></div></div>' +
@@ -365,7 +430,7 @@ const TV = {
     try { const l = localStorage.getItem(APP + '_last'); if (l && !DEMO) this.d = JSON.parse(l); } catch (e) {}
     await this.load();
     const fixed = parseInt(Q.get('screen'), 10);
-    this.idx = fixed >= 1 && fixed <= 5 ? fixed - 1 : 0;
+    this.idx = fixed >= 1 && fixed <= this.screens.length ? fixed - 1 : 0;
     this.show();
     if (!fixed) setInterval(() => { this.idx = (this.idx + 1) % this.screens.length; this.show(); }, (parseInt(Q.get('sec'), 10) || 20) * 1000);
     setInterval(() => this.load().then(() => this.render(this.screens[this.idx][0])), 60000);
@@ -428,6 +493,33 @@ const TV = {
         '<div class="nm">' + esc(c.name) + '</div><div class="sp">' + esc(c.ship) + '</div><div class="pt">+' + x.pts + '<small style="font-size:.4em"> 해리</small></div>' +
         (w && w.bonus ? '<div class="bn">역대 최고 기록 경신 중</div>' : '') + '<div class="sp">누적 ' + Math.round(c.total) + '해리' + (c.harbor >= 0 && d.harbors[c.harbor] ? ' · ' + esc(d.harbors[c.harbor].name) + ' 통과' : '') + '</div>' + (w ? winds(w, d.weights) : '') + '</div>';
     }).join('') + '</div>';
+  },
+
+  r_award(el, d) {
+    const A = d.awards;
+    if (!A || !A.months || !A.months.length) { el.innerHTML = '<div class="empty"><img class="px" src="ggumsong.png">이달의 시상은 학기가 시작되면 열려요<br><small>시트 [시상설정]·[월간이벤트] 탭에서 바꿀 수 있어요</small></div>'; return; }
+    const cl = id => d.classes.find(c => c.id === id) || {};
+    const nm = id => cl(id).name || id, col = id => cl(id).color || '#ffd428';
+    const cur = A.months.find(m => m.current) || A.months.slice().reverse().find(m => m.closed) || A.months[0];
+    const prev = A.months.filter(m => m.closed && m.key !== cur.key).pop();
+    const ev = cur.event;
+    let h = '<div class="aw"><div class="aev"><span class="tag">' + esc(cur.label) + ' 포인트 이벤트</span>' +
+      (ev ? '<b>' + esc(ev.name) + '</b><span>' + esc(ev.note || '') + '</span><span style="margin-left:auto;color:var(--sub)">' + esc(ev.when || '') + '</span>' : '<span>이번 달은 특별 이벤트가 없어요. 기본 시상은 그대로 열려요.</span>') + '</div>';
+    h += '<div class="acs">' + cur.cats.map(ct => {
+      const win = ct.winners, pc = prev && prev.cats.find(x => x.name === ct.name), isEv = ev && ev.cat === ct.name;
+      const wn = win.length
+        ? win.map(w => '<div class="wr"><img class="px" src="' + shipImg(col(w.id), true) + '" style="height:4.6em;width:6.6em"><div class="nm">' + esc(nm(w.id)) + '</div></div>').join('') + '<div class="st">' + (cur.closed ? '🏅 수상 확정' : '지금 앞서가는 반 · 월말 확정') + '</div>'
+        : '<img class="px" src="ggumsong.png" style="height:4.6em;opacity:.5"><div style="color:var(--sub)">' + (cur.started ? '첫 주인공을 기다려요' : '곧 시작해요') + '</div>';
+      const evTag = isEv ? '<span class="evb">이벤트 ' + (ev.mult > 1 ? '×' + ev.mult : '') + (ev.bonus ? ' +' + ev.bonus + '해리' : '') + '</span>' : '';
+      return '<div class="ac' + (isEv ? ' ev' : '') + '">' + evTag + '<div class="hd"><b>' + esc(ct.name) + '</b><span class="vt">' + esc(ct.virtue) + '</span></div><div class="ds">' + esc(ct.desc) + '</div><div class="rwd">수상 반 +' + ct.bonus + '해리 · ' + esc(ct.virtue) + ' 배지</div><div class="wn">' + wn + '</div>' +
+        (pc && pc.winners.length ? '<div class="pv">' + esc(prev.label) + ' 수상 · ' + pc.winners.map(w => esc(nm(w.id))).join(', ') + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+    const rows = A.months.filter(m => m.started);
+    const top = d.classes.filter(c => c.badges > 0).sort((a, b) => b.badges - a.badges).slice(0, 4);
+    h += '<div class="hall"><table><tr><th></th>' + A.cats.map(c => '<th>' + esc(c.name) + '</th>').join('') + '</tr>' +
+      rows.map(m => '<tr><td class="m">' + m.label + (m.closed ? '' : '<small> 진행</small>') + '</td>' + m.cats.map(ct => '<td>' + (ct.winners.length ? ct.winners.map(w => '<span style="color:' + col(w.id) + '">■</span> ' + esc(cl(w.id).grade + '-' + cl(w.id).cls)).join(' · ') : '-') + '</td>').join('') + '</tr>').join('') + '</table>' +
+      '<div class="col">꿈송이 모으기 · ' + (top.length ? top.map(c => esc(c.grade + '-' + c.cls) + '반 ' + c.badges + '개(' + esc(c.stage.name) + ')').join(' · ') : '첫 꿈송이 배지의 주인공을 기다려요') + '</div></div></div>';
+    el.innerHTML = h;
   },
 
   r_news(el, d) {
@@ -496,6 +588,7 @@ const CV = {
         (nx ? '<div style="color:var(--sub);margin-top:.3em">도착하면 → ' + esc(nx.reward) + '</div>' : '') + '</div>' +
         '<div class="steps" style="position:relative">' + d.harbors.map((h, i) => '<div class="' + (c.harbor >= i ? 'ok' : '') + '">' + esc(h.name) + '<br><small>' + h.target + '</small></div>').join('') + '</div></div>' +
         '<div style="display:flex;flex-direction:column;gap:1em;min-height:0"><div class="hc"><div style="font-size:1.3em;color:var(--yel)">이번 주 바람 +' + (c.week || 0) + (c.winds && c.winds.bonus ? ' <span class="badge" style="color:var(--yel)">역대 최고 ×1.5</span>' : '') + '</div>' + winds(c.winds, d.weights) + '</div>' +
+        (d.awards && d.awards.cats.length ? '<div class="hc"><div style="color:var(--yel)">꿈송이 덕목 배지 · ' + esc((c.stage || {}).name || '꿈송이 알') + ' (수상 ' + (c.badges || 0) + '회)</div><div class="bds">' + d.awards.cats.map(ct => { const n = (c.wins || {})[ct.name] || 0; return '<div class="bd' + (n ? ' on' : '') + '"><img class="px" src="ggumsong.png"><b>' + esc(ct.virtue || ct.name) + '</b><small>' + (n ? n + '회 수상' : '아직') + '</small></div>'; }).join('') + '</div></div>' : '') +
         '<div class="hc" style="flex:1;min-height:0"><div style="color:var(--yel)">주간 해리 (밝은 막대 = 이번 주)</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;flex:1;min-height:6em">' + bars + '</svg><div style="color:var(--sub);font-size:.85em">최고 주간 ' + (c.best || 0) + '해리 · 이 기록을 넘으면 그 주 ×1.5</div></div></div></div>' +
         '<div class="copy">' + COPY + '</div></div>';
     };
@@ -528,13 +621,13 @@ const TE = {
   async login(silent) {
     let r; try { r = await post({ action: 'login', pin: this.s.pin, teacher: this.s.name }); } catch (e) { if (!silent) this.loginView('시트에 연결하지 못했습니다. 인터넷을 확인해 주세요.'); return false; }
     if (!r.ok) { if (!silent) this.loginView(r.error); else if (r.auth === false) { this.s.pin = ''; this.saveS(); } return false; }
-    this.classes = r.classes; this.today = r.today; this.saveS();
+    this.classes = r.classes; this.today = r.today; this.awardCats = r.awardCats || []; this.saveS();
     if (!this.grade) this.grade = this.s.home ? parseInt(this.s.home, 10) : (this.classes[0] || {}).grade || 1;
     this.frame(); return true;
   },
   req(body) { return post(Object.assign({ pin: this.s.pin, teacher: this.s.name }, body)).catch(() => ({ ok: false, error: '연결이 불안정합니다. 다시 눌러 주세요.' })); },
   frame() {
-    const T = [['star', '⭐', '수업 별'], ['mis', '✅', '생활 미션'], ['exam', '📝', '형성평가'], ['pra', '💌', '칭찬 승인'], ['stat', '📊', '현황']];
+    const T = [['star', '⭐', '수업 별'], ['mis', '✅', '생활'], ['exam', '📝', '평가'], ['pra', '💌', '칭찬'], ['rec', '🌱', '인성 추천'], ['stat', '📊', '현황']];
     app.innerHTML = '<div class="ph" id="tb"></div><div class="tabs">' + T.map(([k, i, n]) => '<button data-t="' + k + '" class="' + (this.tab === k ? 'on' : '') + '"><b>' + i + '</b>' + n + '</button>').join('') + '</div>';
     app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { this.tab = b.dataset.t; this.frame(); });
     this['t_' + this.tab]($('#tb'));
@@ -644,6 +737,41 @@ const TE = {
     })();
   },
 
+  t_rec(el) {
+    const cats = (this.awardCats || []).filter(x => x.source === '추천');
+    if (!cats.length) { el.innerHTML = this.head('인성 추천', '') + '<div class="card"><div class="note">추천으로 뽑는 시상 부문이 없어요. 시트 [시상설정] 탭에서 점수 출처를 "추천"으로 두면 이 화면이 열려요.</div></div>'; this.bindHead(); return; }
+    if (!this.recCat || !cats.some(c => c.name === this.recCat)) this.recCat = cats[0].name;
+    const draw = () => {
+      const cl = this.classes.filter(c => c.grade === this.grade), cur = cats.find(c => c.name === this.recCat);
+      el.innerHTML = this.head('인성 추천', '꿈송이 덕목 실천') +
+        '<div class="card"><h2>1. 어느 반이 잘했나요?</h2>' + this.gradeChips() + '<div class="cg" style="margin-top:10px">' + cl.map(c => '<button data-c="' + c.id + '" class="' + (c.id === this.recSel ? 'on' : '') + '"><i style="background:' + c.color + '"></i>' + (c.cls || c.id.split('-')[1]) + '반</button>').join('') + '</div>' +
+        (cats.length > 1 ? '<label class="lbl">부문</label><div class="chips" id="rcc">' + cats.map(c => '<button class="chip ' + (c.name === this.recCat ? 'on' : '') + '" data-n="' + esc(c.name) + '">' + esc(c.name) + '</button>').join('') + '</div>' : '') +
+        '<div class="note" style="margin-top:8px">부문 <b style="color:var(--yel)">' + esc(cur.name) + '</b> · ' + esc(cur.virtue) + ' 배지</div>' +
+        '<h2 style="margin-top:14px">2. 어떤 모습이었나요? ' + (this.recSel ? '<span style="color:var(--ink)">(' + esc(this.recSel) + ')</span>' : '') + '</h2>' +
+        '<textarea id="rt" rows="3" maxlength="60" placeholder="예: 급식실에서 후배에게 먼저 자리를 양보하고 정리까지 도왔어요"></textarea><div class="note" id="rn" style="text-align:right">0 / 60</div>' +
+        '<button class="btn" id="rgo" style="width:100%;margin-top:8px">추천 보내기</button>' +
+        '<div class="note" style="margin-top:8px">학생 이름은 쓰지 않아요(한 일만). 한 달 동안 추천이 가장 많이 쌓인 반이 시상을 받습니다.</div></div>' +
+        '<div class="card"><h2>오늘 내가 보낸 추천</h2><div id="mr"><div class="note">불러오는 중…</div></div></div>';
+      this.bindHead(); this.bindGrade(draw);
+      el.querySelectorAll('.cg button').forEach(b => b.onclick = () => { this.recSel = b.dataset.c; draw(); });
+      el.querySelectorAll('#rcc .chip').forEach(b => b.onclick = () => { this.recCat = b.dataset.n; draw(); });
+      $('#rt').oninput = () => $('#rn').textContent = $('#rt').value.length + ' / 60';
+      $('#rgo').onclick = async () => {
+        if (!this.recSel) { toast('먼저 반을 골라 주세요'); return; }
+        $('#rgo').disabled = true; const r = await this.req({ action: 'rec', cls: this.recSel, cat: this.recCat, text: $('#rt').value }); $('#rgo').disabled = false;
+        if (r.ok) { toast(this.recSel + '반에 ' + cur.virtue + ' 추천을 보냈어요'); this.recSel = ''; draw(); } else toast(r.error, 3500);
+      };
+      (async () => {
+        const r = await this.req({ action: 'myRecs' }), mr = $('#mr'); if (!mr) return;
+        if (!r.ok) { mr.innerHTML = '<div class="note">' + esc(r.error) + '</div>'; return; }
+        if (!r.list.length) { mr.innerHTML = '<div class="note">아직 없어요.</div>'; return; }
+        mr.innerHTML = r.list.map(x => '<div class="li' + (x.cancel ? ' x' : '') + '" style="flex-wrap:wrap"><span class="g"><b>' + esc(x.cls) + '반</b> · ' + esc(x.cat) + '<br><small style="color:var(--sub)">' + esc(x.text) + '</small></span>' + (x.cancel ? '<small>취소됨</small>' : '<button class="btn ghost sm" data-ts="' + esc(x.ts) + '">잘못 보냈어요</button>') + '</div>').join('');
+        mr.querySelectorAll('button[data-ts]').forEach(b => b.onclick = async () => { b.disabled = true; const r2 = await this.req({ action: 'undoRec', ts: b.dataset.ts }); toast(r2.ok ? '취소했어요' : r2.error); draw(); });
+      })();
+    };
+    draw();
+  },
+
   t_stat(el) {
     el.innerHTML = this.head('현황', '교사만 보는 화면') + '<div class="card"><div id="sv"><div class="note">계산 중…</div></div></div>' +
       '<div class="card"><h2>바로가기</h2><div style="display:grid;gap:8px"><a class="btn ghost sm" style="text-decoration:none;text-align:center" target="_blank" href="' + esc(siteUrl('')) + '">학생부 앞 모니터 화면</a>' +
@@ -656,6 +784,9 @@ const TE = {
       sv.innerHTML = '<div class="note" style="margin-bottom:8px">' + (d.week > 0 ? d.week + '주차' : '학기 전') + ' · ' + esc(phaseText(d) || '항해 중') + ' · 전교 ' + d.goal.sum + '/' + d.goal.target + '해리</div><div class="tw"><table class="st"><tr><th>반</th><th>누적</th><th>이번 주</th><th>학업</th><th>태도</th><th>생활</th><th>관계</th><th>기준 별</th><th>이번 주 별</th><th>미션</th><th>칭찬</th><th>경신</th></tr>' +
         d.classes.map(c => { const x = det[c.id] || {}; return '<tr><td><b>' + c.id + '</b></td><td>' + Math.round(c.total) + '</td><td style="color:var(--yel)">' + (c.week || 0) + (c.winds && c.winds.bonus ? '↑' : '') + '</td><td>' + (c.winds.a || 0) + '</td><td>' + (c.winds.t || 0) + '</td><td>' + (c.winds.l || 0) + '</td><td>' + (c.winds.r || 0) + '</td><td>' + (x.base == null ? '-' : x.base) + '</td><td>' + (x.starsAvg == null ? '-' : x.starsAvg + ' (' + x.starsN + ')') + '</td><td>' + (x.mis || 0) + '/' + (x.missionMax || 0) + '</td><td>' + (x.praise || 0) + '</td><td>' + (x.breakers || 0) + '</td></tr>'; }).join('') +
         '</table></div><div class="note" style="margin-top:8px">기준 별 = 기준선 주차 평균 별(없으면 2로 계산). 이번 주 별 = 평균(수업 수). ↑ = 역대 최고 주간 경신 중(×1.5).</div>';
+      const A = d.awards, sc = A && r.scores && r.scores[A.cur], mo = A && A.months.find(m => m.current);
+      if (sc && mo) sv.innerHTML += '<h2 style="margin:16px 0 6px;color:var(--yel)">' + esc(mo.label) + ' 시상 점수 (교사용)</h2>' + (mo.event ? '<div class="note">이달 이벤트 · <b style="color:var(--yel)">' + esc(mo.event.name) + '</b> — ' + esc(mo.event.note) + '</div>' : '') +
+        A.cats.map(ct => { const rows = Object.entries(sc[ct.name] || {}).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 6); return '<div class="li"><span class="g"><b>' + esc(ct.name) + '</b> <small style="color:var(--sub)">' + esc(ct.virtue) + ' · 점수 출처 ' + esc(ct.source) + '</small><br>' + (rows.length ? rows.map((e, i) => (i + 1) + '. ' + esc(e[0]) + ' (' + e[1] + ')').join(' · ') : '아직 없음') + '</span></div>'; }).join('');
     })();
   }
 };
