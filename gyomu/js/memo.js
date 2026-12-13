@@ -64,7 +64,7 @@ A.bgPick = () => {
 /* v246: 깔끔 스타일에서는 단추·제목 앞의 그림 글자(이모지)를 빼서 화면을 차분하게 보여 줍니다. 입력칸·포스트잇 글은 건드리지 않습니다. */
 (function () {
   const RE = /^(\s*)(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*\s*)+(?=\S)/u;
-  const SKIP = 'textarea,input,select,[contenteditable],pre,code,.pst,.ncm,.bta';
+  const SKIP = 'textarea,input,select,[contenteditable],pre,code,.pst,.ncm,.bta,.ncduet';
   const on = () => document.documentElement.dataset.plain === '1';
   function fix(n) {
     if (n.nodeType === 3) {
