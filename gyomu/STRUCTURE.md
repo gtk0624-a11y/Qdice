@@ -646,3 +646,7 @@ service cloud.firestore {
   - 자주 고칠 곳: 시각으로 겨룰 설정 칸 늘리기 → pwsync.js `PF_TS` 에 이름 추가 + 그 칸을 바꾸는 곳에서 `S.profile.이름At = Date.now()`.
   - 위험 지점: 합치기 규칙을 바꾸면 다른 기기 설정이 되돌아갈 수 있음. mk.pf 가 없던 옛 기기는 첫 맞춤 때 시각(gcolAt)만으로 판단하고, 그 뒤부터 3자 합치기.
 - v249: (진짜 원인) 수업 화면 시간표 칸 색이 다른 메뉴에 갔다 오면 빠지던 문제 수정. 칸 색은 화면을 그린 뒤 `ttColor()`(TF.render 감싸기)로만 칠했는데, 메뉴 이동(hashchange)은 `render()`를 직접 불러 ttColor 가 안 돌았음. 이제 js/teach.js 의 classView 감싸기에서 `<td>` 에 `style="background:학년색"` 을 HTML 로 바로 넣음. 색 자료(S.profile.gcol)는 원래 잘 저장되고 있었음. 자주 고칠 곳: 칸 색 규칙 → teach.js `gradeOf`·`gcol`·classView 감싸기의 td 바꾸기 줄.
+
+## 특별실·기자재 예약 연결 (v250, js/yeyak.js)
+- 별도 앱 `../yeyak/`(도디쌤의 특별실·기자재 예약)에서 이름을 정하면 내 예약이 캘린더에 「예약」 종류로 저절로 보입니다. 같은 사이트 주소라 브라우저 저장소(`yeyak.link`, `yeyak.cache`)로 넘겨받고, `S.profile.yeyak`에 옮겨 기기 연동에도 따라갑니다.
+- 예약은 S에 저장하지 않고 `allEvents()`에 덧붙이기만 합니다. 취소·변경은 예약 앱에서 합니다. 5분마다, 창을 다시 볼 때 서버에서 다시 받습니다.
