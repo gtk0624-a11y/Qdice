@@ -107,13 +107,13 @@ Object.assign(A, {
   tchPick(el) { T().pick = +el.dataset.i; render(); },
   tchCover(el) { T().pick = 'c' + el.dataset.id; render(); },
   tchCopy(el) { (navigator.clipboard ? navigator.clipboard.writeText(el.dataset.m) : Promise.reject()).then(() => toast('복사했습니다. 메신저에 붙여 넣으세요.')).catch(() => toast('복사하지 못했습니다.')); },
-  gcolReset() { delete S.profile.gcol; commit(); }
+  gcolReset() { delete S.profile.gcol; S.profile.gcolAt = Date.now(); commit(); }
 });
 document.addEventListener('change', e => {
   const t = e.target; if (!t.dataset) return;
   if (t.dataset.tslot !== undefined) { T().slot = t.value; T().pick = null; render(); }
   else if (t.dataset.tsame !== undefined) { T().same = t.checked; T().pick = null; render(); }
-  else if (t.dataset.gcol) { S.profile.gcol = S.profile.gcol || {}; S.profile.gcol[t.dataset.gcol] = t.value; commit(); }
+  else if (t.dataset.gcol) { S.profile.gcol = S.profile.gcol || {}; S.profile.gcol[t.dataset.gcol] = t.value; S.profile.gcolAt = Date.now(); /* v248: 바꾼 시각 — 연동 합치기 때 더 나중 것이 이김 */ commit(); }
 }, true);
 let _tqT; document.addEventListener('input', e => {
   const t = e.target; if (t.dataset && t.dataset.tq !== undefined) { T().q = t.value; T().sel = ''; clearTimeout(_tqT); _tqT = setTimeout(() => { const p = t.selectionStart; render(); const n = document.querySelector('[data-tq]'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (er) { } } }, 350); }

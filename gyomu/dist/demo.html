@@ -4989,13 +4989,13 @@ Object.assign(A, {
   tchPick(el) { T().pick = +el.dataset.i; render(); },
   tchCover(el) { T().pick = 'c' + el.dataset.id; render(); },
   tchCopy(el) { (navigator.clipboard ? navigator.clipboard.writeText(el.dataset.m) : Promise.reject()).then(() => toast('복사했습니다. 메신저에 붙여 넣으세요.')).catch(() => toast('복사하지 못했습니다.')); },
-  gcolReset() { delete S.profile.gcol; commit(); }
+  gcolReset() { delete S.profile.gcol; S.profile.gcolAt = Date.now(); commit(); }
 });
 document.addEventListener('change', e => {
   const t = e.target; if (!t.dataset) return;
   if (t.dataset.tslot !== undefined) { T().slot = t.value; T().pick = null; render(); }
   else if (t.dataset.tsame !== undefined) { T().same = t.checked; T().pick = null; render(); }
-  else if (t.dataset.gcol) { S.profile.gcol = S.profile.gcol || {}; S.profile.gcol[t.dataset.gcol] = t.value; commit(); }
+  else if (t.dataset.gcol) { S.profile.gcol = S.profile.gcol || {}; S.profile.gcol[t.dataset.gcol] = t.value; S.profile.gcolAt = Date.now(); /* v248: 바꾼 시각 — 연동 합치기 때 더 나중 것이 이김 */ commit(); }
 }, true);
 let _tqT; document.addEventListener('input', e => {
   const t = e.target; if (t.dataset && t.dataset.tq !== undefined) { T().q = t.value; T().sel = ''; clearTimeout(_tqT); _tqT = setTimeout(() => { const p = t.selectionStart; render(); const n = document.querySelector('[data-tq]'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (er) { } } }, 350); }
@@ -6754,7 +6754,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v247', _cmFt = footer;
+const TF_VER = 'v248', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span> · <span class="mu" id="tfSyInfo">${window.TF_SYINFO ? TF_SYINFO() : ''}</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */
@@ -8220,19 +8220,31 @@ try {
     Object.keys(base).forEach(p => { const la = arrAt(loc, p), ra = arrAt(o, p); if (!la || !ra) return; const bs = new Set(base[p]), ls = new Set(lm[p] || []); cut(ra, id => bs.has(id) && !ls.has(id)); }); /* 이 기기에서 지운 것은 되살리지 않음 */
     return o;
   }
+  /* v248: 설정(profile) 3자 합치기 — 연동 합치기 때 지금까지는 같은 설정 칸이면 다른 기기(서버) 값이 이겨서, 이 기기에서 방금 바꾼
+     학년별 시간표 색(gcol)·일과표 같은 설정이 다른 기기의 옛 값으로 되돌아갔습니다. 마지막으로 맞춘 시점의 값(mk.pf)과 비교해
+     이 기기만 바꾼 칸은 이 기기 값을, 서버만 바꾼 칸은 서버 값을 씁니다. 둘 다 바꾼 칸은 서버 값(예전과 같음).
+     단, gcol 처럼 바꾼 시각(키+'At')이 함께 있는 칸은 더 나중에 바꾼 쪽이 이깁니다(처음 맞출 때도 적용). */
+  const PF_TS = ['gcol'], pfH = v => { const t = v === undefined ? '\u2205' : JSON.stringify(v); let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return x; };
+  const pfSig = pf => { const m = {}; Object.keys(pf || {}).forEach(k => { m[k] = pfH(pf[k]); }); return m; };
+  function pfKeep(o, loc, base, r0) { /* r0 = 합치기 전 서버 설정(합치기가 이 기기 값을 채워 넣기 전 원본) */
+    const lo = isO(loc && loc.profile) ? loc.profile : null; if (!lo) return; if (!isO(o.profile)) o.profile = {}; const ro = o.profile, rp = isO(r0) ? r0 : {};
+    const put = (src, k) => { if (src[k] === undefined) delete ro[k]; else ro[k] = JSON.parse(JSON.stringify(src[k])); };
+    if (base) new Set(Object.keys(lo).concat(Object.keys(rp), Object.keys(base))).forEach(k => { const bh = k in base ? base[k] : pfH(undefined), lc = pfH(lo[k]) !== bh, rc = pfH(rp[k]) !== bh; if (lc && !rc) put(lo, k); else if (rc && !lc) put(rp, k); });
+    PF_TS.forEach(k => { const la = +lo[k + 'At'] || 0, ra = +rp[k + 'At'] || 0; if (la || ra) { const w = la > ra ? lo : rp; put(w, k); put(w, k + 'At'); } });
+  }
   async function seal() { const iv = crypto.getRandomValues(new Uint8Array(12)), d = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aes(), enc.encode(payload())); return { u: Date.now(), iv: b64(iv), d: b64(d) }; }
   async function open(r, k) { return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(r.iv) }, await aes(k), unb64(r.d)))); }
   async function remote(k) { const r = await fetch(url(k), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '저장소가 쓰기를 막았습니다(보안 규칙 확인)' : '저장소 응답 오류 ' + r.status); return r.json(); }
-  async function push(over) { if (!over) { const ru = await remoteU(); if (typeof ru === 'number' && ru !== mk().rseen) { const e = new Error('다른 기기에서 방금 바뀌어 다시 맞춥니다'); e.race = true; throw e; } } /* v212: 올리기 직전에 서버가 그새 바뀌었으면 덮어쓰지 않고 먼저 받아 합칩니다 */ const body = await seal(), r = await fetch(url(), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '저장소가 쓰기를 막았습니다(보안 규칙 확인)' : '올리기 실패 ' + r.status); setMk({ base: S.updatedAt || 0, rseen: body.u, h: hsh(), w: tfWeight(S), ids: nowIds() }); }
+  async function push(over) { if (!over) { const ru = await remoteU(); if (typeof ru === 'number' && ru !== mk().rseen) { const e = new Error('다른 기기에서 방금 바뀌어 다시 맞춥니다'); e.race = true; throw e; } } /* v212: 올리기 직전에 서버가 그새 바뀌었으면 덮어쓰지 않고 먼저 받아 합칩니다 */ const body = await seal(), r = await fetch(url(), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '저장소가 쓰기를 막았습니다(보안 규칙 확인)' : '올리기 실패 ' + r.status); setMk({ base: S.updatedAt || 0, rseen: body.u, h: hsh(), w: tfWeight(S), ids: nowIds(), pf: pfSig(S.profile) }); }
   async function applyRemote(r, k, merge) {
     const o = await open(r, k), sec = o.__sec; delete o.__sec; const keep = (S.notes || []).filter(n => n.lock), keepP = (S.pages || []).filter(n => n.lock);
     { const lw = tfWeight(S), rw = tfWeight(o); if (lw >= 8 && rw < lw * 0.6 && !pureDel(o)) { const ch = await askLoss(lw, rw); if (ch === 'cancel') throw new Error('연동을 취소했습니다(이 기기 자료는 그대로입니다)'); if (ch === 'push') { await push(true); return; } merge = ch !== 'replace'; } }
     applying = true;
     try { if (typeof snapPush === 'function') snapPush(merge ? '연동 직전(이 기기 내용)' : '다른 기기 내용 불러오기 직전', JSON.stringify(snapPick())); if (typeof idb !== 'undefined') idb.set('prelink', { t: Date.now(), s: JSON.stringify(S) }).catch(() => { }); } catch (e) { }
     if (merge) { /* 처음 연결할 때는 이 기기에 있던 내용을 버리지 않고 합칩니다(같은 id는 연동된 쪽 기준) */
-      { const lc = JSON.parse(payload()); delete lc.__sec; twMerge(o, lc, mk().ids); } /* 모든 항목을 id 기준으로 합집합: 연동본 기준 + 이 기기에만 있던 것 추가 */
+      { const lc = JSON.parse(payload()); delete lc.__sec; const rp0 = isO(o.profile) ? JSON.parse(JSON.stringify(o.profile)) : {}; twMerge(o, lc, mk().ids); pfKeep(o, lc, mk().pf, rp0); } /* 모든 항목을 id 기준으로 합집합: 연동본 기준 + 이 기기에만 있던 것 추가 */
     }
-    if (sec) { if (sec.k) localStorage.setItem('tf.claudeKey', sec.k); if (sec.m) localStorage.setItem('tf.botModel', sec.m); } Object.assign(S, o); S.notes = (o.notes || []).concat(keep); S.pages = (o.pages || []).concat(keepP); save(true); applying = false; setMk({ base: S.updatedAt || 0, rseen: r.u, h: hsh(), w: tfWeight(S), ids: nowIds() }); TF.render && TF.render(); toast('다른 기기의 최신 내용을 불러왔습니다.');
+    if (sec) { if (sec.k) localStorage.setItem('tf.claudeKey', sec.k); if (sec.m) localStorage.setItem('tf.botModel', sec.m); } Object.assign(S, o); S.notes = (o.notes || []).concat(keep); S.pages = (o.pages || []).concat(keepP); save(true); applying = false; setMk({ base: S.updatedAt || 0, rseen: r.u, h: hsh(), w: tfWeight(S), ids: nowIds(), pf: pfSig(S.profile) }); TF.render && TF.render(); toast('다른 기기의 최신 내용을 불러왔습니다.');
   }
   async function bakRemote(r) { const d = today(); if (localStorage.getItem('tf.bakd') === d) return; localStorage.setItem('tf.bakd', d); try { await fetch(`${dbUrl()}/rooms/tfsync_${key().id}_bak${Math.floor(Date.now() / 864e5) % 7}.json`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r) }); } catch (e) { localStorage.removeItem('tf.bakd'); } }
   /* v218: 이 기기에 꿈송이 열쇠가 없으면 서버 자료에서 열쇠만 꺼내 옵니다(다른 내용은 건드리지 않음). 컴이 열쇠를 올려 두었다면 폰·태블릿이 스스로 받습니다 */
@@ -8272,6 +8284,9 @@ try {
   }
   const _p = TF.sync && TF.sync.push; if (TF.sync) TF.sync.push = function () { if (_p) _p.apply(this, arguments); if (on()) { clearTimeout(timer); timer = setTimeout(() => tick(), 2000); } };
   setInterval(() => { if (!document.hidden) tick(); }, 8000); window.addEventListener('focus', () => tick()); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); }); window.addEventListener('online', () => tick()); setTimeout(() => tick(), 2500);
+  /* v248: 앱을 닫거나 다른 앱으로 넘어갈 때 아직 안 올린 변경이 있으면 바로 올립니다(폰은 닫히면 2초 대기 타이머가 멈춰서, 다음에 열 때 합치기로 넘어가며 방금 바꾼 설정이 밀릴 수 있었음) */
+  const flush = () => { try { if (on() && !st.busy && !applying && !window.TF_SYNC_HOLD && hsh() !== mk().h) { clearTimeout(timer); tick(); } } catch (e) { } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); }); window.addEventListener('pagehide', flush);
   Object.assign(A, {
     pwOn() {
       if (!dbUrl()) { toast('연동 주소가 아직 없습니다. 아래 「연동 주소 넣기」를 먼저 하세요.'); return; }
