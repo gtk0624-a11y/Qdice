@@ -16,7 +16,7 @@ function ncCard(e) {
   const ck = it ? `<button class="ncck ${e.done ? 'on' : ''}" data-act="tog" data-id="${it.id}" aria-pressed="${!!e.done}" aria-label="완료 표시"></button>` : '';
   const pin = `<button class="ncpin" data-act="ncPin" ${e.note ? `data-note="${e.note}"` : it ? `data-id="${it.id}"` : `data-t="${esc(e.t)}" data-d="${e.date}"`} title="포스트잇으로 붙이기" aria-label="포스트잇으로 붙이기">📌</button>`;
   const att = e.note ? `data-act="ncOpen" data-note="${e.note}"` : it ? `data-act="ncOpen" data-id="${it.id}"` : `data-act="ncOpen" data-d="${e.date}"`;
-  return `<div class="ncard ${e.done ? 'dn' : ''}" style="--kc:${NC_COL(e.kind)}" ${att} role="button" tabindex="0"><div class="nct"><b>${esc(e.t || memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim() || '제목 없음')}</b>${pin}${ncDelBtn(e, 'ncpin ncx')}</div>${it ? `<div class="ncdn">${ck}<span>완료</span></div>` : ''}<div class="ncm"><i style="background:${NC_COL(e.kind)}">${esc(e.kind)}</i>${memo ? `<span>${esc(memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim())}</span>` : ''}${it && it.memo ? ncLinks(it.memo) : ''}</div></div>`;
+  return `<div class="ncard ${e.done ? 'dn' : ''}" style="--kc:${NC_COL(e.kind)}" ${att} role="button" tabindex="0"><div class="nct"><b>${it && it.duet ? '<span class="ncduet" title="듀엣으로 알려줘">💬</span>' : ''}${esc(e.t || memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim() || '제목 없음')}</b>${pin}${ncDelBtn(e, 'ncpin ncx')}</div>${it ? `<div class="ncdn">${ck}<span>완료</span></div>` : ''}<div class="ncm"><i style="background:${NC_COL(e.kind)}">${esc(e.kind)}</i>${memo ? `<span>${esc(memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim())}</span>` : ''}${it && it.memo ? ncLinks(it.memo) : ''}</div></div>`;
 }
 function ncMonth() {
   ncSeed();
@@ -36,7 +36,7 @@ function ncMonth() {
   for (let d = 1; d <= n; d++) cells += cellH(new Date(Y, M - 1, d), false);
   const tail = (7 - ((off + n) % 7)) % 7; for (let i = 1; i <= tail; i++) cells += cellH(new Date(Y, M, i), true);
   const day = by[UI.day] || [];
-  const list = day.map(e => e.note ? `<div class="td"><span class="ck off"></span><a class="tl" href="#/note/${e.note}" data-act="noteGo" data-id="${e.note}">${esc(e.t)}</a><span class="mu">기록 · 누르면 이동</span><button class="btn sm" data-act="ncPin" data-note="${e.note}">📌</button>${ncDelBtn(e, 'btn sm')}</div>` : e.id ? `<div class="td ${e.done ? 'dn' : ''}"><button class="ck" data-act="tog" data-id="${e.id}" aria-pressed="${!!e.done}" aria-label="완료 표시"></button><a class="tl" data-act="ncOpen" data-id="${e.id}" href="#">${esc(e.t)}</a><span class="mu">${e.kind}</span><button class="btn sm" data-act="ncPin" data-id="${e.id}">📌</button>${xbtn('delItem', e.id)}</div>` : `<div class="td"><span class="ck off"></span><span class="tl">${esc(e.t)}</span><span class="mu">${e.kind}</span>${ncDelBtn(e, 'btn sm')}</div>`).join('') || '<p class="mu">이 날은 비어 있습니다.</p>';
+  const list = day.map(e => e.note ? `<div class="td"><span class="ck off"></span><a class="tl" href="#/note/${e.note}" data-act="noteGo" data-id="${e.note}">${esc(e.t)}</a><span class="mu">기록 · 누르면 이동</span><button class="btn sm" data-act="ncPin" data-note="${e.note}">📌</button>${ncDelBtn(e, 'btn sm')}</div>` : e.id ? `<div class="td ${e.done ? 'dn' : ''}"><button class="ck" data-act="tog" data-id="${e.id}" aria-pressed="${!!e.done}" aria-label="완료 표시"></button><a class="tl" data-act="ncOpen" data-id="${e.id}" href="#">${(S.items.find(x => x.id === e.id) || {}).duet ? '<span class="ncduet" title="듀엣으로 알려줘">💬</span>' : ''}${esc(e.t)}</a><span class="mu">${e.kind}</span><button class="btn sm" data-act="ncPin" data-id="${e.id}">📌</button>${xbtn('delItem', e.id)}</div>` : `<div class="td"><span class="ck off"></span><span class="tl">${esc(e.t)}</span><span class="mu">${e.kind}</span>${ncDelBtn(e, 'btn sm')}</div>`).join('') || '<p class="mu">이 날은 비어 있습니다.</p>';
   return `<div class="bh"><h2>캘린더</h2></div>${tabs}
   <div class="calh"><button class="btn sm" data-act="calMove" data-d="-1" aria-label="이전 달">‹</button><b class="calt">${Y}년 ${M}월</b><button class="btn sm" data-act="calMove" data-d="1" aria-label="다음 달">›</button><button class="btn sm" data-act="calMove" data-d="0">오늘</button></div>
   <div class="ncw">${(ws ? ['월', '화', '수', '목', '금', '토', '일'] : ['일', '월', '화', '수', '목', '금', '토']).map(d => `<span>${d}</span>`).join('')}</div><div class="ncg">${cells}</div>
@@ -57,7 +57,7 @@ function ncNotes(ds) {
 function ncUpcoming() {
   const t = today(), its = S.items.filter(i => i.date && !i.done && !i.rep).sort((a, b) => a.date.localeCompare(b.date));
   const late = its.filter(i => i.date < t && i.cat === 'todo'), soon = its.filter(i => i.date >= t);
-  const row = i => `<div class="ncrow" data-act="ncOpen" data-id="${i.id}" role="button" tabindex="0"><button class="ncck" data-act="tog" data-id="${i.id}" aria-label="완료 표시"></button><b>${esc(i.title)}</b><i style="background:${NC_COL(i.tag || (i.cat === 'todo' ? '할 일' : '일정'))}">${esc(i.tag || (i.cat === 'todo' ? '할 일' : '일정'))}</i><span class="mu">${i.memo ? esc(String(i.memo).split('\n')[0]) : ''}</span><span class="ncd">${md(i.date)} ${DOW[new Date(i.date + 'T00:00:00').getDay()]}${i.date >= t ? ' · ' + ddText(dd(i.date)) : ''}</span></div>`;
+  const row = i => `<div class="ncrow" data-act="ncOpen" data-id="${i.id}" role="button" tabindex="0"><button class="ncck" data-act="tog" data-id="${i.id}" aria-label="완료 표시"></button><b>${i.duet ? '<span class="ncduet" title="듀엣으로 알려줘">💬</span>' : ''}${esc(i.title)}</b><i style="background:${NC_COL(i.tag || (i.cat === 'todo' ? '할 일' : '일정'))}">${esc(i.tag || (i.cat === 'todo' ? '할 일' : '일정'))}</i><span class="mu">${i.memo ? esc(String(i.memo).split('\n')[0]) : ''}</span><span class="ncd">${md(i.date)} ${DOW[new Date(i.date + 'T00:00:00').getDay()]}${i.date >= t ? ' · ' + ddText(dd(i.date)) : ''}</span></div>`;
   let out = '';
   if (late.length) out += `<h3 class="h3">⚠️ 기한이 지난 할 일</h3>${late.map(row).join('')}`;
   out += `<h3 class="h3">다가오는 일정·할 일</h3>${soon.map(row).join('') || '<p class="mu">다가오는 일정이 없습니다. 위의 「새로 만들기」를 눌러 보세요.</p>'}`;
@@ -78,6 +78,7 @@ function ncPeek(id, isNew) {
   <div class="nclinks">${ncLinks(i.memo) || ''}</div>
   <label class="ncck2"><input type="checkbox" name="dl" ${i.dl ? 'checked' : ''}> ⏰ 기한(마감)이에요 — D-day로 위에 모아 보여 줘요</label>
   <div class="ncf1 ncal"><span>🔔 알림 (며칠 전에 알려 드릴까요?)</span><div class="ncalr">${ALD.map(a => `<label class="ncalc"><input type="checkbox" name="al" value="${a[0]}" ${cur.includes(a[0]) ? 'checked' : ''}>${a[1]}</label>`).join('')}</div></div>
+  <label class="ncck2 ncduetck"><input type="checkbox" name="duet" ${i.duet ? 'checked' : ''}> 💬 듀엣으로 알려줘${S.gcal && S.gcal.url ? '' : ' <small class="mu">(설정에서 구글 캘린더를 연결하면 작동)</small>'}</label>
   <label class="ncck2"><input type="checkbox" name="done" ${i.done ? 'checked' : ''}> 완료했어요</label>
   <div class="btns"><button class="btn del" data-ncdel="1">삭제</button><button class="btn" data-act="ncCopy" data-id="${i.id}" title="복사해서 다른 날 칸의 📋로 붙입니다">📋 복사</button><button class="btn" data-act="ncPin" data-id="${i.id}">📌 포스트잇</button><button class="btn" data-act="ncDesk" data-id="${i.id}" title="크롬·엣지의 항상 위 작은 창으로 바탕화면에 붙입니다">🖥 바탕화면</button><button class="btn" data-ncclose="1">닫기</button><button class="btn pri" data-act="ncSaveClose">저장</button></div>`;
   d.onclick = e => { if (e.target === d) d.close(); if (e.target.closest('[data-ncclose]')) d.close(); if (e.target.closest('[data-ncdel]')) sure('이 일정을 삭제할까요?', () => { NCP = null; S.items = S.items.filter(x => x.id !== id); d.close(); commit(); }); };
@@ -85,7 +86,7 @@ function ncPeek(id, isNew) {
 }
 function ncFlush(d) {
   if (!NCP) return; const i = S.items.find(x => x.id === NCP.id); if (!i) return; const v = n => { const e = d.querySelector(`[name=${n}]`); return e ? e : null; };
-  const t = v('title'), m = v('memo'), dt = v('date'), en = v('end'), dn = v('done');
+  const t = v('title'), m = v('memo'), dt = v('date'), en = v('end'), dn = v('done'), du = v('duet'); if (du) { if (du.checked) i.duet = true; else delete i.duet; }
   if (t) i.title = t.value.trim(); if (m) { if (m.value.trim()) i.memo = m.value; else delete i.memo; }
   if (dt && dt.value) { i.date = dt.value; } if (en) { if (en.value && en.value > i.date) i.end = en.value; else delete i.end; } if (dn) i.done = dn.checked;
 }
@@ -95,6 +96,7 @@ function ncSave(e) {
   else if (t.name === 'date') { if (t.value) { i.date = t.value; if (i.end && i.end < i.date) delete i.end; } }
   else if (t.name === 'end') { if (t.value && t.value > i.date) i.end = t.value; else delete i.end; }
   else if (t.name === 'done') i.done = t.checked;
+  else if (t.name === 'duet') { if (t.checked) i.duet = true; else delete i.duet; }
   else if (t.name === 'dl') { i.dl = t.checked; if (t.checked) { const dlg = document.getElementById('ncpeek'); const on = dlg ? [...dlg.querySelectorAll('[name=al]:checked')].length : 0; if (!on) { i.al = [1, 0]; if (dlg) dlg.querySelectorAll('[name=al]').forEach(c => { c.checked = (+c.value === 1 || +c.value === 0); }); } } else { delete i.al; if (document.getElementById('ncpeek')) document.querySelectorAll('#ncpeek [name=al]').forEach(c => { c.checked = false; }); } }
   else if (t.name === 'al') { const dlg = document.getElementById('ncpeek'); i.al = dlg ? [...dlg.querySelectorAll('[name=al]:checked')].map(c => +c.value) : []; if (i.al.length && !i.dl) { i.dl = true; const c = dlg && dlg.querySelector('[name=dl]'); if (c) c.checked = true; } }
   else if (t.name === 'kind') {

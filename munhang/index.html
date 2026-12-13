@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도디쌤의 시험 문항 분석기</title>
+<meta name="description" content="OMR·채점 결과 엑셀을 넣으면 정답률, 변별도, 답지 분포, 성취수준 분포, 이원목적분류표, 교과협의회 보고서를 만들어 주는 교사용 문항 분석 도구. 모든 계산은 이 기기 안에서만.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1d3b72">
+<style>
+:root{--ink:#1c2230;--sub:#6b7385;--line:#e3e6ee;--bg:#f3f5f9;--card:#fff;--acc:#1d3b72;--acc2:#257de0;--acc-soft:#e8f0fc;
+--good:#0f7a2a;--good-soft:#e2f4e6;--warn:#a86a00;--warn-soft:#fff2d4;--bad:#c62f30;--bad-soft:#fde6e5;--chip:#eef1f7}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{background:var(--acc);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.top h1{font-size:18px;margin:0;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+header.top h1 small{font-weight:500;opacity:.75;font-size:12px;margin-left:4px}
+.examsel{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.examsel select{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 8px;max-width:280px}
+.examsel select option{color:#111}
+.examsel button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.examsel button:hover{background:rgba(255,255,255,.22)}
+.lock{font-size:12px;background:rgba(255,255,255,.14);padding:3px 10px;border-radius:999px;white-space:nowrap}
+nav.tabs{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:2px;padding:0 14px;overflow-x:auto;position:sticky;top:0;z-index:20}
+nav.tabs button{border:0;background:none;padding:12px 14px;cursor:pointer;color:var(--sub);font-weight:700;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button.on{color:var(--acc);border-bottom-color:var(--acc)}
+nav.tabs button i{font-style:normal;display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--chip);color:var(--sub);font-size:11px;align-items:center;justify-content:center;margin-right:5px}
+nav.tabs button.on i{background:var(--acc);color:#fff}
+nav.tabs button.done i{background:var(--good);color:#fff}
+nav.tabs .sep{width:1px;background:var(--line);margin:10px 6px}
+main{max-width:1280px;margin:0 auto;padding:18px 18px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(20,30,50,.04)}
+.card h2{font-size:16px;margin:0 0 4px;font-weight:800}
+.card h3{font-size:14px;margin:14px 0 6px;font-weight:800}
+.card .desc{color:var(--sub);margin:0 0 12px;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub);font-weight:700}
+label.f input,label.f select{font-weight:400;color:var(--ink)}
+input:not([type]),input[type=text],input[type=number],input[type=date],select,textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc-soft);border-color:var(--acc2)}
+textarea{width:100%;resize:vertical}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:700;white-space:nowrap}
+.btn:hover{background:#f4f6fb}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.p:hover{background:#163060}
+.btn.g{background:var(--good);border-color:var(--good);color:#fff}
+.btn.s{padding:5px 10px;font-size:13px}
+.btn.d{color:var(--bad);border-color:#f2c4c2}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hint{color:var(--sub);font-size:12.5px}
+.msg{padding:9px 12px;border-radius:9px;font-size:13px;margin:8px 0}
+.msg.ok{background:var(--good-soft);color:#0b5d20}
+.msg.w{background:var(--warn-soft);color:#7a4d00}
+.msg.e{background:var(--bad-soft);color:#9a1f20}
+.msg.i{background:var(--acc-soft);color:#173467}
+.drop{border:2px dashed #c7cfe0;border-radius:12px;padding:18px;text-align:center;color:var(--sub);cursor:pointer;background:#fafbfe}
+.drop.on,.drop:hover{border-color:var(--acc2);background:var(--acc-soft)}
+.drop b{color:var(--ink)}
+table.t{border-collapse:collapse;width:100%;font-size:13px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}
+table.t th{background:#f6f7fb;font-weight:800;color:#3a4256;font-size:12.5px;position:sticky;top:0;z-index:1}
+table.t td.l,table.t th.l{text-align:left}
+table.t tr.click{cursor:pointer}
+table.t tr.click:hover td{background:#f7f9fd}
+table.t tr.open td{background:#f2f6fd}
+table.t input,table.t select{padding:4px 6px;border-radius:6px;font-size:13px;width:100%}
+table.t input.k{width:56px;text-align:center}
+table.t input.pt{width:64px;text-align:center}
+.scroll{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
+.tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:999px;font-weight:700;white-space:nowrap}
+.tag.good{background:var(--good-soft);color:var(--good)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.tag.n{background:var(--chip);color:#4b5366}
+.tag.i{background:var(--acc-soft);color:var(--acc)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:700;font-size:13px;color:#4b5366}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi span{display:block;font-size:12px;color:var(--sub);font-weight:700}
+.kpi b{display:block;font-size:26px;font-weight:800;letter-spacing:-.5px;margin-top:2px}
+.kpi b small{font-size:13px;font-weight:600;color:var(--sub);margin-left:3px}
+.kpi em{font-style:normal;font-size:12px;color:var(--sub)}
+.bar{position:relative;height:16px;min-width:90px}
+.bar::before{content:'';position:absolute;left:0;top:0;bottom:0;right:46px;background:#eef1f6;border-radius:4px}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--acc2);border-radius:0 4px 4px 0}
+.bar>span{position:absolute;right:0;width:42px;text-align:left;top:-1px;font-size:12px;font-weight:700;color:#24304a;white-space:nowrap}
+.opt .bar>span{width:auto;left:calc(100% - 44px)}
+.dist{display:flex;height:16px;gap:2px;min-width:120px}
+.dist>i{display:block;height:100%;background:#c9d3e6;border-radius:2px}
+.dist>i.ok{background:var(--good)}
+.dist>i.bl{background:#e7e9ee}
+.detail{padding:14px 10px 6px;text-align:left}
+.opt{display:grid;grid-template-columns:56px 1fr 92px 92px 92px;gap:8px;align-items:center;margin:4px 0;font-size:13px}
+.opt .nm{font-weight:800}
+.opt.ok .nm{color:var(--good)}
+.opt .bar>i{background:#9fb3d6}
+.opt.ok .bar>i{background:var(--good)}
+.opt small{color:var(--sub)}
+.opt .bar{min-width:60px}.opt .bar::before{right:0}.opt b{font-size:12.5px}
+.flag{display:flex;gap:6px;align-items:flex-start;margin:4px 0;font-size:13px}
+.flag .tag{flex:none;margin-top:1px}
+.heat td{min-width:46px;font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:6px 0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+svg text{font-family:inherit}
+#tip{position:fixed;pointer-events:none;background:#1c2230;color:#fff;font-size:12.5px;padding:7px 10px;border-radius:8px;z-index:100;max-width:280px;display:none;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.empty{text-align:center;padding:40px 20px;color:var(--sub)}
+.empty b{display:block;font-size:16px;color:var(--ink);margin-bottom:6px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.steps div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.steps b{display:block;color:var(--acc);font-size:13px}
+.map td.cell{cursor:pointer;width:44px;font-size:15px;color:var(--acc)}
+.map td.cell:hover{background:var(--acc-soft)}
+.map td.cell.on{background:var(--acc);color:#fff}
+.map td.df{cursor:pointer;width:34px}
+.map td.df.on{background:#36507f;color:#fff;font-weight:800}
+.map td.df:hover:not(.on){background:var(--acc-soft)}
+footer{text-align:center;color:var(--sub);font-size:12px;padding:20px 0 30px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1c2230;color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.pv td,.pv th{font-size:12px;padding:4px 6px;white-space:nowrap}
+.pv select{font-size:12px;padding:3px 4px;width:auto;min-width:72px}
+.mono{font-family:ui-monospace,Consolas,monospace}
+body.embed header.top{padding:6px 14px}
+body.embed header.top h1{font-size:15px}
+#printArea{display:none}
+@media (max-width:700px){header.top h1 small{display:none}main{padding:12px 10px}.card{padding:14px 12px}.opt{grid-template-columns:44px 1fr 80px 70px}.opt .ul{display:none}}
+@media print{
+ body.printing>*:not(#printArea){display:none!important}
+ body.printing #printArea{display:block}
+ body{background:#fff;font-size:11px}
+ #printArea h1{font-size:17px;margin:0 0 4px;text-align:center}
+ #printArea .pmeta{text-align:center;color:#444;margin-bottom:10px;font-size:11px}
+ #printArea h2{font-size:13px;margin:12px 0 5px;border-left:4px solid #1d3b72;padding-left:6px}
+ #printArea table{border-collapse:collapse;width:100%;font-size:10.5px;page-break-inside:auto}
+ #printArea th,#printArea td{border:1px solid #888;padding:3px 4px;text-align:center}
+ #printArea th{background:#eceff5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printArea td.l{text-align:left}
+ #printArea tr{page-break-inside:avoid}
+ #printArea .ptxt{white-space:pre-wrap;line-height:1.65;font-size:11.5px}
+ #printArea .pfig{display:flex;gap:10px;page-break-inside:avoid}
+ #printArea .pfig>div{flex:1}
+ #printArea .pfoot{margin-top:14px;text-align:right;font-size:10px;color:#666}
+ #printArea .sign{margin-top:16px;display:flex;justify-content:flex-end}
+ #printArea .sign table{width:auto}
+ #printArea .sign td{width:70px;height:46px}
+ #printArea .scroll{border:0;overflow:visible;max-height:none;border-radius:0}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>도디쌤의 시험 문항 분석기<small>정답률 · 변별도 · 답지 분포 · 이원목적분류표</small></h1>
+  <span class="lock" title="학생 이름 칸은 읽을 때 버리고, 반·번호와 답만 이 기기(브라우저)에 저장합니다. 인터넷으로 보내는 데이터가 없습니다.">🔒 이 기기 안에서만 계산 · 이름은 저장 안 함</span>
+  <div class="examsel">
+    <select id="examSel" aria-label="시험 고르기"></select>
+    <button id="bNew">＋ 새 시험</button>
+    <button id="bCopy" title="정답·배점·이원목적분류표는 그대로 두고 학생 답만 비운 사본">사본</button>
+    <button id="bDel">삭제</button>
+    <button id="bBackup" title="모든 시험을 파일 하나로 저장(다른 컴퓨터로 옮길 때)">백업 저장</button>
+    <button id="bRestore">백업 열기</button>
+    <input type="file" id="fRestore" accept=".json,application/json" hidden>
+  </div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+<footer>© 김정환 · M.A.D.T (Moral And Digital Teacher) · 도디쌤의 시험 문항 분석기</footer>
+<div id="tip"></div>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+<script src="lib/xlsx.full.min.js"></script>
+<script>
+'use strict';
+/* ================= 저장 ================= */
+const KEY='dodi-munhang-v1';
+let DB=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}})()||{exams:[],cur:null};
+let TAB=localStorage.getItem(KEY+'-tab')||'info';
+let VIEWC='all'; // 반 거르기
+let OPEN=null;   // 펼친 문항
+let ITEMF='all'; // 문항 거르기
+let STUSORT='cn';
+let PEND=null;   // 붙여넣기 대기
+let saveT=null;
+function save(now){clearTimeout(saveT);const f=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('저장 공간이 부족합니다. 백업 저장 후 오래된 시험을 지워 주세요.')}};now?f():saveT=setTimeout(f,250)}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+const r1=x=>Math.round(x*10)/10, r2=x=>Math.round(x*100)/100;
+const pc=p=>p==null||isNaN(p)?'-':Math.round(p*100)+'%';
+const f2=x=>x==null||isNaN(x)?'-':(x<0?'−':'')+Math.abs(x).toFixed(2);
+const fmt=x=>x==null||isNaN(x)?'-':(Math.round(x*10)/10).toString();
+
+function newExam(o){
+  const y=new Date().getFullYear(), m=new Date().getMonth()+1;
+  return Object.assign({id:uid(),title:`${m<3?y-1:y}학년도 ${m>=3&&m<8?1:2}학기 ${m>=3&&m<6||m>=8&&m<11?'중간':'기말'}고사`,subject:'',grade:'',teacher:'',date:new Date().toISOString().slice(0,10),
+    opts:'auto',items:[],students:[],grp:27,lv:{mode:5,cuts:[90,80,70,60]},behs:['지식','이해','적용','분석','종합·평가'],report:'',memo:'',ts:Date.now()},o||{});
+}
+function cur(){let e=DB.exams.find(x=>x.id===DB.cur);if(!e){e=DB.exams[0];if(e)DB.cur=e.id}return e}
+function touch(){const e=cur();if(e)e.ts=Date.now();save()}
+
+/* ================= 문항·채점 ================= */
+function labels(ex){let a=0,b=0;return ex.items.map(it=>it.type==='sa'?'서'+(++b):String(++a))}
+function norm(v){
+  v=String(v==null?'':v).trim();
+  if(!v)return '';
+  v=v.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+  const C={'①':'1','②':'2','③':'3','④':'4','⑤':'5','⑥':'6','❶':'1','❷':'2','❸':'3','❹':'4','❺':'5','○':'O','◯':'O','o':'O','O':'O','×':'X','x':'X','X':'X','✕':'X','✗':'X'};
+  if(C[v])return C[v];
+  if(/^[①②③④⑤]+$/.test(v))return v.split('').map(c=>C[c]).join(',');
+  if(/^[-.·]$/.test(v))return '';
+  return v.replace(/\s+/g,'');
+}
+function keySet(it){
+  const k=String(it.key||'').trim();
+  if(!k)return null;
+  if(/^(\*|모두|전원|all)$/i.test(k))return 'ALL';
+  const n=norm(k);
+  if(/[,/ ]/.test(k)||/^[①-⑤]{2,}$/.test(k))return new Set(n.split(/[,/]/).map(s=>norm(s)).filter(Boolean));
+  if(/^[1-9]{2,}$/.test(n)&&it.type==='mc')return new Set(n.split(''));
+  return new Set([n]);
+}
+function opts(ex){
+  if(ex.opts!=='auto')return +ex.opts;
+  let m=4;ex.students.forEach(s=>s.r.forEach((v,j)=>{const it=ex.items[j];if(it&&it.type==='mc'&&/^[5-9]$/.test(v))m=Math.max(m,+v)}));return Math.min(m,9);
+}
+function score(it,v){
+  if(it.type==='sa'){const x=parseFloat(v);return isNaN(x)?0:Math.max(0,Math.min(x,+it.pts||0))}
+  if(it.type==='ox')return /^(O|1)$/.test(v)?(+it.pts||0):0;
+  const k=keySet(it);if(!k)return 0;
+  if(k==='ALL')return +it.pts||0;
+  return k.has(v)?(+it.pts||0):0;
+}
+function maxTotal(ex){return ex.items.reduce((a,it)=>a+(+it.pts||0),0)}
+function levelNames(ex){return ex.lv.mode===3?['A','B','C']:['A','B','C','D','E']}
+function levelOf(ex,s100){const c=ex.lv.cuts, n=levelNames(ex);for(let i=0;i<n.length-1;i++){if(s100>=c[i]-1e-9)return n[i]}return n[n.length-1]}
+
+/* ================= 분석 ================= */
+function pLabel(p){return p>=.8?['매우 쉬움','n']:p>=.6?['쉬움','n']:p>=.4?['보통','good']:p>=.2?['어려움','warn']:['매우 어려움','bad']}
+function pHML(p){return p<.4?'상':p<.8?'중':'하'}
+function dLabel(d){return d==null?['-','n']:d>=.4?['매우 좋음','good']:d>=.3?['좋음','good']:d>=.2?['보통','n']:d>=0?['낮음','warn']:['역변별','bad']}
+function corr(a,b){const n=a.length;if(n<3)return null;let ma=0,mb=0;for(let i=0;i<n;i++){ma+=a[i];mb+=b[i]}ma/=n;mb/=n;let sab=0,sa=0,sb=0;for(let i=0;i<n;i++){const x=a[i]-ma,y=b[i]-mb;sab+=x*y;sa+=x*x;sb+=y*y}return sa&&sb?sab/Math.sqrt(sa*sb):null}
+function vr(a){const n=a.length;if(!n)return 0;const m=a.reduce((x,y)=>x+y,0)/n;return a.reduce((x,y)=>x+(y-m)*(y-m),0)/n}
+
+function analyze(ex,cls){
+  const S=ex.students.filter(s=>!cls||cls==='all'||s.c===cls);
+  const N=S.length,K=ex.items.length,MT=maxTotal(ex),O=opts(ex),L=labels(ex);
+  if(!N||!K)return {N,K,MT,items:[],S};
+  const sc=S.map(s=>ex.items.map((it,j)=>score(it,s.r[j]||'')));
+  const tot=sc.map(r=>r.reduce((a,b)=>a+b,0));
+  const idx=[...Array(N).keys()].sort((a,b)=>tot[b]-tot[a]);
+  const g=N>=6?Math.max(1,Math.round(N*(ex.grp||27)/100)):0;
+  const U=new Set(idx.slice(0,g)),Lw=new Set(idx.slice(N-g));
+  const items=ex.items.map((it,j)=>{
+    const pts=+it.pts||0,col=sc.map(r=>r[j]);
+    const sum=col.reduce((a,b)=>a+b,0);
+    const p=pts?sum/N/pts:0;
+    let pU=null,pL=null,D=null;
+    if(g&&pts){let su=0,sl=0;U.forEach(i=>su+=col[i]);Lw.forEach(i=>sl+=col[i]);pU=su/g/pts;pL=sl/g/pts;D=pU-pL}
+    const rest=tot.map((t,i)=>t-col[i]);
+    const r=corr(col,rest);
+    const o={j,lab:L[j],it,pts,p,pU,pL,D,r,mean:sum/N,flags:[]};
+    if(it.type==='mc'){
+      const keys=[];for(let k=1;k<=O;k++)keys.push(String(k));keys.push('blank','etc');
+      const c={},cu={},cl={};keys.forEach(k=>{c[k]=0;cu[k]=0;cl[k]=0});
+      S.forEach((s,i)=>{let v=s.r[j]||'';const k=v===''?'blank':(/^[1-9]$/.test(v)&&+v<=O?v:'etc');c[k]++;if(U.has(i))cu[k]++;if(Lw.has(i))cl[k]++});
+      o.dist={keys,c,cu,cl,g};o.ks=keySet(it);
+    }
+    flags(o,ex,N,O);
+    return o;
+  });
+  const m=tot.reduce((a,b)=>a+b,0)/N, sd=Math.sqrt(vr(tot));
+  const st=[...tot].sort((a,b)=>a-b), med=N%2?st[(N-1)/2]:(st[N/2-1]+st[N/2])/2;
+  let alpha=null;if(K>1&&N>2){const vt=vr(tot);const vi=ex.items.reduce((a,_,j)=>a+vr(sc.map(r=>r[j])),0);alpha=vt?K/(K-1)*(1-vi/vt):null}
+  const s100=tot.map(t=>MT?t/MT*100:0);
+  const LN=levelNames(ex),lvc={};LN.forEach(n=>lvc[n]=0);s100.forEach(x=>lvc[levelOf(ex,x)]++);
+  const hist=Array(10).fill(0);s100.forEach(x=>hist[Math.min(9,Math.floor(x/10))]++);
+  return {N,K,MT,O,items,S,sc,tot,s100,mean:m,sd,med,max:st[N-1],min:st[0],alpha,lvc,LN,hist,g};
+}
+function flags(o,ex,N,O){
+  const F=o.flags,it=o.it,lab=o.lab;
+  if(it.type==='mc'&&!o.ks){F.push(['bad','정답이 비어 있어 채점되지 않았습니다. ① 시험·정답에서 정답을 넣어 주세요.']);return}
+  if(o.ks==='ALL')F.push(['n','모두 정답 처리된 문항입니다.']);
+  if(o.D!=null){
+    if(o.D<0)F.push(['bad',`하위 집단이 상위 집단보다 더 많이 맞혔습니다(변별도 ${f2(o.D)}). 정답·발문·채점 기준을 다시 확인하세요.`]);
+    else if(o.D<.2&&o.p<.9)F.push(['warn',`변별도가 낮습니다(${f2(o.D)}). 상·하위 학생을 거의 가르지 못했습니다.`]);
+  }
+  if(o.p>=.9)F.push(['n',`정답률 ${pc(o.p)}로 대부분 맞혔습니다. 기본 개념 확인 문항으로 적절한지 보세요.`]);
+  if(o.p<.2)F.push(['warn',`정답률 ${pc(o.p)}로 매우 어려웠습니다. 수업에서 다룬 깊이와 맞는지 보세요.`]);
+  if(it.diff){const a=pHML(o.p);if(it.diff!==a)F.push(['i',`예상 난이도 '${it.diff}'와 실제 '${a}'(정답률 ${pc(o.p)})가 다릅니다.`])}
+  if(o.dist&&o.ks&&o.ks!=='ALL'){
+    const d=o.dist,ok=[...o.ks];
+    const cU=ok.reduce((a,k)=>a+(d.cu[k]||0),0);
+    const zero=[],low=[];
+    for(let k=1;k<=O;k++){const s=String(k);if(o.ks.has(s))continue;
+      if(d.g&&d.cu[s]>cU&&d.cu[s]>=2)F.push(['bad',`상위 집단이 정답(${ok.join(',')}번)보다 ${s}번을 더 많이 골랐습니다(${d.cu[s]}명 vs ${cU}명). 정답 키 오류인지 먼저 확인하세요.`]);
+      else if(d.g&&(d.cu[s]-d.cl[s])/d.g>=.1&&d.cu[s]/d.g>=.15)F.push(['warn',`오답 ${s}번을 상위 집단(${pc(d.cu[s]/d.g)})이 하위 집단(${pc(d.cl[s]/d.g)})보다 더 골랐습니다. 이 답지가 정답으로도 읽히는지 검토하세요.`]);
+      if(d.c[s]===0)zero.push(s);else if(d.c[s]/N<.03)low.push(s);
+    }
+    if(zero.length)F.push(['i',`${zero.join(', ')}번 답지는 아무도 고르지 않았습니다. 그럴듯한 오답으로 바꿔 보세요.`]);
+    if(low.length)F.push(['i',`${low.join(', ')}번 답지는 거의 고르지 않았습니다(3% 미만).`]);
+    if(d.c.etc>0)F.push(['n',`복수 표기·범위 밖 답 ${d.c.etc}명(오답 처리).`]);
+    if(d.c.blank/N>=.1)F.push(['warn',`무응답이 ${pc(d.c.blank/N)}입니다. 시간이 모자랐거나 발문이 어려웠을 수 있습니다.`]);
+  }
+}
+function needCheck(o){return o.flags.some(f=>f[0]==='bad'||f[0]==='warn')}
+function lvOf(o){return o.flags.some(f=>f[0]==='bad')?'bad':o.flags.some(f=>f[0]==='warn')?'warn':'good'}
+
+/* ================= 탭 ================= */
+const TABS=[['info','1','시험·정답'],['data','2','학생 답 넣기'],['|'],['ov','','한눈에'],['items','','문항별 분석'],['cls','','반별 비교'],['lv','','성취수준·학생별'],['two','','이원목적분류표'],['rep','','협의회 보고서']];
+function drawTabs(){
+  const ex=cur();
+  $('#tabs').innerHTML=TABS.map(t=>{if(t[0]==='|')return '<span class="sep"></span>';
+    const done=ex&&((t[0]==='info'&&ex.items.length&&ex.items.every(it=>it.type!=='mc'||it.key))||(t[0]==='data'&&ex.students.length));
+    return `<button data-t="${t[0]}" class="${TAB===t[0]?'on':''} ${done?'done':''}">${t[1]?`<i>${done?'✓':t[1]}</i>`:''}${t[2]}</button>`}).join('');
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.t;localStorage.setItem(KEY+'-tab',TAB);OPEN=null;render();window.scrollTo(0,0)};
+function drawExamSel(){
+  $('#examSel').innerHTML=DB.exams.length?DB.exams.map(e=>`<option value="${e.id}" ${e.id===DB.cur?'selected':''}>${esc(e.title)}${e.subject?' · '+esc(e.subject):''}${e.grade?' '+esc(e.grade):''}</option>`).join(''):'<option>시험 없음</option>';
+}
+$('#examSel').onchange=e=>{DB.cur=e.target.value;VIEWC='all';OPEN=null;save();render()};
+$('#bNew').onclick=()=>{const e=newExam();DB.exams.unshift(e);DB.cur=e.id;TAB='info';VIEWC='all';save(1);render();toast('새 시험을 만들었습니다')};
+$('#bCopy').onclick=()=>{const c=cur();if(!c)return;const e=JSON.parse(JSON.stringify(c));e.id=uid();e.title=c.title+' (사본)';e.students=[];e.report='';e.ts=Date.now();DB.exams.unshift(e);DB.cur=e.id;save(1);render();toast('학생 답만 비운 사본을 만들었습니다')};
+$('#bDel').onclick=()=>{const c=cur();if(!c)return;if(!confirm(`'${c.title}' 시험을 지울까요? 되돌릴 수 없습니다.`))return;DB.exams=DB.exams.filter(x=>x.id!==c.id);DB.cur=DB.exams[0]?.id||null;if(!DB.exams.length){const e=newExam();DB.exams.push(e);DB.cur=e.id}save(1);render()};
+$('#bBackup').onclick=()=>{const b=new Blob([JSON.stringify({app:'dodi-munhang',v:1,at:new Date().toISOString(),exams:DB.exams},null,1)],{type:'application/json'});dl(b,`문항분석기_백업_${new Date().toISOString().slice(0,10)}.json`)};
+$('#bRestore').onclick=()=>$('#fRestore').click();
+$('#fRestore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const L=d.exams||[];if(!L.length)throw 0;let n=0;L.forEach(x=>{if(!x.id||!x.items)return;const i=DB.exams.findIndex(y=>y.id===x.id);if(i>=0)DB.exams[i]=x;else DB.exams.push(x);n++});DB.cur=L[0].id;save(1);render();toast(`시험 ${n}개를 불러왔습니다`)}catch(_){alert('백업 파일을 읽지 못했습니다. 이 프로그램에서 저장한 .json 파일인지 확인해 주세요.')}e.target.value=''};
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+function render(){
+  if(!DB.exams.length){const e=newExam();DB.exams.push(e);DB.cur=e.id;save()}
+  drawExamSel();drawTabs();
+  const ex=cur();
+  const fn={info:rInfo,data:rData,ov:rOv,items:rItems,cls:rCls,lv:rLv,two:rTwo,rep:rRep}[TAB]||rInfo;
+  $('#main').innerHTML='';fn(ex,$('#main'));
+}
+function needData(ex){
+  if(!ex.items.length)return `<div class="card empty"><b>먼저 문항 수와 정답을 넣어 주세요</b>① 시험·정답 탭에서 문항 수를 정하고 정답을 붙여넣으면 됩니다. OMR 엑셀에 정답 줄이 있으면 ② 학생 답 넣기에서 한 번에 읽습니다.<div class="row" style="justify-content:center;margin-top:14px"><button class="btn p" onclick="go('info')">① 시험·정답으로</button><button class="btn" onclick="go('data')">② 학생 답 넣기로</button><button class="btn" onclick="sample()">예시 시험으로 둘러보기</button></div></div>`;
+  if(!ex.students.length)return `<div class="card empty"><b>학생 답이 아직 없습니다</b>② 학생 답 넣기에서 OMR·채점 결과 엑셀을 붙여넣거나 올려 주세요.<div class="row" style="justify-content:center;margin-top:14px"><button class="btn p" onclick="go('data')">② 학생 답 넣기로</button><button class="btn" onclick="sample()">예시 시험으로 둘러보기</button></div></div>`;
+  return '';
+}
+function go(t){TAB=t;localStorage.setItem(KEY+'-tab',t);render();window.scrollTo(0,0)}
+function classes(ex){const s=[...new Set(ex.students.map(x=>x.c))];return s.sort((a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0)||String(a).localeCompare(b))}
+function classChips(ex){
+  const C=classes(ex);if(C.length<2)return '';
+  return `<div class="chips" id="cchips"><button data-c="all" class="${VIEWC==='all'?'on':''}">전체 ${ex.students.length}명</button>${C.map(c=>`<button data-c="${esc(c)}" class="${VIEWC===c?'on':''}">${esc(c||'반 없음')}${/^\d+$/.test(c)?'반':''} ${ex.students.filter(s=>s.c===c).length}명</button>`).join('')}</div>`;
+}
+function bindChips(){const c=$('#cchips');if(c)c.onclick=e=>{const b=e.target.closest('button');if(!b)return;VIEWC=b.dataset.c;render()}}
+
+/* ================= ① 시험·정답 ================= */
+function rInfo(ex,M){
+  const L=labels(ex),MT=maxTotal(ex);
+  const nmc=ex.items.filter(i=>i.type!=='sa').length,nsa=ex.items.filter(i=>i.type==='sa').length;
+  M.innerHTML=`
+  ${DB.exams.length===1&&!ex.items.length&&!ex.students.length?`<div class="card" style="background:linear-gradient(135deg,#f4f8ff,#fff)">
+    <h2>처음이세요? 이렇게 씁니다</h2>
+    <div class="steps"><div><b>1. 정답 붙여넣기</b>문항 수를 정하고 정답 줄을 붙여넣습니다. (OMR 엑셀에 정답 줄이 있으면 건너뛰어도 됩니다)</div><div><b>2. 학생 답 넣기</b>OMR·채점 결과 엑셀을 통째로 복사해 붙여넣거나 파일을 올립니다. 이름 칸은 자동으로 버립니다.</div><div><b>3. 결과 보기</b>정답률·변별도·답지 분포·성취수준이 바로 나옵니다. 검토할 문항은 빨강·주황으로 표시됩니다.</div><div><b>4. 내보내기</b>문항 분석표·이원목적분류표·협의회 보고서를 인쇄하거나 엑셀로 받습니다.</div></div>
+    <div class="row"><button class="btn" onclick="sample()">예시 시험으로 먼저 둘러보기</button><span class="hint">가상의 4개 반 112명 자료로 모든 화면을 미리 볼 수 있습니다.</span></div></div>`:''}
+  <div class="card">
+    <h2>시험 정보</h2><p class="desc">보고서와 인쇄물 머리글에 들어갑니다.</p>
+    <div class="row">
+      <label class="f" style="flex:2 1 240px">시험 이름<input type="text" data-e="title" value="${esc(ex.title)}"></label>
+      <label class="f" style="flex:1 1 120px">교과(과목)<input type="text" data-e="subject" value="${esc(ex.subject)}" placeholder="예: 도덕"></label>
+      <label class="f" style="flex:1 1 100px">학년<input type="text" data-e="grade" value="${esc(ex.grade)}" placeholder="예: 2학년"></label>
+      <label class="f" style="flex:1 1 120px">출제 교사<input type="text" data-e="teacher" value="${esc(ex.teacher)}"></label>
+      <label class="f" style="flex:1 1 140px">시행일<input type="date" data-e="date" value="${esc(ex.date)}"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>문항 수와 정답</h2>
+    <p class="desc">문항 수를 정한 뒤, 엑셀이나 문서에서 정답 줄을 복사해 붙여넣으세요. <b>3 1 4 2 5</b>, <b>31425</b>, <b>③①④②⑤</b> 모두 됩니다.</p>
+    <div class="row" style="align-items:flex-end">
+      <label class="f">선택형 문항 수<input type="number" id="nMc" min="0" max="200" value="${nmc}" style="width:110px"></label>
+      <label class="f">서답형 문항 수<input type="number" id="nSa" min="0" max="50" value="${nsa}" style="width:110px"></label>
+      <label class="f">답지 수<select id="optSel"><option value="auto" ${ex.opts==='auto'?'selected':''}>자동</option><option value="4" ${ex.opts=='4'?'selected':''}>4지선다</option><option value="5" ${ex.opts=='5'?'selected':''}>5지선다</option></select></label>
+      <button class="btn p" id="bApplyN">문항 수 적용</button>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <label class="f">정답 한 줄 붙여넣기 (선택형 순서대로)<textarea id="keyPaste" rows="2" placeholder="예: 3 1 4 2 5 2 3 ..."></textarea></label>
+      <label class="f">배점 한 줄 붙여넣기 (서답형 포함 전체 순서대로)<textarea id="ptPaste" rows="2" placeholder="예: 3 3 3.5 4 4 ... (비우면 그대로)"></textarea></label>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn p" id="bApplyKey">정답·배점 넣기</button><button class="btn" id="bEven" title="모든 문항 배점을 같게 해서 100점 만점으로">배점 100점으로 고르게</button><span class="hint">복수 정답은 <b>2,4</b>, 전원 정답 처리는 <b>*</b> 로 적습니다.</span></div>
+    <div id="infoMsg"></div>
+  </div>
+  ${ex.items.length?`<div class="card">
+    <div class="row" style="justify-content:space-between"><h2>문항표</h2><span>만점 <b style="font-size:18px;color:${Math.abs(MT-100)<.01?'var(--good)':'var(--warn)'}">${fmt(MT)}점</b>${Math.abs(MT-100)>.01?' <span class="hint">(100점이 아니어도 분석은 됩니다)</span>':''}</span></div>
+    <p class="desc">칸을 바로 고칠 수 있고, 엑셀에서 여러 칸을 복사해 한 칸에 붙여넣으면 아래로 쭉 채워집니다. 영역·행동 영역·난이도는 <a href="#" onclick="go('two');return false">이원목적분류표</a> 탭에서 넣습니다.</p>
+    <div class="scroll"><table class="t" id="itemTbl"><thead><tr><th>번호</th><th>유형</th><th>정답</th><th>배점</th><th class="l">내용 영역</th><th>행동 영역</th><th>예상 난이도</th></tr></thead><tbody>
+    ${ex.items.map((it,j)=>`<tr><td><b>${L[j]}</b></td><td><select data-j="${j}" data-f="type"><option value="mc" ${it.type==='mc'?'selected':''}>선택형</option><option value="sa" ${it.type==='sa'?'selected':''}>서답형(점수)</option><option value="ox" ${it.type==='ox'?'selected':''}>정오(O/X)</option></select></td>
+      <td>${it.type==='mc'?`<input class="k" data-j="${j}" data-f="key" value="${esc(it.key)}" style="${it.key?'':'border-color:var(--bad);background:var(--bad-soft)'}">`:`<span class="hint">${it.type==='sa'?'점수 입력':'O/X'}</span>`}</td>
+      <td><input class="pt" type="number" step="0.1" min="0" data-j="${j}" data-f="pts" value="${it.pts}"></td>
+      <td class="l">${esc(it.area)||'<span class="hint">-</span>'}</td><td>${esc(it.beh)||'<span class="hint">-</span>'}</td><td>${esc(it.diff)||'<span class="hint">-</span>'}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn p" onclick="go('data')">다음: 학생 답 넣기 →</button></div>
+  </div>`:''}`;
+  M.querySelectorAll('[data-e]').forEach(i=>i.oninput=()=>{ex[i.dataset.e]=i.value;touch();drawExamSel()});
+  $('#optSel').onchange=e=>{ex.opts=e.target.value;touch()};
+  $('#bApplyN').onclick=()=>{setCount(ex,+$('#nMc').value||0,+$('#nSa').value||0);touch();render();toast('문항표를 만들었습니다')};
+  $('#bApplyKey').onclick=()=>{
+    const kt=$('#keyPaste').value.trim(),pt=$('#ptPaste').value.trim();let msg=[];
+    if(kt){const ks=splitKeys(kt);if(!ex.items.length)setCount(ex,ks.length,0);
+      let i=0;ex.items.forEach(it=>{if(it.type==='mc'&&i<ks.length)it.key=ks[i++]});
+      if(ks.length>i){const add=ks.length-i;for(let a=0;a<add;a++)ex.items.splice(ex.items.filter(x=>x.type!=='sa').length,0,blankItem('mc',ks[i+a]));msg.push(`선택형이 ${add}개 모자라 늘렸습니다.`)}
+      msg.unshift(`정답 ${ks.length}개를 넣었습니다.`)}
+    if(pt){const ps=pt.split(/[\s,\t]+/).map(parseFloat).filter(x=>!isNaN(x));ps.forEach((p,j)=>{if(ex.items[j])ex.items[j].pts=p});msg.push(`배점 ${ps.length}개를 넣었습니다.`);if(ps.length!==ex.items.length)msg.push(`(문항은 ${ex.items.length}개입니다)`)}
+    if(!msg.length)return toast('붙여넣은 내용이 없습니다');
+    touch();render();$('#infoMsg').innerHTML=`<div class="msg ok">${msg.join(' ')}</div>`;
+  };
+  $('#bEven').onclick=()=>{evenPts(ex);touch();render();toast('배점을 고르게 나눴습니다')};
+  bindGridPaste($('#itemTbl'),ex,['type','key','pts'],()=>{touch();render()});
+}
+function blankItem(t,k){return {type:t||'mc',key:k||'',pts:0,area:'',beh:'',diff:'',std:'',memo:''}}
+function setCount(ex,nmc,nsa){
+  const mc=ex.items.filter(i=>i.type!=='sa'),sa=ex.items.filter(i=>i.type==='sa');
+  while(mc.length<nmc)mc.push(blankItem('mc'));mc.length=nmc;
+  while(sa.length<nsa)sa.push(blankItem('sa'));sa.length=nsa;
+  const was=maxTotal(ex);ex.items=mc.concat(sa);
+  if(ex.items.some(i=>!+i.pts))evenPts(ex,true);
+}
+function evenPts(ex,onlyZero){const n=ex.items.length;if(!n)return;
+  if(onlyZero){const fixed=ex.items.filter(i=>+i.pts>0),z=ex.items.filter(i=>!(+i.pts>0));const rest=Math.max(0,100-fixed.reduce((a,i)=>a+ +i.pts,0));const each=z.length?(rest>0?rest/z.length:100/n):0;z.forEach(i=>i.pts=r2(each||1));return}
+  const e=Math.floor(100/n*100)/100;ex.items.forEach(i=>i.pts=e);const diff=r2(100-e*n);if(diff)ex.items[n-1].pts=r2(e+diff)}
+function splitKeys(t){
+  t=t.trim();
+  if(/^[①-⑤\s]+$/.test(t))return t.replace(/\s/g,'').split('').map(norm);
+  if(/^[1-9]+$/.test(t)&&t.length>3)return t.split('');
+  return t.split(/[\s\t;]+|,(?=\s)|,(?![0-9])/).map(s=>s.trim()).filter(Boolean).map(s=>/^[*]$/.test(s)?'*':s.split(',').map(norm).join(','));
+}
+function bindGridPaste(tbl,ex,fields,after){
+  if(!tbl)return;
+  tbl.addEventListener('change',e=>{const el=e.target;if(!el.dataset.f)return;const it=ex.items[+el.dataset.j];if(!it)return;
+    const f=el.dataset.f;it[f]=f==='pts'?(parseFloat(el.value)||0):(f==='key'?el.value.trim().replace(/[①-⑤]/g,c=>norm(c)):el.value);after(f)});
+  tbl.addEventListener('paste',e=>{const el=e.target;if(!el.dataset||!el.dataset.f)return;const t=(e.clipboardData||window.clipboardData).getData('text');if(!/[\t\n]/.test(t.trim()))return;
+    e.preventDefault();const rows=t.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(r=>r.split('\t'));
+    const j0=+el.dataset.j,f0=fields.indexOf(el.dataset.f);
+    rows.forEach((r,di)=>{const it=ex.items[j0+di];if(!it)return;r.forEach((v,dj)=>{const f=fields[f0+dj];if(!f)return;v=v.trim();
+      if(f==='pts')it.pts=parseFloat(v)||0;else if(f==='type')it.type=/서|sa|주관/i.test(v)?'sa':/정오|ox/i.test(v)?'ox':'mc';else if(f==='key')it.key=norm(v)||v;else if(f==='diff')it.diff=/상|어려/.test(v)?'상':/하|쉬/.test(v)?'하':/중|보통/.test(v)?'중':'';else it[f]=v})});
+    after();toast(`${rows.length}줄을 붙여넣었습니다`)});
+}
+
+/* ================= ② 학생 답 ================= */
+function rData(ex,M){
+  const C=classes(ex);
+  M.innerHTML=`
+  <div class="card">
+    <h2>학생 답 넣기</h2>
+    <p class="desc">OMR 판독 결과나 채점 엑셀에서 <b>반·번호·문항별 답</b>이 있는 부분을 복사해 붙여넣거나, 파일(xlsx·xls·csv)을 올리세요. <b>이름 칸은 읽을 때 버리고 저장하지 않습니다.</b> 표 안에 <b>정답</b>·<b>배점</b> 줄이 있으면 자동으로 정답표에 넣습니다.</p>
+    <div class="grid2">
+      <div><textarea id="paste" rows="8" placeholder="엑셀에서 머리글 줄까지 함께 복사해 여기에 붙여넣기(Ctrl+V)
+
+반	번호	이름	1	2	3	4 ...
+1	1	(이름)	3	1	4	2 ...
+1	2	(이름)	3	2	4	2 ..."></textarea></div>
+      <div class="drop" id="drop"><div style="font-size:30px">📂</div><b>엑셀 파일을 여기로 끌어 놓거나 눌러서 고르기</b><br><span class="hint">xlsx · xls · csv · 여러 시트면 첫 시트(고를 수 있음)</span><input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" hidden></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="f">넣는 방식<select id="mode"><option value="add">기존 학생에 더하기(같은 반·번호는 바꿈)</option><option value="replace">전부 새로 바꾸기</option></select></label>
+      <label class="f">반 칸이 없을 때 이 묶음의 반<input type="text" id="defC" placeholder="예: 3" style="width:110px"></label>
+      <button class="btn p" id="bParse" style="align-self:flex-end">읽어 보기</button>
+      <button class="btn" id="bTpl" style="align-self:flex-end">빈 입력 양식(엑셀) 받기</button>
+    </div>
+    <div id="pv"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2>들어간 학생 답 <span class="hint" style="font-weight:400">${ex.students.length}명 · 문항 ${ex.items.length}개</span></h2>
+      ${ex.students.length?`<div class="row"><button class="btn s" id="bGrid">답 표 보기·고치기</button><button class="btn s d" id="bClear">학생 답 모두 지우기</button></div>`:''}</div>
+    ${ex.students.length?`<div class="row" style="margin-top:8px">${C.map(c=>`<span class="tag n" style="font-size:13px;padding:4px 10px">${esc(c||'반 없음')}${/^\d+$/.test(c)?'반':''} ${ex.students.filter(s=>s.c===c).length}명 <a href="#" data-dc="${esc(c)}" style="color:var(--bad);margin-left:4px;text-decoration:none" title="이 반 지우기">✕</a></span>`).join('')}</div>
+      <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn p" onclick="go('ov')">결과 보기 →</button></div><div id="gridBox"></div>`:'<p class="hint">아직 없습니다.</p>'}
+  </div>`;
+  const drop=$('#drop'),file=$('#file');
+  drop.onclick=()=>file.click();
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');if(e.dataTransfer.files[0])readFile(e.dataTransfer.files[0],ex)};
+  file.onchange=()=>{if(file.files[0])readFile(file.files[0],ex);file.value=''};
+  $('#bParse').onclick=()=>{const t=$('#paste').value;if(!t.trim())return toast('붙여넣은 내용이 없습니다');prepare(textGrid(t),ex)};
+  $('#paste').addEventListener('paste',()=>setTimeout(()=>{const t=$('#paste').value;if(t.trim())prepare(textGrid(t),ex)},30));
+  $('#bTpl').onclick=()=>template(ex);
+  if($('#bClear'))$('#bClear').onclick=()=>{if(confirm('들어간 학생 답을 모두 지울까요?')){ex.students=[];touch();render()}};
+  M.querySelectorAll('[data-dc]').forEach(a=>a.onclick=e=>{e.preventDefault();const c=a.dataset.dc;if(confirm(`${c||'반 없음'} 학생 답을 지울까요?`)){ex.students=ex.students.filter(s=>s.c!==c);touch();render()}});
+  if($('#bGrid'))$('#bGrid').onclick=()=>drawGrid(ex,C[0]);
+  if(PEND)drawPreview(ex);
+}
+function textGrid(t){
+  const lines=t.replace(/\r/g,'').split('\n').filter(l=>l.trim()!=='');
+  const tab=lines.some(l=>l.includes('\t')),comma=!tab&&lines.filter(l=>l.includes(',')).length>lines.length/2;
+  return lines.map(l=>tab?l.split('\t'):comma?l.split(','):l.trim().split(/\s+/));
+}
+async function readFile(f,ex){
+  try{
+    if(typeof XLSX==='undefined')throw new Error('엑셀 읽기 도구가 아직 안 불러와졌습니다. 새로고침 후 다시 해 주세요.');
+    const buf=await f.arrayBuffer();
+    let wb;
+    if(/\.(csv|txt)$/i.test(f.name)){let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){txt=new TextDecoder('euc-kr').decode(buf)}return prepare(textGrid(txt),ex)}
+    wb=XLSX.read(buf,{type:'array'});
+    const pick=name=>{const g=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:false,defval:''}).map(r=>r.map(v=>String(v)));prepare(g.filter(r=>r.some(v=>v.trim()!=='')),ex,wb.SheetNames.length>1?{names:wb.SheetNames,cur:name,wb}:null)};
+    let best=wb.SheetNames[0],bc=0;wb.SheetNames.forEach(n=>{const ref=wb.Sheets[n]['!ref'];if(!ref)return;const r=XLSX.utils.decode_range(ref);const c=(r.e.r-r.s.r+1)*(r.e.c-r.s.c+1);if(c>bc){bc=c;best=n}});
+    pick(best);
+  }catch(e){$('#pv').innerHTML=`<div class="msg e">파일을 읽지 못했습니다. ${esc(e.message||'')}</div>`}
+}
+/* 열 역할 추측 */
+const ROLES=[['skip','쓰지 않음'],['c','반'],['n','번호'],['sid','학번'],['name','이름(버림)'],['pack','답 묶음(한 칸)'],['item','문항']];
+function isAns(v){v=norm(v);return v===''||/^[1-9]$/.test(v)||/^[OX]$/.test(v)||/^\d+(\.\d+)?$/.test(v)&&+v<=30||/^[1-9](,[1-9])+$/.test(v)||v==='*'}
+function prepare(g,ex,sheets){
+  if(!g.length){$('#pv').innerHTML='<div class="msg e">읽을 내용이 없습니다.</div>';return}
+  const W=Math.max(...g.map(r=>r.length));g=g.map(r=>{r=r.slice();while(r.length<W)r.push('');return r.map(v=>String(v).trim())});
+  const HR=/^(반|학급|번호|번|이름|성명|학번|학년|성별|총점|점수|합계|계|석차|등수|순위)$|문항|^[Qq]\s*\d+$|^\d+\s*번$|^서(답)?\s*\d+|^\d+$/;
+  // 머리글 찾기: 앞쪽 5줄 중 글자 머리글이 있는 줄
+  let hi=-1;for(let i=0;i<Math.min(5,g.length);i++){const r=g[i];if(r.some(v=>/^(반|학급|번호|번|이름|성명|학번)$/.test(v.replace(/\s/g,'')))||r.filter(v=>/문항|^[Qq]\s*\d+$|^\d+\s*번$/.test(v)).length>=3){hi=i;break}}
+  const head=hi>=0?g[hi]:null;const body=g.slice(hi+1);
+  // 특수 줄
+  const special=body.map(r=>{const t=r.join(' ');return /정\s*답|답\s*안|모범\s*답/.test(r.slice(0,4).join(' '))?'key':/배\s*점/.test(r.slice(0,4).join(' '))?'pts':(/평균|정답률|합\s*계|응시/.test(r.slice(0,3).join(' '))?'drop':'')});
+  const data=body.filter((r,i)=>!special[i]);
+  const roles=Array(W).fill('skip');
+  const colVals=c=>data.map(r=>r[c]).filter(v=>v!=='');
+  const isTextCol=c=>{const v=colVals(c);return v.length&&v.filter(x=>/[가-힣A-Za-z]/.test(x)&&!/^[OXox○×]$/.test(x)).length>v.length*.6};
+  const isPackCol=c=>{const v=colVals(c);return v.length&&v.filter(x=>/^[0-9*.\s]{5,}$/.test(x)).length>v.length*.8};
+  if(head){
+    head.forEach((h,c)=>{const x=h.replace(/\s/g,'');
+      if(/^(반|학급)$/.test(x))roles[c]='c';else if(/^(번호|번)$/.test(x))roles[c]='n';else if(/학번/.test(x))roles[c]='sid';else if(/이름|성명/.test(x))roles[c]='name';
+      else if(/^(\d+|\d+번|문항\d+|문\d+|[Qq]\d+|서(답|술|논)?(형)?\d+)$/.test(x))roles[c]='item';
+      else if(/답안|응답|마킹|OMR/i.test(x)&&isPackCol(c))roles[c]='pack';
+    });
+    // 머리글에 없는 이름 칸 잡기
+    roles.forEach((r,c)=>{if(r==='skip'&&isTextCol(c))roles[c]='name'});
+  }else{
+    for(let c=0;c<W;c++){if(isTextCol(c))roles[c]='name';else if(isPackCol(c))roles[c]='pack'}
+    if(!roles.includes('pack')){
+      const K=ex.items.length;
+      // 오른쪽부터 답처럼 보이는 칸
+      let last=W-1;while(last>=0&&!colVals(last).length)last--;
+      let firstItem=last+1;
+      if(K&&last+1-K>=0&&[...Array(K).keys()].every(k=>roles[last-k]==='skip'))firstItem=last+1-K;
+      else{for(let c=last;c>=0;c--){if(roles[c]!=='skip')break;const v=colVals(c);const mono=v.every((x,i)=>i===0||parseFloat(x)>=parseFloat(v[i-1]));if(!v.every(isAns)||(mono&&new Set(v).size>2&&c<=2))break;firstItem=c}}
+      for(let c=firstItem;c<=last;c++)roles[c]='item';
+      const lead=[];for(let c=0;c<firstItem;c++)if(roles[c]==='skip'&&colVals(c).length)lead.push(c);
+      const big=lead.filter(c=>colVals(c).every(v=>/^\d{3,6}$/.test(v)));
+      if(big.length)roles[big[0]]='sid';
+      const rest=lead.filter(c=>roles[c]==='skip');
+      if(rest.length===1&&!big.length)roles[rest[0]]='n';
+      else if(rest.length>=2){roles[rest[rest.length-2]]='c';roles[rest[rest.length-1]]='n'}
+    }
+  }
+  PEND={g:[head||[]].concat(body),head,body,special,roles,W,sheets};
+  drawPreview(ex);
+}
+function drawPreview(ex){
+  const P=PEND,box=$('#pv');if(!box)return;
+  const show=P.body.slice(0,8);
+  const nItem=P.roles.filter(r=>r==='item').length;
+  const packLen=P.roles.includes('pack')?Math.max(...P.body.filter((r,i)=>!P.special[i]).map(r=>norm(r[P.roles.indexOf('pack')]).replace(/[^0-9*.]/g,'').length)):0;
+  const K=packLen||nItem;
+  const nStu=P.body.filter((r,i)=>!P.special[i]).length;
+  const hasKey=P.special.includes('key'),hasPts=P.special.includes('pts');
+  const hasId=P.roles.includes('n')||P.roles.includes('sid');
+  let warn=[];
+  if(!K)warn.push('문항 칸을 찾지 못했습니다. 아래 표 위 칸에서 문항이 시작되는 칸들을 「문항」으로 바꿔 주세요.');
+  if(!hasId)warn.push('번호 칸이 없습니다. 이대로면 위에서부터 1, 2, 3… 번호를 붙입니다.');
+  if(ex.items.length&&K&&K!==ex.items.length)warn.push(`문항표는 ${ex.items.length}개인데 읽은 문항은 ${K}개입니다. 넣으면 문항표를 ${K}개에 맞춥니다.`);
+  if(!hasKey&&ex.items.filter(i=>i.type==='mc'&&!i.key).length&&K)warn.push('정답 줄이 없습니다. 넣은 뒤 ① 시험·정답에서 정답을 붙여넣어 주세요.');
+  box.innerHTML=`
+   ${P.sheets?`<div class="row" style="margin-top:12px"><span class="hint">시트:</span>${P.sheets.names.map(n=>`<button class="btn s ${n===P.sheets.cur?'p':''}" data-sh="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
+   <div class="msg i" style="margin-top:12px">학생 <b>${nStu}명</b>, 문항 <b>${K}개</b>로 읽었습니다.${hasKey?' <b>정답 줄</b>을 찾았습니다.':''}${hasPts?' <b>배점 줄</b>을 찾았습니다.':''} 칸 역할이 틀리면 표 맨 위 선택 상자에서 고친 뒤 넣으세요.</div>
+   ${warn.map(w=>`<div class="msg w">${w}</div>`).join('')}
+   <div class="scroll" style="max-height:340px"><table class="t pv"><thead><tr>${P.roles.map((r,c)=>`<th><select data-rc="${c}">${ROLES.map(o=>`<option value="${o[0]}" ${o[0]===r?'selected':''}>${o[1]}</option>`).join('')}</select></th>`).join('')}</tr>
+   ${P.head?`<tr>${P.head.map(h=>`<th style="font-weight:600">${esc(h)}</th>`).join('')}</tr>`:''}</thead>
+   <tbody>${P.body.slice(0,12).map((r,i)=>`<tr style="${P.special[i]==='key'?'background:#e9f6ec':P.special[i]==='pts'?'background:#fff6df':P.special[i]?'opacity:.4':''}">${r.map((v,c)=>`<td>${P.roles[c]==='name'&&!P.special[i]?'<span class="hint">●●●</span>':esc(v)}</td>`).join('')}</tr>`).join('')}
+   ${P.body.length>12?`<tr><td colspan="${P.W}" class="hint">… ${P.body.length-12}줄 더</td></tr>`:''}</tbody></table></div>
+   <div class="row" style="margin-top:10px"><button class="btn g" id="bCommit" ${K?'':'disabled'}>이대로 넣기</button><button class="btn" id="bCancel">취소</button><span class="hint">이름 칸 내용은 화면에서도 가리고 저장하지 않습니다.</span></div>`;
+  box.querySelectorAll('[data-rc]').forEach(s=>s.onchange=()=>{P.roles[+s.dataset.rc]=s.value;drawPreview(ex)});
+  box.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const wb=P.sheets.wb,n=b.dataset.sh;const g=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}).map(r=>r.map(v=>String(v)));prepare(g.filter(r=>r.some(v=>v.trim()!=='')),ex,{names:P.sheets.names,cur:n,wb})});
+  $('#bCancel').onclick=()=>{PEND=null;box.innerHTML=''};
+  $('#bCommit').onclick=()=>commit(ex);
+}
+function commit(ex){
+  const P=PEND;const R=P.roles;const ic=[];R.forEach((r,c)=>{if(r==='item')ic.push(c)});const pc_=R.indexOf('pack');
+  const rowAns=r=>{if(pc_>=0){const s=norm(r[pc_]).replace(/[^0-9*.]/g,'');return s.split('').map(x=>x==='*'||x==='.'?'?':x).map(x=>x==='0'?'':x)}return ic.map(c=>norm(r[c]))};
+  let K=0;const studs=[];let keyRow=null,ptsRow=null;let auto=0;const defC=($('#defC')?.value||'').trim().replace(/반$/,'');
+  P.body.forEach((r,i)=>{
+    if(P.special[i]==='key'){keyRow=rowAns(r);return}
+    if(P.special[i]==='pts'){ptsRow=(pc_>=0?[]:ic.map(c=>parseFloat(r[c])));return}
+    if(P.special[i])return;
+    const a=rowAns(r);if(!a.some(v=>v!==''))return;K=Math.max(K,a.length);
+    let c=defC,n='';
+    R.forEach((ro,ci)=>{const v=String(r[ci]).trim();if(ro==='c')c=v.replace(/반$/,'').replace(/^0+(\d)/,'$1');if(ro==='n')n=v.replace(/번$/,'').replace(/^0+(\d)/,'$1');if(ro==='sid'&&/^\d{3,6}$/.test(v)){n=String(+v.slice(-2));if(!R.includes('c'))c=String(+v.slice(v.length>=5?1:0,-2)||+v.slice(0,-2))}});
+    if(!n)n=String(++auto);
+    studs.push({c,n,r:a});
+  });
+  if(!studs.length)return toast('학생 답이 있는 줄이 없습니다');
+  // 문항표 맞추기
+  if(ex.items.length!==K){
+    if(!ex.items.length){ex.items=Array.from({length:K},()=>blankItem('mc'))}
+    else if(ex.items.length<K){while(ex.items.length<K)ex.items.push(blankItem('mc'))}
+    else ex.items.length=K;
+  }
+  // 정오 형식 자동 판단
+  const allOX=j=>studs.every(s=>/^(O|X|0|1|)$/.test(s.r[j]||''));
+  ex.items.forEach((it,j)=>{if(it.type==='mc'&&!it.key&&!keyRow&&allOX(j)&&studs.some(s=>/^[OX]$/.test(s.r[j]))){it.type='ox'}
+    if(it.type==='mc'&&!it.key&&!keyRow){const vals=studs.map(s=>parseFloat(s.r[j])).filter(x=>!isNaN(x));if(vals.some(x=>x%1!==0||x>9))it.type='sa'}});
+  if(keyRow)keyRow.forEach((k,j)=>{if(ex.items[j]&&k){const it=ex.items[j];if(/^[1-9](,[1-9])*$|^\*$/.test(k)){it.type='mc';it.key=k}else if(/^\d+(\.\d+)?$/.test(k)){it.type='sa';if(!+it.pts)it.pts=+k}}});
+  if(ptsRow)ptsRow.forEach((p,j)=>{if(ex.items[j]&&!isNaN(p))ex.items[j].pts=p});
+  if(ex.items.some(i=>!(+i.pts>0)))evenPts(ex,true);
+  // 서답형 순서: 그대로 유지(열 순서 = 문항 순서)
+  const mode=$('#mode')?.value||'add';
+  studs.forEach(s=>{while(s.r.length<K)s.r.push('')});
+  if(mode==='replace')ex.students=studs;
+  else{const m=new Map(ex.students.map(s=>[s.c+'|'+s.n,s]));studs.forEach(s=>m.set(s.c+'|'+s.n,s));ex.students=[...m.values()];ex.students.forEach(s=>{while(s.r.length<K)s.r.push('');s.r.length=K})}
+  ex.students.sort((a,b)=>(parseFloat(a.c)||0)-(parseFloat(b.c)||0)||String(a.c).localeCompare(b.c)||(parseFloat(a.n)||0)-(parseFloat(b.n)||0));
+  PEND=null;touch();save(1);render();
+  const miss=ex.items.filter(i=>i.type==='mc'&&!i.key).length;
+  toast(`${studs.length}명을 넣었습니다`);
+  $('#pv').innerHTML=`<div class="msg ${miss?'w':'ok'}">학생 ${studs.length}명, 문항 ${K}개를 넣었습니다.${keyRow?' 정답도 함께 넣었습니다.':''}${miss?` 정답이 빠진 선택형이 ${miss}개 있습니다. <a href="#" onclick="go('info');return false">① 시험·정답</a>에서 넣어 주세요.`:' <a href="#" onclick="go(\'ov\');return false">결과 보기 →</a>'}</div>`;
+}
+function drawGrid(ex,c){
+  const box=$('#gridBox');const C=classes(ex);const L=labels(ex);
+  const S=ex.students.filter(s=>s.c===c);
+  box.innerHTML=`<h3>답 표 고치기</h3><div class="chips">${C.map(x=>`<button data-gc="${esc(x)}" class="${x===c?'on':''}">${esc(x||'반 없음')}${/^\d+$/.test(x)?'반':''}</button>`).join('')}</div>
+  <p class="hint">칸을 고치면 바로 저장됩니다. 정답과 다른 답은 빨간 글씨입니다. 학생 줄을 지우려면 맨 끝 ✕.</p>
+  <div class="scroll"><table class="t" id="gtbl" style="font-size:12px"><thead><tr><th>반</th><th>번호</th>${L.map(l=>`<th>${l}</th>`).join('')}<th>점수</th><th></th></tr></thead><tbody>
+  ${S.map(s=>{const i=ex.students.indexOf(s);const t=ex.items.reduce((a,it,j)=>a+score(it,s.r[j]||''),0);return `<tr><td>${esc(s.c)}</td><td><b>${esc(s.n)}</b></td>${s.r.map((v,j)=>{const ok=score(ex.items[j],v)>=(+ex.items[j].pts||0)&&(+ex.items[j].pts>0);return `<td style="padding:2px"><input data-si="${i}" data-sj="${j}" value="${esc(v)}" style="width:34px;text-align:center;padding:3px;${ok?'':'color:var(--bad);font-weight:700'}"></td>`}).join('')}<td><b data-tot="${i}">${fmt(t)}</b></td><td><a href="#" data-del="${i}" style="color:var(--bad);text-decoration:none">✕</a></td></tr>`}).join('')}
+  </tbody></table></div>`;
+  box.querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>drawGrid(ex,b.dataset.gc));
+  $('#gtbl').addEventListener('change',e=>{const el=e.target;if(el.dataset.si==null)return;const s=ex.students[+el.dataset.si],j=+el.dataset.sj;s.r[j]=norm(el.value);el.value=s.r[j];const it=ex.items[j];el.style.color=score(it,s.r[j])>=(+it.pts||0)?'':'var(--bad)';const t=ex.items.reduce((a,it,k)=>a+score(it,s.r[k]||''),0);box.querySelector(`[data-tot="${el.dataset.si}"]`).textContent=fmt(t);touch()});
+  box.querySelectorAll('[data-del]').forEach(a=>a.onclick=e=>{e.preventDefault();const s=ex.students[+a.dataset.del];if(confirm(`${s.c}반 ${s.n}번 줄을 지울까요?`)){ex.students.splice(+a.dataset.del,1);touch();render();drawGrid(ex,c)}});
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function template(ex){
+  const K=ex.items.length||20,L=ex.items.length?labels(ex):[...Array(K)].map((_,i)=>String(i+1));
+  const aoa=[['반','번호','이름'].concat(L),['정답','',''].concat(ex.items.length?ex.items.map(it=>it.type==='mc'?it.key:it.type==='sa'?'':'O'):Array(K).fill('')),['배점','',''].concat(ex.items.length?ex.items.map(it=>it.pts):Array(K).fill(''))];
+  for(let n=1;n<=30;n++)aoa.push([1,n,''].concat(Array(K).fill('')));
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:5},{wch:5},{wch:9}].concat(Array(K).fill({wch:4.5}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'학생 답');
+  XLSX.writeFile(wb,`${ex.title}_입력양식.xlsx`);
+}
+
+/* ================= 차트 ================= */
+const SC={good:'#257de0',warn:'#e39a00',bad:'#d93a3b'};
+function mapChart(A,W=560,H=360,forPrint){
+  const pad={l:50,r:16,t:16,b:42},iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;
+  const ds=A.items.filter(o=>o.D!=null);
+  const dmin=Math.min(-.2,...ds.map(o=>o.D-.06)),dmax=Math.max(.8,...ds.map(o=>o.D+.06));
+  const x=p=>pad.l+p*iw,y=d=>pad.t+(dmax-d)/(dmax-dmin)*ih;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block" role="img" aria-label="문항 지도: 가로 정답률, 세로 변별도">`;
+  s+=`<rect x="${x(0)}" y="${y(.2)}" width="${iw}" height="${y(dmin)-y(.2)}" fill="#fdf1f0"/>`;
+  s+=`<rect x="${x(.4)}" y="${y(dmax)}" width="${x(.8)-x(.4)}" height="${y(.3)-y(dmax)}" fill="#eef5ff"/>`;
+  [0,.2,.4,.6,.8,1].forEach(p=>{s+=`<line x1="${x(p)}" x2="${x(p)}" y1="${pad.t}" y2="${pad.t+ih}" stroke="#e6e9f0" ${p===.4||p===.8?'stroke-dasharray="4 3" stroke="#c5cad6"':''}/><text x="${x(p)}" y="${H-pad.b+16}" font-size="11" text-anchor="middle" fill="#6b7385">${p*100}%</text>`});
+  for(let d=Math.ceil(dmin*10)/10;d<=dmax+1e-9;d+=.2){d=Math.round(d*10)/10;s+=`<line x1="${pad.l}" x2="${pad.l+iw}" y1="${y(d)}" y2="${y(d)}" stroke="${d===0?'#9aa1b2':'#e6e9f0'}"/><text x="${pad.l-6}" y="${y(d)+4}" font-size="11" text-anchor="end" fill="#6b7385">${d.toFixed(1)}</text>`}
+  s+=`<line x1="${pad.l}" x2="${pad.l+iw}" y1="${y(.2)}" y2="${y(.2)}" stroke="#e7a4a3" stroke-dasharray="5 3"/>`;
+  s+=`<text x="${pad.l+iw-4}" y="${y(.2)+14}" font-size="11" text-anchor="end" fill="#b0494a">변별도 0.2 아래: 수정 검토</text>`;
+  s+=`<text x="${pad.l+iw/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="#3a4256" font-weight="700">정답률 →  (오른쪽일수록 쉬움)</text>`;
+  s+=`<text transform="translate(13 ${pad.t+ih/2}) rotate(-90)" font-size="12" text-anchor="middle" fill="#3a4256" font-weight="700">변별도 (위일수록 잘 가름)</text>`;
+  const placed=[];
+  ds.forEach(o=>{let cx=x(o.p),cy=y(o.D);let k=0;while(placed.some(q=>Math.hypot(q[0]-cx,q[1]-cy)<16)&&k<8){cx+=(k%2?-1:1)*9*(k+1);k++}placed.push([cx,cy]);
+    const lv=lvOf(o);const r=o.lab.length>2?12:10;
+    s+=`<g class="dot" data-j="${o.j}" style="cursor:pointer" data-tip="<b>${o.lab}번</b> · ${o.it.type==='sa'?'서답형':'선택형'}<br>정답률 ${pc(o.p)} (${pLabel(o.p)[0]})<br>변별도 ${f2(o.D)} (${dLabel(o.D)[0]})${o.flags.length?'<br>— '+esc(o.flags[0][1]).replace(/"/g,'&quot;'):''}"><circle cx="${cx}" cy="${cy}" r="${r+6}" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${SC[lv]}" stroke="#fff" stroke-width="2"/><text x="${cx}" y="${cy+4}" font-size="${o.lab.length>2?9.5:11}" text-anchor="middle" fill="#fff" font-weight="800">${o.lab}</text></g>`});
+  return s+'</svg>';
+}
+function histChart(A,W=460,H=220){
+  const pad={l:30,r:10,t:30,b:34},iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;const mx=Math.max(1,...A.hist);const bw=iw/10;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block" role="img" aria-label="점수 분포">`;
+  const step=mx<=5?1:Math.ceil(mx/4);
+  for(let v=0;v<=mx;v+=step){const yy=pad.t+ih-v/mx*ih;s+=`<line x1="${pad.l}" x2="${pad.l+iw}" y1="${yy}" y2="${yy}" stroke="#eceef3"/><text x="${pad.l-5}" y="${yy+4}" font-size="10" text-anchor="end" fill="#8a91a2">${v}</text>`}
+  A.hist.forEach((c,i)=>{const h=c/mx*ih,xx=pad.l+i*bw+2;s+=`<g data-tip="${i*10}~${i===9?100:i*10+9}점: <b>${c}명</b> (${pc(c/A.N)})"><rect x="${xx-2}" y="${pad.t}" width="${bw}" height="${ih}" fill="transparent"/>${c?`<path d="M${xx},${pad.t+ih} v${-(h-4)} q0,-4 4,-4 h${bw-12} q4,0 4,4 v${h-4} z" fill="#257de0"/>`:''}${c?`<text x="${xx+(bw-4)/2}" y="${pad.t+ih-h-4}" font-size="10.5" text-anchor="middle" fill="#3a4256" font-weight="700">${c}</text>`:''}</g><text x="${pad.l+i*bw+bw/2}" y="${H-pad.b+14}" font-size="10" text-anchor="middle" fill="#6b7385">${i*10}</text>`});
+  const m100=A.MT?A.mean/A.MT*100:0;const mx_=pad.l+m100/100*iw;
+  s+=`<line x1="${mx_}" x2="${mx_}" y1="${pad.t-14}" y2="${pad.t+ih}" stroke="#1c2230" stroke-dasharray="3 3"/><text x="${mx_+4}" y="${pad.t-18}" font-size="11" fill="#1c2230" font-weight="700" text-anchor="${m100>75?'end':'start'}">평균 ${r1(m100)}</text>`;
+  s+=`<text x="${pad.l+iw/2}" y="${H-4}" font-size="11" text-anchor="middle" fill="#6b7385">100점 환산 점수</text>`;
+  return s+'</svg>';
+}
+function lvChart(A,ex,W=460,H=200){
+  const LN=A.LN,mx=Math.max(1,...LN.map(n=>A.lvc[n]));const pad={l:30,r:10,t:20,b:30},iw=W-pad.l-pad.r,ih=H-pad.t-pad.b,bw=iw/LN.length;
+  const cuts=ex.lv.cuts;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block" role="img" aria-label="성취수준 분포">`;
+  LN.forEach((n,i)=>{const c=A.lvc[n],h=c/mx*ih,xx=pad.l+i*bw+bw*.2,w=bw*.6;const rng=i===0?`${cuts[0]}점 이상`:i===LN.length-1?`${cuts[i-1]}점 미만`:`${cuts[i]}~${cuts[i-1]}점 미만`;
+    s+=`<g data-tip="<b>${n}</b> (${rng})<br>${c}명 · ${pc(c/A.N)}"><rect x="${pad.l+i*bw}" y="${pad.t}" width="${bw}" height="${ih}" fill="transparent"/>${c?`<path d="M${xx},${pad.t+ih} v${-(h-4)} q0,-4 4,-4 h${w-8} q4,0 4,4 v${h-4} z" fill="#1d3b72"/>`:''}<text x="${xx+w/2}" y="${pad.t+ih-h-5}" font-size="11" text-anchor="middle" fill="#3a4256" font-weight="700">${c}명 (${pc(c/A.N)})</text></g><text x="${xx+w/2}" y="${H-pad.b+16}" font-size="13" text-anchor="middle" fill="#1c2230" font-weight="800">${n}</text>`});
+  return s+`<line x1="${pad.l}" x2="${pad.l+iw}" y1="${pad.t+ih}" y2="${pad.t+ih}" stroke="#c5cad6"/></svg>`;
+}
+/* 툴팁 */
+document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');const tip=$('#tip');if(!t){tip.style.display='none';return}tip.innerHTML=t.getAttribute('data-tip');tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'});
+document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('g.dot');if(d){OPEN=+d.dataset.j;ITEMF='all';go('items');setTimeout(()=>{const r=document.querySelector(`tr[data-j="${OPEN}"]`);r&&r.scrollIntoView({block:'center'})},50)}});
+
+/* ================= 한눈에 ================= */
+function relWord(a){return a==null?'-':a>=.8?'높음':a>=.7?'양호':a>=.6?'보통':'낮음'}
+function rOv(ex,M){
+  const nd=needData(ex);if(nd){M.innerHTML=nd;return}
+  const A=analyze(ex,VIEWC);
+  const chk=A.items.filter(needCheck);
+  const bad=A.items.filter(o=>lvOf(o)==='bad');
+  M.innerHTML=`${classChips(ex)}
+  <div class="kpis">
+    <div class="kpi"><span>응시</span><b>${A.N}<small>명</small></b><em>${VIEWC==='all'?classes(ex).length+'개 반':esc(VIEWC)+'반'}</em></div>
+    <div class="kpi"><span>평균</span><b>${fmt(A.mean)}<small>/ ${fmt(A.MT)}점</small></b><em>중앙값 ${fmt(A.med)} · 100점 환산 ${r1(A.mean/A.MT*100)}</em></div>
+    <div class="kpi"><span>표준편차</span><b>${fmt(A.sd)}</b><em>최고 ${fmt(A.max)} · 최저 ${fmt(A.min)}</em></div>
+    <div class="kpi"><span>신뢰도 (KR-20·α)</span><b>${A.alpha==null?'-':A.alpha.toFixed(2)}</b><em>${relWord(A.alpha)}</em></div>
+    <div class="kpi" style="${chk.length?'border-color:#f0c48a':''}"><span>검토할 문항</span><b style="color:${bad.length?'var(--bad)':chk.length?'var(--warn)':'var(--good)'}">${chk.length}<small>/ ${A.K}개</small></b><em>${bad.length?`꼭 볼 문항 ${bad.length}개`:'정답 키 의심 없음'}</em></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>문항 지도</h2><p class="desc">점 하나가 문항 하나입니다. 파란 구역에 모일수록 좋은 시험이고, 빨간 바탕(변별도 0.2 아래)은 손볼 문항입니다. 점을 누르면 그 문항 분석으로 갑니다.</p>
+      ${A.g?mapChart(A):'<p class="hint">학생이 6명 이상이어야 변별도를 계산합니다.</p>'}
+      <div class="legend"><span><i style="background:${SC.good}"></i>문제 없음</span><span><i style="background:${SC.warn}"></i>검토 권장</span><span><i style="background:${SC.bad}"></i>꼭 확인</span></div></div>
+    <div>
+      <div class="card"><h2>점수 분포</h2>${histChart(A)}</div>
+      <div class="card"><div class="row" style="justify-content:space-between"><h2>성취수준 분포</h2><a href="#" class="hint" onclick="go('lv');return false">기준 바꾸기 →</a></div>${lvChart(A,ex)}</div>
+    </div>
+  </div>
+  <div class="card"><h2>먼저 볼 문항</h2><p class="desc">빨강은 정답 키 오류·역변별처럼 꼭 확인할 문항, 주황은 수정을 검토할 문항입니다.</p>
+   ${chk.length?chk.sort((a,b)=>(lvOf(a)==='bad'?0:1)-(lvOf(b)==='bad'?0:1)).map(o=>`<div style="display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer" onclick="OPEN=${o.j};ITEMF='all';go('items')">
+     <div style="flex:none;width:46px;height:46px;border-radius:12px;background:${SC[lvOf(o)]};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px">${o.lab}</div>
+     <div style="flex:1"><div class="hint">정답률 <b style="color:var(--ink)">${pc(o.p)}</b> · 변별도 <b style="color:var(--ink)">${f2(o.D)}</b>${o.it.key?` · 정답 ${esc(o.it.key)}`:''}</div>${o.flags.filter(f=>f[0]==='bad'||f[0]==='warn').map(f=>`<div class="flag"><span class="tag ${f[0]}">${f[0]==='bad'?'확인':'검토'}</span>${esc(f[1])}</div>`).join('')}</div></div>`).join(''):'<div class="msg ok">검토가 필요한 문항이 없습니다. 고르게 잘 만든 시험입니다.</div>'}
+  </div>
+  <div class="row" style="justify-content:flex-end"><button class="btn" onclick="xlsxOut()">엑셀로 전체 내보내기</button><button class="btn p" onclick="go('rep')">협의회 보고서 만들기 →</button></div>`;
+  bindChips();
+}
+
+/* ================= 문항별 ================= */
+function rItems(ex,M){
+  const nd=needData(ex);if(nd){M.innerHTML=nd;return}
+  const A=analyze(ex,VIEWC);const O=A.O;
+  let L=A.items;
+  if(ITEMF==='chk')L=L.filter(needCheck);else if(ITEMF==='mc')L=L.filter(o=>o.it.type!=='sa');else if(ITEMF==='sa')L=L.filter(o=>o.it.type==='sa');
+  const hasSa=A.items.some(o=>o.it.type==='sa');
+  M.innerHTML=`${classChips(ex)}
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2>문항별 분석표</h2><div class="row"><button class="btn s" onclick="printItems()">🖨 문항 분석표 인쇄</button><button class="btn s" onclick="xlsxOut()">엑셀로 받기</button></div></div>
+    <p class="desc">줄을 누르면 답지별 선택 비율(전체·상위·하위 ${ex.grp}%)과 검토 의견, 출제 메모 칸이 열립니다. 상·하위 집단은 총점 순으로 ${A.g}명씩입니다.</p>
+    <div class="chips" id="ifl">${[['all','전체 '+A.K],['chk','검토할 문항 '+A.items.filter(needCheck).length],['mc','선택형'],hasSa?['sa','서답형']:null].filter(Boolean).map(b=>`<button data-f="${b[0]}" class="${ITEMF===b[0]?'on':''}">${b[1]}</button>`).join('')}
+      <span style="margin-left:auto" class="row"><span class="hint">상·하위 집단</span><select id="grpSel" style="padding:3px 6px">${[27,25,30,33,50].map(g=>`<option ${+ex.grp===g?'selected':''}>${g}</option>`).join('')}</select><span class="hint">%</span></span></div>
+    <div class="scroll" style="max-height:none"><table class="t" id="itbl"><thead><tr><th>번호</th><th>정답</th><th>배점</th><th style="min-width:110px">정답률</th><th>난이도</th><th style="min-width:110px">변별도(D)</th><th title="문항 점수와 나머지 총점의 상관(교정 점이연)">상관 r</th><th class="l" style="min-width:160px">답지 분포 <span class="hint">(초록=정답)</span></th><th>판정</th></tr></thead><tbody>
+    ${L.map(o=>{const pl=pLabel(o.p),dl=dLabel(o.D),lv=lvOf(o);
+      const dist=o.dist?`<div class="dist">${o.dist.keys.filter(k=>k!=='etc').map(k=>{const c=o.dist.c[k];if(!c)return '';const ok=o.ks&&o.ks!=='ALL'&&o.ks.has(k);return `<i class="${ok?'ok':k==='blank'?'bl':''}" style="flex:${c}" data-tip="${k==='blank'?'무응답':k+'번'}: ${c}명 (${pc(c/A.N)})${ok?' · 정답':''}"></i>`}).join('')}</div>`:`<span class="hint">${o.it.type==='sa'?'평균 '+fmt(o.mean)+' / '+fmt(o.pts)+'점':'정오형'}</span>`;
+      return `<tr class="click ${OPEN===o.j?'open':''}" data-j="${o.j}"><td><b>${o.lab}</b></td><td>${o.it.type==='mc'?esc(o.it.key)||'<span class="tag bad">없음</span>':o.it.type==='sa'?'<span class="hint">서답</span>':'O/X'}</td><td>${fmt(o.pts)}</td>
+      <td><div class="bar"><i style="width:calc((100% - 46px)*${Math.max(0,o.p)})"></i><span>${pc(o.p)}</span></div></td><td><span class="tag ${pl[1]}">${pl[0]}</span></td>
+      <td>${o.D==null?'-':`<div class="bar"><i style="width:calc((100% - 46px)*${Math.max(0,Math.min(1,o.D))});background:${o.D<0?SC.bad:o.D<.2?SC.warn:'#257de0'}"></i><span>${f2(o.D)}</span></div>`}</td>
+      <td>${f2(o.r)}</td><td class="l">${dist}</td><td>${lv==='good'?`<span class="tag good">${dl[0]}</span>`:`<span class="tag ${lv}">${lv==='bad'?'꼭 확인':'검토'}</span>`}${o.it.memo?' 📝':''}</td></tr>
+      ${OPEN===o.j?`<tr class="open"><td colspan="9">${itemDetail(o,A,ex)}</td></tr>`:''}`}).join('')}
+    </tbody></table></div>
+    <p class="hint" style="margin-top:10px">난이도: 정답률 80% 이상 매우 쉬움 · 60~79% 쉬움 · 40~59% 보통 · 20~39% 어려움 · 20% 미만 매우 어려움.<br>변별도(상위 집단 정답률 − 하위 집단 정답률): 0.40 이상 매우 좋음 · 0.30~0.39 좋음 · 0.20~0.29 보통 · 0.20 미만 낮음(수정 검토) · 음수 역변별.</p>
+  </div>`;
+  bindChips();
+  $('#ifl').onclick=e=>{const b=e.target.closest('button[data-f]');if(!b)return;ITEMF=b.dataset.f;render()};
+  $('#grpSel').onchange=e=>{ex.grp=+e.target.value;touch();render()};
+  $('#itbl').addEventListener('click',e=>{if(e.target.closest('.detail'))return;const tr=e.target.closest('tr.click');if(!tr)return;const j=+tr.dataset.j;OPEN=OPEN===j?null:j;render();setTimeout(()=>{const r=document.querySelector(`tr[data-j="${j}"]`);r&&r.scrollIntoView({block:'nearest'})},10)});
+  const mm=$('#memo');if(mm)mm.oninput=()=>{ex.items[+mm.dataset.j].memo=mm.value;touch()};
+}
+function itemDetail(o,A,ex){
+  const C=classes(ex);
+  let opt='';
+  if(o.dist){const d=o.dist;opt=`<div class="opt" style="color:var(--sub);font-size:12px;font-weight:700"><span>답지</span><span>전체 선택 비율</span><span></span><span>상위 ${d.g}명</span><span class="ul">하위 ${d.g}명</span></div>`+
+    d.keys.filter(k=>k!=='etc'||d.c.etc).map(k=>{const ok=o.ks&&o.ks!=='ALL'&&o.ks.has(k);const c=d.c[k];return `<div class="opt ${ok?'ok':''}"><span class="nm">${k==='blank'?'무응답':k==='etc'?'기타':k+'번'}${ok?' ✓':''}</span><div class="bar"><i style="width:${c/A.N*100}%"></i></div><b>${c}명 · ${pc(c/A.N)}</b><small>${d.g?pc(d.cu[k]/d.g)+` (${d.cu[k]})`:'-'}</small><small class="ul">${d.g?pc(d.cl[k]/d.g)+` (${d.cl[k]})`:'-'}</small></div>`}).join('');}
+  else opt=`<div class="hint">${o.it.type==='sa'?`평균 ${fmt(o.mean)}점 / 배점 ${fmt(o.pts)}점 · 상위 집단 평균 득점률 ${pc(o.pU)} · 하위 집단 ${pc(o.pL)}`:`정오형 문항 · 상위 집단 정답률 ${pc(o.pU)} · 하위 집단 ${pc(o.pL)}`}</div>`;
+  let byc='';
+  if(C.length>1&&VIEWC==='all'){byc=`<h3>반별 정답률</h3><div class="row">${C.map(c=>{const S=ex.students.filter(s=>s.c===c);const p=S.reduce((a,s)=>a+score(o.it,s.r[o.j]||''),0)/S.length/(o.pts||1);const dlt=p-o.p;return `<span class="tag ${Math.abs(dlt)>=.15?(dlt<0?'bad':'good'):'n'}" style="font-size:12.5px;padding:3px 10px">${esc(c)}${/^\d+$/.test(c)?'반':''} ${pc(p)}</span>`}).join('')}</div>`}
+  return `<div class="detail"><div class="grid2"><div><h3 style="margin-top:0">${o.lab}번 ${o.it.type==='mc'?'답지별 선택':''}</h3>${opt}${byc}</div>
+    <div><h3 style="margin-top:0">검토 의견</h3>${o.flags.length?o.flags.map(f=>`<div class="flag"><span class="tag ${f[0]}">${{bad:'확인',warn:'검토',i:'참고',n:'참고'}[f[0]]}</span>${esc(f[1])}</div>`).join(''):'<div class="msg ok">특별히 고칠 점이 없습니다.</div>'}
+    <div class="hint" style="margin-top:6px">${[o.it.area&&'내용 영역: '+esc(o.it.area),o.it.beh&&'행동 영역: '+esc(o.it.beh),o.it.diff&&'예상 난이도: '+o.it.diff,o.it.std&&'성취기준: '+esc(o.it.std)].filter(Boolean).join(' · ')}</div>
+    <h3>다음 출제 메모</h3><textarea id="memo" data-j="${o.j}" rows="3" placeholder="예: ③번 답지 표현이 정답과 헷갈림 → 다음엔 '가장 적절한 것' 대신 '옳은 것'으로">${esc(o.it.memo)}</textarea><div class="hint">메모는 협의회 보고서의 개선 방향에 함께 들어갑니다.</div></div></div></div>`;
+}
+
+/* ================= 반별 ================= */
+function rCls(ex,M){
+  const nd=needData(ex);if(nd){M.innerHTML=nd;return}
+  const C=classes(ex);
+  if(C.length<2){M.innerHTML=`<div class="card empty"><b>반이 하나뿐입니다</b>두 반 이상 넣으면 반별 평균과 문항별 정답률을 나란히 비교합니다.</div>`;return}
+  const All=analyze(ex,'all');const As=C.map(c=>[c,analyze(ex,c)]);
+  const cl=p=>{const t=Math.max(0,Math.min(1,p));const L=[[247,251,255],[198,219,239],[107,174,214],[33,113,181],[8,48,107]];const s=t*(L.length-1),i=Math.min(L.length-2,Math.floor(s)),f=s-i;const c=L[i].map((v,k)=>Math.round(v+(L[i+1][k]-v)*f));return `rgb(${c})`};
+  M.innerHTML=`<div class="card"><h2>반별 성적</h2><div class="scroll" style="max-height:none"><table class="t"><thead><tr><th>반</th><th>응시</th><th>평균</th><th>100점 환산</th><th>표준편차</th><th>최고</th><th>최저</th>${All.LN.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>
+  ${As.map(([c,A])=>`<tr><td><b>${esc(c)}${/^\d+$/.test(c)?'반':''}</b></td><td>${A.N}</td><td><b>${fmt(A.mean)}</b></td><td>${r1(A.mean/A.MT*100)}</td><td>${fmt(A.sd)}</td><td>${fmt(A.max)}</td><td>${fmt(A.min)}</td>${A.LN.map(n=>`<td>${A.lvc[n]} <span class="hint">(${pc(A.lvc[n]/A.N)})</span></td>`).join('')}</tr>`).join('')}
+  <tr style="background:#f6f7fb"><td><b>전체</b></td><td>${All.N}</td><td><b>${fmt(All.mean)}</b></td><td>${r1(All.mean/All.MT*100)}</td><td>${fmt(All.sd)}</td><td>${fmt(All.max)}</td><td>${fmt(All.min)}</td>${All.LN.map(n=>`<td>${All.lvc[n]} <span class="hint">(${pc(All.lvc[n]/All.N)})</span></td>`).join('')}</tr>
+  </tbody></table></div></div>
+  <div class="card"><h2>문항 × 반 정답률</h2><p class="desc">진할수록 정답률이 높습니다. 전체보다 15%p 이상 낮은 칸은 <b style="color:var(--bad)">빨간 테두리</b> — 그 반에서 다시 짚어 줄 내용입니다.</p>
+  <div class="scroll" style="max-height:none"><table class="t heat"><thead><tr><th>번호</th><th>전체</th>${C.map(c=>`<th>${esc(c)}${/^\d+$/.test(c)?'반':''}</th>`).join('')}<th class="l">영역</th></tr></thead><tbody>
+  ${All.items.map((o,j)=>`<tr><td><b>${o.lab}</b></td><td style="background:${cl(o.p)};color:${o.p>.55?'#fff':'#1c2230'}">${pc(o.p)}</td>${As.map(([c,A])=>{const p=A.items[j].p,low=p<=o.p-.15;return `<td style="background:${cl(p)};color:${p>.55?'#fff':'#1c2230'};${low?'outline:3px solid #d93a3b;outline-offset:-3px':''}" data-tip="${esc(c)}반 ${o.lab}번: ${pc(p)} (전체 ${pc(o.p)})">${pc(p)}</td>`}).join('')}<td class="l hint">${esc(o.it.area)}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+
+/* ================= 성취수준·학생별 ================= */
+function rLv(ex,M){
+  const nd=needData(ex);if(nd){M.innerHTML=nd;return}
+  const A=analyze(ex,VIEWC);const L=labels(ex);
+  const rows=A.S.map((s,i)=>({c:s.c,n:s.n,t:A.tot[i],s:A.s100[i],lv:levelOf(ex,A.s100[i]),wrong:ex.items.map((it,j)=>A.sc[i][j]<(+it.pts||0)?L[j]:null).filter(Boolean),ok:ex.items.filter((it,j)=>A.sc[i][j]>=(+it.pts||0)&&+it.pts>0).length}));
+  const rk=[...rows].sort((a,b)=>b.t-a.t);rows.forEach(r=>r.rank=rk.findIndex(x=>x.t===r.t)+1);
+  if(STUSORT==='t')rows.sort((a,b)=>b.t-a.t);
+  const LN=levelNames(ex);
+  M.innerHTML=`${classChips(ex)}<div class="grid2">
+   <div class="card"><h2>성취수준 기준</h2><p class="desc">100점 환산 점수로 나눕니다. 학교 성적관리규정의 분할점수로 바꿔 쓰세요.</p>
+    <div class="row"><label class="f">단계<select id="lvMode"><option value="5" ${ex.lv.mode===5?'selected':''}>5단계 (A~E)</option><option value="3" ${ex.lv.mode===3?'selected':''}>3단계 (A~C)</option></select></label>
+    ${LN.slice(0,-1).map((n,i)=>`<label class="f">${n} 이상<input type="number" data-cut="${i}" value="${ex.lv.cuts[i]}" style="width:80px"></label>`).join('')}</div>
+    <p class="hint" style="margin-top:8px">실제 학기 성취도는 지필·수행 합산으로 매기므로, 여기 분포는 이 시험만 본 참고 자료입니다.</p>
+    ${lvChart(A,ex)}</div>
+   <div class="card"><h2>점수 분포</h2>${histChart(A)}<div class="hint">평균 ${fmt(A.mean)}점 · 표준편차 ${fmt(A.sd)} · 중앙값 ${fmt(A.med)}</div></div>
+  </div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>학생별 점수 <span class="hint" style="font-weight:400">${rows.length}명</span></h2><div class="row"><select id="stuSort"><option value="cn" ${STUSORT==='cn'?'selected':''}>반·번호 순</option><option value="t" ${STUSORT==='t'?'selected':''}>점수 높은 순</option></select><button class="btn s" onclick="printStu()">🖨 인쇄</button></div></div>
+  <p class="desc">채점 확인용입니다. 틀린 문항을 보고 OMR 판독 오류를 찾을 때 쓰세요.</p>
+  <div class="scroll"><table class="t"><thead><tr><th>반</th><th>번호</th><th>총점</th><th>100점 환산</th><th>석차</th><th>성취수준</th><th>맞힌 문항</th><th class="l">틀린 문항</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${esc(r.c)}</td><td><b>${esc(r.n)}</b></td><td><b>${fmt(r.t)}</b></td><td>${r1(r.s)}</td><td>${r.rank}</td><td><span class="tag i">${r.lv}</span></td><td>${r.ok}</td><td class="l mono" style="font-size:12px">${r.wrong.join(' ')}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+  bindChips();
+  $('#lvMode').onchange=e=>{const m=+e.target.value;ex.lv={mode:m,cuts:m===3?[80,60]:[90,80,70,60]};touch();render()};
+  M.querySelectorAll('[data-cut]').forEach(i=>i.onchange=()=>{ex.lv.cuts[+i.dataset.cut]=parseFloat(i.value)||0;touch();render()});
+  $('#stuSort').onchange=e=>{STUSORT=e.target.value;render()};
+}
+
+/* ================= 이원목적분류표 ================= */
+function rTwo(ex,M){
+  if(!ex.items.length){M.innerHTML=needData(ex);return}
+  const L=labels(ex);const B=ex.behs;const A=ex.students.length?analyze(ex,'all'):null;
+  const areas=[...new Set(ex.items.map(i=>i.area).filter(Boolean))];
+  M.innerHTML=`<div class="card">
+   <div class="row" style="justify-content:space-between"><h2>이원목적분류표</h2><div class="row"><button class="btn s" onclick="printTwo()">🖨 이원목적분류표 인쇄</button><button class="btn s" onclick="xlsxOut()">엑셀로 받기</button></div></div>
+   <p class="desc">행동 영역과 난이도 칸은 <b>누르면 표시</b>됩니다. 성취기준·내용 영역은 엑셀에서 한 열을 복사해 첫 칸에 붙여넣으면 아래로 쭉 채워집니다.${A?' 오른쪽 끝에 실제 정답률과 실제 난이도가 함께 나옵니다.':''}</p>
+   <div class="row" style="margin-bottom:10px"><label class="f" style="flex:1 1 320px">행동 영역 이름 (쉼표로 구분)<input type="text" id="behIn" value="${esc(B.join(', '))}"></label>
+    <div class="row" style="align-self:flex-end">${[['블룸','지식, 이해, 적용, 분석, 종합·평가'],['3영역','지식, 이해, 적용'],['국어·사회','사실적 이해, 추론적 이해, 비판적 이해, 적용·창의']].map(p=>`<button class="btn s" data-bp="${p[1]}">${p[0]}</button>`).join('')}</div></div>
+   <datalist id="areaList">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
+   <div class="scroll" style="max-height:none"><table class="t map" id="twoTbl"><thead>
+    <tr><th rowspan="2">번호</th><th rowspan="2" class="l" style="min-width:180px">성취기준</th><th rowspan="2" class="l" style="min-width:130px">내용 영역</th><th colspan="${B.length}">행동 영역</th><th colspan="3">예상 난이도</th><th rowspan="2">정답</th><th rowspan="2">배점</th>${A?'<th rowspan="2">실제<br>정답률</th><th rowspan="2">실제<br>난이도</th>':''}</tr>
+    <tr>${B.map(b=>`<th style="font-size:11.5px">${esc(b)}</th>`).join('')}<th>상</th><th>중</th><th>하</th></tr></thead><tbody>
+    ${ex.items.map((it,j)=>{const o=A&&A.items[j];const real=o?pHML(o.p):'';return `<tr><td><b>${L[j]}</b></td><td class="l"><input data-j="${j}" data-f="std" value="${esc(it.std)}" placeholder="[9도01-01]..."></td><td class="l"><input data-j="${j}" data-f="area" value="${esc(it.area)}" list="areaList"></td>
+      ${B.map(b=>`<td class="cell ${it.beh===b?'on':''}" data-bj="${j}" data-b="${esc(b)}">${it.beh===b?'●':''}</td>`).join('')}
+      ${['상','중','하'].map(d=>`<td class="df ${it.diff===d?'on':''}" data-dj="${j}" data-d="${d}">${it.diff===d?'○':''}</td>`).join('')}
+      <td>${it.type==='mc'?esc(it.key):it.type==='sa'?'서답':'O/X'}</td><td>${fmt(it.pts)}</td>${A?`<td>${pc(o.p)}</td><td><b style="color:${it.diff&&it.diff!==real?'var(--warn)':'inherit'}">${real}</b></td>`:''}</tr>`}).join('')}
+    </tbody>${twoFoot(ex,A)}</table></div>
+  </div>
+  <div class="card"><h2>내용 영역 × 행동 영역 요약</h2><p class="desc">칸 안의 숫자: 문항 수 (배점 합)</p>${twoMatrix(ex)}</div>`;
+  M.querySelectorAll('[data-bj]').forEach(td=>td.onclick=()=>{const it=ex.items[+td.dataset.bj];it.beh=it.beh===td.dataset.b?'':td.dataset.b;touch();render()});
+  M.querySelectorAll('[data-dj]').forEach(td=>td.onclick=()=>{const it=ex.items[+td.dataset.dj];it.diff=it.diff===td.dataset.d?'':td.dataset.d;touch();render()});
+  $('#behIn').onchange=e=>{const v=e.target.value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);if(v.length){ex.behs=v;touch();render()}};
+  M.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{ex.behs=b.dataset.bp.split(',').map(s=>s.trim());touch();render()});
+  bindGridPaste($('#twoTbl'),ex,['std','area'],f=>{touch();if(!f)render()});
+}
+function twoFoot(ex,A){
+  const B=ex.behs;const cnt=b=>ex.items.filter(i=>i.beh===b);const dc=d=>ex.items.filter(i=>i.diff===d);const sum=a=>fmt(a.reduce((x,i)=>x+(+i.pts||0),0));
+  return `<tfoot><tr style="background:#f6f7fb;font-weight:800"><td colspan="3">문항 수 (배점)</td>${B.map(b=>`<td style="font-size:12px">${cnt(b).length}<br><span class="hint">${sum(cnt(b))}</span></td>`).join('')}${['상','중','하'].map(d=>`<td style="font-size:12px">${dc(d).length}<br><span class="hint">${sum(dc(d))}</span></td>`).join('')}<td></td><td>${fmt(maxTotal(ex))}</td>${A?'<td></td><td></td>':''}</tr></tfoot>`;
+}
+function twoMatrix(ex,print){
+  const B=ex.behs;const areas=[...new Set(ex.items.map(i=>i.area||'(영역 미입력)'))];
+  const cell=(a,b)=>{const L=ex.items.filter(i=>(i.area||'(영역 미입력)')===a&&(b==null||i.beh===b));return L.length?`${L.length} <span class="hint">(${fmt(L.reduce((x,i)=>x+(+i.pts||0),0))})</span>`:'<span class="hint">·</span>'};
+  return `<div class="scroll" style="max-height:none"><table class="t"><thead><tr><th class="l">내용 영역</th>${B.map(b=>`<th>${esc(b)}</th>`).join('')}<th>계</th><th>비율</th></tr></thead><tbody>
+  ${areas.map(a=>{const L=ex.items.filter(i=>(i.area||'(영역 미입력)')===a);const pts=L.reduce((x,i)=>x+(+i.pts||0),0);return `<tr><td class="l"><b>${esc(a)}</b></td>${B.map(b=>`<td>${cell(a,b)}</td>`).join('')}<td><b>${cell(a,null)}</b></td><td>${pc(pts/(maxTotal(ex)||1))}</td></tr>`}).join('')}
+  <tr style="background:#f6f7fb"><td class="l"><b>계</b></td>${B.map(b=>{const L=ex.items.filter(i=>i.beh===b);return `<td><b>${L.length}</b> <span class="hint">(${fmt(L.reduce((x,i)=>x+(+i.pts||0),0))})</span></td>`}).join('')}<td><b>${ex.items.length}</b> <span class="hint">(${fmt(maxTotal(ex))})</span></td><td>100%</td></tr></tbody></table></div>`;
+}
+
+/* ================= 보고서 ================= */
+function buildReport(ex){
+  const A=analyze(ex,'all');const C=classes(ex);
+  const nmc=ex.items.filter(i=>i.type!=='sa').length,nsa=ex.items.filter(i=>i.type==='sa').length;
+  const byP=[['매우 쉬움',o=>o.p>=.8],['쉬움',o=>o.p>=.6&&o.p<.8],['보통',o=>o.p>=.4&&o.p<.6],['어려움',o=>o.p>=.2&&o.p<.4],['매우 어려움',o=>o.p<.2]];
+  const good=A.items.filter(o=>o.D!=null&&o.D>=.3),low=A.items.filter(o=>o.D!=null&&o.D>=0&&o.D<.2),neg=A.items.filter(o=>o.D!=null&&o.D<0);
+  const miskey=A.items.filter(o=>o.flags.some(f=>f[0]==='bad'&&/정답 키/.test(f[1])));
+  const attr=A.items.filter(o=>o.flags.some(f=>f[0]==='warn'&&/오답 \d번을 상위/.test(f[1])));
+  const deadOpt=A.items.filter(o=>o.flags.some(f=>/아무도 고르지/.test(f[1])));
+  const mp=A.items.reduce((a,o)=>a+o.p,0)/A.K;
+  const lst=a=>a.map(o=>o.lab).join(', ');
+  let t='';
+  t+=`1. 시험 개요\n`;
+  t+=` - 시험: ${ex.title}${ex.subject?' / '+ex.subject:''}${ex.grade?' / '+ex.grade:''}${ex.date?' (시행일 '+ex.date.replace(/-/g,'. ')+'.)':''}\n`;
+  t+=` - 응시 인원: ${A.N}명${C.length>1?` (${C.length}개 반)`:''}\n`;
+  t+=` - 문항 구성: 선택형 ${nmc}문항${nsa?`, 서답형 ${nsa}문항`:''} / 만점 ${fmt(A.MT)}점\n\n`;
+  t+=`2. 결과 요약\n`;
+  t+=` - 평균 ${fmt(A.mean)}점(100점 환산 ${r1(A.mean/A.MT*100)}점), 표준편차 ${fmt(A.sd)}, 중앙값 ${fmt(A.med)}점, 최고 ${fmt(A.max)}점, 최저 ${fmt(A.min)}점\n`;
+  if(A.alpha!=null)t+=` - 신뢰도 계수(KR-20·α) ${A.alpha.toFixed(2)}로 ${A.alpha>=.8?'문항 간 일관성이 높음':A.alpha>=.7?'양호한 수준임':A.alpha>=.6?'보통 수준임':'낮은 편으로 문항 간 측정 내용이 고르지 않음'}\n`;
+  t+=` - 성취수준 분포(이 시험 기준): ${A.LN.map(n=>`${n} ${A.lvc[n]}명(${pc(A.lvc[n]/A.N)})`).join(', ')}\n`;
+  if(C.length>1){const cs=C.map(c=>[c,analyze(ex,c)]).sort((a,b)=>b[1].mean-a[1].mean);t+=` - 반별 평균: ${cs.map(([c,a])=>`${c}${/^\d+$/.test(c)?'반':''} ${fmt(a.mean)}`).join(', ')} (최고·최저 차 ${fmt(cs[0][1].mean-cs[cs.length-1][1].mean)}점)\n`}
+  t+=`\n3. 문항 분석\n`;
+  t+=` - 평균 정답률 ${pc(mp)}. 난이도별 문항 수: ${byP.map(([n,f])=>`${n} ${A.items.filter(f).length}`).join(', ')}\n`;
+  t+=` - 변별도 0.30 이상(좋음) ${good.length}문항, 0.20 미만(낮음) ${low.length}문항${neg.length?`, 음수(역변별) ${neg.length}문항`:''}\n`;
+  const ez=A.items.filter(o=>o.p>=.9),hd=A.items.filter(o=>o.p<.3);
+  if(ez.length)t+=` - 정답률 90% 이상: ${lst(ez)}번\n`;
+  if(hd.length)t+=` - 정답률 30% 미만: ${hd.map(o=>`${o.lab}번(${pc(o.p)})`).join(', ')}\n`;
+  if(miskey.length)t+=` - 상위 집단이 정답보다 특정 오답을 더 많이 고른 문항: ${lst(miskey)}번 → 정답 및 발문 재확인 필요\n`;
+  if(neg.length)t+=` - 역변별 문항: ${lst(neg)}번 → 채점 기준·정답 재검토\n`;
+  if(attr.length)t+=` - 상위 집단이 더 많이 고른 오답지가 있는 문항: ${lst(attr)}번\n`;
+  if(deadOpt.length)t+=` - 선택자가 없는 답지가 있는 문항: ${lst(deadOpt)}번\n`;
+  const mm=ex.items.map((it,j)=>it.diff&&A.items[j]&&pHML(A.items[j].p)!==it.diff?A.items[j]:null).filter(Boolean);
+  if(ex.items.some(i=>i.diff))t+=` - 예상 난이도와 실제 난이도 일치 ${ex.items.filter(i=>i.diff).length-mm.length}/${ex.items.filter(i=>i.diff).length}문항${mm.length?` (불일치: ${lst(mm)}번)`:''}\n`;
+  const areas=[...new Set(ex.items.map(i=>i.area).filter(Boolean))];
+  if(areas.length>1){const ar=areas.map(a=>{const L=A.items.filter(o=>o.it.area===a);return [a,L.reduce((x,o)=>x+o.p,0)/L.length]}).sort((a,b)=>a[1]-b[1]);t+=` - 내용 영역별 평균 정답률: ${ar.map(([a,p])=>`${a} ${pc(p)}`).join(', ')}\n`}
+  t+=`\n4. 개선 방향\n`;
+  const imp=[];
+  if(miskey.length||neg.length)imp.push(`${lst([...new Set(miskey.concat(neg))])}번은 정답 키와 발문을 교과협의회에서 함께 확인하고, 필요하면 정답 정정 절차를 밟음`);
+  if(low.length)imp.push(`변별도가 낮은 ${lst(low)}번은 오답지를 그럴듯하게 다듬거나 발문을 구체화함`);
+  if(deadOpt.length)imp.push(`선택자가 없는 답지(${lst(deadOpt)}번)는 학생들이 실제로 범하는 오개념을 반영한 오답지로 교체함`);
+  if(hd.length)imp.push(`정답률이 낮은 ${lst(hd)}번 관련 내용은 수업에서 다시 다루고, 다음 시험에서 난이도를 조정함`);
+  if(A.alpha!=null&&A.alpha<.7)imp.push('신뢰도를 높이기 위해 변별도가 낮은 문항을 손보고 성취기준별 문항 수를 고르게 맞춤');
+  ex.items.forEach((it,j)=>{if(it.memo)imp.push(`${labels(ex)[j]}번: ${it.memo.replace(/\n/g,' ')}`)});
+  if(!imp.length)imp.push('문항 난이도와 변별도가 고르게 분포하여 현재 출제 방식을 유지함');
+  t+=imp.map(s=>` - ${s}`).join('\n')+'\n';
+  return t;
+}
+function rRep(ex,M){
+  const nd=needData(ex);if(nd){M.innerHTML=nd;return}
+  if(!ex.report||ex.report===ex.repAuto){ex.report=buildReport(ex);ex.repAuto=ex.report}
+  const A=analyze(ex,'all');
+  M.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2>교과협의회 보고서</h2><div class="row"><button class="btn s" id="bRegen">분석 결과로 다시 쓰기</button><button class="btn s" id="bCopyR">복사</button><button class="btn s p" onclick="printRep()">🖨 보고서 인쇄</button></div></div>
+   <p class="desc">분석 결과로 개조식 초안을 써 두었습니다. 그대로 고쳐 쓰면 저장되고, 인쇄하면 문항 지도·점수 분포·문항 분석표가 함께 붙습니다. 손대지 않은 초안은 학생 답·정답을 바꾸면 저절로 새로 써집니다.</p>
+   <textarea id="rep" rows="26" style="line-height:1.7;font-size:14px">${esc(ex.report)}</textarea>
+   <label class="f" style="margin-top:10px">덧붙일 말 (협의 결과·결정 사항)<textarea id="repMemo" rows="3" placeholder="예: 7번 정답 ④ → ②,④ 복수 정답 처리하기로 협의함">${esc(ex.memo)}</textarea></label>
+  </div>
+  <div class="grid3">
+   <div class="card"><h3 style="margin-top:0">함께 내보낼 것</h3><div class="row" style="flex-direction:column;align-items:stretch"><button class="btn" onclick="printItems()">🖨 문항 분석표</button><button class="btn" onclick="printTwo()">🖨 이원목적분류표</button><button class="btn" onclick="printStu()">🖨 학생별 점수표</button><button class="btn g" onclick="xlsxOut()">⬇ 엑셀 파일 (전체 시트)</button></div></div>
+   <div class="card" style="grid-column:span 2"><h3 style="margin-top:0">미리 보기: 문항 지도</h3>${A.g?mapChart(A,560,300):''}</div>
+  </div>`;
+  $('#rep').oninput=e=>{ex.report=e.target.value;touch()};
+  $('#repMemo').oninput=e=>{ex.memo=e.target.value;touch()};
+  $('#bRegen').onclick=()=>{if(ex.report&&ex.report!==ex.repAuto&&!confirm('고쳐 쓴 보고서 글을 지우고 분석 결과로 새로 쓸까요?'))return;ex.report=buildReport(ex);ex.repAuto=ex.report;touch();render()};
+  $('#bCopyR').onclick=()=>{navigator.clipboard.writeText(ex.report+(ex.memo?'\n5. 협의 결과\n'+ex.memo:'')).then(()=>toast('복사했습니다. 한글·메신저에 붙여넣으세요'))};
+}
+
+/* ================= 인쇄 ================= */
+function head(ex,title){return `<h1>${esc(ex.title)} ${title}</h1><div class="pmeta">${[ex.subject,ex.grade,ex.teacher&&'출제: '+ex.teacher,ex.date&&'시행일: '+ex.date.replace(/-/g,'. ')+'.'].filter(Boolean).map(esc).join(' · ')}</div>`}
+function doPrint(html,land){
+  $('#printArea').innerHTML=html+`<div class="pfoot">도디쌤의 시험 문항 분석기 · ${new Date().toLocaleDateString('ko-KR')}</div>`;
+  let st=document.getElementById('pgst');if(!st){st=document.createElement('style');st.id='pgst';document.head.appendChild(st)}
+  st.textContent=`@page{size:A4 ${land?'landscape':'portrait'};margin:12mm}`;
+  document.body.classList.add('printing');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('printing'),300)},60);
+}
+function itemTable(ex,A){
+  const O=A.O;const ks=[...Array(O)].map((_,i)=>String(i+1));
+  return `<table><thead><tr><th rowspan="2">번호</th><th rowspan="2">정답</th><th rowspan="2">배점</th><th rowspan="2">정답률</th><th rowspan="2">난이도</th><th colspan="3">변별도</th><th colspan="${O+1}">답지 선택 비율(%)</th><th rowspan="2">판정·검토 의견</th></tr>
+  <tr><th>상위</th><th>하위</th><th>D</th>${ks.map(k=>`<th>${k}</th>`).join('')}<th>무</th></tr></thead><tbody>
+  ${A.items.map(o=>`<tr><td><b>${o.lab}</b></td><td>${o.it.type==='mc'?esc(o.it.key):o.it.type==='sa'?'서답':'O/X'}</td><td>${fmt(o.pts)}</td><td>${pc(o.p)}</td><td>${pLabel(o.p)[0]}</td><td>${pc(o.pU)}</td><td>${pc(o.pL)}</td><td>${f2(o.D)}</td>
+   ${ks.map(k=>{if(!o.dist)return '<td>-</td>';const ok=o.ks&&o.ks!=='ALL'&&o.ks.has(k);return `<td style="${ok?'font-weight:800;background:#e2f4e6':''}">${Math.round(o.dist.c[k]/A.N*100)}</td>`}).join('')}<td>${o.dist?Math.round(o.dist.c.blank/A.N*100):'-'}</td>
+   <td class="l" style="font-size:9.5px">${o.flags.filter(f=>f[0]!=='n').map(f=>esc(f[1])).join(' / ')||dLabel(o.D)[0]}${o.it.memo?' ▸ 메모: '+esc(o.it.memo):''}</td></tr>`).join('')}</tbody></table>`;
+}
+function printItems(){const ex=cur();const A=analyze(ex,VIEWC);if(!A.N)return toast('학생 답이 없습니다');
+  doPrint(head(ex,'문항 분석표')+`<div class="pmeta">응시 ${A.N}명${VIEWC!=='all'?' ('+esc(VIEWC)+'반)':''} · 평균 ${fmt(A.mean)}/${fmt(A.MT)}점 · 표준편차 ${fmt(A.sd)} · 신뢰도 ${A.alpha==null?'-':A.alpha.toFixed(2)} · 상·하위 집단 각 ${A.g}명(${ex.grp}%)</div>`+itemTable(ex,A),true)}
+function printTwo(){const ex=cur();const L=labels(ex);const B=ex.behs;const A=ex.students.length?analyze(ex,'all'):null;
+  const cnt=b=>ex.items.filter(i=>i.beh===b);const dc=d=>ex.items.filter(i=>i.diff===d);const sum=a=>fmt(a.reduce((x,i)=>x+(+i.pts||0),0));
+  doPrint(head(ex,'이원목적분류표')+`<table><thead><tr><th rowspan="2">번호</th><th rowspan="2">성취기준</th><th rowspan="2">내용 영역</th><th colspan="${B.length}">행동 영역</th><th colspan="3">난이도</th><th rowspan="2">정답</th><th rowspan="2">배점</th>${A?'<th rowspan="2">정답률</th>':''}</tr><tr>${B.map(b=>`<th>${esc(b)}</th>`).join('')}<th>상</th><th>중</th><th>하</th></tr></thead><tbody>
+  ${ex.items.map((it,j)=>`<tr><td>${L[j]}</td><td class="l">${esc(it.std)}</td><td class="l">${esc(it.area)}</td>${B.map(b=>`<td>${it.beh===b?'○':''}</td>`).join('')}${['상','중','하'].map(d=>`<td>${it.diff===d?'○':''}</td>`).join('')}<td>${it.type==='mc'?esc(it.key):it.type==='sa'?'서답':'O/X'}</td><td>${fmt(it.pts)}</td>${A?`<td>${pc(A.items[j].p)}</td>`:''}</tr>`).join('')}
+  <tr style="font-weight:800"><td colspan="3">계 (문항 수 / 배점)</td>${B.map(b=>`<td>${cnt(b).length}<br>${sum(cnt(b))}</td>`).join('')}${['상','중','하'].map(d=>`<td>${dc(d).length}<br>${sum(dc(d))}</td>`).join('')}<td></td><td>${fmt(maxTotal(ex))}</td>${A?'<td></td>':''}</tr></tbody></table>
+  <h2>내용 영역 × 행동 영역 (문항 수, 배점)</h2>${twoMatrix(ex).replace(/class="hint"/g,'')}
+  <div class="sign"><table><tr><th>출제</th><th>검토</th><th>교과협의회</th></tr><tr><td></td><td></td><td></td></tr></table></div>`,true)}
+function printStu(){const ex=cur();const A=analyze(ex,VIEWC);if(!A.N)return;const L=labels(ex);
+  doPrint(head(ex,'학생별 점수표')+`<table><thead><tr><th>반</th><th>번호</th><th>총점</th><th>환산</th><th>성취수준</th><th>틀린 문항</th></tr></thead><tbody>${A.S.map((s,i)=>`<tr><td>${esc(s.c)}</td><td>${esc(s.n)}</td><td>${fmt(A.tot[i])}</td><td>${r1(A.s100[i])}</td><td>${levelOf(ex,A.s100[i])}</td><td class="l">${ex.items.map((it,j)=>A.sc[i][j]<(+it.pts||0)?L[j]:null).filter(Boolean).join(' ')}</td></tr>`).join('')}</tbody></table>`,false)}
+function ensureRep(ex){if(ex.students.length&&(!ex.report||ex.report===ex.repAuto)){ex.report=buildReport(ex);ex.repAuto=ex.report}}
+function printRep(){const ex=cur();ensureRep(ex);const A=analyze(ex,'all');
+  doPrint(head(ex,'문항 분석 결과 보고')+`<div class="ptxt">${esc(ex.report)}${ex.memo?'\n5. 협의 결과\n'+esc(ex.memo):''}</div>
+  <h2>문항 지도와 점수 분포</h2><div class="pfig"><div>${A.g?mapChart(A,560,330):''}</div><div>${histChart(A,420,200)}${lvChart(A,ex,420,180)}</div></div>
+  <div style="page-break-before:always"></div><h2>문항 분석표</h2>${itemTable(ex,A)}
+  <div class="sign"><table><tr><th>작성</th><th>교과 협의</th><th>부장</th></tr><tr><td></td><td></td><td></td></tr></table></div>`,false)}
+
+/* ================= 엑셀 ================= */
+function xlsxOut(){
+  const ex=cur();if(typeof XLSX==='undefined')return alert('엑셀 도구를 불러오지 못했습니다. 새로고침 후 다시 해 주세요.');
+  ensureRep(ex);const wb=XLSX.utils.book_new();const L=labels(ex);
+  const put=(aoa,name,cols)=>{const ws=XLSX.utils.aoa_to_sheet(aoa);if(cols)ws['!cols']=cols.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,name)};
+  const A=ex.students.length?analyze(ex,'all'):null;
+  if(A){
+    put([['시험',ex.title],['교과',ex.subject],['학년',ex.grade],['시행일',ex.date],['응시 인원',A.N],['만점',A.MT],['평균',r2(A.mean)],['100점 환산 평균',r2(A.mean/A.MT*100)],['표준편차',r2(A.sd)],['중앙값',A.med],['최고',A.max],['최저',A.min],['신뢰도(KR-20·α)',A.alpha==null?'':r2(A.alpha)],['상·하위 집단',`${ex.grp}% (${A.g}명)`],[],['성취수준','인원','비율']].concat(A.LN.map(n=>[n,A.lvc[n],r1(A.lvc[n]/A.N*100)+'%'])).concat([[],['보고서'],...ex.report.split('\n').map(l=>[l])]),'요약',[18,60]);
+    const O=A.O;const ks=[...Array(O)].map((_,i)=>String(i+1));
+    put([['번호','유형','정답','배점','정답률(%)','난이도','상위 정답률(%)','하위 정답률(%)','변별도 D','변별도 판정','교정 점이연 r'].concat(ks.map(k=>k+'번(%)'),['무응답(%)','검토 의견','출제 메모'])].concat(A.items.map(o=>[o.lab,{mc:'선택형',sa:'서답형',ox:'정오형'}[o.it.type],o.it.key,o.pts,r1(o.p*100),pLabel(o.p)[0],o.pU==null?'':r1(o.pU*100),o.pL==null?'':r1(o.pL*100),o.D==null?'':r2(o.D),dLabel(o.D)[0],o.r==null?'':r2(o.r)].concat(ks.map(k=>o.dist?r1(o.dist.c[k]/A.N*100):''),[o.dist?r1(o.dist.c.blank/A.N*100):'',o.flags.map(f=>f[1]).join(' / '),o.it.memo||'']))),'문항분석',[6,7,6,6,9,10,11,11,9,10,10].concat(ks.map(()=>7),[9,60,30]));
+    put([['번호','구분'].concat(ks.map(k=>k+'번'),['무응답','기타'])].concat(...A.items.filter(o=>o.dist).map(o=>[['전체','c'],['상위','cu'],['하위','cl']].map(([n,f],i)=>[i?'':o.lab,n].concat(ks.map(k=>o.dist[f][k]),[o.dist[f].blank,o.dist[f].etc])))),'답지분포(명)',[6,6]);
+    const C=classes(ex);if(C.length>1){const As=C.map(c=>analyze(ex,c));put([['번호','전체'].concat(C.map(c=>c+'반'))].concat(A.items.map((o,j)=>[o.lab,r1(o.p*100)].concat(As.map(a=>r1(a.items[j].p*100))))).concat([[],['평균',r2(A.mean)].concat(As.map(a=>r2(a.mean)))]),'반별정답률(%)',[8,8])}
+    put([['반','번호','총점','100점 환산','성취수준','틀린 문항']].concat(A.S.map((s,i)=>[s.c,isNaN(+s.n)?s.n:+s.n,A.tot[i],r1(A.s100[i]),levelOf(ex,A.s100[i]),ex.items.map((it,j)=>A.sc[i][j]<(+it.pts||0)?L[j]:null).filter(Boolean).join(' ')])),'학생별점수',[5,5,7,9,8,40]);
+  }
+  const B=ex.behs;
+  put([['번호','성취기준','내용 영역'].concat(B,['상','중','하','정답','배점'],A?['실제 정답률(%)','실제 난이도']:[])].concat(ex.items.map((it,j)=>[L[j],it.std,it.area].concat(B.map(b=>it.beh===b?'○':''),['상','중','하'].map(d=>it.diff===d?'○':''),[it.key,it.pts],A?[r1(A.items[j].p*100),pHML(A.items[j].p)]:[]))),'이원목적분류표',[6,30,16].concat(B.map(()=>8),[4,4,4,6,6,12,10]));
+  if(A)put([['반','번호'].concat(L)].concat(ex.students.map(s=>[s.c,isNaN(+s.n)?s.n:+s.n].concat(s.r))),'원자료(학생 답)',[5,5]);
+  XLSX.writeFile(wb,`${ex.title}${ex.subject?'_'+ex.subject:''}_문항분석.xlsx`.replace(/[\\/:*?"<>|]/g,'_'));
+  toast('엑셀 파일을 내려받았습니다');
+}
+
+/* ================= 예시 ================= */
+function sample(){
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+  const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  const ex=newExam({title:'(예시) 2학기 기말고사',subject:'도덕',grade:'2학년',teacher:'',opts:'5',behs:['지식','이해','적용','분석','종합·평가']});
+  const areas=['자신과의 관계','타인과의 관계','사회·공동체와의 관계','자연·초월과의 관계'];
+  const stds=['[9도01-02]','[9도01-04]','[9도02-01]','[9도02-03]','[9도03-01]','[9도03-04]','[9도04-01]','[9도04-02]'];
+  const NI=22,NS=3;const P=[];
+  for(let j=0;j<NI;j++){const b=-2.0+2.6*(j/(NI-1))+gauss()*.3;const a=.6+rnd()*1.2;const key=String(1+Math.floor(rnd()*5));P.push({a,b,key,attr:String(((+key)%5)+1)});
+    ex.items.push({type:'mc',key,pts:j<10?3.5:4,area:areas[Math.floor(j/NI*4)],beh:ex.behs[Math.min(4,Math.floor(rnd()*3)+(j>12?1:0))],diff:b<-.6?'하':b<.6?'중':'상',std:stds[Math.floor(j/NI*8)],memo:''})}
+  P[6].a=.05;P[13].miskey=true;P[17].a=-.5;
+  const sa=[5,5,5];sa.forEach((p,k)=>ex.items.push({type:'sa',key:'',pts:p,area:areas[k+1],beh:k===2?'종합·평가':'분석',diff:k===0?'중':'상',std:stds[5+k],memo:''}));
+  let tot=ex.items.reduce((a,i)=>a+i.pts,0);ex.items[NI-1].pts=r2(ex.items[NI-1].pts+(100-tot));
+  for(let c=1;c<=4;c++)for(let n=1;n<=28;n++){const th=gauss()+(c===2?.25:c===4?-.2:0);const r=[];
+    P.forEach((q,j)=>{const pr=1/(1+Math.exp(-1.7*q.a*(th-q.b)));let v;
+      if(q.miskey){const strong=1/(1+Math.exp(-2*(th-.2)));v=rnd()<strong?q.attr:(rnd()<.35?q.key:String(1+Math.floor(rnd()*5)))}
+      else if(rnd()<pr)v=q.key;else{const w=[1,2,3,4,5].map(String).filter(x=>x!==q.key);const wt=w.map((x,i)=>j===4&&i===3?0:(x===q.attr?3:1));let s=wt.reduce((a,b)=>a+b,0)*rnd();v=w[0];for(let i=0;i<w.length;i++){s-=wt[i];if(s<=0){v=w[i];break}}}
+      if(rnd()<.01)v='';r.push(v)});
+    sa.forEach((p,k)=>{const m=1/(1+Math.exp(-1.5*(th-(k*.4-.6))));r.push(String(Math.max(0,Math.min(p,Math.round((m*p+gauss()*.8)*2)/2))))});
+    ex.students.push({c:String(c),n:String(n),r})}
+  ex.items[13].memo='';
+  DB.exams.unshift(ex);DB.cur=ex.id;VIEWC='all';save(1);TAB='ov';render();toast('예시 시험을 만들었습니다. 다 보면 위에서 「삭제」를 누르세요');
+}
+
+/* ================= 시작 ================= */
+if(window.self!==window.top)document.body.classList.add('embed');
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

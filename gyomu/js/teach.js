@@ -107,13 +107,13 @@ Object.assign(A, {
   tchPick(el) { T().pick = +el.dataset.i; render(); },
   tchCover(el) { T().pick = 'c' + el.dataset.id; render(); },
   tchCopy(el) { (navigator.clipboard ? navigator.clipboard.writeText(el.dataset.m) : Promise.reject()).then(() => toast('복사했습니다. 메신저에 붙여 넣으세요.')).catch(() => toast('복사하지 못했습니다.')); },
-  gcolReset() { delete S.profile.gcol; commit(); }
+  gcolReset() { delete S.profile.gcol; S.profile.gcolAt = Date.now(); commit(); }
 });
 document.addEventListener('change', e => {
   const t = e.target; if (!t.dataset) return;
   if (t.dataset.tslot !== undefined) { T().slot = t.value; T().pick = null; render(); }
   else if (t.dataset.tsame !== undefined) { T().same = t.checked; T().pick = null; render(); }
-  else if (t.dataset.gcol) { S.profile.gcol = S.profile.gcol || {}; S.profile.gcol[t.dataset.gcol] = t.value; commit(); }
+  else if (t.dataset.gcol) { S.profile.gcol = S.profile.gcol || {}; S.profile.gcol[t.dataset.gcol] = t.value; S.profile.gcolAt = Date.now(); /* v248: 바꾼 시각 — 연동 합치기 때 더 나중 것이 이김 */ commit(); }
 }, true);
 let _tqT; document.addEventListener('input', e => {
   const t = e.target; if (t.dataset && t.dataset.tq !== undefined) { T().q = t.value; T().sel = ''; clearTimeout(_tqT); _tqT = setTimeout(() => { const p = t.selectionStart; render(); const n = document.querySelector('[data-tq]'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (er) { } } }, 350); }
@@ -124,6 +124,8 @@ const _cv2 = classView;
 classView = function () {
   let h = _cv2(); const gc = `<div class="gcrow"><b>학년별 색</b> ${[1, 2, 3].map(g => `<label>${g}학년 <input type="color" data-gcol="${g}" value="${gcol(g)}"></label>`).join('')}<button class="x" data-act="gcolReset">처음 색으로</button></div>`;
   const i = h.indexOf('<table class="tbl tt"'); if (i >= 0) h = h.slice(0, i) + gc + h.slice(i);
+  /* v249: 칸 색을 화면을 그릴 때 HTML 에 바로 넣음 — 예전엔 그린 뒤 ttColor()로만 칠해서, 다른 메뉴에 갔다 오면(render 직접 호출) 색이 빠졌음 */
+  h = h.replace(/<td>(<input data-tt="\d-\d+" value=")([^"]*)"/g, (m, a, v) => { const g = gradeOf(v.replace(/&amp;/g, '&')); return g ? `<td style="background:${gcol(g)}">${a}${v}"` : m; });
   const sec = `<div id="tchSec">${tchHtml()}</div>`, t0 = h.indexOf('<table class="tbl tt"'), t1 = t0 >= 0 ? h.indexOf('</table>', t0) : -1;
   if (t1 >= 0) { const e = t1 + 8; return h.slice(0, e) + sec + h.slice(e); }
   const j = h.indexOf('<h3 class="h3">이 화면의 자료'); return j >= 0 ? h.slice(0, j) + sec + h.slice(j) : h + sec;
