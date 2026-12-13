@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>도디쌤의 스마트 수업참관록</title>
+<title>수업참관록 도우미</title>
 <meta name="claude:search" content="수업을 보면서 휴대폰으로 참관록을 쓰고 A4 학교 양식으로 인쇄하거나 PDF, 워드로 내보내는 도구입니다. 수업 유형별 관찰 항목을 ◎○△로 고르고 추천 문장을 눌러 관찰 내용을 채우며, 기록은 기기에 자동 저장됩니다. 공개수업 참관 의견을 링크로 받아 모아 보는 기능도 있습니다. 흰 바탕에 검정 글씨와 노란 강조색의 깔끔한 업무 도구 화면입니다.">
 <meta name="theme-color" content="#151515">
 <link rel="manifest" href="manifest.webmanifest">
@@ -27,7 +27,6 @@ button{cursor:pointer}
 /* 머리띠 */
 header{position:sticky;top:0;z-index:20;background:var(--pri);color:var(--prink);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 .hb{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:10px}
-.ava{width:40px;height:40px;border-radius:50%;background:#fff;flex:none;object-fit:cover;border:2px solid rgba(255,255,255,.7)}
 .hb h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;flex:1;line-height:1.2}
 .hb h1 small{display:block;font-size:12px;font-weight:500;opacity:.7;letter-spacing:0}
 .st{font-size:12px;opacity:.75;white-space:nowrap}
@@ -38,11 +37,6 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);
 nav.tabs button{flex:1;max-width:190px;border:0;background:none;border-radius:12px;padding:8px 4px;min-height:52px;font-size:13px;font-weight:700;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button.on{background:var(--plane);color:var(--ink)}
-body.pm #nvR{order:-1}
-.dh{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 2px;padding:6px 10px;border-radius:9px;background:var(--plane)}.dh b{font-size:15px}.dh span{font-size:12.5px;color:var(--sub);font-weight:700}.dh.td{background:var(--acc);color:var(--accink)}.dh.td span{color:var(--accink)}
-.pastg>summary{list-style:none;cursor:pointer}.pastg>summary::-webkit-details-marker{display:none}.pastg>summary .dh{opacity:.7}.pastg>summary .dh b::before{content:"지난 수업 · "}
-.lsum b{display:block;font-size:16.5px;line-height:1.35}.lsum p{margin:2px 0 0;color:var(--sub);font-size:14px}
-.lsum.big b{font-size:22px;letter-spacing:-.02em}.lsum.big p{font-size:15px;color:var(--ink)}
 /* 공통 */
 .card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
 .card.flat{background:var(--plane);border-color:transparent}
@@ -58,7 +52,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .grid .w2{grid-column:1/-1}
 @media(min-width:720px){.grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.btn{border:1.5px solid var(--pri);background:var(--pri);color:var(--prink);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn{white-space:nowrap;border:1.5px solid var(--pri);background:var(--pri);color:var(--prink);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn.acc{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
@@ -90,10 +84,9 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ink)}
 .it p{margin:0 0 8px;font-size:15.5px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .seg button{min-height:44px;padding:4px}
-.seg button[data-r=hi].on{background:var(--ok);border-color:var(--ok);color:#fff}
-.seg button[data-r=mid].on{background:var(--mid);border-color:var(--mid);color:#fff}
-.seg button[data-r=lo].on{background:var(--bad);border-color:var(--bad);color:#fff}
-.seg.s5 button{font-size:16px;font-weight:800}
+.seg button.on{background:var(--mid);border-color:var(--mid);color:#fff}
+.seg button.on.hi{background:var(--ok);border-color:var(--ok)}
+.seg button.on.lo{background:var(--bad);border-color:var(--bad)}
 .cnt{font-size:13px;font-weight:800;color:var(--sub);background:var(--plane);border-radius:999px;padding:3px 10px;font-variant-numeric:tabular-nums}
 .cnt.full{background:var(--acc);color:var(--accink)}
 .tx{position:relative;margin-top:12px}
@@ -143,45 +136,24 @@ body.canmic .mic{display:inline-flex}
 .okt{color:var(--ok);font-weight:800}.ngt{color:var(--bad);font-weight:800}
 .banner{background:var(--acc);color:var(--accink);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .banner a{color:var(--accink);font-weight:800}
+.drop{display:block;width:100%;border:2px dashed var(--line);border-radius:16px;padding:26px 16px;text-align:center;background:var(--plane2);cursor:pointer}
+.drop.sm{padding:16px 12px}
+.drop.on,.ls.on{border-color:var(--ink);background:var(--plane);border-style:solid}
+.qrow{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 8px}
+.qrow.bad{border-color:var(--acc);border-width:2px}
+.ls{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 10px;background:var(--bg)}
+.ls.now{border:2px solid var(--ink);box-shadow:0 0 0 4px var(--acc)}
+.ls .tm{font-weight:800;font-variant-numeric:tabular-nums}
+.bd{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;margin-left:6px;background:var(--plane);color:var(--sub);white-space:nowrap}
+.bd.y{background:var(--acc);color:var(--accink)}.bd.g{background:var(--ok);color:#fff}.bd.r{background:var(--bad);color:#fff}
+.dh{font-size:14px;font-weight:800;color:var(--sub);margin:18px 0 8px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:middle}.tbl th{font-size:12.5px;color:var(--sub)}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kpi div{background:var(--plane);border-radius:12px;padding:12px}.kpi b{display:block;font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}
+.planimg{display:block;width:100%;margin:0 0 10px;border:1px solid #ddd}
+#pv[data-k=plan] .paper{padding:14px}
+#pv[data-k=plan] [data-act=word],#pv[data-k=plan] [data-act=rich]{display:none}
+button:disabled{opacity:.55;cursor:default}
 footer{text-align:center;font-size:12px;color:var(--sub);padding:8px 0 0}
-/* 공개수업 운영방 */
-.hrow>.btn{white-space:nowrap;flex:none}
-.share{display:flex;gap:14px;align-items:center;border:2px solid var(--acc);border-radius:16px;padding:12px;margin:0 0 14px;background:var(--bg)}
-.share .sq{flex:none;width:132px;height:132px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:6px}
-.share .sq img,.share .sq canvas{width:120px!important;height:120px!important}
-.share .si{min-width:0;flex:1}.share .si b{display:block;font-size:15px}.share .si .codebox{max-height:60px;font-size:12px;margin:6px 0}
-.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}.roles .card{margin:0}
-.role{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:800;border-radius:8px;padding:4px 10px;margin:0 0 6px}.role span{font-size:12px;font-weight:700;opacity:.75}.role.adm{background:var(--pri);color:var(--prink)}.role.obs{background:var(--acc);color:var(--accink)}
-#qrFull{position:fixed;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
-#qrFull h2{font-size:clamp(22px,4vw,40px);margin:0;color:#111}#qrFull p{margin:0;color:#444;font-size:clamp(15px,2.2vw,22px)}
-#qrFull .qq{background:#fff;padding:10px}#qrFull .qq img,#qrFull .qq canvas{width:min(70vh,80vw)!important;height:min(70vh,80vw)!important}
-@media(max-width:700px){.share .si .codebox,.share .si .hint{display:none}.share{gap:12px;padding:10px}.share .si b{margin-bottom:8px}.share .btns{flex-direction:column;align-items:stretch}.sub2 button{white-space:nowrap;font-size:13.5px;padding:0 2px}.roles{grid-template-columns:1fr}.share .sq{width:108px;height:108px}.share .sq img,.share .sq canvas{width:96px!important;height:96px!important}}
-.drop{border:2px dashed var(--line);border-radius:16px;background:var(--plane2);padding:22px 14px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
-.drop b{display:block;font-size:17px;margin-bottom:4px}
-.drop.over{border-color:var(--ink);background:var(--plane)}
-.prog{font-size:13px;color:var(--sub);margin-top:8px;white-space:pre-wrap;text-align:left}
-.ls{border-top:1px solid var(--line);padding:12px 0}
-.ls:first-child{border-top:0}
-.lh{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
-.lh b{font-size:15.5px}.lh p{margin:2px 0 0;font-size:13.5px;color:var(--sub)}
-.tag{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 7px;margin-right:4px;vertical-align:1px;background:var(--plane);color:var(--sub)}
-.tag.now{background:var(--acc);color:var(--accink)}.tag.nx{background:var(--pri);color:var(--prink)}.tag.ok{background:var(--ok);color:#fff}
-.ls.now{background:var(--plane2);margin:0 -16px;padding:12px 16px;border-radius:12px;border-top:0}
-.lg2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
-.lg2 input{min-height:38px;padding:6px 8px;font-size:14px}
-.lg2 .w3{grid-column:1/-1}
-@media(min-width:720px){.lg2{grid-template-columns:110px 80px 110px 100px 100px minmax(0,1fr)}.lg2 .w3{grid-column:auto}}
-.plan{margin-top:10px;background:var(--plane);border-radius:12px;padding:8px;max-height:72vh;overflow:auto}
-.plan canvas,.plan img{display:block;width:100%;height:auto;background:#fff;margin:0 0 8px;border-radius:4px}
-.plan .doc{background:#fff;color:#000;padding:16px;border-radius:6px;font-size:14px}
-.plan .doc table{border-collapse:collapse;width:100%}.plan .doc td,.plan .doc th{border:1px solid #999;padding:3px 5px}
-.plan pre{white-space:pre-wrap;font:inherit;background:#fff;color:#000;padding:14px;border-radius:6px;margin:0}
-details.pl>summary{list-style:none;cursor:pointer}details.pl>summary::-webkit-details-marker{display:none}
-.tbl{width:100%;border-collapse:collapse;font-size:14px}
-.tbl th,.tbl td{border-top:1px solid var(--line);padding:7px 6px;text-align:left}
-.tbl th{color:var(--sub);font-size:12.5px}
-.tbl td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
-.sent{color:var(--ok);font-weight:800;font-size:14px}
 /* 토스트·대화상자 */
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--pri);color:var(--prink);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
@@ -214,12 +186,14 @@ details.pl>summary{list-style:none;cursor:pointer}details.pl>summary::-webkit-de
 .sheet .sign{text-align:right;margin:20px 0 0;line-height:2}
 .sheet .bar2{display:inline-block;height:8px;background:#555;vertical-align:middle;margin-right:6px}
 .sheet tr{page-break-inside:avoid}
-.sheet .sgw{display:flex;justify-content:flex-end;margin:0 0 6px}
-.sheet table.sg{width:auto;table-layout:auto}
-.sheet .sg th{font-size:9pt;font-weight:700;min-width:62px;padding:2px 6px}
-.sheet .sg th.v{min-width:0;width:22px;line-height:1.3}
-.sheet .sg td{height:44px}
-.pb{page-break-before:always;break-before:page;height:0}
+.sheet table.hd{table-layout:auto}
+.sheet table.hd,.sheet table.hd td{border:0;padding:0;background:none}
+.sheet table.hd td.s{width:1%;white-space:nowrap;vertical-align:top}
+.sheet table.sg{width:auto;margin-left:auto}
+.sheet table.sg th{font-size:9pt;padding:3px 8px;min-width:58px}
+.sheet table.sg th.v{min-width:0;width:22px;padding:3px 4px;line-height:1.3}
+.sheet table.sg td{height:46px}
+.pgb{page-break-before:always;break-before:page;height:0}
 @media print{
  @page{size:A4;margin:14mm}
  body{background:#fff}
@@ -228,28 +202,29 @@ details.pl>summary{list-style:none;cursor:pointer}details.pl>summary::-webkit-de
  .pvbar,.pvnote{display:none!important}
  .pvbody{padding:0;overflow:visible}
  .paper{width:auto;padding:0;box-shadow:none;zoom:1!important}
+ .planimg{border:0;margin:0;page-break-after:always;max-height:100vh;object-fit:contain}
 }
 @media(max-width:600px){h2{font-size:21px}.card{padding:14px}.grid{gap:10px}}
 </style>
 </head>
 <body>
-<header><div class="hb"><img class="ava" src="dodi.jpg" alt="도디쌤" width="40" height="40"><h1 id="hT">도디쌤의 스마트 수업참관록<small id="hS">보면서 쓰고 · 바로 출력</small></h1><span class="st" id="st"></span><button class="hbtn hide" id="hOut" data-act="preview">출력</button></div></header>
+<header><div class="hb"><h1 id="hT">수업참관록 도우미<small id="hS">보면서 쓰고 · 바로 출력</small></h1><span class="st" id="st"></span><button class="hbtn hide" id="hOut" data-act="preview">출력</button></div></header>
 <main id="app"></main>
 <nav class="tabs" id="nav">
- <button data-act="tab" data-t="write" id="nvW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>쓰기</span></button>
- <button data-act="tab" data-t="list" id="nvL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>내 기록</button>
- <button data-act="tab" data-t="room" id="nvR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 16h7"/></svg><span>관리자용</span></button>
- <button data-act="tab" data-t="collect" id="nvC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>의견 모으기</button>
+ <button data-act="tab" data-t="write"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>쓰기</button>
+ <button data-act="tab" data-t="room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h3M8 17h6"/></svg>공개수업</button>
+ <button data-act="tab" data-t="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>내 기록</button>
+ <button data-act="tab" data-t="collect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>의견 모으기</button>
 </nav>
 <div id="toast"></div>
 <div id="modal" class="hide"><div class="box"><p id="mMsg"></p><div class="btns" style="justify-content:flex-end"><button class="btn ghost" id="mNo">취소</button><button class="btn" id="mYes">확인</button></div></div></div>
 <div id="pv" class="hide">
- <div class="pvbar"><button class="btn ghost" data-act="pvClose">← 닫기</button><span class="sp"></span><button class="btn acc" data-act="pdf">PDF 파일 저장</button><button class="btn ghost" data-act="print">인쇄</button><button class="btn ghost" data-act="word">워드</button><button class="btn ghost" data-act="rich">한글·문서용 복사</button><button class="btn ghost" data-act="plain">글자 복사</button></div>
+ <div class="pvbar"><button class="btn ghost" data-act="pvClose">← 닫기</button><span class="sp"></span><button class="btn acc hide" id="pvW" data-act="pvWrite">이 수업 참관록 쓰기</button><button class="btn acc" data-act="pdf">PDF 저장</button><button class="btn ghost" data-act="print">인쇄</button><button class="btn ghost" data-act="word">워드</button><button class="btn ghost" data-act="rich">한글·문서용 복사</button><button class="btn ghost" data-act="plain">글자 복사</button></div>
  <div class="pvnote hide" id="pvNote"></div>
  <div class="pvbody"><div class="paper" id="paper"></div></div>
 </div>
 <input type="file" id="fileIn" accept=".json,application/json" class="hide">
-<input type="file" id="dropIn" multiple class="hide">
+<input type="file" id="planIn" accept=".pdf,.docx,.txt,image/*,.hwp,.hwpx" multiple class="hide">
 
 <script>
 {
@@ -269,13 +244,8 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1
 const hhmm=(t)=>{const d=t?new Date(t):new Date();return p2(d.getHours())+":"+p2(d.getMinutes())};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const korDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");if(!m)return s||"";const d=new Date(+m[1],m[2]-1,+m[3]);return m[1]+". "+(+m[2])+". "+(+m[3])+". ("+"일월화수목금토"[d.getDay()]+")"};
-const shortD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");if(!m)return s||"";const d=new Date(+m[1],m[2]-1,+m[3]);return (+m[2])+"월 "+(+m[3])+"일 ("+"일월화수목금토"[d.getDay()]+")"};
-const roomPeriod=M=>M?(M.date2&&M.date2!==M.date?shortD(M.date)+" ~ "+shortD(M.date2):korDate(M.date||"")):"";
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>';
-const K={recs:"chamgwan-v2-recs",cur:"chamgwan-v2-cur",me:"chamgwan-v2-me",tab:"chamgwan-v2-tab",host:"cham2-host-v1",rooms:"chamgwan-v2-rooms",dev:"chamgwan-v2-dev",last:"chamgwan-v2-lastroom",pm:"chamgwan-v2-pm"};
-/* 운영방 서버: 학교 앱들이 함께 쓰는 Firebase 실시간 DB (rooms/CG방코드 아래에만 저장) */
-const FB={apiKey:"AIzaSyAPJAMUITr6w0H63Ze1L1eViCsuq3zXlbE",authDomain:"nation-game-cf684.firebaseapp.com",databaseURL:"https://nation-game-cf684-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"nation-game-cf684",storageBucket:"nation-game-cf684.firebasestorage.app",messagingSenderId:"947361689624",appId:"1:947361689624:web:9f09cd27fbd2334ae0136d"};
-const LIB={pdf:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",pdfw:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",mammoth:"https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js",jszip:"https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",xlsx:"https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",h2p:"https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js",fbapp:"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",fbdb:"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"};
+const K={recs:"chamgwan-v2-recs",cur:"chamgwan-v2-cur",me:"chamgwan-v2-me",tab:"chamgwan-v2-tab",host:"cham2-host-v1"};
 
 /* ───── 관찰 항목 자료 ───── */
 const BASE=[
@@ -358,24 +328,35 @@ const OVER={
  learn:["나의 수업에서도 열린 발문으로 수업을 시작해 보겠다.","출구 카드로 차시 목표 도달을 확인해 보겠다.","모둠 역할 카드를 만들어 다음 수업에 적용하겠다.","타이머로 활동 시간을 눈에 보이게 운영해 보겠다.","학생 이름을 불러 주며 피드백하는 습관을 들이겠다."]};
 const CHIP={};BASE.concat(TPL.filter(t=>t.area).map(t=>t.area)).forEach(a=>CHIP[a.n]={good:a.good||[],tip:a.tip||[]});
 const EVL={3:"◎",2:"○",1:"△"},EVN={3:"매우 잘함",2:"잘함",1:"보완 필요"};
-/* 평가 척도: 3단계(◎○△) · 상중하 · 5점 */
-const SC={"3":{n:"◎○△ 3단계",v:[3,2,1],l:EVL,t:EVN},"abc":{n:"상·중·하",v:[3,2,1],l:{3:"상",2:"중",1:"하"},t:{3:"",2:"",1:""}},"5":{n:"5점 척도",v:[5,4,3,2,1],l:{5:"5",4:"4",3:"3",2:"2",1:"1"},t:{5:"매우 그렇다",4:"그렇다",3:"보통",2:"아니다",1:"전혀 아니다"}}};
-const scOf=R=>SC[R&&R.scale]||SC["3"];
-const rankOf=(sc,n)=>n===sc.v[0]?"hi":n===sc.v[sc.v.length-1]||(sc.v.length===5&&n===2)?"lo":"mid";
-const legendOf=sc=>sc.v.map(n=>sc.l[n]+(sc.t[n]?" "+sc.t[n]:"")).join("  ");
-/* 서술 항목의 성격(추천 문장·초안 채우기에 사용) */
-const qRole=q=>/잘된|좋은|좋았|강점|칭찬|인상/.test(q)?"good":/제안|개선|보완|바라|건의|아쉬/.test(q)?"sugg":/적용|배울|배운|느낀|성찰/.test(q)?"learn":"";
+const SCALES={"3":{n:"◎ ○ △ (3단계)",v:[3,2,1],l:{3:"◎",2:"○",1:"△"},d:{3:"매우 잘함",2:"잘함",1:"보완 필요"}},"lh":{n:"상 · 중 · 하",v:[3,2,1],l:{3:"상",2:"중",1:"하"},d:{}},"5":{n:"5점 척도",v:[5,4,3,2,1],l:{5:"5",4:"4",3:"3",2:"2",1:"1"},d:{5:"매우 그렇다",4:"그렇다",3:"보통",2:"아니다",1:"전혀 아니다"}},"none":{n:"점수 없음 (서술만)",v:[],l:{},d:{}}};
+const scOf=R=>SCALES[R.scale]||SCALES["3"];
+const OKEYS=["good","sugg","learn","etc"],OLAB0=["잘된 점","개선·제안","나의 수업에 적용할 점"];
+const olab=R=>(Array.isArray(R.olab)&&R.olab.filter(Boolean).length?R.olab.filter(Boolean):OLAB0).slice(0,4);
+const legend=S=>S.v.map(v=>S.l[v]+(S.d[v]?" "+S.d[v]:"")).join("   ");
+const GEN={good:["학생 반응을 살피며 수업 속도를 조절하였다.","활동 안내가 짧고 명확하였다.","학생의 생각을 끝까지 들어 주었다."],tip:["학생 활동 시간을 조금 더 확보하면 좋겠다.","정리 단계에서 배운 내용을 학생이 말해 보게 하면 좋겠다."]};
+const csv2arr=v=>String(v||"").split(/[,，\n]/).map(x=>x.trim()).filter(Boolean);
+/* 연구부 지정 양식: [영역] 다음 줄부터 항목 */
+function parseForm(t){
+ const L=String(t||"").replace(/\r/g,"").split("\n").map(x=>x.replace(/[◎○△□■☐✓✔●◯]/g," ").replace(/(\s(상|중|하)){2,}\s*$/,"").replace(/(\s[1-5]){3,}\s*$/,"").replace(/\s+/g," ").replace(/\s+([.,)])/g,"$1").trim()).map(x=>/^([가-힣] )+[가-힣]$/.test(x)?x.replace(/ /g,""):x).filter(x=>x.length>1&&!/(참관록|양식|참관\s?기록)/.test(x.replace(/\s/g,""))&&!/^(영역|관점|평가\s?(요소|항목|관점|내용)?|척도|비고|확인|체크|번호|내용|평가|점수|수업\s?참관록|참관록|관찰\s?(요소|항목|내용)|구분)$/.test(x));
+ const A=[];let c=null;
+ L.forEach(l=>{let m;
+  if((m=/^\[(.+)\]$|^【(.+)】$|^<(.+)>$|^[■▶◆▣◈]\s*(.+)$|^(.{2,24}?)\s*[:：]$/.exec(l))||((m=/^(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+|[IVX]{1,4})[.)]?\s+(.{2,24})$/.exec(l))&&!/[다요함음]\.?$/.test(l))){c={n:(m[1]||m[2]||m[3]||m[4]||m[5]).trim(),items:[]};A.push(c);return}
+  const it=l.replace(/^[-·•∙◦▪*※]\s*|^\(?\d{1,2}[.)]\s*|^[①-⑳]\s*|^[가-하][.)]\s*/,"").trim();if(it.length<2)return;
+  if(!c){c={n:"관찰 항목",items:[]};A.push(c)}c.items.push([it,""])});
+ return A.filter(a=>a.items.length);
+}
+const formToText=A=>A.map(a=>"["+a.n+"]\n"+a.items.map(i=>i[0]).join("\n")).join("\n\n");
 
 /* ───── 상태 ───── */
 let recs=ls.get(K.recs,[]);if(!Array.isArray(recs))recs=[];
 let me=Object.assign({school:"",name:"",title:"수업 참관록"},ls.get(K.me,{}));
 let curId=ls.get(K.cur,null),tab=ls.get(K.tab,"write"),stage="도입",q="",htab="set";
-if(!["write","list","room","collect"].includes(tab))tab="write";
-const formAreas=f=>(f.areas||[]).map(a=>({n:a.n,items:(a.items||[]).map(x=>[x,""])}));
-const areasFor=t=>{if(t==="school"&&me.form)return formAreas(me.form);const b=BASE.map(a=>({n:a.n,items:a.items.map(x=>x.slice())}));const f=TPL.find(x=>x.k===t);if(f&&f.area)b.splice(1,0,{n:f.area.n,items:f.area.items.map(x=>x.slice())});return b};
-const tplList=()=>me.form&&me.form.areas&&me.form.areas.length?[{k:"school",n:"★ 학교 양식",d:"내 정보에서 불러온 우리 학교(연구부) 지정 양식입니다."}].concat(TPL):TPL;
-function applyTpl(R,t){R.tpl=t;R.areas=areasFor(t);if(t==="school"&&me.form){R.scale=me.form.scale||"3";R.qs=(me.form.qs||[]).slice()}else{delete R.scale;delete R.qs}R.ans={}}
-const newRec=(t)=>{const r={id:uid(),ts:Date.now(),upd:Date.now(),tpl:"basic",info:{date:today(),period:"",cls:"",subj:"",teacher:"",observer:me.name||"",unit:"",topic:""},areas:[],ev:{},notes:{},flow:[],good:"",sugg:"",learn:"",ans:{}};applyTpl(r,t==="room"?"basic":(t||"basic"));return r};
+if(!["write","list","collect","room"].includes(tab))tab="write";
+const tplList=()=>me.formText&&parseForm(me.formText).length?[{k:"school",n:"우리 학교 양식",d:"내 정보에 넣은 연구부 지정 양식 항목으로 씁니다."}].concat(TPL):TPL;
+const tplName=R=>R.tplName||(tplList().find(x=>x.k===R.tpl)||TPL[0]).n;
+const areasFor=t=>{if(t==="school"&&me.formText){const f=parseForm(me.formText);if(f.length)return f}const b=BASE.map(a=>({n:a.n,items:a.items.map(x=>x.slice())}));const f=TPL.find(x=>x.k===t);if(f&&f.area)b.splice(1,0,{n:f.area.n,items:f.area.items.map(x=>x.slice())});return b};
+function applySchool(R){if(R.tpl==="school"){R.scale=me.scale||"3";R.olab=csv2arr(me.over);R.sign=csv2arr(me.sign);R.title=me.ftitle||""}else if(!R.room){delete R.scale;delete R.olab;delete R.sign;delete R.title}return R}
+const newRec=(t)=>{t=t||(me.formText&&parseForm(me.formText).length?"school":"basic");if(t==="room")t="basic";return applySchool({id:uid(),ts:Date.now(),upd:Date.now(),tpl:t,info:{date:today(),period:"",cls:"",subj:"",teacher:"",observer:me.name||"",unit:"",topic:""},areas:areasFor(t),ev:{},notes:{},flow:[],good:"",sugg:"",learn:"",etc:""})};
 const cur=()=>recs.find(r=>r.id===curId);
 function ensure(){if(!cur()){if(recs.length){recs.sort((a,b)=>b.upd-a.upd);curId=recs[0].id}else{const r=newRec();recs.unshift(r);curId=r.id}ls.set(K.cur,curId)}return cur()}
 let saveT=null;
@@ -395,7 +376,7 @@ function copyText(t,btn){
 }
 let dl=null;
 async function download(name,text,mime){
- if(!FRAMED){const b=new Blob(["﻿"+text],{type:mime});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("내려받았어요: "+name);return}
+ if(!FRAMED){const b=text instanceof Blob?text:new Blob(["﻿"+text],{type:mime});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("내려받았어요: "+name);return}
  try{if(!dl&&window.claude&&claude.use)dl=await claude.use("downloads");if(!dl)throw{code:"unavailable"};await dl.save({filename:name,data:text});toast("저장했어요")}
  catch(e){toast(e&&e.code==="declined"?"저장을 취소했어요":"이 화면에서는 저장이 막혀 있어요. 정식 주소에서 받아 주세요")}
 }
@@ -423,56 +404,49 @@ const micB=id=>'<button type="button" class="mic" data-mic="'+id+'" aria-label="
 
 /* ───── 화면 그리기 ───── */
 function render(){
- if(PM&&tab==="collect")tab="room";
  $$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
- $("#nvC").classList.toggle("hide",!!PM);document.body.classList.toggle("pm",!!PM);
- $("#nvW span").textContent=PM?"참관록 쓰기":"쓰기";$("#nvR span").textContent=PM?"수업 목록":"관리자용";
- $("#hOut").classList.toggle("hide",tab!=="write"||(PM&&!pmRec()));
- $("#hT").firstChild.nodeValue="도디쌤의 스마트 수업참관록";$("#hS").textContent=PM?"참관자 화면"+(RM.meta&&RM.meta.name?" · "+RM.meta.name:""):tab==="collect"?"공개수업 의견 모으기":tab==="room"?(RM.rid&&isAdmin()?"관리자용 화면":"관리자용 · 공개수업 운영"):"보면서 쓰고 · 바로 출력";
+ $("#hOut").classList.toggle("hide",tab!=="write");
+ $("#hT").firstChild.nodeValue="수업참관록 도우미";$("#hS").textContent=tab==="collect"?"공개수업 의견 모으기":tab==="room"?"공개수업 운영방":"보면서 쓰고 · 바로 출력";
  const bn=FRAMED?'<div class="banner"><span>휴대폰 홈 화면에 두고 쓰면 인쇄·음성 입력까지 다 됩니다.</span><a href="'+APP+'" target="_blank" rel="noopener">바로가기 주소 열기 →</a></div>':"";
- app.innerHTML=bn+(tab==="write"?(PM&&!pmRec()?vPmNone():vWrite()):tab==="list"?vList():tab==="room"?vRoom():vCollect())+'<footer>© 김정환 · M.A.D.T · 개인 기록은 이 기기에만 저장되고, 공개수업 운영방에 제출한 참관록과 지도안만 운영방 서버에 저장됩니다</footer>';
- if(tab==="write"){refreshCounts();const R=cur();if(R&&R.room)planAutoOpen()}
- if(tab==="room")afterRoomRender();
+ app.innerHTML=bn+(tab==="write"?vWrite():tab==="list"?vList():tab==="room"?vRoom():vCollect())+'<footer>© 김정환 · M.A.D.T · '+(tab==="room"?"운영방의 수업·지도안·제출한 참관록만 공개수업 서버에 저장되고, 나머지는 이 기기에만 남습니다":"작성 내용은 서버로 보내지 않고 이 기기에만 저장됩니다")+'</footer>';
+ if(tab==="write")refreshCounts();
 }
 function field(k,lab,ph,cls,type){const R=cur();return '<div class="'+(cls||"")+'"><label for="f_'+k+'">'+lab+'</label><input type="'+(type||"text")+'" id="f_'+k+'" data-k="info.'+k+'" value="'+esc(R.info[k])+'" placeholder="'+esc(ph||"")+'"></div>'}
 function chips(tid,list,cls){return list.map(s=>'<button type="button" class="chip '+(cls||"")+'" data-act="chip" data-t="'+tid+'" data-v="'+esc(s)+'">'+esc(s)+'</button>').join("")}
 function recTitle(R){const i=R.info;return [i.cls,i.subj].filter(Boolean).join(" ")+(i.teacher?" · "+i.teacher+" 선생님":"")||"새 참관록"}
 function vWrite(){
- const R=ensure(),TL=tplList(),t=TL.find(x=>x.k===R.tpl)||TPL[0],sc=scOf(R);
- let h='<section class="hero"><div class="hrow"><div>'+(R.room?'<p class="role obs" style="margin-bottom:8px">공개수업 「'+esc(R.room.name||"")+'」</p>'+lessonHTML(R.info,true)+'<p class="sub" style="margin-top:4px">'+esc(korDate(R.info.date))+' · 쓰는 즉시 이 기기에 자동 저장</p>':'<h2>'+esc(recTitle(R))+'</h2><p class="sub">'+esc(korDate(R.info.date))+' · 쓰는 즉시 이 기기에 자동 저장</p>')+'</div>'+(PM?'<button class="btn ghost sm" data-act="tab" data-t="room">수업 목록</button>':'<button class="btn ghost sm" data-act="new">+ 새로 쓰기</button>')+'</div>';
- if(R.room)h+='<p class="tdesc">연구부 양식으로 쓰는 중 · 다 쓰면 아래에서 연구부장에게 제출</p></section>'+planCard(R);
- else h+='<div class="tpls scroll" role="group" aria-label="수업 유형">'+TL.map(x=>'<button class="tpl'+(x.k===R.tpl?" on":"")+'" data-act="tpl" data-k="'+x.k+'">'+x.n+'</button>').join("")+'</div><p class="tdesc">수업 유형: '+esc(t.d)+'</p></section>';
+ const R=ensure(),TL=tplList(),t=TL.find(x=>x.k===R.tpl)||{n:tplName(R),d:"연구부 지정 양식으로 작성합니다."},S=scOf(R);
+ let h="";
+ if(R.room){const dirty=R.sub&&R.upd>R.sub+3000;h+='<section class="card" style="border:2px solid var(--ink)"><div class="ah" style="margin:0"><div><b>공개수업 · '+esc(R.room.n||"운영방")+'</b><p class="hint" style="margin:2px 0 0">'+(R.sub?(dirty?'<span class="ngt">제출 뒤 고친 내용이 있어요 · 다시 제출해 주세요</span>':'<span class="okt">제출함</span> '+esc(new Date(R.sub).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}))+' · 고치면 다시 제출하면 돼요'):"다 쓰면 연구부장에게 제출하세요")+'</p></div><div class="btns"><button class="btn ghost sm" data-act="roomPlanCur">지도안 보기</button><button class="btn acc sm" id="subBtn" data-act="subRec">'+(R.sub?"다시 제출":"연구부장에게 제출")+'</button></div></div></section>'}
+ h+='<section class="hero"><div class="hrow"><div><h2>'+esc(recTitle(R))+'</h2><p class="sub">'+esc(korDate(R.info.date))+' · 쓰는 즉시 이 기기에 자동 저장</p></div><button class="btn ghost sm" data-act="new">+ 새로 쓰기</button></div>'+
+ (R.tpl==="room"?'<p class="tdesc" style="margin-top:12px"><b>연구부 지정 양식</b>으로 작성합니다. 척도: '+esc(S.n)+'</p></section>':'<div class="tpls scroll" role="group" aria-label="수업 유형">'+TL.map(x=>'<button class="tpl'+(x.k===R.tpl?" on":"")+'" data-act="tpl" data-k="'+x.k+'">'+x.n+'</button>').join("")+'</div><p class="tdesc">수업 유형: '+esc(t.d)+'</p></section>');
  h+='<section class="card"><div class="ah"><h3>수업 정보</h3></div><div class="grid g4">'+field("date","참관일","","","date")+field("period","교시","예) 3교시")+field("cls","학년·반","예) 2학년 3반")+field("subj","교과","예) 국어")+
  field("teacher","수업자","예) 김OO")+field("observer","참관자","내 이름")+field("unit","단원(차시)","예) 3. 생각과 표현 (2/6)","w2")+field("topic","학습 주제","예) 근거를 들어 주장하는 글 쓰기","w2")+'</div></section>';
  h+='<section class="card"><div class="ah"><h3>수업 흐름 메모</h3><span class="hint">보면서 한 줄씩 · 시각 자동 기록</span></div><div class="stage">'+["도입","전개","정리"].map(s=>'<button data-act="stg" data-s="'+s+'" class="'+(s===stage?"on":"")+'">'+s+'</button>').join("")+'</div>'+
  '<div class="frow"><input type="text" id="fx" placeholder="예) 그림 자료로 질문, 학생 반응 활발" enterkeyhint="done">'+micB("fx")+'<button class="btn" data-act="flowAdd">기록</button></div><div id="flowList" style="margin-top:6px">'+flowHTML(R)+'</div></section>';
- R.areas.forEach((a,ai)=>{const c=CHIP[a.n]||{good:[],tip:[]};
+ R.areas.forEach((a,ai)=>{const c=CHIP[a.n]||GEN;
   h+='<section class="card"><div class="ah"><h3>'+(ai+1)+'. '+esc(a.n)+'</h3><span class="cnt" id="cnt'+ai+'"></span></div>';
-  a.items.forEach((it,ii)=>{const v=R.ev[ai+"."+ii];h+='<div class="it"><p>'+esc(it[0])+'</p><div class="seg'+(sc.v.length>3?" s5":"")+'" style="grid-template-columns:repeat('+sc.v.length+',minmax(0,1fr))">'+sc.v.map(n=>'<button data-act="ev" data-key="'+ai+"."+ii+'" data-v="'+n+'" data-r="'+rankOf(sc,n)+'" class="'+(v===n?"on":"")+'" title="'+esc(sc.t[n])+'">'+sc.l[n]+(sc.v.length>3||!sc.t[n]?"":" "+sc.t[n])+'</button>').join("")+'</div></div>'});
-  if(sc.v.length>3&&a.items.length)h+='<p class="hint" style="margin:4px 0 0">'+esc(legendOf(sc))+'</p>';
+  a.items.forEach((it,ii)=>{const v=R.ev[ai+"."+ii];h+='<div class="it"><p>'+esc(it[0])+'</p>'+(S.v.length?'<div class="seg" style="grid-template-columns:repeat('+S.v.length+',minmax(0,1fr))">'+S.v.map(n=>'<button data-act="ev" data-key="'+ai+"."+ii+'" data-v="'+n+'" class="'+(v===n?"on ":"")+(n===S.v[0]?"hi":n===S.v[S.v.length-1]?"lo":"")+'">'+S.l[n]+(S.d[n]&&S.v.length<=3?" "+S.d[n]:"")+'</button>').join("")+'</div>':'')+'</div>'});
   h+='<button class="lnk" data-act="addItem" data-a="'+ai+'">+ 관찰 요소 직접 추가</button>';
   h+='<div class="tx"><label for="n'+ai+'">관찰 내용</label><textarea id="n'+ai+'" data-k="notes.'+ai+'" placeholder="본 장면을 짧게 적거나 아래 문장을 눌러 채우세요">'+esc(R.notes[ai]||"")+'</textarea>'+micB("n"+ai)+'</div>';
   if(c.good.length||c.tip.length)h+='<div class="chips"><span class="cl">강점</span>'+chips("n"+ai,c.good)+'</div><div class="chips"><span class="cl">제안</span>'+chips("n"+ai,c.tip,"t")+'</div>';
   h+='</section>'});
- h+='<section class="card"><div class="ah"><h3>종합 의견</h3><button class="btn acc sm" data-act="draft">'+esc(sc.l[sc.v[0]]+"·"+sc.l[sc.v[sc.v.length-1]])+'로 초안 채우기</button></div>';
- if(R.qs&&R.qs.length)R.qs.forEach((q,i)=>{const rl=qRole(q);h+='<div class="tx"><label for="a_'+i+'">'+esc(q)+'</label><textarea id="a_'+i+'" data-k="ans.'+i+'">'+esc((R.ans||{})[i]||"")+'</textarea>'+micB("a_"+i)+'</div>'+(rl?'<div class="chips">'+chips("a_"+i,OVER[rl])+'</div>':'')});
- else [["good","잘된 점",OVER.good],["sugg","개선·제안",OVER.sugg],["learn","나의 수업에 적용할 점",OVER.learn]].forEach(([k,l,list])=>{
-  h+='<div class="tx"><label for="o_'+k+'">'+l+'</label><textarea id="o_'+k+'" data-k="'+k+'">'+esc(R[k]||"")+'</textarea>'+micB("o_"+k)+'</div><div class="chips">'+chips("o_"+k,list)+'</div>'});
- h+='</section><div class="endbar">';
- if(R.room)h+='<button class="btn big" data-act="submit" style="margin-bottom:8px">'+(R.sent?"다시 제출하기 (고친 내용으로 바뀜)":"연구부장에게 제출하기")+'</button><p class="sent" id="sentMsg" style="text-align:center;margin:0 0 10px">'+(R.sent?"제출 완료 "+esc(new Date(R.sent).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})):"")+'</p>';
- h+='<button class="btn acc big" data-act="preview">A4 양식으로 보기 · PDF · 인쇄</button></div>';
+ h+='<section class="card"><div class="ah"><h3>종합 의견</h3>'+(S.v.length?'<button class="btn acc sm" data-act="draft">'+esc(S.l[S.v[0]]+"·"+S.l[S.v[S.v.length-1]])+'로 초안 채우기</button>':'')+'</div>';
+ const OL=[OVER.good,OVER.sugg,OVER.learn];
+ olab(R).forEach((l,i)=>{const k=OKEYS[i],list=OLAB0.indexOf(l)>=0?OL[OLAB0.indexOf(l)]:(i===0?OVER.good:i===1?OVER.sugg:[]);
+  h+='<div class="tx"><label for="o_'+k+'">'+esc(l)+'</label><textarea id="o_'+k+'" data-k="'+k+'">'+esc(R[k]||"")+'</textarea>'+micB("o_"+k)+'</div>'+(list.length?'<div class="chips">'+chips("o_"+k,list)+'</div>':'')});
+ h+='</section><div class="endbar">'+(R.room?'<button class="btn big" data-act="subRec" style="margin-bottom:8px">'+(R.sub?"다시 제출하기":"연구부장에게 제출하기")+'</button>':'')+'<button class="btn acc big" data-act="preview">A4 양식으로 보기 · PDF · 인쇄</button></div>';
  return h;
 }
 function flowHTML(R){return R.flow.length?R.flow.map((f,i)=>'<div class="fl"><b>'+esc(f.t)+'</b><span class="tg">'+esc(f.s)+'</span><span class="x">'+esc(f.x)+'</span><button class="del" data-act="flowDel" data-i="'+i+'" aria-label="삭제">×</button></div>').join(""):'<p class="hint" style="margin:6px 0 0">단계를 고르고 한 줄 적은 뒤 기록을 누르세요. 키보드 완료 키로도 기록돼요.</p>'}
-function refreshCounts(){const R=cur();if(!R)return;R.areas.forEach((a,ai)=>{const el=$("#cnt"+ai);if(!el)return;const n=a.items.filter((x,ii)=>R.ev[ai+"."+ii]).length;el.textContent=n+" / "+a.items.length;el.classList.toggle("full",n===a.items.length)})}
-function evStats(R){let n=0,t=0;R.areas.forEach((a,ai)=>a.items.forEach((x,ii)=>{t++;if(R.ev[ai+"."+ii])n++}));return n+"/"+t}
+function refreshCounts(){const R=cur();if(!R)return;const S=scOf(R);R.areas.forEach((a,ai)=>{const el=$("#cnt"+ai);if(!el)return;if(!S.v.length){el.textContent=a.items.length+"개 항목";return}const n=a.items.filter((x,ii)=>R.ev[ai+"."+ii]).length;el.textContent=n+" / "+a.items.length;el.classList.toggle("full",n===a.items.length)})}
+function evStats(R){if(!scOf(R).v.length)return "서술형";let n=0,t=0;R.areas.forEach((a,ai)=>a.items.forEach((x,ii)=>{t++;if(R.ev[ai+"."+ii])n++}));return n+"/"+t}
 function vList(){
  let h='<section class="card flat"><div class="ah"><h3>내 정보</h3><span class="hint">한 번만 적으면 새 참관록에 자동으로 들어가요</span></div><div class="grid">'+
  '<div><label for="m_school">학교명</label><input type="text" id="m_school" data-m="school" value="'+esc(me.school)+'" placeholder="예) OO중학교"></div>'+
  '<div><label for="m_name">내 이름(참관자)</label><input type="text" id="m_name" data-m="name" value="'+esc(me.name)+'"></div>'+
- '<div><label for="m_title">출력 양식 제목</label><input type="text" id="m_title" data-m="title" value="'+esc(me.title)+'" placeholder="수업 참관록"></div>'+
- '<div><label for="m_sign">결재란 칸 <span class="hint">(쉼표로 · 비우면 없음)</span></label><input type="text" id="m_sign" data-m="sign" value="'+esc(me.sign||"")+'" placeholder="예) 담당, 연구부장, 교감, 교장"></div></div></section>';
- h+='<section class="card"><div class="ah"><h3>우리 학교 참관록 양식</h3>'+(me.form?'<span class="cnt full">불러옴</span>':'')+'</div><p class="hint" style="margin-top:0">연구부에서 정한 양식 파일(한글 hwpx·워드·PDF·엑셀)을 끌어다 놓으면 관찰 항목이 자동으로 들어가고, 쓰기 화면에 「★ 학교 양식」이 생겨요. 직접 입력해도 됩니다.</p>'+formEditor("my",me.form)+'</section>';
+ '<div class="w2"><label for="m_title">출력 양식 제목</label><input type="text" id="m_title" data-m="title" value="'+esc(me.title)+'" placeholder="수업 참관록"></div></div></section>';
+ h+='<section class="card"><div class="ah"><h3>우리 학교 참관록 양식</h3><span class="hint">연구부 지정 항목이 있으면 넣으세요</span></div>'+formEd("me",{formText:me.formText,scale:me.scale,over:me.over||OLAB0.join(", "),sign:me.sign||"",ftitle:me.ftitle||""})+'<button class="btn sm" data-act="meFormSave" style="margin-top:10px">양식 저장</button></section>';
  h+='<section class="card"><div class="ah"><h3>참관 기록 '+recs.length+'건</h3><button class="btn sm" data-act="new">+ 새로 쓰기</button></div><input type="search" id="q" placeholder="수업자, 학급, 교과, 주제로 찾기" value="'+esc(q)+'"><div id="rlist" style="margin-top:6px">'+listHTML()+'</div></section>';
  h+='<section class="card"><div class="ah"><h3>백업 · 다른 기기로 옮기기</h3></div><p class="hint" style="margin-top:0">기록은 이 기기의 브라우저에만 있어요. 기기를 바꾸거나 정리하기 전에 백업해 두세요.</p><div class="btns"><button class="btn ghost sm" data-act="bkFile">백업 파일 받기</button><button class="btn ghost sm" data-act="bkLoad">백업 파일 불러오기</button><button class="btn ghost sm" data-act="bkCode">백업 코드 복사</button></div>'+
  '<div class="tx"><label for="bkIn">백업 코드 붙여넣기</label><textarea id="bkIn" placeholder="CG2. 로 시작하는 코드를 붙여넣고 반영을 누르세요" style="min-height:70px"></textarea></div><button class="btn sm" data-act="bkApply" style="margin-top:8px">반영하기</button></section>';
@@ -485,41 +459,39 @@ function listHTML(){
 }
 
 /* ───── A4 양식 ───── */
-function signArr(R){const v=R&&R.sign?R.sign:(me.sign||"");return (Array.isArray(v)?v:String(v).split(/[,，·\/]/)).map(x=>String(x).trim()).filter(Boolean).slice(0,6)}
-function signBox(arr){if(!arr.length)return "";return '<div class="sgw"><table class="sg"><tr><th rowspan="2" class="v">결<br>재</th>'+arr.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr><tr>'+arr.map(()=>'<td></td>').join("")+'</tr></table></div>'}
-function opinions(R){return R.qs&&R.qs.length?R.qs.map((q,i)=>[q,(R.ans||{})[i]||""]):[["잘된 점",R.good],["개선·제안",R.sugg],["나의 수업에 적용할 점",R.learn]]}
-function sheetRec(R,title,school){
- const i=R.info,t=tplList().find(x=>x.k===R.tpl),sc=scOf(R),td=s=>esc(s||""),cw=sc.v.length>3?6:7;
- let h='<div class="sheet">'+signBox(signArr(R))+'<h1>'+esc(title||(R.room&&R.room.title)||me.title||"수업 참관록")+'</h1><p class="sch">'+esc(school||(R.room&&R.room.school)||me.school||"")+'</p>';
+function sheetRec(R){
+ const i=R.info,td=s=>esc(s||""),S=scOf(R),sg=Array.isArray(R.sign)?R.sign.filter(Boolean):[];
+ const head='<h1>'+esc(R.title||me.title||"수업 참관록")+'</h1><p class="sch">'+esc(R.school||me.school||"")+'</p>';
+ let h='<div class="sheet">'+(sg.length?'<table class="hd"><tr><td>'+head+'</td><td class="s"><table class="sg"><tr><th rowspan="2" class="v">결<br>재</th>'+sg.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr><tr>'+sg.map(()=>'<td></td>').join("")+'</tr></table></td></tr></table>':head);
  h+='<table><colgroup><col style="width:16%"><col style="width:34%"><col style="width:16%"><col style="width:34%"></colgroup>'+
  '<tr><th>참관 일시</th><td>'+td(korDate(i.date)+(i.period?" "+i.period:""))+'</td><th>학년·반</th><td>'+td(i.cls)+'</td></tr>'+
  '<tr><th>수업자</th><td>'+td(i.teacher)+'</td><th>교과</th><td>'+td(i.subj)+'</td></tr>'+
  '<tr><th>단원(차시)</th><td colspan="3">'+td(i.unit)+'</td></tr><tr><th>학습 주제</th><td colspan="3">'+td(i.topic)+'</td></tr>'+
- '<tr><th>'+(R.room?"공개수업":"수업 유형")+'</th><td>'+td(R.room?R.room.name:(t?t.n.replace("★ ",""):""))+'</td><th>참관자</th><td>'+td(i.observer)+'</td></tr></table>';
- h+='<h4>1. 관점별 평가</h4><table><colgroup><col style="width:15%"><col>'+sc.v.map(()=>'<col style="width:'+cw+'%">').join("")+'</colgroup><tr><th>영역</th><th>관찰 요소</th>'+sc.v.map(n=>'<th>'+sc.l[n]+'</th>').join("")+'</tr>';
+ '<tr><th>수업 유형</th><td>'+td(tplName(R))+'</td><th>참관자</th><td>'+td(i.observer)+'</td></tr></table>';
+ const sw=S.v.length>3?6:7;
+ h+='<h4>1. 관점별 평가</h4><table><colgroup><col style="width:15%"><col>'+S.v.map(()=>'<col style="width:'+sw+'%">').join("")+'</colgroup><tr><th>영역</th><th>관찰 요소</th>'+S.v.map(v=>'<th>'+esc(S.l[v])+'</th>').join("")+'</tr>';
  R.areas.forEach((a,ai)=>{const note=(R.notes[ai]||"").trim();const rs=a.items.length+(note?1:0);
-  if(!a.items.length&&note){h+='<tr><th>'+esc(a.n)+'</th><td colspan="'+(1+sc.v.length)+'" class="note"><b>관찰 내용</b>  '+esc(note)+'</td></tr>';return}
-  a.items.forEach((it,ii)=>{const v=R.ev[ai+"."+ii];h+='<tr>'+(ii===0?'<th rowspan="'+rs+'">'+esc(a.n)+'</th>':'')+'<td>'+esc(it[0])+'</td>'+sc.v.map(n=>'<td class="c">'+(v===n?"●":"")+'</td>').join("")+'</tr>'});
-  if(note)h+='<tr><td colspan="'+(1+sc.v.length)+'" class="note"><b>관찰 내용</b>  '+esc(note)+'</td></tr>'});
- h+='</table><p class="lg">'+esc(legendOf(sc))+'</p>';
+  a.items.forEach((it,ii)=>{const v=R.ev[ai+"."+ii];h+='<tr>'+(ii===0?'<th rowspan="'+rs+'">'+esc(a.n)+'</th>':'')+'<td>'+esc(it[0])+'</td>'+S.v.map(n=>'<td class="c">'+(v===n?"●":"")+'</td>').join("")+'</tr>'});
+  if(note)h+='<tr><td colspan="'+(1+S.v.length)+'" class="note"><b>관찰 내용</b>  '+esc(note)+'</td></tr>'});
+ h+='</table>'+(S.v.length?'<p class="lg">'+esc(legend(S))+'</p>':'');
  let n=2;
- if(R.flow&&R.flow.length){h+='<h4>'+(n++)+'. 수업 흐름 기록</h4><table><colgroup><col style="width:11%"><col style="width:11%"><col></colgroup><tr><th>시각</th><th>단계</th><th>관찰 내용</th></tr>'+R.flow.map(f=>'<tr><td class="c">'+esc(f.t)+'</td><td class="c">'+esc(f.s)+'</td><td class="pre">'+esc(f.x)+'</td></tr>').join("")+'</table>'}
- h+='<h4>'+n+'. 종합 의견</h4><table><colgroup><col style="width:18%"><col></colgroup>'+opinions(R).map(([l,v])=>'<tr><th>'+esc(l)+'</th><td class="pre" style="height:70px">'+esc(v||"")+'</td></tr>').join("")+'</table>';
+ if(R.flow.length){h+='<h4>'+(n++)+'. 수업 흐름 기록</h4><table><colgroup><col style="width:11%"><col style="width:11%"><col></colgroup><tr><th>시각</th><th>단계</th><th>관찰 내용</th></tr>'+R.flow.map(f=>'<tr><td class="c">'+esc(f.t)+'</td><td class="c">'+esc(f.s)+'</td><td class="pre">'+esc(f.x)+'</td></tr>').join("")+'</table>'}
+ h+='<h4>'+n+'. 종합 의견</h4><table><colgroup><col style="width:18%"><col></colgroup>'+olab(R).map((l,i)=>'<tr><th>'+esc(l)+'</th><td class="pre" style="height:70px">'+esc(R[OKEYS[i]]||"")+'</td></tr>').join("")+'</table>';
  h+='<p class="sign">'+esc(korDate(i.date).replace(/ \(.\)$/,""))+'<br>참관자  '+esc(i.observer||"")+'  (서명)</p></div>';
  return h;
 }
 function textRec(R){
- const i=R.info,t=tplList().find(x=>x.k===R.tpl),sc=scOf(R);let s="["+((R.room&&R.room.title)||me.title||"수업 참관록")+"]"+(me.school?" "+me.school:"")+"\n";
- s+="참관 일시: "+korDate(i.date)+(i.period?" "+i.period:"")+"\n학년·반: "+i.cls+" / 교과: "+i.subj+"\n수업자: "+i.teacher+" / 참관자: "+i.observer+"\n단원(차시): "+i.unit+"\n학습 주제: "+i.topic+"\n"+(R.room?"공개수업: "+R.room.name:"수업 유형: "+(t?t.n.replace("★ ",""):""))+"\n\n■ 관점별 평가 ("+legendOf(sc)+")\n";
- R.areas.forEach((a,ai)=>{s+="\n["+a.n+"]\n";a.items.forEach((it,ii)=>{const v=R.ev[ai+"."+ii];s+=" "+(v?sc.l[v]:"·")+" "+it[0]+"\n"});const nt=(R.notes[ai]||"").trim();if(nt)s+=" 관찰 내용: "+nt+"\n"});
- if(R.flow&&R.flow.length){s+="\n■ 수업 흐름 기록\n";R.flow.forEach(f=>s+=" "+f.t+" ["+f.s+"] "+f.x+"\n")}
- s+="\n■ 종합 의견\n"+opinions(R).map(([l,v])=>l+": "+(v||"")).join("\n")+"\n";
+ const i=R.info,S=scOf(R),sc=R.school||me.school;let s="["+(R.title||me.title||"수업 참관록")+"]"+(sc?" "+sc:"")+"\n";
+ s+="참관 일시: "+korDate(i.date)+(i.period?" "+i.period:"")+"\n학년·반: "+i.cls+" / 교과: "+i.subj+"\n수업자: "+i.teacher+" / 참관자: "+i.observer+"\n단원(차시): "+i.unit+"\n학습 주제: "+i.topic+"\n수업 유형: "+tplName(R)+"\n\n■ 관점별 평가"+(S.v.length?" ("+legend(S)+")":"")+"\n";
+ R.areas.forEach((a,ai)=>{s+="\n["+a.n+"]\n";a.items.forEach((it,ii)=>{const v=R.ev[ai+"."+ii];s+=" "+(v&&S.l[v]?S.l[v]:"·")+" "+it[0]+"\n"});const nt=(R.notes[ai]||"").trim();if(nt)s+=" 관찰 내용: "+nt+"\n"});
+ if(R.flow.length){s+="\n■ 수업 흐름 기록\n";R.flow.forEach(f=>s+=" "+f.t+" ["+f.s+"] "+f.x+"\n")}
+ s+="\n■ 종합 의견\n"+olab(R).map((l,k)=>l+": "+(R[OKEYS[k]]||"")).join("\n")+"\n";
  return s;
 }
 let PV={kind:"",html:"",text:"",name:"",rid:null};
 function sheetCss(){let c="";for(const ss of document.styleSheets){try{for(const r of ss.cssRules){if(r.selectorText&&r.selectorText.indexOf(".sheet")===0)c+=r.cssText+"\n"}}catch(e){}}return c}
 function openPV(kind,html,text,name,rid){
- PV={kind,html,text,name,rid};$("#paper").innerHTML=html;$("#pv").classList.remove("hide");document.body.style.overflow="hidden";fitPaper();
+ PV={kind,html,text,name,rid};$("#pv").dataset.k=kind;$("#pvW").classList.add("hide");$("#paper").innerHTML=html;$("#pv").classList.remove("hide");document.body.style.overflow="hidden";fitPaper();
  const nt=$("#pvNote");
  if(FRAMED){let link=APP;if(kind==="rec"&&rid){const R=recs.find(r=>r.id===rid);try{link=APP+"#r="+b64e(JSON.stringify(R))}catch(e){}}
   nt.innerHTML='Claude 화면 안에서는 인쇄가 막혀 있어요. <a href="'+esc(link)+'" target="_blank" rel="noopener">정식 주소에서 이 참관록 열기 →</a> (내용이 함께 옮겨져요)';nt.classList.remove("hide")}
@@ -528,19 +500,6 @@ function openPV(kind,html,text,name,rid){
 function fitPaper(){const p=$("#paper");if(!p)return;const w=$(".pvbody").clientWidth-16;p.style.zoom=w<794?(w/794).toFixed(3):"1"}
 window.addEventListener("resize",()=>{if(!$("#pv").classList.contains("hide"))fitPaper()});
 function closePV(){$("#pv").classList.add("hide");document.body.style.overflow=""}
-const libP={};
-function loadJS(k){if(libP[k])return libP[k];libP[k]=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=LIB[k];sc.onload=()=>ok();sc.onerror=()=>{delete libP[k];no(new Error("lib"))};document.head.appendChild(sc)});return libP[k]}
-async function savePDF(btn){
- if(FRAMED){toast("Claude 화면에서는 파일 저장이 막혀 있어요. 위 노란 줄의 정식 주소로 열어 주세요");return}
- const o=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent="PDF 만드는 중…"}
- let box=null;
- try{await loadJS("h2p");
-  box=document.createElement("div");box.style.cssText="position:absolute;left:-10000px;top:0";const inner=document.createElement("div");inner.style.cssText="width:703px;background:#fff;color:#000";inner.innerHTML=PV.html;box.appendChild(inner);document.body.appendChild(box);
-  await window.html2pdf().set({margin:[12,12,12,12],filename:PV.name+".pdf",image:{type:"jpeg",quality:.95},html2canvas:{scale:2,backgroundColor:"#ffffff",scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],avoid:["tr",".sgw",".sign"]}}).from(inner).save();
-  toast("PDF 파일을 저장했어요: "+PV.name+".pdf")}
- catch(e){toast("PDF를 만들지 못했어요. 인쇄 → ‘PDF로 저장’을 써 주세요")}
- finally{if(box)box.remove();if(btn){btn.disabled=false;btn.textContent=o}}
-}
 function wordDoc(html,title){return "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>"+esc(title)+"</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page{size:21cm 29.7cm;margin:1.5cm}body{font-family:'맑은 고딕','Malgun Gothic',sans-serif}"+sheetCss()+"</style></head><body>"+html+"</body></html>"}
 async function richCopy(){
  const html=wordDoc(PV.html,PV.name),plain=PV.text;
@@ -641,328 +600,316 @@ function oSubmit(){oSave();const r=C.roles[J.r];const miss=r.rate.filter((q,i)=>
 }
 
 /* ───── 공개수업 운영방 (연구부장 관리) ───── */
-let DBP=null;
-function getDB(){
- if(window.__CG_DB)return Promise.resolve(window.__CG_DB);
- if(DBP)return DBP;
- DBP=(async()=>{const A=await import(LIB.fbapp),D=await import(LIB.fbdb);const fa=A.getApps().find(x=>x.name==="chamgwan")||A.initializeApp(FB,"chamgwan");const d=D.getDatabase(fa),r=p=>D.ref(d,p);
-  return{get:async p=>(await D.get(r(p))).val(),set:(p,v)=>D.set(r(p),v),update:(p,v)=>D.update(r(p),v),remove:p=>D.remove(r(p)),on:(p,cb)=>D.onValue(r(p),x=>cb(x.val()),e=>cb(null,e))}})();
- DBP.catch(()=>{DBP=null});return DBP}
-const ROOT=rid=>"rooms/CG"+rid;
-function rnd(n){const al="abcdefghjkmnpqrstuvwxyz23456789",a=new Uint32Array(n);crypto.getRandomValues(a);let x="";for(let i=0;i<n;i++)x+=al[a[i]%al.length];return x}
-const devId=()=>{let d=ls.get(K.dev,null);if(!d){d=rnd(12);ls.set(K.dev,d)}return d};
-const BELL=[["1","09:00","09:45"],["2","09:55","10:40"],["3","10:50","11:35"],["4","11:45","12:30"],["5","13:30","14:15"],["6","14:25","15:10"],["7","15:20","16:05"]];
-const SIGN0=["담당","연구부장","교감","교장"];
-const signOfRoom=M=>M.sign==null?SIGN0:(Array.isArray(M.sign)?M.sign:String(M.sign).split(/[,，]/)).map(x=>String(x).trim()).filter(Boolean);
-let RM={rid:null,meta:null,lessons:{},subs:{},un:[],atab:"plans",err:"",loading:false,pend:false,prog:"",openPl:new Set(),subsOn:false};
-let PM=ls.get(K.pm,"")||"";
-function setPM(r){PM=r||"";if(PM)ls.set(K.pm,PM);else ls.del(K.pm)}
-const myRooms=()=>{const v=ls.get(K.rooms,[]);return Array.isArray(v)?v:[]};
-function rememberRoom(rid,k,name){const o=myRooms().find(x=>x.rid===rid)||{};const L=myRooms().filter(x=>x.rid!==rid);L.unshift({rid,k:k||o.k||"",name:name||o.name||"",at:Date.now()});ls.set(K.rooms,L.slice(0,20))}
-const roomKey=()=>(myRooms().find(x=>x.rid===RM.rid)||{}).k||"";
-const isAdmin=()=>!!(RM.meta&&roomKey()&&hash("cg|"+roomKey())===RM.meta.kh);
-function closeRoom(){RM.un.forEach(f=>{try{f()}catch(e){}});RM={rid:null,meta:null,lessons:{},subs:{},un:[],atab:RM.atab,err:"",loading:false,pend:false,prog:"",openPl:new Set(),subsOn:false}}
-async function openRoom(rid){
- if(RM.rid===rid&&(RM.meta||RM.loading))return;
- closeRoom();RM.rid=rid;RM.loading=true;ls.set(K.last,rid);liveRender(true);
- let D;try{D=await getDB()}catch(e){if(RM.rid===rid){RM.loading=false;RM.err="net";liveRender(true)}return}
- if(RM.rid!==rid)return;
- RM.un.push(D.on(ROOT(rid)+"/meta",(v,e)=>{if(RM.rid!==rid)return;RM.loading=false;if(e)RM.err="deny";else{RM.meta=v;RM.err=v?"":"none";if(v)rememberRoom(rid,"",v.name)}
-  if(isAdmin()&&!RM.subsOn){RM.subsOn=true;RM.un.push(D.on(ROOT(rid)+"/subs",s=>{if(RM.rid===rid){RM.subs=s||{};liveRender()}}))}liveRender()}));
- RM.un.push(D.on(ROOT(rid)+"/lessons",v=>{if(RM.rid===rid){RM.lessons=v||{};liveRender()}}));
+const DB="https://nation-game-cf684-default-rtdb.asia-southeast1.firebasedatabase.app";
+const BELL0=["09:00","09:55","10:50","11:45","13:30","14:25","15:20"];
+const SUBJ="국어 수학 영어 사회 역사 도덕 과학 기술가정 기술·가정 기가 정보 음악 미술 체육 진로 한문 일본어 중국어 보건 환경 한국사 통합사회 통합과학 물리 화학 생명과학 지구과학 지리 윤리 경제 정치 창체 자율 동아리 독서 특수 영양 상담 사서 국어과 수학과 영어과".split(" ");
+let ROOM=ls.get("chamgwan-v2-room",null),RD=null,RERR="",rtab="list",LFORM=null,QUEUE=[],QBUSY=false,PLANS={},PLANMODE=null,OBS=null,showPast=false;
+const RP=()=>"CGM_"+ROOM.code;
+async function api(path,method,body){
+ let r;try{r=await fetch(DB+"/rooms/"+path+".json",{method:method||"GET",headers:body!==undefined?{"Content-Type":"application/json"}:undefined,body:body!==undefined?JSON.stringify(body):undefined,cache:"no-store"})}catch(e){throw new Error("인터넷 연결을 확인해 주세요")}
+ if(!r.ok)throw new Error(r.status===401||r.status===403?"서버가 저장을 막았어요":r.status===413?"파일이 너무 커요. 쪽수를 줄여 주세요":"서버 응답 오류("+r.status+")");return r.json();
 }
-const editing=()=>{const a=document.activeElement;return a&&app.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
-function liveRender(force){if(tab!=="room")return;if(!force&&editing()){RM.pend=true;return}RM.pend=false;const y=scrollY;render();scrollTo(0,y)}
-document.addEventListener("focusout",()=>setTimeout(()=>{if(RM.pend&&!editing())liveRender()},300));
-function afterRoomRender(){const q=$("#shQR");if(q)qrMake(q,APP+"#room="+RM.rid,120);RM.openPl.forEach(lid=>{const el=$("#pl_"+lid);if(el)showPlan(RM.rid,lid,el)})}
-
-/* 수업 시각 → 지금/다음 수업 */
-function lessonTime(L){const d=L.date||(RM.meta&&RM.meta.date)||"";if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;
- const mk=t=>{const q=String(t||"0:0").split(":").map(Number);return new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10),q[0]||0,q[1]||0).getTime()};
- const pm=/(\d+)/.exec(L.period||""),b=pm&&((RM.meta&&RM.meta.bell)||BELL).find(x=>String(x[0])===pm[1]);
- return b?{s:mk(b[1]),e:mk(b[2])}:{s:mk("0:00"),e:mk("23:59"),day:true}}
-function lessonState(L,now){const t=lessonTime(L);if(!t)return "";if(t.day)return now<t.s?"later":now<=t.e?"today":"done";if(now>=t.s-10*60e3&&now<=t.e)return "now";return now<t.s?"later":"done"}
-function sortedLessons(){const now=Date.now(),rk={now:0,today:1,later:2,"":3,done:4};
- const L=Object.entries(RM.lessons||{}).filter(([,x])=>x).map(([id,x])=>Object.assign({id},x));
- L.forEach(x=>{x._st=lessonState(x,now);const t=lessonTime(x);x._t=t?t.s:9e15});
- L.sort((a,b)=>(rk[a._st]-rk[b._st])||(a._st==="done"?b._t-a._t:a._t-b._t)||String(a.period||"").localeCompare(String(b.period||""),"ko",{numeric:true})||String(a.cls||"").localeCompare(String(b.cls||""),"ko",{numeric:true})||(a.order||0)-(b.order||0));
- if(!L.some(x=>x._st==="now")){const n=L.find(x=>x._st==="later");if(n)n._next=true}return L}
-function dayGroups(L){const td=today(),G={};L.forEach(x=>{const d=x.date||(RM.meta&&RM.meta.date)||"";(G[d]=G[d]||[]).push(x)});
- const ks=Object.keys(G),fut=ks.filter(k=>k&&k>=td).sort(),past=ks.filter(k=>k&&k<td).sort().reverse();
- const by=(a,b)=>(a._t-b._t)||String(a.period||"").localeCompare(String(b.period||""),"ko",{numeric:true})||String(a.cls||"").localeCompare(String(b.cls||""),"ko",{numeric:true})||(a.order||0)-(b.order||0);
- return [...fut,...(G[""]?[""]:[]),...past].map(k=>({d:k,today:k===td,past:!!k&&k<td,items:G[k].sort(by)}))}
-const dayHead=(g,n)=>'<div class="dh'+(g.today?" td":"")+'"><b>'+(g.today?"오늘 · ":"")+esc(g.d?shortD(g.d):"날짜 미정")+'</b><span>'+n+'개</span></div>';
-function lessonHTML(L,big){const t=[L.period,L.cls,L.subj].filter(Boolean).join(" · ");const d=[L.teacher&&("수업자 "+L.teacher+" 선생님"),(L.topic||L.unit)&&("주제 "+(L.topic||L.unit))].filter(Boolean);
- return '<div class="lsum'+(big?" big":"")+'"><b>'+esc(t||"수업 정보가 아직 없어요")+'</b>'+(d.length?'<p>'+d.map(esc).join(" · ")+'</p>':'')+'</div>'}
-const lessonTitle=L=>([L.period,L.cls,L.subj].filter(Boolean).join(" · ")+(L.teacher?" · "+L.teacher+" 선생님":""))||"(수업 정보를 적어 주세요)";
-
-/* 파일 읽기 (지도안·양식) */
-function fileKind(name,type){const e=(String(name).split(".").pop()||"").toLowerCase();type=type||"";
- if(e==="pdf"||type==="application/pdf")return "pdf";if(/^image\//.test(type)||/^(jpe?g|png|gif|webp|bmp|heic|heif)$/.test(e))return "img";if(e==="docx")return "docx";if(e==="hwpx")return "hwpx";if(e==="hwp")return "hwp";if(/^(xlsx|xls|csv)$/.test(e))return "xlsx";if(/^(txt|md)$/.test(e)||/^text\//.test(type))return "txt";return "other"}
-async function pdfLib(){await loadJS("pdf");window.pdfjsLib.GlobalWorkerOptions.workerSrc=LIB.pdfw;return window.pdfjsLib}
-async function pdfText(buf,maxP){const P=await pdfLib(),doc=await P.getDocument({data:new Uint8Array(buf)}).promise,out=[];
- for(let i=1;i<=Math.min(doc.numPages,maxP||4);i++){const tc=await(await doc.getPage(i)).getTextContent(),rows=[];
-  tc.items.forEach(it=>{if(!it.str||!it.str.trim())return;const y=it.transform[5],x=it.transform[4],h=Math.abs(it.transform[0])||10;let r=rows.find(r=>Math.abs(r.y-y)<=h*.4);if(!r){r={y,its:[]};rows.push(r)}r.its.push({x,w:it.width||0,s:it.str,h})});
-  rows.sort((a,b)=>b.y-a.y).forEach(r=>{r.its.sort((a,b)=>a.x-b.x);const parts=[];let line="",px=null;
-   r.its.forEach(t=>{if(px!==null&&t.x-px>t.h*1.5){parts.push(line);line=""}else if(px!==null&&t.x-px>t.h*.2&&line&&!/\s$/.test(line))line+=" ";line+=t.s;px=t.x+t.w});parts.push(line);
-   out.push(parts.map(x=>x.trim()).filter(Boolean).join("\n"))})}
- return out.join("\n")}
-async function hwpxText(buf){await loadJS("jszip");const z=await window.JSZip.loadAsync(buf);
- const names=Object.keys(z.files).filter(n=>/^Contents\/section\d+\.xml$/i.test(n)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));let t="";
- for(const n of names){const x=await z.file(n).async("string");t+=x.replace(/<hp:t\b[^>]*\/>/g,"").replace(/<hp:(tab|lineBreak)\b[^>]*\/>/g," ").replace(/<\/hp:p>/g,"\n").replace(/<[^>]+>/g,"")+"\n"}
- const ta=document.createElement("textarea");ta.innerHTML=t;return ta.value.replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n")}
-async function xlsxText(buf){await loadJS("xlsx");const wb=window.XLSX.read(buf,{type:"array"}),out=[];
- wb.SheetNames.forEach(n=>window.XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,blankrows:false,defval:""}).forEach(r=>r.forEach(c=>{c=String(c).trim();if(c)out.push(c)})));return out.join("\n")}
-async function fileText(f,maxP){const k=fileKind(f.name,f.type),buf=await f.arrayBuffer();
- if(k==="pdf")return pdfText(buf,maxP);if(k==="docx"){await loadJS("mammoth");return (await window.mammoth.extractRawText({arrayBuffer:buf})).value}
- if(k==="hwpx")return hwpxText(buf);if(k==="xlsx")return xlsxText(buf);if(k==="txt")return new TextDecoder().decode(buf);return ""}
-const fileB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=()=>no(new Error("read"));r.readAsDataURL(f)});
-function shrinkImg(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const sc=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.85).split(",")[1])};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("img"))};im.src=u})}
-
-/* 지도안에서 수업 정보 찾기 */
-const SUBJ=["기술·가정","기술가정","진로와 직업","창의적 체험활동","통합사회","통합과학","생명과학","지구과학","한국사","국어","영어","수학","사회","역사","도덕","과학","기술","가정","정보","음악","미술","체육","한문","일본어","중국어","진로","보건","물리","화학","스포츠","실과","특수"];
-function parseLesson(name,text){
- const base=String(name).replace(/\.[^.]+$/,""),tx=String(text||"").replace(/ /g," "),T=base+"\n"+tx,o={};
- let m=/([1-6])\s*학년\s*([0-9]{1,2})\s*반/.exec(T)||/(?:^|[^0-9])([1-6])\s*[-–]\s*([0-9]{1,2})(?:\s*반)?(?![0-9])/.exec(base)||/([1-6])\s*학년\s*[-–]?\s*([0-9]{1,2})(?![0-9교])/.exec(T);
- if(m)o.cls=m[1]+"학년 "+(+m[2])+"반";
- m=/([1-9])\s*교시/.exec(T);if(m)o.period=m[1]+"교시";
- const sj=SUBJ.find(x=>new RegExp("(교\\s*과|과\\s*목)(명)?\\s*[:：]?\\s*"+x).test(tx))||SUBJ.find(x=>base.includes(x))||SUBJ.find(x=>tx.slice(0,300).includes(x));
- if(sj)o.subj=sj==="기술가정"?"기술·가정":sj;
- const BAD=/학년|교시|과목|교과|단원|활동|발문|중심|역할|학생|설명|질문|안내|정리|지도|수업|학습|평가/;
- m=/(?:수\s*업\s*자|수업\s*교사|지\s*도\s*교\s*사|교\s*사\s*명|수업자\s*성명)\s*[:：]?\s*\n?\s*([가-힣]{2,4})(?![가-힣])/.exec(tx)||/(?:^|\n)\s*(?:교\s*사|성\s*명)\s*[:：]\s*([가-힣]{2,4})(?![가-힣])/.exec(tx);
- if(m&&!BAD.test(m[1]))o.teacher=m[1];
- if(!o.teacher){const toks=base.split(/[\s_\-()\[\].,]+/).map(t=>t.replace(/(선생님|교사|쌤)$/,"")).filter(t=>/^[가-힣]{2,4}$/.test(t)&&!SUBJ.includes(t)&&!/(지도안|학습|교수|공개|수업|계획|학년|교시|약안|세안|최종|수정|본시|참관|동료|연구|과정안)/.test(t));if(toks.length)o.teacher=toks[toks.length-1]}
- m=/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/.exec(T);
- if(m)o.date=m[1]+"-"+p2(+m[2])+"-"+p2(+m[3]);else{m=/(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(T);if(m)o.date=((RM.meta&&RM.meta.date)||today()).slice(0,4)+"-"+p2(+m[1])+"-"+p2(+m[2])}
- const grab=re=>{const x=re.exec(tx);return x?x[1].replace(/\s+/g," ").trim().slice(0,70):""};
- const un=grab(/단\s*원\s*(?:명)?\s*[:：]?\s*\n?\s*([^\n]{2,70})/);if(un)o.unit=un;
- const tp=grab(/(?:본\s*시\s*주\s*제|학\s*습\s*주\s*제|수\s*업\s*주\s*제|본\s*시\s*학\s*습\s*목\s*표|학\s*습\s*목\s*표|주\s*제)\s*[:：]?\s*\n?\s*([^\n]{2,80})/);if(tp)o.topic=tp;
- return o}
-
-/* 연구부 양식에서 항목 찾기 */
-function parseForm(text){
- const T=String(text||"").replace(/ /g," "),raw=T.split(/\r?\n/).map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean);
- const five=/매우\s*그렇다|전혀\s*그렇지|5\s*점\s*척도|⑤/.test(T),abc=!five&&/(^|[\s(])상\s*[\/·,]?\s*중\s*[\/·,]?\s*하([\s)]|$)/m.test(T);
- const SCALE=/^([◎○△●□☐✓VvOX상중하①-⑤1-5]\s*)+$|^(매우\s*)?(잘함|보통|미흡|그렇다|아니다|우수|양호|노력|탁월|만족)\s*$/;
- const JUNK=/^(학\s*교|학교명|학\s*년|반$|교\s*시|일\s*시|날\s*짜|참관\s*일|수업\s*자|수업\s*교사|참관\s*자|참관\s*교사|교\s*과|과\s*목|단\s*원|차\s*시|주\s*제|학습\s*주제|결\s*재|담\s*당|교\s*감|교\s*장|부\s*장|서\s*명|성\s*명|확\s*인|평\s*가$|평가\s*(관점|요소|내용|척도|영역|기준)|척\s*도|비\s*고|영\s*역$|관\s*점$|관찰\s*(요소|내용|관점)$|구\s*분|번\s*호|연\s*번|(수업\s*)?참\s*관\s*록|\(?인\)?$|20\d\d)/;
- const QRE=/(소감|의견|잘된|좋은\s*점|좋았던|강점|제안|개선|보완|적용|배울|배운|느낀|건의|총평|칭찬|바라는|아쉬운)/;
- const END=/(다|가|는가|음|함|임|요|\?|니까)\.?$/;
- const tk=[];let title="";
- raw.forEach(s0=>{if(!title&&s0.length<=30&&/(참\s*관\s*록|관\s*찰\s*록|참관\s*기록|수업\s*평가\s*지|참관\s*일지)\s*(\(.*\))?$/.test(s0)){title=s0.replace(/\s*\(.*\)$/,"").trim();return}let s=s0.replace(/\s*([◎○△□☐●]\s*){2,}$/,"").replace(/\s*(\(?\s*[1-5]\s*\)?\s*){3,}$/,"").replace(/\s*상\s*중\s*하$/,"").trim();
-  if(!s||SCALE.test(s))return;
-  const hm=/^(?:■|▶|◆|【|\[|〈|《|<)\s*([^\]】〉》>]{1,24}?)\s*(?:\]|】|〉|》|>)$/.exec(s)||/^(?:■|▶|◆)\s*(.{1,24})$/.exec(s)||/^(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|[0-9]{1,2}|[가-하])\s*[.)]\s*(.{1,18})$/.exec(s);
-  const body=s.replace(/^(?:[0-9]{1,2}\s*[.)]|[①-⑳]|[-·•▪◦○●□■]|[가-하]\s*[.)])\s*/,"").trim();
-  if(!body)return;
-  if(QRE.test(body)&&body.length<=30&&!END.test(body)){tk.push({t:"q",s:body.replace(/[:：]\s*$/,"")});return}
-  if(hm&&!END.test(hm[1])&&!JUNK.test(hm[1].trim())){tk.push({t:"h",s:hm[1].trim()});return}
-  if(body.length<=14&&!END.test(body)){if(JUNK.test(body))return;tk.push({t:body.length<=8?"h":"h?",s:body});return}
-  if(body.length>=6){if(JUNK.test(body)&&body.length<16)return;tk.push({t:"i",s:body})}});
- tk.forEach((x,i)=>{if(x.t==="h?"){const n=tk.slice(i+1).find(y=>y.t!=="q");x.t=n&&n.t==="i"?"h":"i"}});
- if(!tk.some(x=>x.t==="i"))tk.forEach(x=>{if(x.t==="h")x.t="i"});
- const areas=[],qs=[],seen=new Set();let A=null;
- tk.forEach(x=>{if(x.t==="q"){if(!qs.includes(x.s))qs.push(x.s)}else if(x.t==="h"){A={n:x.s,items:[]};areas.push(A)}else if(!seen.has(x.s)){seen.add(x.s);if(!A){A={n:"관찰 관점",items:[]};areas.push(A)}A.items.push(x.s)}});
- return {title,areas:areas.filter(a=>a.items.length),qs,scale:five?"5":abc?"abc":"3"}}
-
-/* 양식 편집기 (운영방·개인 공용) */
-const FEMSG={};
-function formEditor(p,f){const F=f||{},at=(F.areas||[]).map(a=>"["+a.n+"]\n"+(a.items||[]).join("\n")).join("\n\n");
- return '<div class="drop" data-drop="form" data-fp="'+p+'" role="button" tabindex="0"><b>양식 파일 끌어다 놓기</b><span class="hint">한글(hwpx)·워드·PDF·엑셀·텍스트 · 누르면 파일 고르기</span></div><div class="prog" id="fe_'+p+'_prog">'+esc(FEMSG[p]||"")+'</div>'+
- '<div class="grid" style="margin-top:10px"><div><label for="fe_'+p+'_title">양식 제목</label><input type="text" id="fe_'+p+'_title" value="'+esc(F.title||"")+'" placeholder="예) 수업 참관록"></div><div><label for="fe_'+p+'_scale">평가 척도</label><select id="fe_'+p+'_scale">'+Object.keys(SC).map(k=>'<option value="'+k+'"'+((F.scale||"3")===k?" selected":"")+'>'+SC[k].n+'</option>').join("")+'</select></div></div>'+
- '<div class="tx"><label for="fe_'+p+'_areas">평가 항목 <span class="hint">[영역 이름] 다음 줄부터 관찰 요소를 한 줄에 하나씩</span></label><textarea id="fe_'+p+'_areas" style="min-height:220px" placeholder="[수업 설계]&#10;학습 목표를 분명히 제시하였다.&#10;도입-전개-정리의 흐름이 자연스러웠다.&#10;&#10;[학생 참여]&#10;학생들이 활동에 적극적으로 참여하였다.">'+esc(at)+'</textarea></div>'+
- '<div class="tx"><label for="fe_'+p+'_qs">서술 항목 <span class="hint">한 줄에 하나 · 비우면 잘된 점/개선·제안/적용할 점</span></label><textarea id="fe_'+p+'_qs" style="min-height:80px" placeholder="잘된 점&#10;개선할 점&#10;나의 수업에 적용할 점">'+esc((F.qs||[]).join("\n"))+'</textarea></div>'+
- '<div class="btns" style="margin-top:10px"><button class="btn acc" data-act="formSave" data-fp="'+p+'">저장</button>'+(f?'<button class="btn ghost" data-act="formClear" data-fp="'+p+'">기본 양식으로 되돌리기</button>':'')+'</div>'}
-function readForm(p){const areas=[];let A=null;
- $("#fe_"+p+"_areas").value.split(/\r?\n/).map(s=>s.trim()).forEach(s=>{if(!s)return;const m=/^\[(.+)\]$/.exec(s);if(m){A={n:m[1].trim(),items:[]};areas.push(A)}else{if(!A){A={n:"관찰 관점",items:[]};areas.push(A)}A.items.push(s)}});
- return {title:$("#fe_"+p+"_title").value.trim(),scale:$("#fe_"+p+"_scale").value,areas:areas.filter(a=>a.items.length),qs:$("#fe_"+p+"_qs").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)}}
-async function saveForm(p,quiet){const F=readForm(p);if(!F.areas.length){toast("평가 항목을 한 개 이상 넣어 주세요");return false}
- if(p==="room"){try{const D=await getDB();await D.update(ROOT(RM.rid)+"/meta",{form:F,title:F.title||RM.meta.title||"수업 참관록"});if(!quiet)toast("양식을 저장했어요. 참관자 화면에 바로 반영돼요");return true}catch(e){toast("저장하지 못했어요. 인터넷 연결을 확인해 주세요");return false}}
- me.form=F;if(F.title)me.title=F.title;ls.set(K.me,me);if(!quiet)toast("학교 양식을 저장했어요. 쓰기 화면에서 「★ 학교 양식」을 고르세요");const y=scrollY;render();scrollTo(0,y);return true}
-async function importForm(p,f){const say=t=>{FEMSG[p]=t;const el=$("#fe_"+p+"_prog");if(el)el.textContent=t};say(f.name+" 읽는 중…");
- try{const k=fileKind(f.name,f.type);
-  if(k==="hwp"){say("한글 .hwp 파일은 바로 읽을 수 없어요. 한글에서 ‘다른 이름으로 저장’으로 .hwpx나 PDF로 저장해 올리거나, 아래 칸에 직접 입력해 주세요.");return}
-  if(k==="img"||k==="other"){say("이 파일에서는 글자를 읽을 수 없어요. hwpx·워드·PDF·엑셀 파일로 올리거나 아래 칸에 직접 입력해 주세요.");return}
-  const F=parseForm(await fileText(f,8));
-  if(!F.areas.length){say("항목을 찾지 못했어요. 아래 칸에 직접 입력해 주세요.");return}
-  $("#fe_"+p+"_areas").value=F.areas.map(a=>"["+a.n+"]\n"+a.items.join("\n")).join("\n\n");if(F.qs.length)$("#fe_"+p+"_qs").value=F.qs.join("\n");$("#fe_"+p+"_scale").value=F.scale;if(F.title&&!$("#fe_"+p+"_title").value.trim())$("#fe_"+p+"_title").value=F.title;
-  const n=F.areas.reduce((a,x)=>a+x.items.length,0),msg="✓ "+f.name+": 영역 "+F.areas.length+"개, 관찰 요소 "+n+"개, 서술 항목 "+F.qs.length+"개를 찾아 저장했어요. 틀린 곳은 고친 뒤 ‘저장’을 다시 눌러 주세요.";
-  say(msg);if(await saveForm(p,true)){say(msg);toast("양식을 반영했어요")}}
- catch(e){say("파일을 읽지 못했어요. 아래 칸에 직접 입력해 주세요.")}}
-
-/* 지도안 올리기 */
-async function uploadPlans(files,replaceLid){
- let D;try{D=await getDB()}catch(e){toast("운영방 서버에 연결하지 못했어요");return}
- const list=[...files].slice(0,replaceLid?1:60),msgs=[],rid=RM.rid,set=t=>{RM.prog=t;const el=$("#prog");if(el)el.textContent=t};
- for(let i=0;i<list.length;i++){const f=list[i],tag="("+(i+1)+"/"+list.length+") "+f.name;
-  if(f.size>20*1024*1024){msgs.push("✕ "+f.name+": 20MB가 넘어서 건너뛰었어요");set(msgs.join("\n"));continue}
-  set(msgs.concat(tag+" 읽는 중…").join("\n"));
-  try{const k=fileKind(f.name,f.type);let b64,type=f.type||"",name=f.name;
-   if(k==="img"){try{b64=await shrinkImg(f);type="image/jpeg";name=name.replace(/\.[^.]+$/,"")+".jpg"}catch(e){b64=await fileB64(f)}}else b64=await fileB64(f);
-   let info={};if(!replaceLid){let tx="";try{tx=await fileText(f,3)}catch(e){}info=parseLesson(f.name,tx)}
-   const lid=replaceLid||("L"+Date.now().toString(36)+rnd(3)),CH=500000,n=Math.max(1,Math.ceil(b64.length/CH));
-   await D.remove(ROOT(rid)+"/files/"+lid);
-   for(let c=0;c<n;c++){set(msgs.concat(tag+" 올리는 중… "+Math.round(c/n*100)+"%").join("\n"));await D.set(ROOT(rid)+"/files/"+lid+"/"+c,b64.slice(c*CH,(c+1)*CH))}
-   const file={name,type,size:f.size,n};
-   if(replaceLid)await D.update(ROOT(rid)+"/lessons/"+lid,{file});
-   else await D.set(ROOT(rid)+"/lessons/"+lid,Object.assign({date:"",period:"",cls:"",subj:"",teacher:"",unit:"",topic:""},info,{date:info.date||RM.meta.date||"",file,order:Date.now()}));
-   delete PLC[rid+"/"+lid];
-   msgs.push("✓ "+f.name+(replaceLid?" (파일을 바꿨어요)":" → "+lessonTitle(info)))}
-  catch(e){msgs.push("✕ "+f.name+": 올리지 못했어요. 인터넷 연결을 확인해 주세요")}
-  set(msgs.join("\n"))}
- set(msgs.join("\n")+"\n끝났어요. 아래 목록에서 틀린 칸만 고쳐 주세요.")}
-
-/* 지도안 보기 */
-const PLC={};
-async function fetchPlan(rid,lid){const k=rid+"/"+lid;if(PLC[k])return PLC[k];const D=await getDB();
- const [F,ch]=await Promise.all([D.get(ROOT(rid)+"/lessons/"+lid+"/file"),D.get(ROOT(rid)+"/files/"+lid)]);if(!F||!ch)throw new Error("nofile");
- const arr=Array.isArray(ch)?ch:Object.keys(ch).sort((a,b)=>a-b).map(i=>ch[i]);return PLC[k]={b64:arr.join(""),type:F.type,name:F.name}}
-const b64u8=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
-async function showPlan(rid,lid,el){
- if(el.dataset.shown===rid+"/"+lid&&el.firstChild)return;el.dataset.shown=rid+"/"+lid;
- el.innerHTML='<div class="plan"><p class="hint" style="padding:10px;margin:0">지도안을 불러오는 중…</p></div>';
- try{const P=await fetchPlan(rid,lid),box=el.firstChild,kind=fileKind(P.name,P.type);
-  const dl='<div class="btns" style="margin:0 0 8px"><button class="btn ghost sm" data-act="planDl" data-r="'+rid+'" data-l="'+lid+'">원본 파일 받기</button><span class="hint" style="align-self:center">'+esc(P.name)+'</span></div>';
-  if(kind==="img"){box.innerHTML=dl+'<img alt="지도안" src="data:'+esc(P.type||"image/jpeg")+';base64,'+P.b64+'">';return}
-  if(kind==="pdf"){const L=await pdfLib(),doc=await L.getDocument({data:b64u8(P.b64)}).promise;box.innerHTML=dl;const w=Math.min(1600,Math.max(600,(box.clientWidth||700))*(window.devicePixelRatio||1));
-   for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:w/v0.width}),c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);box.appendChild(c);await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise}return}
-  if(kind==="docx"){await loadJS("mammoth");const r=await window.mammoth.convertToHtml({arrayBuffer:b64u8(P.b64).buffer});box.innerHTML=dl+'<div class="doc">'+r.value.replace(/<script[\s\S]*?<\/script>/gi,"")+'</div>';return}
-  if(kind==="hwpx"){const t=await hwpxText(b64u8(P.b64).buffer);box.innerHTML=dl+'<p class="hint" style="margin:0 0 6px">한글 파일은 글자만 보여요. 표·그림까지 보려면 원본 파일을 받거나 PDF로 올려 주세요.</p><pre>'+esc(t)+'</pre>';return}
-  box.innerHTML=dl+'<p class="hint" style="padding:6px;margin:0">이 파일 형식은 화면에서 바로 볼 수 없어요. 원본 파일을 받아 열어 주세요. (한글 .hwp는 PDF나 .hwpx로 저장해 올리면 바로 보여요)</p>'}
- catch(e){el.dataset.shown="";el.innerHTML='<div class="plan"><p class="ngt" style="padding:10px;margin:0">지도안을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p></div>'}}
-let planOpen=true;
-function planCard(R){if(!R.room||!R.room.hasFile)return "";return '<section class="card"><details class="pl" id="plD"'+(planOpen?" open":"")+'><summary class="ah" style="margin:0"><h3>수업 지도안</h3><span class="btn ghost sm">'+(planOpen?"접기":"펼치기")+'</span></summary><div id="planBox"></div></details></section>'}
-function planAutoOpen(){const d=$("#plD"),R=cur();if(!d||!R||!R.room||!d.open)return;const box=$("#planBox");if(box)showPlan(R.room.rid,R.room.lid,box)}
-document.addEventListener("toggle",e=>{if(e.target&&e.target.id==="plD"){planOpen=e.target.open;const s=e.target.querySelector("summary .btn");if(s)s.textContent=planOpen?"접기":"펼치기";planAutoOpen()}},true);
-function dlBytes(name,u,type){if(FRAMED){toast("Claude 화면에서는 파일 받기가 막혀 있어요. 바로가기 주소에서 받아 주세요");return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u],{type:type||"application/octet-stream"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-
-/* 참관자 모드 */
-function pmRec(){const R=cur();return R&&R.room&&R.room.rid===PM?R:null}
-function vPmNone(){return '<section class="hero"><h2>참관할 수업을 먼저 골라 주세요</h2><p class="sub">수업 목록에서 ‘지도안 보며 참관록 쓰기’를 누르면 이 화면에 연구부 양식이 열려요.</p></section><button class="btn acc big" data-act="tab" data-t="room">수업 목록 보기</button>'}
-/* 화면: 운영방 */
+const isAdmin=()=>!!(ROOM&&ROOM.ak&&RD&&RD.meta&&RD.meta.ak===hash(ROOM.ak));
+const canAdd=()=>isAdmin()||!!(RD&&RD.meta&&RD.meta.self);
+const bell=()=>(RD&&RD.meta&&Array.isArray(RD.meta.bell)&&RD.meta.bell.length?RD.meta.bell:BELL0);
+const gen=n=>{const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";const u=crypto.getRandomValues(new Uint8Array(n));for(let i=0;i<n;i++)s+=a[u[i]%a.length];return s};
+const roomLink=adm=>APP+"#room="+ROOM.code+(adm&&ROOM.ak?"."+ROOM.ak:"");
+async function loadRoom(quiet){
+ if(!ROOM)return;try{const [m,l]=await Promise.all([api(RP()+"/meta"),api(RP()+"/lessons")]);
+  if(!m){RERR="운영방을 찾을 수 없어요. 코드가 맞는지, 지워진 방은 아닌지 확인해 주세요.";RD=null}else{RERR="";RD={meta:m,lessons:l||{}};if(m.name&&ROOM.name!==m.name){ROOM.name=m.name;ls.set("chamgwan-v2-room",ROOM)}}}
+ catch(e){RERR=e.message;if(!quiet)toast(e.message)}
+ if(tab==="room")render();
+}
+/* 수업 시각 판단 */
+function lessonTime(L){const p=parseInt(L.period,10);const b=bell();if(!p||!b[p-1]||!/^\d{1,2}:\d{2}$/.test(b[p-1]))return null;const [h,mi]=b[p-1].split(":").map(Number);const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(L.date||"");if(!m)return null;return new Date(+m[1],m[2]-1,+m[3],h,mi).getTime()}
+function lessonState(L){const t=lessonTime(L),now=Date.now();if(t==null)return L.date===today()?"오늘":L.date<today()?"끝남":"예정";if(now>=t-5*6e4&&now<t+45*6e4)return "진행 중";if(now>=t-40*6e4&&now<t-5*6e4)return "곧 시작";return now>=t+45*6e4?"끝남":"예정"}
+const lessonsArr=()=>Object.keys(RD.lessons||{}).map(id=>Object.assign({id},RD.lessons[id])).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(parseInt(a.period,10)||0)-(parseInt(b.period,10)||0)||(a.teacher||"").localeCompare(b.teacher||""));
+const lTitle=L=>[L.cls,L.subj].filter(Boolean).join(" ")+(L.teacher?" · "+L.teacher+" 선생님":"");
+/* 파일 → 지도안 */
+const LIB={};
+function loadScript(src){return LIB[src]||(LIB[src]=new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>{delete LIB[src];rej(new Error("읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요"))};document.head.appendChild(s)}))}
+const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",PDFW="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",MAMMOTH="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js";
+async function pdfLib(){await loadScript(PDFJS);const L=window.pdfjsLib;if(!L.GlobalWorkerOptions.workerSrc)L.GlobalWorkerOptions.workerSrc=PDFW;return L}
+async function imgData(f){const url=URL.createObjectURL(f);try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("사진을 읽지 못했어요"));i.src=url});const sc=Math.min(1,1300/im.naturalWidth);const c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);const cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);cx.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",0.75)}finally{URL.revokeObjectURL(url)}}
+async function processFile(f,prog){
+ const n=f.name||"지도안",low=n.toLowerCase();
+ if(/\.(hwp|hwpx)$/.test(low))throw new Error("한글 파일은 PDF로 저장해서 올려 주세요 (한글 메뉴: 파일 → PDF로 저장하기)");
+ if(f.type==="application/pdf"||low.endsWith(".pdf")){
+  const L=await pdfLib();const doc=await L.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const N=Math.min(doc.numPages,15),pages=[];let text="";
+  for(let i=1;i<=N;i++){if(prog)prog(i,N);const pg=await doc.getPage(i);const tc=await pg.getTextContent();text+=tc.items.map(it=>(it.str||"")+(it.hasEOL?"\n":" ")).join("")+"\n";
+   const v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(2.2,1150/v0.width)});const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);const cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:cx,viewport:vp}).promise;pages.push(c.toDataURL("image/jpeg",0.72))}
+  return {name:n,pages,text:text.trim(),more:doc.numPages>N}}
+ if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic)$/.test(low))return {name:n,pages:[await imgData(f)],text:""};
+ if(low.endsWith(".docx")){await loadScript(MAMMOTH);const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});return {name:n,pages:[],text:(r.value||"").trim()}}
+ if(low.endsWith(".txt")||(f.type||"").startsWith("text/"))return {name:n,pages:[],text:(await f.text()).trim()};
+ throw new Error("PDF·사진·워드(docx) 파일만 올릴 수 있어요");
+}
+function parsePlan(t,fn){
+ const o={},s=(t||"").replace(/\r/g,"").replace(/[ \t 　]+/g," ");let m;
+ const clean=v=>v.split(/ {2,}|\n| (?:교\s?과|과\s?목|차\s?시|대\s?상|일\s?시|장\s?소|수\s?업\s?자|지도\s?교사|교\s?사|학습\s?목표|단\s?원|학\s?년|일\s?자)\s*[:：]/)[0].replace(/^[:：\-\s]+/,"").trim().slice(0,70);
+ if(m=/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/.exec(s))o.date=m[1]+"-"+p2(m[2])+"-"+p2(m[3]);
+ else if(m=/(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(s))o.date=new Date().getFullYear()+"-"+p2(m[1])+"-"+p2(m[2]);
+ if(m=/([1-9])\s*교\s*시/.exec(s))o.period=m[1]+"교시";
+ if(m=/([1-6])\s*학\s*년\s*(\d{1,2})\s*반/.exec(s))o.cls=m[1]+"학년 "+(+m[2])+"반";
+ if(m=/(?:교\s*과|과\s*목)\s*명?\s*[:：]?\s*([가-힣A-Za-z·]{1,12})/.exec(s)){const v=m[1].replace(/과$/,"");if(v.length>0&&!/^(서|명|용|목표|교|목)$/.test(v))o.subj=v}
+ if(!o.subj){const f=SUBJ.find(x=>new RegExp("(^|[^가-힣])"+x+"([^가-힣]|$)").test(s.slice(0,600)));if(f)o.subj=f.replace(/과$/,"")}
+ if(m=/(?:수\s*업\s*자|지\s*도\s*교\s*사|수\s*업\s*교\s*사|교\s*사\s*명|지\s*도\s*자|교\s*사)\s*[:：]?\s*([가-힣]{2,4})(?=[\s(]|$|선생|교사)/.exec(s)){if(!/^(교사|선생|학습|지도|활동|발문)$/.test(m[1]))o.teacher=m[1]}
+ if(m=/단\s*원\s*명?\s*[:：]?\s*([^\n]{2,90})/.exec(s))o.unit=clean(m[1]);
+ if(m=/(\d{1,2}\s*\/\s*\d{1,2})\s*차\s*시|차\s*시\s*[:：]?\s*(\d{1,2}\s*\/\s*\d{1,2})/.exec(s)){const c=(m[1]||m[2]).replace(/\s/g,"");if(o.unit&&!o.unit.includes(c))o.unit+=" ("+c+")";else if(!o.unit)o.unit="("+c+"차시)"}
+ if(m=/(?:본\s*시\s*(?:학\s*습\s*)?주\s*제|학\s*습\s*주\s*제|수\s*업\s*주\s*제|본\s*시\s*주\s*제|주\s*제)\s*[:：]?\s*([^\n]{2,90})/.exec(s))o.topic=clean(m[1]);
+ if(!o.topic&&(m=/(?:본\s*시\s*)?학\s*습\s*목\s*표\s*[:：]?\s*([^\n]{4,110})/.exec(s)))o.topic=clean(m[1]);
+ /* 파일 이름이 가장 정확: 2학년3반_국어_김민지_3교시.pdf 처럼 */
+ const toks=String(fn||"").replace(/\.[^.]+$/,"").split(/[_\-\s()\[\],.]+/).filter(Boolean);
+ toks.forEach(k=>{let q;
+  if(q=/^([1-6])학년(\d{1,2})반$/.exec(k))o.cls=q[1]+"학년 "+(+q[2])+"반";
+  else if(q=/^([1-6])-(\d{1,2})$/.exec(k))o.cls=q[1]+"학년 "+(+q[2])+"반";
+  else if(q=/^([1-9])교시$/.exec(k))o.period=q[1]+"교시";
+  else if(q=/^(\d{1,2})월(\d{1,2})일$/.exec(k))o.date=new Date().getFullYear()+"-"+p2(q[1])+"-"+p2(q[2]);
+  else if(q=/^(20\d{2})(\d{2})(\d{2})$/.exec(k))o.date=q[1]+"-"+q[2]+"-"+q[3];
+  else if(q=/^(\d{2})(\d{2})$/.exec(k)&&+k.slice(0,2)<=12&&+k.slice(2)<=31&&+k.slice(0,2)>0)o.date=new Date().getFullYear()+"-"+k.slice(0,2)+"-"+k.slice(2);
+  else if(SUBJ.includes(k))o.subj=k.replace(/과$/,"");
+  else if(/^[가-힣]{2,4}$/.test(k)&&!/(지도안|수업|공개|교수|학습|계획|과정안|약안|세안|최종|수정|본시|선생님?|교사)$/.test(k))o.teacher=k.replace(/(선생님|선생|교사)$/,"");
+ });
+ return o;
+}
+/* 화면 */
 function vRoom(){
- if(!RM.rid){const L=myRooms(),A=L.filter(r=>r.k),O=L.filter(r=>!r.k);
-  const row=r=>'<div class="rec"><div><b>'+esc(r.name||"운영방 "+r.rid)+'</b><p>방 코드 '+esc(r.rid)+'</p></div><div class="ra"><button class="btn sm" data-act="roomGo" data-r="'+esc(r.rid)+'">들어가기</button><button class="btn ghost sm" data-act="roomForget" data-r="'+esc(r.rid)+'" aria-label="목록에서 빼기">빼기</button></div></div>';
-  let h='<section class="hero"><h2>공개수업 운영</h2><p class="sub">연구부장이 운영방을 만들어 지도안을 올리고 QR·링크를 보내면, 그 QR·링크로 들어온 선생님은 참관자 화면에서 참관록만 쓰고 제출합니다.</p></section><div class="roles">';
-  h+='<section class="card"><p class="role adm">관리자용 <span>연구부장</span></p><div class="ah"><h3>운영방 만들기</h3></div><div class="grid"><div class="w2"><label for="nrName">운영방 이름</label><input type="text" id="nrName" placeholder="예) 2학기 동료 공개수업 주간"></div><div><label for="nrDate">공개수업 시작일</label><input type="date" id="nrDate" value="'+today()+'"></div><div><label for="nrDate2">끝나는 날 <span class="hint">(주간이면)</span></label><input type="date" id="nrDate2"></div><div class="w2"><label for="nrSchool">학교명</label><input type="text" id="nrSchool" value="'+esc(me.school)+'" placeholder="예) OO중학교"></div></div><button class="btn acc big" data-act="roomCreate" style="margin-top:12px">운영방 만들기</button>'+(A.length?'<div class="ah" style="margin-top:16px"><h3>내가 관리하는 운영방</h3></div>'+A.map(row).join(""):'<p class="hint">방을 만들면 바로 관리 화면이 열리고, 맨 위에 참관 선생님께 보낼 QR과 링크가 나와요.</p>')+'</section>';
-  h+='<section class="card"><p class="role obs">참관자용 <span>참관 선생님</span></p><div class="ah"><h3>QR·링크로 들어오기</h3></div><p class="hint" style="margin-top:0">연구부장님이 보낸 QR을 휴대폰 카메라로 찍거나 링크를 누르면 바로 참관자 화면이 열려요. 링크만 있다면 여기 붙여 넣어도 됩니다.</p><div class="frow"><input type="text" id="joinIn" placeholder="받은 링크나 방 코드"><button class="btn" data-act="roomJoin">들어가기</button></div>'+(O.length?'<div class="ah" style="margin-top:16px"><h3>최근 참관한 공개수업</h3></div>'+O.map(row).join(""):'')+'</section></div>';
-  return h}
- if(!RM.meta){if(RM.loading)return '<section class="card"><p class="empty">운영방을 불러오는 중…</p></section>';
-  const m=RM.err==="none"?"운영방을 찾지 못했어요. 링크가 맞는지, 방이 지워지지 않았는지 확인해 주세요.":RM.err==="deny"?"운영방 서버에 접근하지 못했어요. 잠시 뒤 다시 시도해 주세요.":"운영방 서버를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.";
-  return '<section class="card"><h3 class="ngt">들어갈 수 없어요</h3><p>'+m+'</p><div class="btns"><button class="btn sm" data-act="roomRetry">다시 시도</button><button class="btn ghost sm" data-act="roomLeave">운영방 목록</button></div></section>'}
- return PM||!isAdmin()?vRoomObs(false):vAdmin()}
-function vRoomObs(admin){
- const M=RM.meta,L=sortedLessons();let h="";
- if(!admin)h+='<section class="hero"><div class="hrow"><div><h2>'+esc(M.name||"공개수업")+'</h2><p class="sub">'+esc([M.school,roomPeriod(M)].filter(Boolean).join(" · "))+' · 오늘 수업이 맨 위에 와요</p></div><div class="ra">'+(isAdmin()?'<button class="btn ghost sm" data-act="toAdmin">관리 화면</button>':'')+'<button class="btn ghost sm" data-act="roomLeave">나가기</button></div></div></section>'+
-  '<section class="card"><label for="obsName">내 이름(참관자)</label><input type="text" id="obsName" data-m="name" value="'+esc(me.name)+'" placeholder="적어 두면 참관록에 자동으로 들어가요"></section>';
- h+='<section class="card"><div class="ah"><h3>공개수업 '+L.length+'개</h3></div>';
- if(!L.length)h+='<p class="empty">아직 올라온 수업이 없어요.</p>';
- const row=x=>{const mine=recs.find(r=>r.room&&r.room.rid===RM.rid&&r.room.lid===x.id),hot=x._st==="now"||x._next;
-  const tg=x._st==="now"?'<span class="tag now">지금 수업</span>':x._next?'<span class="tag nx">다음 수업</span>':'';
-  return '<div class="ls'+(x._st==="now"?" now":"")+'"><div class="lh"><div style="min-width:0">'+tg+lessonHTML(x)+(mine?'<p class="hint" style="margin:2px 0 0">'+(mine.sent?'<span class="sent">제출함</span>':'작성 중')+'</p>':'')+'</div></div>'+
-  '<div class="btns" style="margin-top:8px"><button class="btn sm'+(hot?" acc":"")+'" data-act="obsWrite" data-l="'+esc(x.id)+'">'+(mine?"참관록 이어 쓰기":"지도안 보며 참관록 쓰기")+'</button>'+(x.file?'<button class="btn ghost sm" data-act="planToggle" data-l="'+esc(x.id)+'">'+(RM.openPl.has(x.id)?"지도안 닫기":"지도안만 보기")+'</button>':'<span class="hint" style="align-self:center">지도안 없음</span>')+'</div><div id="pl_'+esc(x.id)+'"></div></div>'};
- const G=dayGroups(L),multi=G.length>1;
- G.forEach(g=>{const body=g.items.map(row).join("");
-  if(g.past&&multi)h+='<details class="pastg"><summary>'+dayHead(g,g.items.length)+'</summary>'+body+'</details>';
-  else h+=(multi||g.d?dayHead(g,g.items.length):"")+body});
- return h+'</section>'}
-function vAdmin(){const M=RM.meta,nS=allSubs().length;
- let h='<section class="hero"><div class="hrow"><div><h2>'+esc(M.name||"공개수업 운영방")+'</h2><p class="sub">관리자용 화면 · 방 코드 '+esc(RM.rid)+'</p></div><button class="btn ghost sm" data-act="roomLeave">나가기</button></div></section>';
- const tl=APP+"#room="+RM.rid;
- h+='<section class="share"><div class="sq" id="shQR" data-act="qrBig" role="button" tabindex="0" aria-label="QR 크게 띄우기"></div><div class="si"><b>참관 선생님께 보낼 QR·링크</b><span class="hint">이 QR·링크로 들어온 사람은 참관자 화면만 봐요</span><div class="codebox">'+esc(tl)+'</div><div class="btns"><button class="btn sm" data-act="cpTxt" data-v="'+esc(tl)+'">링크 복사</button><button class="btn ghost sm" data-act="qrBig">QR 크게 띄우기</button>'+(navigator.share&&!FRAMED?'<button class="btn ghost sm" data-act="shTxt" data-v="'+esc(tl)+'">공유</button>':'')+'</div></div></section>';
- h+='<div class="sub2">'+[["plans","① 지도안"],["form","② 양식"],["stat","③ 현황 "+nS],["set","④ 설정"]].map(([k,l])=>'<button data-act="atab" data-t="'+k+'" class="'+(RM.atab===k?"on":"")+'">'+l+'</button>').join("")+'</div>';
- return h+(RM.atab==="form"?aForm():RM.atab==="stat"?aStat():RM.atab==="set"?aSet():RM.atab==="obs"?'<button class="lnk" data-act="atab" data-t="set">← 관리 화면으로</button>'+vRoomObs(true):aPlans())}
-function aPlans(){const L=sortedLessons();
- let h='<section class="card"><div class="drop" data-drop="plans" role="button" tabindex="0"><b>지도안 파일을 여기로 끌어다 놓기</b><span class="hint">여러 개를 한 번에 · PDF, 한글(hwpx), 워드, 사진 · 누르면 파일 고르기</span></div><div class="prog" id="prog">'+esc(RM.prog||"")+'</div><p class="hint" style="margin:8px 0 0">파일 이름과 지도안 내용에서 학년·반, 교시, 교과, 수업자, 날짜, 주제를 찾아 수업별로 자동 등록해요. 틀린 칸만 아래에서 고치면 됩니다. 지도안에 날짜가 없으면 시작일로 들어가니, 공개수업 주간이면 날짜 칸만 확인해 주세요. 한글 .hwp는 PDF로 저장해서 올리면 휴대폰에서 가장 잘 보여요.</p></section>';
- h+='<section class="card"><div class="ah"><h3>등록된 수업 '+L.length+'개</h3><button class="btn ghost sm" data-act="lessonAdd">+ 지도안 없이 수업 추가</button></div>';
- if(!L.length)h+='<p class="empty">아직 등록된 수업이 없어요.</p>';
- const G=dayGroups(L);G.forEach(g=>{h+=dayHead(g,g.items.length);g.items.forEach(x=>{const id=esc(x.id);h+='<div class="ls"><div class="lh"><div><b>'+esc(lessonTitle(x))+'</b><p>'+(x.file?'지도안: '+esc(x.file.name)+' ('+Math.max(1,Math.round((x.file.size||0)/1024))+'KB)':'<span class="ngt">지도안 없음</span>')+'</p></div><div class="ra">'+(x.file?'<button class="btn ghost sm" data-act="planToggle" data-l="'+id+'">'+(RM.openPl.has(x.id)?"닫기":"보기")+'</button>':'')+'<button class="btn ghost sm" data-act="planReplace" data-l="'+id+'">'+(x.file?"파일 바꾸기":"파일 넣기")+'</button><button class="btn warn sm" data-act="lessonDel" data-l="'+id+'">삭제</button></div></div>'+
-  '<div class="lg2">'+[["date","날짜","date"],["period","교시"],["cls","학년·반"],["subj","교과"],["teacher","수업자"],["topic","주제(단원)","text","w3"]].map(([k,l,tp,c])=>'<input type="'+(tp||"text")+'" class="'+(c||"")+'" aria-label="'+l+'" placeholder="'+l+'" data-lf="'+id+'.'+k+'" value="'+esc(k==="topic"?(x.topic||x.unit||""):(x[k]||""))+'">').join("")+'</div><div id="pl_'+id+'"></div></div>'})});
- return h+'</section>'}
-function aForm(){const f=RM.meta.form;return '<section class="card"><div class="ah"><h3>연구부 지정 참관록 양식</h3>'+(f?'<span class="cnt full">적용 중</span>':'<span class="cnt">기본 양식 사용 중</span>')+'</div><p class="hint" style="margin-top:0">양식 파일을 끌어다 놓으면 평가 항목·척도·서술 항목이 자동으로 채워지고 바로 저장돼요. 직접 입력·수정한 뒤 ‘저장’을 눌러도 됩니다. 참관자 화면에 바로 반영돼요.</p>'+formEditor("room",f)+'</section>'}
-function allSubs(){const out=[];Object.entries(RM.subs||{}).forEach(([lid,o])=>Object.entries(o||{}).forEach(([oid,x])=>{if(x&&x.rec)out.push(Object.assign({lid,oid},x))}));return out}
-function aStat(){const L=sortedLessons().sort((a,b)=>String(a.date||RM.meta.date||"").localeCompare(String(b.date||RM.meta.date||""))||(a._t-b._t)||String(a.period||"").localeCompare(String(b.period||""),"ko",{numeric:true})),S=allSubs(),by={};S.forEach(x=>{const n=(x.name||"무기명").trim();(by[n]=by[n]||new Set()).add(x.lid)});
- let h='<section class="card"><div class="ah"><h3>수업별 참관록</h3><span class="hint">제출되면 바로 반영돼요</span></div><table class="tbl"><tr><th>날짜</th><th>수업</th><th>지도안</th><th style="text-align:right">참관록</th><th></th></tr>';
- L.forEach(x=>{const n=Object.keys((RM.subs||{})[x.id]||{}).length;h+='<tr><td style="white-space:nowrap">'+esc(shortD(x.date||RM.meta.date||""))+'</td><td>'+esc(lessonTitle(x))+'</td><td>'+(x.file?'<span class="okt">있음</span>':'<span class="ngt">없음</span>')+'</td><td class="n">'+n+'</td><td style="text-align:right">'+(n?'<button class="btn ghost sm" data-act="statOut" data-l="'+esc(x.id)+'">모아 출력</button>':'')+'</td></tr>'});
- h+='</table>'+(L.length?'':'<p class="empty">등록된 수업이 없어요.</p>')+'</section>';
- const names=Object.keys(by).sort((a,b)=>by[b].size-by[a].size||a.localeCompare(b,"ko"));
- h+='<section class="card"><div class="ah"><h3>선생님별 참관 횟수</h3><span class="cnt">'+names.length+'명</span></div>'+(names.length?'<table class="tbl"><tr><th>참관자</th><th style="text-align:right">참관 횟수</th></tr>'+names.map(n=>'<tr><td>'+esc(n)+'</td><td class="n">'+by[n].size+'</td></tr>').join("")+'</table>':'<p class="empty">아직 제출된 참관록이 없어요.</p>')+'</section>';
- h+='<section class="card"><div class="ah"><h3>출력·내보내기</h3></div><div class="btns"><button class="btn acc" data-act="statAll"'+(S.length?"":" disabled")+'>참관록 전체 모아 출력·PDF</button><button class="btn ghost" data-act="statSheet">참관 현황표 출력·PDF</button><button class="btn ghost" data-act="statCsv">엑셀(CSV) 받기</button></div><p class="hint">참관록은 한 장에 한 건씩, 결재란이 붙은 A4로 나와요. PDF 파일로 바로 저장해 결재에 올리면 됩니다.</p></section>';
- return h}
-function aSet(){const M=RM.meta,al=APP+"#room="+RM.rid+"."+roomKey();
- let h='';
- h+='<section class="card"><div class="ah"><h3>관리자 링크</h3><span class="hint">연구부장만 보관 · 다른 기기에서 관리할 때</span></div><div class="codebox">'+esc(al)+'</div><button class="btn ghost sm" data-act="cpTxt" data-v="'+esc(al)+'">관리자 링크 복사</button></section>';
- h+='<section class="card"><div class="ah"><h3>운영방 설정</h3><span class="hint">고친 칸은 다른 곳을 누르면 저장돼요</span></div><div class="grid"><div class="w2"><label for="rs_name">운영방 이름</label><input type="text" id="rs_name" data-rs="name" value="'+esc(M.name||"")+'"></div><div><label for="rs_date">공개수업 시작일</label><input type="date" id="rs_date" data-rs="date" value="'+esc(M.date||"")+'"></div><div><label for="rs_date2">끝나는 날 <span class="hint">(주간이면)</span></label><input type="date" id="rs_date2" data-rs="date2" value="'+esc(M.date2||"")+'"></div><div class="w2"><label for="rs_school">학교명</label><input type="text" id="rs_school" data-rs="school" value="'+esc(M.school||"")+'"></div>'+
- '<div class="w2"><label for="rs_sign">결재란 칸 <span class="hint">(쉼표로 · 비우면 결재란 없음)</span></label><input type="text" id="rs_sign" data-rs="sign" value="'+esc(signOfRoom(M).join(", "))+'"></div>'+
- '<div class="w2"><label for="rs_bell">시정표 <span class="hint">(한 줄에 하나 · 지금 수업을 맨 위에 올리는 데 써요)</span></label><textarea id="rs_bell" data-rs="bell" style="min-height:150px">'+esc((M.bell||BELL).map(b=>b[0]+"교시 "+b[1]+"-"+b[2]).join("\n"))+'</textarea></div></div></section>';
- h+='<section class="card"><div class="btns"><button class="btn ghost sm" data-act="atab" data-t="obs">참관자 화면 미리 보기</button><button class="btn warn sm" data-act="roomDelete">운영방 삭제(지도안·참관록 모두)</button></div></section>';
- return h}
-function roomSheets(list){return list.map(x=>{const R=x.rec;return sheetRec(R,R.room&&R.room.title,R.room&&R.room.school)}).join('<div class="pb"></div>')}
-function subsSorted(lids){const S=allSubs(),ord=sortedLessons().map(x=>x.id);return S.filter(x=>!lids||lids.includes(x.lid)).sort((a,b)=>(ord.indexOf(a.lid)-ord.indexOf(b.lid))||String(a.name).localeCompare(String(b.name),"ko"))}
-function statSheetHTML(){const M=RM.meta,L=sortedLessons(),S=allSubs(),by={};S.forEach(x=>{const n=(x.name||"무기명").trim();(by[n]=by[n]||new Set()).add(x.lid)});
- let h='<div class="sheet">'+signBox(signOfRoom(M))+'<h1>공개수업 참관 현황</h1><p class="sch">'+esc([M.school,M.name,roomPeriod(M)].filter(Boolean).join(" · "))+'</p>';
- h+='<h4>1. 수업별 참관 현황</h4><table><colgroup><col style="width:8%"><col><col style="width:14%"><col style="width:14%"></colgroup><tr><th>번호</th><th>수업</th><th>지도안</th><th>참관록(건)</th></tr>'+L.map((x,i)=>'<tr><td class="c">'+(i+1)+'</td><td>'+esc(lessonTitle(x)+(x.date?" ("+korDate(x.date)+")":""))+'</td><td class="c">'+(x.file?"제출":"미제출")+'</td><td class="c">'+Object.keys((RM.subs||{})[x.id]||{}).length+'</td></tr>').join("")+'</table>';
- const names=Object.keys(by).sort((a,b)=>a.localeCompare(b,"ko"));
- h+='<h4>2. 교사별 참관 횟수</h4><table><colgroup><col style="width:8%"><col style="width:22%"><col style="width:12%"><col></colgroup><tr><th>번호</th><th>참관자</th><th>횟수</th><th>참관한 수업</th></tr>'+(names.length?names.map((n,i)=>'<tr><td class="c">'+(i+1)+'</td><td class="c">'+esc(n)+'</td><td class="c">'+by[n].size+'</td><td>'+esc([...by[n]].map(l=>RM.lessons[l]?lessonTitle(RM.lessons[l]):"(삭제된 수업)").join(", "))+'</td></tr>').join(""):'<tr><td colspan="4" class="c">제출된 참관록이 없습니다.</td></tr>')+'</table>';
- return h+'<p class="sign">'+esc(korDate(today()).replace(/ \(.\)$/,""))+'<br>연구부</p></div>'}
-const csvQ=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
-function statCSV(){const S=subsSorted(),rows=[["참관자","수업일","교시","학년·반","교과","수업자","주제","제출 시각"]];
- S.forEach(x=>{const L=RM.lessons[x.lid]||(x.rec&&x.rec.info)||{};rows.push([x.name,L.date||(RM.meta.date||""),L.period,L.cls,L.subj,L.teacher,L.topic||L.unit,new Date(x.ts||0).toLocaleString("ko-KR")])});
- rows.push([]);rows.push(["참관자","참관 횟수"]);const by={};S.forEach(x=>{const n=(x.name||"무기명").trim();(by[n]=by[n]||new Set()).add(x.lid)});Object.keys(by).sort((a,b)=>a.localeCompare(b,"ko")).forEach(n=>rows.push([n,by[n].size]));
- return rows.map(r=>r.map(csvQ).join(",")).join("\r\n")}
-function roomRec(lid){const M=RM.meta,L=RM.lessons[lid]||{};let R=recs.find(r=>r.room&&r.room.rid===RM.rid&&r.room.lid===lid);
- if(!R){R=newRec();const f=M.form;if(f&&f.areas&&f.areas.length){R.areas=formAreas(f);R.scale=f.scale||"3";R.qs=(f.qs||[]).slice()}R.tpl="room";
-  Object.assign(R.info,{date:L.date||M.date||today(),period:L.period||"",cls:L.cls||"",subj:L.subj||"",teacher:L.teacher||"",unit:L.unit||"",topic:L.topic||"",observer:me.name||R.info.observer||""});recs.unshift(R)}
- ["period","cls","subj","teacher","unit","topic"].forEach(k=>{if(!R.info[k]&&L[k])R.info[k]=L[k]});
- R.room={rid:RM.rid,lid,name:M.name||"",title:M.title||"",school:M.school||"",hasFile:!!L.file};R.sign=signOfRoom(M);curId=R.id;saveNow();return R}
-async function submitRec(btn){const R=cur();if(!R||!R.room)return;saveNow();const nm=(R.info.observer||"").trim();
- if(!nm){toast("참관자 이름을 적어 주세요");const f=$("#f_observer");if(f){f.focus();f.scrollIntoView({block:"center"})}return}
- if(!me.name){me.name=nm;ls.set(K.me,me)}
- const o=btn.textContent;btn.disabled=true;btn.textContent="제출하는 중…";
- try{const D=await getDB(),rec=JSON.parse(JSON.stringify(R));delete rec.sent;await D.set(ROOT(R.room.rid)+"/subs/"+R.room.lid+"/"+devId(),{name:nm,ts:Date.now(),rec});
-  R.sent=Date.now();saveNow();const y=scrollY;render();scrollTo(0,y);toast("연구부장에게 제출했어요")}
- catch(e){btn.disabled=false;btn.textContent=o;toast("제출하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요")}}
-async function createRoom(){if(FRAMED){toast("운영방은 바로가기 주소에서 만들어 주세요");return}
- const name=$("#nrName").value.trim()||"공개수업 운영방",date=$("#nrDate").value,d2=$("#nrDate2").value,date2=d2&&d2>date?d2:"",school=$("#nrSchool").value.trim();
- let D;try{D=await getDB()}catch(e){toast("운영방 서버에 연결하지 못했어요. 인터넷을 확인해 주세요");return}
- const rid=rnd(6),k=rnd(10);
- try{if(await D.get(ROOT(rid)+"/meta")){toast("한 번 더 눌러 주세요");return}
-  await D.set(ROOT(rid)+"/meta",{name,date,date2,school,title:"수업 참관록",kh:hash("cg|"+k),sign:SIGN0,bell:BELL,created:Date.now(),v:1})}
- catch(e){toast("방을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요");return}
- if(school&&!me.school){me.school=school;ls.set(K.me,me)}
- rememberRoom(rid,k,name);RM.atab="plans";closeRoom();openRoom(rid);toast("운영방을 만들었어요. 지도안을 끌어다 놓으세요")}
-let dropT=null;
-function openPicker(t){const el=$("#dropIn");dropT=t;el.multiple=t.kind==="plans"&&!t.lid;el.accept=t.kind==="form"?".hwpx,.docx,.pdf,.xlsx,.xls,.csv,.txt":".pdf,.hwpx,.hwp,.docx,.jpg,.jpeg,.png,.webp,.heic,image/*,application/pdf";el.click()}
-function handleFiles(t,files){if(!files||!files.length)return;if(t.kind==="plans"){if(!isAdmin())return;uploadPlans(files,t.lid)}else if(t.kind==="form")importForm(t.fp,files[0])}
-document.addEventListener("dragover",e=>{if(!e.dataTransfer||![...e.dataTransfer.types].includes("Files"))return;e.preventDefault();const d=e.target.closest&&e.target.closest(".drop");$$(".drop.over").forEach(x=>{if(x!==d)x.classList.remove("over")});if(d)d.classList.add("over")});
-document.addEventListener("dragleave",e=>{const d=e.target.closest&&e.target.closest(".drop");if(d&&!d.contains(e.relatedTarget))d.classList.remove("over")});
-document.addEventListener("drop",e=>{if(!e.dataTransfer||!e.dataTransfer.files||!e.dataTransfer.files.length)return;e.preventDefault();$$(".drop.over").forEach(x=>x.classList.remove("over"));
- const z=(e.target.closest&&e.target.closest(".drop"))||($$(".drop").length===1?$(".drop"):null);if(!z){toast("파일은 점선 칸 안에 놓아 주세요");return}handleFiles({kind:z.dataset.drop,fp:z.dataset.fp},e.dataTransfer.files)});
-$("#dropIn").addEventListener("change",e=>{const t=dropT,f=[...e.target.files];e.target.value="";if(t)handleFiles(t,f)});
-document.addEventListener("change",async e=>{const t=e.target;
- if(t.dataset.lf){const i=t.dataset.lf.lastIndexOf("."),lid=t.dataset.lf.slice(0,i),k=t.dataset.lf.slice(i+1);try{const D=await getDB();await D.update(ROOT(RM.rid)+"/lessons/"+lid,{[k]:t.value.trim()})}catch(x){toast("저장하지 못했어요")}}
- else if(t.dataset.rs){let v=t.value.trim(),k=t.dataset.rs;
-  if(k==="sign")v=v.split(/[,，]/).map(x=>x.trim()).filter(Boolean),v=v.length?v:"";
-  if(k==="bell"){const L=[];v.split(/\r?\n/).forEach(s=>{const m=/(\d+)\D*?(\d{1,2}:\d{2})\s*[-~–]\s*(\d{1,2}:\d{2})/.exec(s);if(m)L.push([m[1],m[2].padStart(5,"0"),m[3].padStart(5,"0")])});if(!L.length){toast("시정표 형식: 1교시 09:00-09:45");return}v=L}
-  try{const D=await getDB();await D.update(ROOT(RM.rid)+"/meta",{[k]:v});toast("저장했어요")}catch(x){toast("저장하지 못했어요")}}});
+ if(FRAMED)return '<section class="hero"><h2>공개수업 운영방</h2><p class="sub">연구부장이 지도안을 한 번에 올리고, 선생님들은 그 시간 수업 지도안을 보며 참관록을 써서 제출하는 곳입니다. 서버에 연결해야 해서 바로가기 주소에서 열립니다.</p><div class="btns" style="margin-top:12px"><a class="btn acc" href="'+APP+'" target="_blank" rel="noopener">바로가기 주소에서 열기</a></div></section>';
+ if(!ROOM)return vRoomJoin();
+ if(RERR&&!RD)return '<section class="card"><h3 class="ngt">운영방을 열지 못했어요</h3><p>'+esc(RERR)+'</p><div class="btns"><button class="btn" data-act="rReload">다시 시도</button><button class="btn ghost" data-act="rLeave">다른 방으로</button></div></section>';
+ if(!RD){loadRoom();return '<p class="empty">운영방을 불러오는 중…</p>'}
+ const adm=isAdmin(),M=RD.meta,L=lessonsArr(),np=L.filter(x=>x.planN||x.planText).length;
+ let h='<section class="hero"><div class="hrow"><div><h2>'+esc(M.name||"공개수업 운영방")+'</h2><p class="sub">'+esc([M.school,"수업 "+L.length+"개 · 지도안 "+np+"개",adm?"관리자(연구부장) 화면":"참관자 화면"].filter(Boolean).join(" · "))+'</p></div><button class="btn ghost sm" data-act="rReload">새로고침</button></div>';
+ if(M.notice)h+='<p style="margin:10px 0 0;white-space:pre-wrap;font-size:15px">'+esc(M.notice)+'</p>';
+ h+='</section>';
+ if(!me.name)h+='<section class="card" style="border:2px solid var(--ink)"><label for="m_name2">먼저 내 이름을 적어 주세요 (참관록 제출에 쓰여요)</label><input type="text" id="m_name2" data-m="name" placeholder="예) 김OO"></section>';
+ h+='<div class="sub2"><button data-act="rtab" data-t="list" class="'+(rtab==="list"?"on":"")+'">수업 일정·지도안</button>'+(adm?'<button data-act="rtab" data-t="stat" class="'+(rtab==="stat"?"on":"")+'">참관 현황·설정</button>':'<button data-act="rtab" data-t="mine" class="'+(rtab==="mine"?"on":"")+'">내 참관</button>')+'</div>';
+ if(rtab==="stat"&&adm)return h+vRoomStat();
+ if(rtab==="mine"&&!adm)return h+vRoomMine();
+ if(adm)h+=vBulk();
+ if(LFORM)h+=vLForm();
+ else if(canAdd())h+='<div class="btns" style="margin:0 0 12px"><button class="btn ghost sm" data-act="lNew">+ 수업 하나 직접 등록</button></div>';
+ h+=lessonListHTML(L,adm);
+ return h;
+}
+function vRoomJoin(){
+ return '<section class="hero"><h2>공개수업 운영방</h2><p class="sub">연구부장은 방을 만들어 선생님들 지도안 파일을 한 번에 올리고, 참관하는 선생님은 받은 링크로 들어와 그 시간 지도안을 보며 참관록을 써서 바로 제출합니다. 구글 드라이브에 따로 올릴 필요가 없어요.</p></section>'+
+ '<section class="card"><div class="ah"><h3>참관하는 선생님</h3></div><p class="hint" style="margin-top:0">연구부장님께 받은 링크를 누르면 바로 들어와집니다. 코드만 받았다면 아래에 넣으세요.</p><div class="frow"><input type="text" id="jcode" placeholder="운영방 코드 8자리" autocapitalize="characters"><button class="btn" data-act="rJoin">들어가기</button></div></section>'+
+ '<section class="card"><div class="ah"><h3>연구부장 · 운영방 만들기</h3></div><div class="grid"><div class="w2"><label for="rn_name">운영방 이름</label><input type="text" id="rn_name" placeholder="예) 2026 2학기 공개수업 주간"></div><div class="w2"><label for="rn_school">학교명</label><input type="text" id="rn_school" value="'+esc(me.school)+'" placeholder="예) OO중학교"></div></div><button class="btn acc big" data-act="rCreate" style="margin-top:12px">운영방 만들기</button><p class="hint">만든 기기가 관리자가 됩니다. 다른 기기에서도 관리하려면 현황 화면의 관리자 링크를 쓰세요.</p></section>';
+}
+function vBulk(){
+ let h='<section class="card"><div class="ah"><h3>지도안 한꺼번에 올리기</h3><span class="hint">PDF·사진·워드 · 여러 개 동시에</span></div>'+
+ '<div class="drop" data-act="pickBulk" id="drop"><b style="font-size:17px">여기에 지도안 파일을 끌어다 놓거나 눌러서 고르세요</b><p class="hint" style="margin:6px 0 0">파일마다 수업 하나로 등록됩니다. 날짜·교시·학년반·교과·수업자를 파일 안 글자와 파일 이름에서 자동으로 찾아요.<br>파일 이름 예) <b>2학년3반_국어_김민지_3교시.pdf</b> · 한글(hwp)은 PDF로 저장해서 올려 주세요.</p></div>';
+ if(QUEUE.length){
+  h+='<div style="margin-top:12px">'+QUEUE.map((q,i)=>{const I=q.info||{},bad=q.st==="확인 필요";
+   let r='<div class="qrow'+(bad?" bad":"")+'"><div class="ah" style="margin-bottom:6px"><b style="font-size:14.5px;word-break:break-all">'+esc(q.name)+'</b><span class="bd '+(q.st==="완료"?"g":q.st==="오류"?"r":bad?"y":"")+'">'+esc(q.st)+(q.prog?" "+esc(q.prog):"")+'</span></div>';
+   if(q.err)r+='<p class="ngt" style="margin:0 0 6px;font-size:14px">'+esc(q.err)+'</p>';
+   if(q.plan&&q.st!=="완료"){r+='<div class="grid g4">'+[["date","날짜","date"],["period","교시"],["cls","학년·반"],["subj","교과"],["teacher","수업자"],["topic","학습 주제","","w2"]].map(([k,l,t,c])=>'<div class="'+(c||"")+'"><label>'+l+'</label><input type="'+(t||"text")+'" data-q="'+i+'" data-qk="'+k+'" value="'+esc(I[k]||"")+'"></div>').join("")+'</div>';
+    if(q.match)r+='<p class="hint" style="margin:6px 0 0">이미 등록된 같은 수업에 지도안을 붙입니다.</p>';
+    r+='<div class="btns" style="margin-top:6px"><button class="lnk" data-act="qView" data-i="'+i+'">미리 보기 ('+(q.plan.pages.length||"글")+(q.plan.pages.length?"쪽":"")+')</button><button class="lnk" data-act="qDel" data-i="'+i+'">빼기</button></div>'}
+   return r+'</div>'}).join("")+'</div>';
+  const ready=QUEUE.filter(q=>q.plan&&q.st!=="완료").length;
+  h+='<div class="btns" style="margin-top:10px"><button class="btn acc" data-act="qUpload" '+(QBUSY||!ready?"disabled":"")+'>'+(QBUSY?"올리는 중…":"확인했어요 · "+ready+"건 올리기")+'</button><button class="btn ghost" data-act="qClear">목록 비우기</button></div>';
+ }
+ return h+'</section>';
+}
+function vLForm(){const F=LFORM.f;
+ return '<section class="card" style="border:2px solid var(--ink)"><div class="ah"><h3>'+(LFORM.id?"수업 정보 고치기":"수업 등록")+'</h3></div><div class="grid g4">'+
+ [["date","날짜","date"],["period","교시"],["cls","학년·반"],["subj","교과"],["teacher","수업자"],["unit","단원(차시)","","w2"],["topic","학습 주제","","w2"]].map(([k,l,t,c])=>'<div class="'+(c||"")+'"><label for="lf_'+k+'">'+l+'</label><input type="'+(t||"text")+'" id="lf_'+k+'" data-lf="'+k+'" value="'+esc(F[k]||"")+'"></div>').join("")+
+ '<div class="w2"><label for="lf_tpl">참관 양식(수업 유형)</label><select id="lf_tpl" data-lf="tpl">'+TPL.map(t=>'<option value="'+t.k+'"'+(t.k===(F.tpl||"basic")?" selected":"")+'>'+t.n+'</option>').join("")+'</select></div></div>'+
+ '<p class="hint">'+(LFORM.plan?"지도안: "+esc(LFORM.plan.name)+" ("+(LFORM.plan.pages.length||"글")+(LFORM.plan.pages.length?"쪽":"")+")":"지도안 파일을 고르면 빈칸을 자동으로 채워요.")+'</p>'+
+ '<div class="btns"><button class="btn ghost sm" data-act="lfPlan">지도안 파일 고르기</button><span class="sp" style="flex:1"></span><button class="btn ghost sm" data-act="lfCancel">취소</button><button class="btn sm" data-act="lfSave">저장</button></div></section>';
+}
+function lessonListHTML(L,adm){
+ if(!L.length)return '<p class="empty">아직 등록된 수업이 없어요.'+(adm?" 위에 지도안 파일을 올려 주세요.":"")+'</p>';
+ const td=today(),now=L.filter(x=>["진행 중","곧 시작"].includes(lessonState(x)));
+ let h="";
+ if(now.length)h+='<div class="dh">지금 수업</div>'+now.map(x=>lessonCard(x,adm,true)).join("");
+ const groups={};L.forEach(x=>{(groups[x.date||"날짜 미정"]=groups[x.date||"날짜 미정"]||[]).push(x)});
+ const days=Object.keys(groups).sort(),past=days.filter(d=>d<td&&d!=="날짜 미정");
+ days.forEach(d=>{if(d<td&&!showPast&&d!=="날짜 미정")return;h+='<div class="dh">'+esc(d==="날짜 미정"?d:korDate(d))+(d===td?' <span class="bd y">오늘</span>':'')+'</div>'+groups[d].map(x=>lessonCard(x,adm,false)).join("")});
+ if(past.length)h+='<button class="lnk" data-act="togPast">'+(showPast?"지난 수업 접기":"지난 수업 "+past.reduce((a,d)=>a+groups[d].length,0)+"개 보기")+'</button>';
+ return h;
+}
+function lessonCard(x,adm,big){
+ const st=lessonState(x),mine=recs.find(r=>r.room&&r.room.c===ROOM.code&&r.room.lid===x.id),hasPlan=x.planN||x.planText;
+ let h='<div class="ls'+(st==="진행 중"?" now":"")+'"><div class="ah" style="margin-bottom:4px"><div><span class="tm">'+esc(x.period||"교시 미정")+'</span>'+(bell()[parseInt(x.period,10)-1]?' <span class="hint">'+esc(bell()[parseInt(x.period,10)-1])+'</span>':'')+(st==="진행 중"?'<span class="bd r">진행 중</span>':st==="곧 시작"?'<span class="bd y">곧 시작</span>':'')+'</div><div>'+(hasPlan?'<span class="bd g">지도안</span>':'<span class="bd">지도안 없음</span>')+(mine&&mine.sub?'<span class="bd g">제출함</span>':mine?'<span class="bd y">작성 중</span>':'')+'</div></div>'+
+ '<b style="font-size:'+(big?"19px":"16.5px")+'">'+esc(lTitle(x)||"수업")+'</b>'+(x.topic?'<p style="margin:2px 0 0;font-size:14.5px">'+esc(x.topic)+'</p>':'')+(x.unit?'<p class="hint" style="margin:2px 0 0">'+esc(x.unit)+'</p>':'')+
+ '<div class="btns" style="margin-top:10px">'+(hasPlan?'<button class="btn '+(big?"acc":"")+' sm" data-act="planView" data-id="'+x.id+'">지도안 보기</button>':'')+'<button class="btn '+(hasPlan&&!big?"ghost":big&&hasPlan?"":"acc")+' sm" data-act="lWrite" data-id="'+x.id+'">'+(mine?"참관록 이어 쓰기":"참관록 쓰기")+'</button>'+
+ '<button class="btn ghost sm" data-act="planOne" data-id="'+x.id+'">'+(hasPlan?"지도안 바꾸기":"지도안 올리기")+'</button>'+
+ (adm?'<button class="btn ghost sm" data-act="lEdit" data-id="'+x.id+'">고치기</button><button class="btn warn sm" data-act="lDel" data-id="'+x.id+'">삭제</button>':'')+'</div></div>';
+ return h;
+}
+function vRoomMine(){
+ const L=lessonsArr(),R=recs.filter(r=>r.room&&r.room.c===ROOM.code);
+ if(!R.length)return '<p class="empty">아직 이 운영방에서 쓴 참관록이 없어요. 수업 일정에서 「참관록 쓰기」를 누르세요.</p>';
+ return '<section class="card">'+R.map(r=>{const x=L.find(l=>l.id===r.room.lid)||{};return '<div class="rec"><div><b>'+esc(lTitle(x)||recTitle(r))+'</b><p>'+esc(korDate(x.date||r.info.date)+" "+(x.period||""))+'</p><p>'+(r.sub?'<span class="okt">제출함</span> '+esc(new Date(r.sub).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})):'<span class="ngt">아직 제출 안 함</span>')+'</p></div><div class="ra"><button class="btn sm" data-act="open" data-id="'+r.id+'">열기</button></div></div>'}).join("")+'</section>';
+}
+function vRoomStat(){
+ const L=lessonsArr(),M=RD.meta;
+ if(!OBS){loadObs();return '<p class="empty">참관 현황을 불러오는 중…</p>'+vRoomSet()}
+ const cnt=id=>Object.keys(OBS[id]||{}).length,tot=L.reduce((a,x)=>a+cnt(x.id),0),np=L.filter(x=>x.planN||x.planText).length;
+ const by={};Object.keys(OBS).forEach(lid=>Object.values(OBS[lid]||{}).forEach(r=>{const n=(r&&r.info&&r.info.observer||"").trim()||"이름 없음";(by[n]=by[n]||[]).push(lid)}));
+ let h='<div class="kpi"><div><span class="hint">수업</span><b>'+L.length+'</b></div><div><span class="hint">지도안 올림</span><b>'+np+'<small style="font-size:15px">/'+L.length+'</small></b></div><div><span class="hint">받은 참관록</span><b>'+tot+'</b></div></div>';
+ h+='<section class="card" style="margin-top:14px"><div class="ah"><h3>수업별 현황</h3><button class="btn ghost sm" data-act="rObsReload">새로고침</button></div><div class="scroll"><table class="tbl"><tr><th>날짜·교시</th><th>수업</th><th>지도안</th><th>참관록</th><th></th></tr>'+
+ L.map(x=>'<tr><td>'+esc((x.date||"").slice(5).replace("-","/")+" "+(x.period||""))+'</td><td>'+esc(lTitle(x))+'</td><td>'+(x.planN||x.planText?'<span class="okt">올림</span>':'<span class="ngt">없음</span>')+'</td><td><b>'+cnt(x.id)+'</b></td><td>'+(cnt(x.id)?'<button class="btn ghost sm" data-act="obsPrint" data-id="'+x.id+'">모아 출력</button>':'')+'</td></tr>').join("")+'</table></div></section>';
+ const names=Object.keys(by).sort((a,b)=>by[b].length-by[a].length||a.localeCompare(b));
+ h+='<section class="card"><div class="ah"><h3>선생님별 참관 횟수</h3><div class="btns"><button class="btn ghost sm" data-act="statPrint">현황표 인쇄</button><button class="btn ghost sm" data-act="statCsv">엑셀(CSV) 받기</button></div></div>'+(names.length?'<div class="scroll"><table class="tbl"><tr><th>참관자</th><th>횟수</th><th>참관한 수업</th></tr>'+names.map(n=>'<tr><td><b>'+esc(n)+'</b></td><td>'+by[n].length+'</td><td style="font-size:13px">'+esc(by[n].map(lid=>{const x=RD.lessons[lid]||{};return (x.teacher||"")+"("+(x.subj||"")+")"}).join(", "))+'</td></tr>').join("")+'</table></div>':'<p class="empty">아직 받은 참관록이 없어요.</p>')+'</section>';
+ return h+vRoomSet();
+}
+function vRoomSet(){const M=RD.meta,b=bell();
+ return '<section class="card"><div class="ah"><h3>선생님들께 보낼 링크</h3></div><div class="codebox">'+esc(roomLink(false))+'</div><div class="btns"><button class="btn sm" data-act="rCopy">참관자 링크 복사</button><button class="btn ghost sm" data-act="rQR">QR 코드</button>'+(navigator.share?'<button class="btn ghost sm" data-act="rShare">공유하기</button>':'')+'</div><div id="qrBox"></div><p class="hint">운영방 코드: <b>'+esc(ROOM.code)+'</b> · 참관자 링크로는 지도안 보기·참관록 제출만 됩니다.</p>'+
+ '<div class="btns"><button class="btn ghost sm" data-act="rCopyAdm">관리자 링크 복사 (다른 기기·공동 관리용)</button></div></section>'+
+ '<section class="card"><div class="ah"><h3>참관록 양식 (연구부 지정)</h3><span class="hint">모든 참관자에게 같은 양식이 적용돼요</span></div>'+formEd("rs",{formText:M.formText||"",scale:M.scale||"3",over:(M.over||OLAB0).join(", "),sign:(M.sign||[]).join(", "),ftitle:M.ftitle||""})+'<div class="btns" style="margin-top:10px"><button class="btn" data-act="rSave">양식·설정 저장</button></div></section>'+
+ '<section class="card"><div class="ah"><h3>운영방 설정</h3></div><div class="grid"><div class="w2"><label for="rs_name">운영방 이름</label><input type="text" id="rs_name" value="'+esc(M.name||"")+'"></div><div class="w2"><label for="rs_school">학교명</label><input type="text" id="rs_school" value="'+esc(M.school||"")+'"></div><div class="w2"><label for="rs_notice">안내 글 (참관자 화면 맨 위)</label><textarea id="rs_notice" style="min-height:70px" placeholder="예) 참관록은 수업 당일까지 제출해 주세요.">'+esc(M.notice||"")+'</textarea></div></div>'+
+ '<label style="margin-top:12px">교시 시작 시각 <span class="hint">(지금 수업을 맨 위에 띄우는 데 씁니다 · 수업 45분 기준)</span></label><div class="grid g4">'+[0,1,2,3,4,5,6].map(i=>'<div><label for="rs_b'+i+'">'+(i+1)+'교시</label><input type="text" id="rs_b'+i+'" value="'+esc(b[i]||"")+'" placeholder="09:00" inputmode="numeric"></div>').join("")+'</div>'+
+ '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--ink);font-size:15px"><input type="checkbox" id="rs_self" '+(M.self?"checked":"")+' style="width:22px;height:22px"> 선생님이 직접 수업을 등록할 수 있게 하기</label>'+
+ '<div class="btns" style="margin-top:12px"><button class="btn" data-act="rSave">설정 저장</button></div></section>'+
+ '<section class="card"><div class="btns"><button class="btn ghost sm" data-act="rLeave">이 기기에서 운영방 나가기</button><button class="btn warn sm" data-act="rDestroy">운영방 통째로 지우기</button></div></section>';
+}
+async function loadObs(){try{OBS=(await api(RP()+"/obs"))||{}}catch(e){OBS={};toast(e.message)}if(tab==="room"&&rtab==="stat")render()}
+async function getPlan(id){if(PLANS[id])return PLANS[id];const p=await api(RP()+"/plans/"+id);if(p)PLANS[id]=p;return p}
+function planHTML(p,L){const imgs=(p.pages||[]).filter(s=>/^data:image\/(jpeg|png|webp);base64,/.test(s));
+ return imgs.length?imgs.map(s=>'<img class="planimg" alt="지도안" src="'+s+'">').join(""):'<div class="sheet"><h4>'+esc(lTitle(L||{}))+' 수업 지도안</h4><div style="white-space:pre-wrap;font-size:10.5pt">'+esc(p.text||"")+'</div></div>'}
+async function openPlan(id){const L=RD&&RD.lessons[id];if(!L)return;toast("지도안을 여는 중…");try{const p=await getPlan(id);if(!p){toast("지도안이 아직 없어요");return}
+ openPV("plan",planHTML(p,L),p.text||lTitle(L),("지도안_"+[L.date,L.cls,L.subj,L.teacher].filter(Boolean).join("_")).replace(/[\\/:*?"<>|\s]+/g,"_"));PV.lid=id;$("#pvW").classList.remove("hide")}catch(e){toast(e.message)}}
+function recFromLesson(id){
+ const x=RD.lessons[id];if(!x)return;let r=recs.find(q=>q.room&&q.room.c===ROOM.code&&q.room.lid===id);
+ if(!r){const M=RD.meta,FA=parseForm(M.formText||"");r=newRec(x.tpl&&x.tpl!=="school"?x.tpl:"basic");if(FA.length){r.tpl="room";r.tplName="연구부 지정 양식";r.areas=FA}r.scale=M.scale||"3";r.olab=Array.isArray(M.over)?M.over:[];r.sign=Array.isArray(M.sign)?M.sign:[];r.title=M.ftitle||"";r.school=M.school||"";Object.assign(r.info,{date:x.date||today(),period:x.period||"",cls:x.cls||"",subj:x.subj||"",teacher:x.teacher||"",unit:x.unit||"",topic:x.topic||"",observer:me.name||""});r.room={c:ROOM.code,lid:id,n:RD.meta.name||""};recs.unshift(r)}
+ curId=r.id;saveNow();tab="write";ls.set(K.tab,tab);closePV();render();scrollTo(0,0);
+}
+async function submitRec(){const R=cur();if(!R||!R.room)return;const nm=(R.info.observer||me.name||"").trim();if(!nm){toast("참관자 이름을 먼저 적어 주세요");$("#f_observer")&&$("#f_observer").focus();return}
+ R.info.observer=nm;const b=$("#subBtn");if(b){b.disabled=true;b.textContent="제출하는 중…"}
+ try{const at=Date.now();await api("CGM_"+R.room.c+"/obs/"+R.room.lid+"/"+R.id,"PUT",Object.assign({},R,{sub:at}));R.sub=at;saveNow();toast("연구부장님께 제출했어요. 고치면 다시 제출하면 돼요");render()}
+ catch(e){toast("제출 실패: "+e.message);if(b){b.disabled=false;b.textContent="연구부장에게 제출"}}}
+async function runQueue(){
+ if(QBUSY)return;QBUSY=true;
+ for(const q of QUEUE){if(q.st!=="대기")continue;q.st="읽는 중";render();
+  try{q.plan=await processFile(q.file,(i,n)=>{q.prog=i+"/"+n+"쪽";const el=document.querySelector('[data-qst="'+q.id+'"]');if(el)el.textContent="읽는 중 "+q.prog});q.prog="";
+   q.info=Object.assign({date:"",period:"",cls:"",subj:"",teacher:"",topic:"",unit:""},parsePlan(q.plan.text,q.name));
+   const m=lessonsArr().find(l=>l.teacher&&l.teacher===q.info.teacher&&(!q.info.date||l.date===q.info.date)&&(!q.info.period||l.period===q.info.period));q.match=m?m.id:null;
+   q.st=q.info.date&&q.info.teacher?"확인":"확인 필요";if(q.plan.more)q.err="15쪽까지만 올라갑니다.";delete q.file}
+  catch(e){q.st="오류";q.err=e.message;q.prog=""}
+  render()}
+ QBUSY=false;render();
+}
+function addFiles(files){const fs=[...files];if(!fs.length)return;fs.forEach(f=>QUEUE.push({id:uid(),name:f.name,file:f,st:"대기"}));render();runQueue()}
+async function uploadQueue(){
+ const todo=QUEUE.filter(q=>q.plan&&q.st!=="완료");if(!todo.length)return;
+ const miss=todo.filter(q=>!(q.info.teacher||"").trim());if(miss.length){toast("수업자 이름이 빈 파일이 "+miss.length+"개 있어요");return}
+ QBUSY=true;render();let ok=0;
+ for(const q of todo){const id=q.match||uid();try{q.st="올리는 중";render();
+  await api(RP()+"/plans/"+id,"PUT",{pages:q.plan.pages,text:(q.plan.text||"").slice(0,20000),name:q.name});
+  const old=RD.lessons[id]||{},I=q.info;const L=Object.assign({},old,{date:I.date||old.date||"",period:I.period||old.period||"",cls:I.cls||old.cls||"",subj:I.subj||old.subj||"",teacher:I.teacher.trim(),topic:I.topic||old.topic||"",unit:I.unit||old.unit||"",tpl:old.tpl||"basic",planName:q.name,planN:q.plan.pages.length,planText:(q.plan.text||"").slice(0,1500),upd:Date.now()});
+  await api(RP()+"/lessons/"+id,"PUT",L);RD.lessons[id]=L;PLANS[id]={pages:q.plan.pages,text:q.plan.text,name:q.name};q.st="완료";ok++}
+  catch(e){q.st="오류";q.err=e.message}}
+ QBUSY=false;QUEUE=QUEUE.filter(q=>q.st!=="완료");toast(ok+"건 올렸어요"+(QUEUE.length?" · "+QUEUE.length+"건은 다시 확인해 주세요":""));render();
+}
+async function planForLesson(id,files){
+ const fs=[...files];if(!fs.length)return;toast("지도안을 읽는 중…");
+ try{let p;if(fs.length>1&&fs.every(f=>/^image\//.test(f.type))){p={name:fs[0].name,pages:[],text:""};for(const f of fs)p.pages.push(await imgData(f))}else p=await processFile(fs[0],(i,n)=>toast("지도안을 읽는 중… "+i+"/"+n+"쪽"));
+  if(PLANMODE&&PLANMODE.kind==="lform"){LFORM.plan=p;const I=parsePlan(p.text,p.name);Object.keys(I).forEach(k=>{if(!LFORM.f[k])LFORM.f[k]=I[k]});render();toast("지도안을 읽고 빈칸을 채웠어요");return}
+  await api(RP()+"/plans/"+id,"PUT",{pages:p.pages,text:(p.text||"").slice(0,20000),name:p.name});
+  const L=Object.assign({},RD.lessons[id],{planName:p.name,planN:p.pages.length,planText:(p.text||"").slice(0,1500),upd:Date.now()});await api(RP()+"/lessons/"+id,"PUT",L);RD.lessons[id]=L;PLANS[id]=p;toast("지도안을 올렸어요");render()}
+ catch(e){toast(e.message)}
+}
+function sheetObsAll(list,L){return list.map((r,i)=>(i?'<div class="pgb"></div>':'')+sheetRec(r)).join("")}
+function statSheet(){const L=lessonsArr(),M=RD.meta,cnt=id=>Object.keys(OBS[id]||{}).length;const by={};Object.keys(OBS).forEach(lid=>Object.values(OBS[lid]||{}).forEach(r=>{const n=(r&&r.info&&r.info.observer||"").trim()||"이름 없음";(by[n]=by[n]||[]).push(lid)}));
+ let h='<div class="sheet"><h1>공개수업 참관 현황</h1><p class="sch">'+esc([M.name,M.school].filter(Boolean).join(" · "))+'</p><h4>1. 수업별 현황</h4><table><colgroup><col style="width:17%"><col><col style="width:12%"><col style="width:12%"></colgroup><tr><th>날짜·교시</th><th>수업</th><th>지도안</th><th>참관록</th></tr>'+L.map(x=>'<tr><td class="c">'+esc((x.date||"").slice(5).replace("-","/")+" "+(x.period||""))+'</td><td>'+esc(lTitle(x)+(x.topic?" — "+x.topic:""))+'</td><td class="c">'+(x.planN||x.planText?"○":"")+'</td><td class="c">'+cnt(x.id)+'</td></tr>').join("")+'</table>';
+ const names=Object.keys(by).sort((a,b)=>a.localeCompare(b));h+='<h4>2. 선생님별 참관 횟수</h4><table><colgroup><col style="width:18%"><col style="width:10%"><col></colgroup><tr><th>참관자</th><th>횟수</th><th>참관한 수업</th></tr>'+names.map(n=>'<tr><td class="c">'+esc(n)+'</td><td class="c">'+by[n].length+'</td><td>'+esc(by[n].map(lid=>{const x=RD.lessons[lid]||{};return (x.teacher||"")+"("+(x.subj||"")+")"}).join(", "))+'</td></tr>').join("")+'</table><p class="sign">'+esc(korDate(today()).replace(/ \(.\)$/,""))+'</p></div>';
+ let t="수업별 현황\n"+L.map(x=>[x.date,x.period,lTitle(x),(x.planN||x.planText)?"지도안 ○":"지도안 없음","참관록 "+cnt(x.id)].join(" | ")).join("\n")+"\n\n선생님별 참관 횟수\n"+names.map(n=>n+": "+by[n].length+"회").join("\n");
+ return {h,t,by,names,L,cnt}}
+const ROOMACT={
+ rtab(b){rtab=b.dataset.t;if(rtab==="stat")OBS=null;render();scrollTo(0,0)},
+ rReload(){RD=null;RERR="";PLANS={};render()},
+ rJoin(){const c=($("#jcode").value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length<6){toast("코드 8자리를 넣어 주세요");return}ROOM={code:c};ls.set("chamgwan-v2-room",ROOM);RD=null;rtab="list";render()},
+ async rCreate(b){const nm=$("#rn_name").value.trim()||"공개수업 운영방",sc=$("#rn_school").value.trim();b.disabled=true;b.textContent="만드는 중…";
+  const code=gen(8),ak=gen(14);try{await api("CGM_"+code+"/meta","PUT",{name:nm,school:sc,ak:hash(ak),created:Date.now(),self:true,bell:BELL0,notice:""});ROOM={code,ak,name:nm};ls.set("chamgwan-v2-room",ROOM);if(sc&&!me.school){me.school=sc;ls.set(K.me,me)}RD=null;rtab="list";toast("운영방을 만들었어요. 지도안 파일을 올려 주세요");render()}
+  catch(e){toast(e.message);b.disabled=false;b.textContent="운영방 만들기"}},
+ rLeave(){ask("이 기기에서 운영방을 나갈까요?\n(서버의 자료는 그대로 남고, 링크로 다시 들어올 수 있어요."+(isAdmin()?"\n관리자라면 먼저 관리자 링크를 복사해 두세요.":"")+")",()=>{ROOM=null;RD=null;ls.del("chamgwan-v2-room");render()},"나가기")},
+ rDestroy(){ask("운영방의 수업·지도안·참관록을 서버에서 모두 지웁니다.\n되돌릴 수 없어요. 지울까요?",async()=>{try{await api(RP(),"DELETE");ROOM=null;RD=null;ls.del("chamgwan-v2-room");toast("운영방을 지웠어요");render()}catch(e){toast(e.message)}},"모두 지우기")},
+ async rSave(b){const M=RD.meta,bl=[0,1,2,3,4,5,6].map(i=>($("#rs_b"+i).value||"").trim().replace(/^(\d):/,"0$1:"));
+  const ft=formToText(parseForm($("#rs_form").value));const up={name:$("#rs_name").value.trim()||M.name,school:$("#rs_school").value.trim(),notice:$("#rs_notice").value.trim(),bell:bl,self:$("#rs_self").checked,formText:ft,scale:$("#rs_scale").value,over:csv2arr($("#rs_over").value).slice(0,4),sign:csv2arr($("#rs_sign").value),ftitle:$("#rs_ftitle").value.trim()};
+  try{await api(RP()+"/meta","PATCH",up);Object.assign(M,up);ROOM.name=up.name;ls.set("chamgwan-v2-room",ROOM);toast("설정을 저장했어요");render()}catch(e){toast(e.message)}},
+ rCopy(b){copyText(roomLink(false),b)},rCopyAdm(b){copyText(roomLink(true),b);toast("관리자 링크는 연구부장님만 보관하세요")},
+ rShare(){navigator.share({title:RD.meta.name||"공개수업",text:(RD.meta.name||"공개수업")+" 지도안 보기·참관록 제출 링크입니다.",url:roomLink(false)}).catch(()=>{})},
+ rQR(){LINK=roomLink(false);showQR()},
+ pickBulk(){PLANMODE={kind:"bulk"};$("#planIn").multiple=true;$("#planIn").click()},
+ planOne(b){PLANMODE={kind:"one",lid:b.dataset.id};$("#planIn").multiple=true;$("#planIn").click()},
+ lfPlan(){PLANMODE={kind:"lform"};$("#planIn").multiple=true;$("#planIn").click()},
+ qDel(b){QUEUE.splice(+b.dataset.i,1);render()},qClear(){if(QBUSY)return;QUEUE=[];render()},qUpload(){uploadQueue()},
+ qView(b){const q=QUEUE[+b.dataset.i];if(q&&q.plan)openPV("plan",planHTML(q.plan,q.info),q.plan.text||"",q.name)},
+ planView(b){openPlan(b.dataset.id)},
+ lWrite(b){recFromLesson(b.dataset.id)},
+ pvWrite(){if(PV.lid)recFromLesson(PV.lid)},
+ lNew(){LFORM={id:null,f:{date:today(),tpl:"basic"},plan:null};render()},
+ lEdit(b){const x=RD.lessons[b.dataset.id];LFORM={id:b.dataset.id,f:Object.assign({},x),plan:null};render();scrollTo(0,0)},
+ lfCancel(){LFORM=null;render()},
+ async lfSave(b){const F=LFORM.f;if(!(F.teacher||"").trim()){toast("수업자를 적어 주세요");return}b.disabled=true;const id=LFORM.id||uid();
+  try{const L=Object.assign({},RD.lessons[id]||{},F,{upd:Date.now()});delete L.id;if(LFORM.plan){const p=LFORM.plan;await api(RP()+"/plans/"+id,"PUT",{pages:p.pages,text:(p.text||"").slice(0,20000),name:p.name});Object.assign(L,{planName:p.name,planN:p.pages.length,planText:(p.text||"").slice(0,1500)});PLANS[id]=p}
+   await api(RP()+"/lessons/"+id,"PUT",L);RD.lessons[id]=L;LFORM=null;toast("저장했어요");render()}catch(e){toast(e.message);b.disabled=false}},
+ lDel(b){const id=b.dataset.id,x=RD.lessons[id];ask("‘"+lTitle(x)+"’ 수업을 지울까요?\n지도안과 받은 참관록도 함께 지워집니다.",async()=>{try{await Promise.all([api(RP()+"/lessons/"+id,"DELETE"),api(RP()+"/plans/"+id,"DELETE"),api(RP()+"/obs/"+id,"DELETE")]);delete RD.lessons[id];toast("지웠어요");render()}catch(e){toast(e.message)}},"지우기")},
+ togPast(){showPast=!showPast;render()},
+ rObsReload(){OBS=null;render()},
+ async obsPrint(b){const id=b.dataset.id,x=RD.lessons[id];try{const o=await api(RP()+"/obs/"+id)||{};const list=Object.values(o).filter(r=>r&&r.info&&Array.isArray(r.areas)).sort((a,b)=>(a.info.observer||"").localeCompare(b.info.observer||""));if(!list.length){toast("받은 참관록이 없어요");return}
+  openPV("obs",sheetObsAll(list,x),list.map(textRec).join("\n\n────────\n\n"),("참관록모음_"+[x.date,x.cls,x.subj,x.teacher].filter(Boolean).join("_")).replace(/[\\/:*?"<>|\s]+/g,"_"))}catch(e){toast(e.message)}},
+ statPrint(){const s=statSheet();openPV("stat",s.h,s.t,"공개수업_참관현황")},
+ statCsv(){const s=statSheet(),q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';let c="날짜,교시,학년반,교과,수업자,학습 주제,지도안,참관록 수\n"+s.L.map(x=>[x.date,x.period,x.cls,x.subj,x.teacher,x.topic,(x.planN||x.planText)?"O":"",s.cnt(x.id)].map(q).join(",")).join("\n")+"\n\n참관자,참관 횟수,참관한 수업\n"+s.names.map(n=>[n,s.by[n].length,s.by[n].map(lid=>{const x=RD.lessons[lid]||{};return (x.teacher||"")+"("+(x.subj||"")+")"}).join(" / ")].map(q).join(",")).join("\n");download("공개수업_참관현황.csv",c,"text/csv")},
+ subRec(){submitRec()},
+ roomPlanCur(){const R=cur();if(R&&R.room&&ROOM&&R.room.c===ROOM.code){if(RD)openPlan(R.room.lid);else{toast("운영방을 불러오는 중…");loadRoom(true).then(()=>RD&&openPlan(R.room.lid))}}else toast("이 기기에 연결된 운영방이 달라요")}
+};
 
+function formEd(p,o){const A=parseForm(o.formText||"");
+ return '<div class="drop sm" data-drop="form-'+p+'" data-act="pickForm" data-p="'+p+'"><b>양식 파일(PDF·워드·텍스트)을 끌어다 놓거나 눌러서 고르세요</b><p class="hint" style="margin:4px 0 0">항목을 자동으로 읽어 아래 칸에 채웁니다. 한글(hwp)은 PDF로 저장해서 넣어 주세요.</p></div>'+
+ '<div class="tx"><label for="'+p+'_form">평가 항목 <span class="hint">[영역 이름]을 쓰고 그 아래에 항목을 한 줄에 하나씩</span></label><textarea id="'+p+'_form" data-fprev="'+p+'" style="min-height:170px" placeholder="[수업 설계]&#10;학습 목표를 분명하게 제시하였다.&#10;&#10;[학생 참여]&#10;학생들이 적극적으로 참여하였다.">'+esc(o.formText||"")+'</textarea></div><p class="hint" id="'+p+'_prev" style="margin:4px 0 0">'+fprev(A)+'</p>'+
+ '<div class="grid" style="margin-top:10px"><div><label for="'+p+'_scale">평가 척도</label><select id="'+p+'_scale">'+Object.keys(SCALES).map(k=>'<option value="'+k+'"'+(k===(o.scale||"3")?" selected":"")+'>'+SCALES[k].n+'</option>').join("")+'</select></div><div><label for="'+p+'_ftitle">출력 제목</label><input type="text" id="'+p+'_ftitle" value="'+esc(o.ftitle||"")+'" placeholder="수업 참관록"></div>'+
+ '<div class="w2"><label for="'+p+'_over">서술 칸 이름 <span class="hint">(쉼표로 구분, 최대 4개)</span></label><input type="text" id="'+p+'_over" value="'+esc(o.over||"")+'" placeholder="'+OLAB0.join(", ")+'"></div>'+
+ '<div class="w2"><label for="'+p+'_sign">결재란 <span class="hint">(쉼표로 구분, 비우면 없음)</span></label><input type="text" id="'+p+'_sign" value="'+esc(o.sign||"")+'" placeholder="예) 담당, 연구부장, 교감, 교장"></div></div>';
+}
+function fprev(A){const n=A.reduce((a,x)=>a+x.items.length,0);return A.length?"영역 "+A.length+"개 · 항목 "+n+"개: "+esc(A.map(a=>a.n+"("+a.items.length+")").join(", ")):"비워 두면 기본 관점(수업 유형별)으로 씁니다."}
+async function formFile(p,f){if(!f)return;const ta=$("#"+p+"_form");if(!ta){toast("양식 칸을 찾지 못했어요");return}toast("양식을 읽는 중…");
+ try{const r=await processFile(f);if(!r.text){toast("사진에서는 글자를 읽을 수 없어요. PDF·워드로 넣거나 직접 입력해 주세요");return}const A=parseForm(r.text);if(!A.length){toast("항목을 찾지 못했어요. 직접 입력해 주세요");return}
+  ta.value=formToText(A);ta.dispatchEvent(new Event("input",{bubbles:true}));toast("항목 "+A.reduce((a,x)=>a+x.items.length,0)+"개를 읽었어요. 확인 후 저장을 눌러 주세요")}catch(e){toast(e.message)}}
+const H2C="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",JSPDF="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+async function makePdf(btn){
+ const o=btn.textContent;btn.disabled=true;btn.textContent="PDF 만드는 중…";let host=null;
+ try{await loadScript(H2C);await loadScript(JSPDF);const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:"pt",format:"a4",compress:true});const PW=595.28,PH=841.89,W=794,PHX=Math.floor(W*PH/PW),MAXC=PHX-80;
+  host=document.createElement("div");host.style.cssText="position:fixed;left:-12000px;top:0;width:"+W+"px;background:#fff";document.body.appendChild(host);let first=true;
+  for(const sg of PV.html.split('<div class="pgb"></div>')){
+   host.innerHTML='<div class="paper" style="width:'+W+'px;padding:40px 44px;box-shadow:none;margin:0;zoom:1">'+sg+'</div>';const el=host.firstChild;
+   await Promise.all([...el.querySelectorAll("img")].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
+   const t0=el.getBoundingClientRect().top,total=Math.ceil(el.scrollHeight);
+   const bps=[...el.querySelectorAll("tr,h1,h4,p,img,table.hd")].map(x=>Math.round(x.getBoundingClientRect().bottom-t0)).sort((a,b)=>a-b);
+   const cuts=[];let s0=0;while(total-s0>MAXC+40){const lim=s0+MAXC+(s0?0:40);const c=bps.filter(b=>b>s0+150&&b<=lim);const e=c.length?c[c.length-1]:lim;cuts.push([s0,e]);s0=e}cuts.push([s0,total]);
+   const cv=await html2canvas(el,{scale:2,backgroundColor:"#ffffff",logging:false,windowWidth:W,width:W,height:total});const k=cv.width/W;
+   for(const [a,b] of cuts){const pc=document.createElement("canvas");pc.width=cv.width;pc.height=Math.round(PHX*k);const cx=pc.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,pc.width,pc.height);const pad=a>0?Math.round(40*k):0,hh=Math.min(Math.round((b-a)*k),pc.height-pad);
+    cx.drawImage(cv,0,Math.round(a*k),cv.width,hh,0,pad,cv.width,hh);if(!first)pdf.addPage();first=false;pdf.addImage(pc.toDataURL("image/jpeg",0.9),"JPEG",0,0,PW,PH)}
+  }
+  const name=(PV.name||"참관록")+".pdf";
+  if(FRAMED)await download(name,pdf.output("blob"),"application/pdf");else{pdf.save(name);toast("PDF로 저장했어요: "+name)}
+ }catch(e){toast("PDF를 만들지 못했어요. 인쇄 버튼에서 'PDF로 저장'을 골라 주세요")}
+ finally{if(host)host.remove();btn.disabled=false;btn.textContent=o}
+}
 /* ───── 동작 ───── */
 const ACT={
- tab(b){tab=b.dataset.t;ls.set(K.tab,tab);render();scrollTo(0,0)},
+ tab(b){tab=b.dataset.t;ls.set(K.tab,tab);if(tab==="room"&&RD)loadRoom(true);render();scrollTo(0,0)},
+ async pdf(b){makePdf(b)},
+ pickForm(b){PLANMODE={kind:"fmt",p:b.dataset.p};$("#planIn").multiple=false;$("#planIn").click()},
+ meFormSave(){me.formText=formToText(parseForm($("#me_form").value));me.scale=$("#me_scale").value;me.over=$("#me_over").value;me.sign=$("#me_sign").value;me.ftitle=$("#me_ftitle").value.trim();ls.set(K.me,me);toast(me.formText?"우리 학교 양식을 저장했어요. 새 참관록부터 적용돼요":"저장했어요");render()},
  new(){const r=newRec(cur()?cur().tpl:"basic");recs.unshift(r);curId=r.id;saveNow();tab="write";ls.set(K.tab,tab);render();scrollTo(0,0);toast("새 참관록을 시작했어요")},
- tpl(b){const R=cur(),k=b.dataset.k;if(k===R.tpl)return;const go=()=>{applyTpl(R,k);R.ev={};R.notes={};saveNow();render()};
-  const has=Object.keys(R.ev).length||Object.values(R.notes).some(v=>v&&v.trim());has?ask("수업 유형을 바꾸면 고른 평가와 관점별 관찰 내용이 비워집니다.\n(수업 정보·흐름 메모는 그대로)\n바꿀까요?",go,"바꾸기"):go()},
+ tpl(b){const R=cur(),k=b.dataset.k;if(k===R.tpl)return;const go=()=>{R.tpl=k;R.areas=areasFor(k);R.ev={};R.notes={};applySchool(R);saveNow();render()};
+  const has=Object.keys(R.ev).length||Object.values(R.notes).some(v=>v&&v.trim());has?ask("수업 유형을 바꾸면 고른 점수와 관점별 관찰 내용이 비워집니다.\n(수업 정보·흐름 메모·종합 의견은 그대로)\n바꿀까요?",go,"바꾸기"):go()},
  stg(b){stage=b.dataset.s;$$(".stage button").forEach(x=>x.classList.toggle("on",x===b))},
  flowAdd(){const el=$("#fx"),x=el.value.trim();if(!x){el.focus();return}const R=cur();R.flow.push({t:hhmm(),s:stage,x});el.value="";$("#flowList").innerHTML=flowHTML(R);saveSoon();el.focus()},
  flowDel(b){const R=cur();R.flow.splice(+b.dataset.i,1);$("#flowList").innerHTML=flowHTML(R);saveSoon()},
  ev(b){const R=cur(),k=b.dataset.key,v=+b.dataset.v;if(R.ev[k]===v)delete R.ev[k];else R.ev[k]=v;b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",R.ev[k]===+x.dataset.v));refreshCounts();saveSoon()},
  addItem(b){const box=document.createElement("div");box.className="tx";const ai=+b.dataset.a;box.innerHTML='<label for="ni'+ai+'">새 관찰 요소</label><div class="frow"><input type="text" id="ni'+ai+'" placeholder="예) 학생 질문을 수업에 다시 연결하였다."><button class="btn" data-act="addItemOk" data-a="'+ai+'">추가</button></div>';b.replaceWith(box);$("#ni"+ai).focus()},
  addItemOk(b){const ai=+b.dataset.a,v=$("#ni"+ai).value.trim();if(!v){toast("내용을 적어 주세요");return}cur().areas[ai].items.push([v,""]);saveNow();const y=scrollY;render();scrollTo(0,y)},
- chip(b){const el=document.getElementById(b.dataset.t);if(!el)return;const v=el.value.trim();el.value=(v?v+(/^[oa]_/.test(b.dataset.t)?"\n":" "):"")+b.dataset.v;el.dispatchEvent(new Event("input",{bubbles:true}));b.classList.add("used")},
- draft(){const R=cur(),sc=scOf(R),top=sc.v[0],low=sc.v.length>3?2:sc.v[sc.v.length-1],g=[],sg=[];R.areas.forEach((a,ai)=>a.items.forEach((it,ii)=>{const v=R.ev[ai+"."+ii];if(v===top)g.push(it[0]);else if(v&&v<=low)sg.push(it[1]||(it[0].replace(/(하였다|했다|였다|었다)\.?$/,"")+"는 부분을 보완하면 좋겠다."))}));
-  if(!g.length&&!sg.length){toast("먼저 항목마다 평가를 골라 주세요");return}
-  let gid="o_good",sid="o_sugg";if(R.qs&&R.qs.length){const gi=R.qs.findIndex(q=>qRole(q)==="good"),si=R.qs.findIndex(q=>qRole(q)==="sugg");gid=gi>=0?"a_"+gi:"a_0";sid=si>=0?"a_"+si:(R.qs.length>1?"a_1":"a_0")}
-  const put=(id,arr)=>{if(!arr.length)return;const el=$("#"+id);if(!el)return;const v=el.value.trim();const add=arr.filter(x=>!v.includes(x)).join(" ");if(!add)return;el.value=(v?v+"\n":"")+add;el.dispatchEvent(new Event("input",{bubbles:true}))};
-  put(gid,g);put(sid,sg);saveSoon();toast(sc.l[top]+" "+g.length+"개, "+sc.l[sc.v[sc.v.length-1]]+" "+sg.length+"개로 초안을 채웠어요. 다듬어 주세요")},
- pdf(b){savePDF(b)},
+ chip(b){const el=document.getElementById(b.dataset.t);if(!el)return;const v=el.value.trim();el.value=(v?v+(b.dataset.t.startsWith("o_")?"\n":" "):"")+b.dataset.v;el.dispatchEvent(new Event("input",{bubbles:true}));b.classList.add("used")},
+ draft(){const R=cur(),g=[],s=[],S=scOf(R),hi=S.v[0],lo=S.v[S.v.length-1];R.areas.forEach((a,ai)=>a.items.forEach((it,ii)=>{const v=R.ev[ai+"."+ii];if(v===hi)g.push(it[0]);if(v===lo)s.push(it[1]||(it[0].replace(/(하였다|했다|였다|었다)\.?$/,"")+"는 부분을 보완하면 좋겠다."))}));
+  if(!g.length&&!s.length){toast("먼저 항목마다 점수를 골라 주세요");return}
+  const put=(k,arr)=>{if(!arr.length)return;const el=$("#o_"+k);const v=el.value.trim();const add=arr.filter(x=>!v.includes(x)).join(" ");if(!add)return;el.value=(v?v+"\n":"")+add;R[k]=el.value};
+  put("good",g);put("sugg",s);saveSoon();toast(S.l[hi]+" "+g.length+"개, "+S.l[lo]+" "+s.length+"개로 초안을 채웠어요. 다듬어 주세요")},
  preview(){previewRec()},
  out(b){previewRec(b.dataset.id)},
  pvClose(){closePV()},
@@ -971,7 +918,7 @@ const ACT={
  rich(){richCopy()},
  plain(b){copyText(PV.text,b)},
  open(b){curId=b.dataset.id;ls.set(K.cur,curId);tab="write";ls.set(K.tab,tab);render();scrollTo(0,0)},
- dup(b){const o=recs.find(r=>r.id===b.dataset.id);if(!o)return;const r=JSON.parse(JSON.stringify(o));r.id=uid();r.ts=r.upd=Date.now();r.info.date=today();r.ev={};r.notes={};r.flow=[];r.good=r.sugg=r.learn="";r.ans={};delete r.sent;delete r.room;recs.unshift(r);curId=r.id;saveNow();tab="write";render();scrollTo(0,0);toast("수업 정보만 복사해 새로 시작했어요")},
+ dup(b){const o=recs.find(r=>r.id===b.dataset.id);if(!o)return;const r=JSON.parse(JSON.stringify(o));r.id=uid();r.ts=r.upd=Date.now();r.info.date=today();r.ev={};r.notes={};r.flow=[];r.good=r.sugg=r.learn="";recs.unshift(r);curId=r.id;saveNow();tab="write";render();scrollTo(0,0);toast("수업 정보만 복사해 새로 시작했어요")},
  del(b){const id=b.dataset.id,r=recs.find(x=>x.id===id);if(!r)return;ask("‘"+recTitle(r)+"’ 기록을 삭제할까요?\n되돌릴 수 없어요.",()=>{recs=recs.filter(x=>x.id!==id);if(curId===id)curId=null;ls.set(K.recs,recs);ls.set(K.cur,curId);render();toast("삭제했어요")},"삭제")},
  bkFile(){download("수업참관록_백업_"+today()+".json",JSON.stringify({v:2,me,recs,host:ls.get(K.host,null)}),"application/json")},
  bkLoad(){$("#fileIn").click()},
@@ -994,46 +941,7 @@ const ACT={
  cpMsg(b){copyText(MSG,b)},
  shMsg(){navigator.share({text:MSG}).catch(()=>{})}
 };
-/* 운영방 동작 */
-function qrLib(cb,fail){if(window.QRCode)return cb();const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";s.onload=cb;s.onerror=fail||(()=>{});document.head.appendChild(s)}
-function qrMake(el,text,size){qrLib(()=>{el.innerHTML="";try{new QRCode(el,{text,width:size*2,height:size*2,correctLevel:QRCode.CorrectLevel.M})}catch(e){el.textContent="QR 오류"}},()=>{el.innerHTML='<span class="hint" style="text-align:center">QR을 불러오지 못했어요</span>'})}
-function qrBig(){const M=RM.meta||{},tl=APP+"#room="+RM.rid;let o=$("#qrFull");if(o)o.remove();o=document.createElement("div");o.id="qrFull";o.innerHTML='<h2>'+esc(M.name||"공개수업")+'</h2><p>휴대폰 카메라로 찍으면 참관록 쓰는 화면이 열려요</p><div class="qq" id="qqB"></div><p style="font-size:14px;word-break:break-all">'+esc(tl)+'</p><button class="btn" data-act="qrClose">닫기</button>';document.body.appendChild(o);qrMake($("#qqB"),tl,400)}
-function qrInto(text){const box=$("#qrBox");if(!box)return;box.innerHTML='<div class="qr" id="qrc"></div><p class="hint" style="text-align:center">휴대폰 카메라로 찍으면 바로 열려요</p>';
- const go=()=>{try{new QRCode($("#qrc"),{text,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})}catch(e){box.innerHTML='<p class="ngt">QR을 만들지 못했어요. 링크로 보내 주세요.</p>'}};
- if(window.QRCode)return go();const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";s.onload=go;s.onerror=()=>box.innerHTML='<p class="ngt">QR 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>';document.head.appendChild(s)}
-function parseRoomLink(v){const m=/room=([a-z0-9]{4,12})(?:\.([a-z0-9]{6,20}))?/i.exec(v||"")||/^\s*([a-z0-9]{6})\s*$/i.exec(v||"");return m?{rid:m[1].toLowerCase(),k:(m[2]||"").toLowerCase()}:null}
-function goRoom(rid){tab="room";ls.set(K.tab,tab);openRoom(rid);render();scrollTo(0,0)}
-const roomOut=(list,name)=>openPV("room",roomSheets(list),list.map(x=>textRec(x.rec)).join("\n\n────────\n\n"),name.replace(/[\\/:*?"<>|\s]+/g,"_"));
-Object.assign(ACT,{
- roomGo(b){const r=myRooms().find(x=>x.rid===b.dataset.r)||{};setPM(r.k?"":b.dataset.r);goRoom(b.dataset.r)},
- roomForget(b){ls.set(K.rooms,myRooms().filter(x=>x.rid!==b.dataset.r));render()},
- roomJoin(){const p=parseRoomLink($("#joinIn").value);if(!p){toast("받은 링크를 그대로 붙여 넣어 주세요");return}rememberRoom(p.rid,p.k,"");setPM(p.k?"":p.rid);goRoom(p.rid)},
- qrBig(){qrBig()},qrClose(){const o=$("#qrFull");if(o)o.remove()},
- toAdmin(){setPM("");RM.atab="plans";render();scrollTo(0,0)},
- roomCreate(){createRoom()},
- roomRetry(){const r=RM.rid;closeRoom();openRoom(r)},
- roomLeave(){const w=!!PM;closeRoom();ls.del(K.last);setPM("");if(w&&tab!=="room")tab="room";render();scrollTo(0,0)},
- obsWrite(b){roomRec(b.dataset.l);tab="write";ls.set(K.tab,tab);planOpen=true;render();scrollTo(0,0)},
- planToggle(b){const l=b.dataset.l;if(RM.openPl.has(l))RM.openPl.delete(l);else RM.openPl.add(l);const y=scrollY;render();scrollTo(0,y)},
- async planDl(b){try{const P=await fetchPlan(b.dataset.r,b.dataset.l);dlBytes(P.name,b64u8(P.b64),P.type)}catch(e){toast("파일을 받지 못했어요")}},
- atab(b){RM.atab=b.dataset.t;render();scrollTo(0,0)},
- async lessonAdd(){try{const D=await getDB(),lid="L"+Date.now().toString(36)+rnd(3);await D.set(ROOT(RM.rid)+"/lessons/"+lid,{date:RM.meta.date||"",period:"",cls:"",subj:"",teacher:"",unit:"",topic:"",order:Date.now()});toast("수업 칸을 추가했어요. 정보를 적어 주세요")}catch(e){toast("추가하지 못했어요")}},
- planReplace(b){openPicker({kind:"plans",lid:b.dataset.l})},
- lessonDel(b){const L=RM.lessons[b.dataset.l]||{};ask("‘"+lessonTitle(L)+"’ 수업과 지도안을 지울까요?\n이 수업에 제출된 참관록도 함께 지워져요.",async()=>{try{const D=await getDB(),p=ROOT(RM.rid);await Promise.all(["lessons","files","subs"].map(k=>D.remove(p+"/"+k+"/"+b.dataset.l)));RM.openPl.delete(b.dataset.l);toast("지웠어요")}catch(e){toast("지우지 못했어요")}},"지우기")},
- formSave(b){saveForm(b.dataset.fp)},
- formClear(b){const p=b.dataset.fp;ask("연구부 양식을 지우고 기본 양식으로 되돌릴까요?",async()=>{FEMSG[p]="";if(p==="room"){try{const D=await getDB();await D.update(ROOT(RM.rid)+"/meta",{form:null});toast("기본 양식으로 되돌렸어요")}catch(e){toast("저장하지 못했어요")}}else{delete me.form;ls.set(K.me,me);render();toast("기본 양식으로 되돌렸어요")}},"되돌리기")},
- statOut(b){const L=RM.lessons[b.dataset.l]||{},S=subsSorted([b.dataset.l]);if(!S.length)return;roomOut(S,"참관록모음_"+lessonTitle(L))},
- statAll(){const S=subsSorted();if(!S.length){toast("제출된 참관록이 없어요");return}roomOut(S,"참관록전체_"+(RM.meta.name||"공개수업"))},
- statSheet(){openPV("room",statSheetHTML(),statCSV(),("참관현황_"+(RM.meta.name||"공개수업")).replace(/[\\/:*?"<>|\s]+/g,"_"))},
- statCsv(){download("참관현황_"+(RM.meta.name||"공개수업").replace(/[\\/:*?"<>|\s]+/g,"_")+".csv",statCSV(),"text/csv;charset=utf-8")},
- cpTxt(b){copyText(b.dataset.v,b)},
- shTxt(b){navigator.share({title:RM.meta&&RM.meta.name||"공개수업",text:(RM.meta&&RM.meta.name||"공개수업")+" 참관록 링크입니다.",url:b.dataset.v}).catch(()=>{})},
- roomQR(b){qrInto(b.dataset.v)},
- roomDelete(){ask("운영방을 삭제할까요?\n올린 지도안과 제출된 참관록이 모두 지워지고 되돌릴 수 없어요.\n(선생님들 기기에 저장된 개인 참관록은 남아요)",async()=>{try{const D=await getDB(),r=RM.rid;await D.remove(ROOT(r));ls.set(K.rooms,myRooms().filter(x=>x.rid!==r));closeRoom();ls.del(K.last);render();toast("운영방을 삭제했어요")}catch(e){toast("삭제하지 못했어요")}},"삭제")},
- submit(b){submitRec(b)}
-});
-document.addEventListener("click",e=>{const z=e.target.closest(".drop");if(z&&!e.target.closest("button,a,input"))openPicker({kind:z.dataset.drop,fp:z.dataset.fp})});
-document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("drop")){e.preventDefault();openPicker({kind:e.target.dataset.drop,fp:e.target.dataset.fp})}});
+Object.assign(ACT,ROOMACT);
 function importData(o){
  const L=Array.isArray(o.recs)?o.recs:(o.id&&o.info?[o]:null);if(!L){toast("불러올 기록이 없어요");return}
  let n=0;L.forEach(r=>{if(!r||!r.id||!r.info||!Array.isArray(r.areas))return;const i=recs.findIndex(x=>x.id===r.id);if(i>=0){if((recs[i].upd||0)<=(r.upd||0))recs[i]=r}else recs.push(r);n++});
@@ -1043,14 +951,28 @@ function importData(o){
 }
 document.addEventListener("click",e=>{const m=e.target.closest("[data-mic]");if(m){e.preventDefault();micToggle(m);return}const b=e.target.closest("[data-act]");if(b&&ACT[b.dataset.act]){ACT[b.dataset.act](b,e)}});
 document.addEventListener("input",e=>{const t=e.target;
- if(t.dataset.k){const R=cur();if(!R)return;setPath(R,t.dataset.k,t.value);saveSoon();if(t.dataset.k.startsWith("info.")){const h2=$(".hero h2");if(h2)h2.textContent=recTitle(R);const ls2=$(".hero .lsum");if(ls2&&R.room)ls2.outerHTML=lessonHTML(R.info,true);const sb=$(".hero .sub");if(sb&&t.dataset.k==="info.date")sb.textContent=korDate(R.info.date)+" · 쓰는 즉시 이 기기에 자동 저장"}}
+ if(t.dataset.k){const R=cur();if(!R)return;setPath(R,t.dataset.k,t.value);saveSoon();if(t.dataset.k.startsWith("info.")){const h2=$(".hero h2");if(h2)h2.textContent=recTitle(R);const sb=$(".hero .sub");if(sb&&t.dataset.k==="info.date")sb.textContent=korDate(R.info.date)+" · 쓰는 즉시 이 기기에 자동 저장"}}
  else if(t.dataset.m!==undefined){me[t.dataset.m]=t.value;ls.set(K.me,me);$("#st").textContent="저장됨 "+hhmm()}
  else if(t.id==="q"){q=t.value;$("#rlist").innerHTML=listHTML()}
  else if(t.dataset.h!==undefined)readSet();
  else if(t.dataset.j!==undefined)oSave();
+ else if(t.dataset.q!==undefined){const q=QUEUE[+t.dataset.q];if(q){q.info[t.dataset.qk]=t.value;if(q.st==="확인 필요"&&q.info.date&&q.info.teacher)q.st="확인"}}
+ else if(t.dataset.lf!==undefined&&LFORM)LFORM.f[t.dataset.lf]=t.value;
+ else if(t.dataset.fprev!==undefined){const el=$("#"+t.dataset.fprev+"_prev");if(el)el.innerHTML=fprev(parseForm(t.value))}
 });
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.lf!==undefined&&LFORM)LFORM.f[t.dataset.lf]=t.value});
+$("#planIn").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length||!PLANMODE)return;const M=PLANMODE;
+ if(M.kind==="bulk")addFiles(fs);else if(M.kind==="one")planForLesson(M.lid,fs);else if(M.kind==="lform")planForLesson(null,fs);else if(M.kind==="fmt")formFile(M.p,fs[0])});
+const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes("Files");
+document.addEventListener("dragover",e=>{if(!hasFiles(e))return;e.preventDefault();const z=e.target.closest&&e.target.closest("[data-drop]");$$(".on[data-drop]").forEach(x=>x!==z&&x.classList.remove("on"));if(z)z.classList.add("on")});
+document.addEventListener("dragleave",e=>{const z=e.target.closest&&e.target.closest("[data-drop]");if(z&&!z.contains(e.relatedTarget))z.classList.remove("on")});
+document.addEventListener("drop",e=>{if(!hasFiles(e))return;e.preventDefault();$$(".on[data-drop]").forEach(x=>x.classList.remove("on"));const fs=e.dataTransfer.files;if(!fs||!fs.length)return;
+ const z=e.target.closest&&e.target.closest("[data-drop]");let k=z?z.dataset.drop:null;
+ if(!k){if(tab==="room"&&RD&&isAdmin())k=rtab==="stat"?"form-rs":"bulk";else if(tab==="list")k="form-me";else if(tab==="list"&&fs[0].name.endsWith(".json"))k="bak"}
+ if(!k){toast(tab==="room"?"수업 카드 위에 놓으면 그 수업 지도안으로 올라가요":"이 화면에는 파일을 놓을 곳이 없어요");return}
+ if(k==="bulk")addFiles(fs);else if(k.startsWith("form-"))formFile(k.slice(5),fs[0]);else if(k.startsWith("plan-"))planForLesson(k.slice(5),fs)});
+setInterval(()=>{if(tab==="room"&&RD&&$("#pv").classList.contains("hide")&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))&&!QBUSY&&!QUEUE.length&&!LFORM){const y=scrollY;render();scrollTo(0,y)}},60000);
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="fx"&&!e.isComposing){e.preventDefault();ACT.flowAdd()}
- if(e.key==="Escape"&&$("#qrFull")){$("#qrFull").remove();return}
  if(e.key==="Escape"){if(!$("#modal").classList.contains("hide"))$("#modal").classList.add("hide");else if(!$("#pv").classList.contains("hide"))closePV()}});
 $("#fileIn").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{importData(JSON.parse(String(rd.result).replace(/^﻿/,"")))}catch(x){toast("백업 파일을 읽지 못했어요")}};rd.readAsText(f);e.target.value=""});
 window.addEventListener("pagehide",()=>{if(saveT){clearTimeout(saveT);saveNow()}});
@@ -1062,14 +984,11 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&saveT){cle
  let m=/^#j=(.+)$/.exec(hs);
  if(m){try{C=JSON.parse(b64d(m[1]));if(!C||!Array.isArray(C.roles))throw 0;cid=hash(cfgStr(C));vObs();return}
   catch(e){$("#nav").classList.add("hide");app.innerHTML='<section class="card"><h3 class="ngt">링크가 올바르지 않아요</h3><p>링크가 중간에 잘렸을 수 있어요. 수업자 선생님께 링크를 다시 받아 주세요.</p></section>';return}}
+ m=/^#room=([A-Za-z0-9]{6,12})(?:\.([A-Za-z0-9]{8,20}))?$/.exec(hs);
+ if(m){const old=ROOM;ROOM={code:m[1].toUpperCase()};if(m[2])ROOM.ak=m[2];else if(old&&old.code===ROOM.code&&old.ak)ROOM.ak=old.ak;ls.set("chamgwan-v2-room",ROOM);tab="room";ls.set(K.tab,tab);RD=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
  m=/^#r=(.+)$/.exec(hs);
  if(m){try{const r=JSON.parse(b64d(m[1]));if(r&&r.id&&r.info&&Array.isArray(r.areas)){const i=recs.findIndex(x=>x.id===r.id);if(i>=0)recs[i]=r;else recs.unshift(r);curId=r.id;ls.set(K.recs,recs);ls.set(K.cur,curId);tab="write";setTimeout(()=>toast("참관록을 가져왔어요"),300)}}catch(e){}
   try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
- m=/^#room=(.+)$/.exec(hs);let rj=null;
- if(m){const p=parseRoomLink("room="+m[1]);if(p){rememberRoom(p.rid,p.k,"");setPM(p.k?"":p.rid);rj=p.rid;tab="room";ls.set(K.tab,tab)}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
- else if(PM)rj=PM;
- else if(tab==="room"){const l=ls.get(K.last,null);if(l)rj=l}
- if(rj)openRoom(rj);
  ensure();render();
  if(cur())$("#st").textContent=recs.length>1||cur().upd>cur().ts?"최근 기록 불러옴":"";
 })();
