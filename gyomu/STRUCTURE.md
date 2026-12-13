@@ -654,3 +654,8 @@ service cloud.firestore {
 ## 시험 감독 배정기 연결 (v251, js/gamdok.js)
 - 별도 앱 `../gamdok/` (도디쌤의 시험 감독 배정기, Firebase RTDB `rooms/EXAMSUP/{학교코드}`). 교무부가 공개한 감독표의 `my/{교사}` 목록을 REST로 읽어 `allEvents()`에 kind '감독'으로 넣음(캐시 localStorage `tf.gamdok.cache`, 10분 간격·화면 복귀 시 갱신).
 - 연결: 감독 배정기 [업무파탈 캘린더에 연결] → `gyomu/#gamdok=코드.교사id` 를 열면 `S.profile.gamdok={s,t,n}` 저장(연동 기기에도 따라감). 설정 화면에 '시험 감독 배정기 연결' 칸(코드로 연결·새로 받기·끊기).
+
+## 상담주간 예약 연결 (v252, js/sdlink.js)
+- 별도 앱 `../sangdam/`(도디쌤의 상담주간 예약) 예약을 캘린더에 "HH:MM [상담] n번 이름 · 방식" 일정(tag 상담, src sangdam, id sd_<방>_<칸>)으로 저절로 넣음. 메모에 방식·장소·관계·주제·하고 싶은 말.
+- 상담 앱의 localStorage `sd.rooms`(담임 열쇠)·`sd.roster.<방>`(명렬표)를 S.sdLinks 로 옮겨 비밀번호 연동으로 다른 기기도 따라옴. 서버 rooms/sdc_<방> 암호문을 담임 열쇠(ECDH P-256)로 풀어 씀.
+- 90초마다·화면 복귀·storage 이벤트 때 확인. 옮김·취소 반영. 사용자가 지운 일정은 S.sdSeen 으로 예약이 바뀌기 전까지 다시 안 넣음. 상담 앱 설정에서 연결을 끄면 그 방 일정은 빠짐.
