@@ -1660,6 +1660,13 @@ html[data-skin="clean"][data-plain] .mu{color:#6B6B6B!important}
 html[data-skin="clean"] .mast2 #tfclock .ct,html[data-skin="clean"] #tfclock .ct{white-space:nowrap!important;flex:none!important;font-variant-numeric:tabular-nums;word-break:keep-all}
 html[data-skin="clean"] .mast2 #tfclock .cb{white-space:nowrap!important;flex:none}
 html[data-skin="clean"] .mast2 #tfclock>*:not(.ct):not(.cb){min-width:0;flex:0 1 auto}
+
+/* v247 구글 캘린더 연결 · 듀엣 표시 (js/gcal.js, js/ncal.js) */
+.ncduet{font-size:.72em;margin-right:3px;opacity:.8;vertical-align:1px}
+.ncduetck small{font-weight:400}
+.gcsteps{margin:6px 0 10px 1.2em;padding:0;font-size:.92em;line-height:1.6}
+.gcsteps li{margin:2px 0}
+#gcState b{color:#b5452f}
 </style>
 </head>
 <body>
@@ -4148,7 +4155,7 @@ A.bgPick = () => {
 /* v246: 깔끔 스타일에서는 단추·제목 앞의 그림 글자(이모지)를 빼서 화면을 차분하게 보여 줍니다. 입력칸·포스트잇 글은 건드리지 않습니다. */
 (function () {
   const RE = /^(\s*)(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*\s*)+(?=\S)/u;
-  const SKIP = 'textarea,input,select,[contenteditable],pre,code,.pst,.ncm,.bta';
+  const SKIP = 'textarea,input,select,[contenteditable],pre,code,.pst,.ncm,.bta,.ncduet';
   const on = () => document.documentElement.dataset.plain === '1';
   function fix(n) {
     if (n.nodeType === 3) {
@@ -4981,13 +4988,13 @@ Object.assign(A, {
   tchPick(el) { T().pick = +el.dataset.i; render(); },
   tchCover(el) { T().pick = 'c' + el.dataset.id; render(); },
   tchCopy(el) { (navigator.clipboard ? navigator.clipboard.writeText(el.dataset.m) : Promise.reject()).then(() => toast('복사했습니다. 메신저에 붙여 넣으세요.')).catch(() => toast('복사하지 못했습니다.')); },
-  gcolReset() { delete S.profile.gcol; commit(); }
+  gcolReset() { delete S.profile.gcol; S.profile.gcolAt = Date.now(); commit(); }
 });
 document.addEventListener('change', e => {
   const t = e.target; if (!t.dataset) return;
   if (t.dataset.tslot !== undefined) { T().slot = t.value; T().pick = null; render(); }
   else if (t.dataset.tsame !== undefined) { T().same = t.checked; T().pick = null; render(); }
-  else if (t.dataset.gcol) { S.profile.gcol = S.profile.gcol || {}; S.profile.gcol[t.dataset.gcol] = t.value; commit(); }
+  else if (t.dataset.gcol) { S.profile.gcol = S.profile.gcol || {}; S.profile.gcol[t.dataset.gcol] = t.value; S.profile.gcolAt = Date.now(); /* v248: 바꾼 시각 — 연동 합치기 때 더 나중 것이 이김 */ commit(); }
 }, true);
 let _tqT; document.addEventListener('input', e => {
   const t = e.target; if (t.dataset && t.dataset.tq !== undefined) { T().q = t.value; T().sel = ''; clearTimeout(_tqT); _tqT = setTimeout(() => { const p = t.selectionStart; render(); const n = document.querySelector('[data-tq]'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (er) { } } }, 350); }
@@ -4998,6 +5005,8 @@ const _cv2 = classView;
 classView = function () {
   let h = _cv2(); const gc = `<div class="gcrow"><b>학년별 색</b> ${[1, 2, 3].map(g => `<label>${g}학년 <input type="color" data-gcol="${g}" value="${gcol(g)}"></label>`).join('')}<button class="x" data-act="gcolReset">처음 색으로</button></div>`;
   const i = h.indexOf('<table class="tbl tt"'); if (i >= 0) h = h.slice(0, i) + gc + h.slice(i);
+  /* v249: 칸 색을 화면을 그릴 때 HTML 에 바로 넣음 — 예전엔 그린 뒤 ttColor()로만 칠해서, 다른 메뉴에 갔다 오면(render 직접 호출) 색이 빠졌음 */
+  h = h.replace(/<td>(<input data-tt="\d-\d+" value=")([^"]*)"/g, (m, a, v) => { const g = gradeOf(v.replace(/&amp;/g, '&')); return g ? `<td style="background:${gcol(g)}">${a}${v}"` : m; });
   const sec = `<div id="tchSec">${tchHtml()}</div>`, t0 = h.indexOf('<table class="tbl tt"'), t1 = t0 >= 0 ? h.indexOf('</table>', t0) : -1;
   if (t1 >= 0) { const e = t1 + 8; return h.slice(0, e) + sec + h.slice(e); }
   const j = h.indexOf('<h3 class="h3">이 화면의 자료'); return j >= 0 ? h.slice(0, j) + sec + h.slice(j) : h + sec;
@@ -5105,7 +5114,7 @@ function ncCard(e) {
   const ck = it ? `<button class="ncck ${e.done ? 'on' : ''}" data-act="tog" data-id="${it.id}" aria-pressed="${!!e.done}" aria-label="완료 표시"></button>` : '';
   const pin = `<button class="ncpin" data-act="ncPin" ${e.note ? `data-note="${e.note}"` : it ? `data-id="${it.id}"` : `data-t="${esc(e.t)}" data-d="${e.date}"`} title="포스트잇으로 붙이기" aria-label="포스트잇으로 붙이기">📌</button>`;
   const att = e.note ? `data-act="ncOpen" data-note="${e.note}"` : it ? `data-act="ncOpen" data-id="${it.id}"` : `data-act="ncOpen" data-d="${e.date}"`;
-  return `<div class="ncard ${e.done ? 'dn' : ''}" style="--kc:${NC_COL(e.kind)}" ${att} role="button" tabindex="0"><div class="nct"><b>${esc(e.t || memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim() || '제목 없음')}</b>${pin}${ncDelBtn(e, 'ncpin ncx')}</div>${it ? `<div class="ncdn">${ck}<span>완료</span></div>` : ''}<div class="ncm"><i style="background:${NC_COL(e.kind)}">${esc(e.kind)}</i>${memo ? `<span>${esc(memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim())}</span>` : ''}${it && it.memo ? ncLinks(it.memo) : ''}</div></div>`;
+  return `<div class="ncard ${e.done ? 'dn' : ''}" style="--kc:${NC_COL(e.kind)}" ${att} role="button" tabindex="0"><div class="nct"><b>${it && it.duet ? '<span class="ncduet" title="듀엣으로 알려줘">💬</span>' : ''}${esc(e.t || memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim() || '제목 없음')}</b>${pin}${ncDelBtn(e, 'ncpin ncx')}</div>${it ? `<div class="ncdn">${ck}<span>완료</span></div>` : ''}<div class="ncm"><i style="background:${NC_COL(e.kind)}">${esc(e.kind)}</i>${memo ? `<span>${esc(memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim())}</span>` : ''}${it && it.memo ? ncLinks(it.memo) : ''}</div></div>`;
 }
 function ncMonth() {
   ncSeed();
@@ -5125,7 +5134,7 @@ function ncMonth() {
   for (let d = 1; d <= n; d++) cells += cellH(new Date(Y, M - 1, d), false);
   const tail = (7 - ((off + n) % 7)) % 7; for (let i = 1; i <= tail; i++) cells += cellH(new Date(Y, M, i), true);
   const day = by[UI.day] || [];
-  const list = day.map(e => e.note ? `<div class="td"><span class="ck off"></span><a class="tl" href="#/note/${e.note}" data-act="noteGo" data-id="${e.note}">${esc(e.t)}</a><span class="mu">기록 · 누르면 이동</span><button class="btn sm" data-act="ncPin" data-note="${e.note}">📌</button>${ncDelBtn(e, 'btn sm')}</div>` : e.id ? `<div class="td ${e.done ? 'dn' : ''}"><button class="ck" data-act="tog" data-id="${e.id}" aria-pressed="${!!e.done}" aria-label="완료 표시"></button><a class="tl" data-act="ncOpen" data-id="${e.id}" href="#">${esc(e.t)}</a><span class="mu">${e.kind}</span><button class="btn sm" data-act="ncPin" data-id="${e.id}">📌</button>${xbtn('delItem', e.id)}</div>` : `<div class="td"><span class="ck off"></span><span class="tl">${esc(e.t)}</span><span class="mu">${e.kind}</span>${ncDelBtn(e, 'btn sm')}</div>`).join('') || '<p class="mu">이 날은 비어 있습니다.</p>';
+  const list = day.map(e => e.note ? `<div class="td"><span class="ck off"></span><a class="tl" href="#/note/${e.note}" data-act="noteGo" data-id="${e.note}">${esc(e.t)}</a><span class="mu">기록 · 누르면 이동</span><button class="btn sm" data-act="ncPin" data-note="${e.note}">📌</button>${ncDelBtn(e, 'btn sm')}</div>` : e.id ? `<div class="td ${e.done ? 'dn' : ''}"><button class="ck" data-act="tog" data-id="${e.id}" aria-pressed="${!!e.done}" aria-label="완료 표시"></button><a class="tl" data-act="ncOpen" data-id="${e.id}" href="#">${(S.items.find(x => x.id === e.id) || {}).duet ? '<span class="ncduet" title="듀엣으로 알려줘">💬</span>' : ''}${esc(e.t)}</a><span class="mu">${e.kind}</span><button class="btn sm" data-act="ncPin" data-id="${e.id}">📌</button>${xbtn('delItem', e.id)}</div>` : `<div class="td"><span class="ck off"></span><span class="tl">${esc(e.t)}</span><span class="mu">${e.kind}</span>${ncDelBtn(e, 'btn sm')}</div>`).join('') || '<p class="mu">이 날은 비어 있습니다.</p>';
   return `<div class="bh"><h2>캘린더</h2></div>${tabs}
   <div class="calh"><button class="btn sm" data-act="calMove" data-d="-1" aria-label="이전 달">‹</button><b class="calt">${Y}년 ${M}월</b><button class="btn sm" data-act="calMove" data-d="1" aria-label="다음 달">›</button><button class="btn sm" data-act="calMove" data-d="0">오늘</button></div>
   <div class="ncw">${(ws ? ['월', '화', '수', '목', '금', '토', '일'] : ['일', '월', '화', '수', '목', '금', '토']).map(d => `<span>${d}</span>`).join('')}</div><div class="ncg">${cells}</div>
@@ -5146,7 +5155,7 @@ function ncNotes(ds) {
 function ncUpcoming() {
   const t = today(), its = S.items.filter(i => i.date && !i.done && !i.rep).sort((a, b) => a.date.localeCompare(b.date));
   const late = its.filter(i => i.date < t && i.cat === 'todo'), soon = its.filter(i => i.date >= t);
-  const row = i => `<div class="ncrow" data-act="ncOpen" data-id="${i.id}" role="button" tabindex="0"><button class="ncck" data-act="tog" data-id="${i.id}" aria-label="완료 표시"></button><b>${esc(i.title)}</b><i style="background:${NC_COL(i.tag || (i.cat === 'todo' ? '할 일' : '일정'))}">${esc(i.tag || (i.cat === 'todo' ? '할 일' : '일정'))}</i><span class="mu">${i.memo ? esc(String(i.memo).split('\n')[0]) : ''}</span><span class="ncd">${md(i.date)} ${DOW[new Date(i.date + 'T00:00:00').getDay()]}${i.date >= t ? ' · ' + ddText(dd(i.date)) : ''}</span></div>`;
+  const row = i => `<div class="ncrow" data-act="ncOpen" data-id="${i.id}" role="button" tabindex="0"><button class="ncck" data-act="tog" data-id="${i.id}" aria-label="완료 표시"></button><b>${i.duet ? '<span class="ncduet" title="듀엣으로 알려줘">💬</span>' : ''}${esc(i.title)}</b><i style="background:${NC_COL(i.tag || (i.cat === 'todo' ? '할 일' : '일정'))}">${esc(i.tag || (i.cat === 'todo' ? '할 일' : '일정'))}</i><span class="mu">${i.memo ? esc(String(i.memo).split('\n')[0]) : ''}</span><span class="ncd">${md(i.date)} ${DOW[new Date(i.date + 'T00:00:00').getDay()]}${i.date >= t ? ' · ' + ddText(dd(i.date)) : ''}</span></div>`;
   let out = '';
   if (late.length) out += `<h3 class="h3">⚠️ 기한이 지난 할 일</h3>${late.map(row).join('')}`;
   out += `<h3 class="h3">다가오는 일정·할 일</h3>${soon.map(row).join('') || '<p class="mu">다가오는 일정이 없습니다. 위의 「새로 만들기」를 눌러 보세요.</p>'}`;
@@ -5167,6 +5176,7 @@ function ncPeek(id, isNew) {
   <div class="nclinks">${ncLinks(i.memo) || ''}</div>
   <label class="ncck2"><input type="checkbox" name="dl" ${i.dl ? 'checked' : ''}> ⏰ 기한(마감)이에요 — D-day로 위에 모아 보여 줘요</label>
   <div class="ncf1 ncal"><span>🔔 알림 (며칠 전에 알려 드릴까요?)</span><div class="ncalr">${ALD.map(a => `<label class="ncalc"><input type="checkbox" name="al" value="${a[0]}" ${cur.includes(a[0]) ? 'checked' : ''}>${a[1]}</label>`).join('')}</div></div>
+  <label class="ncck2 ncduetck"><input type="checkbox" name="duet" ${i.duet ? 'checked' : ''}> 💬 듀엣으로 알려줘${S.gcal && S.gcal.url ? '' : ' <small class="mu">(설정에서 구글 캘린더를 연결하면 작동)</small>'}</label>
   <label class="ncck2"><input type="checkbox" name="done" ${i.done ? 'checked' : ''}> 완료했어요</label>
   <div class="btns"><button class="btn del" data-ncdel="1">삭제</button><button class="btn" data-act="ncCopy" data-id="${i.id}" title="복사해서 다른 날 칸의 📋로 붙입니다">📋 복사</button><button class="btn" data-act="ncPin" data-id="${i.id}">📌 포스트잇</button><button class="btn" data-act="ncDesk" data-id="${i.id}" title="크롬·엣지의 항상 위 작은 창으로 바탕화면에 붙입니다">🖥 바탕화면</button><button class="btn" data-ncclose="1">닫기</button><button class="btn pri" data-act="ncSaveClose">저장</button></div>`;
   d.onclick = e => { if (e.target === d) d.close(); if (e.target.closest('[data-ncclose]')) d.close(); if (e.target.closest('[data-ncdel]')) sure('이 일정을 삭제할까요?', () => { NCP = null; S.items = S.items.filter(x => x.id !== id); d.close(); commit(); }); };
@@ -5174,7 +5184,7 @@ function ncPeek(id, isNew) {
 }
 function ncFlush(d) {
   if (!NCP) return; const i = S.items.find(x => x.id === NCP.id); if (!i) return; const v = n => { const e = d.querySelector(`[name=${n}]`); return e ? e : null; };
-  const t = v('title'), m = v('memo'), dt = v('date'), en = v('end'), dn = v('done');
+  const t = v('title'), m = v('memo'), dt = v('date'), en = v('end'), dn = v('done'), du = v('duet'); if (du) { if (du.checked) i.duet = true; else delete i.duet; }
   if (t) i.title = t.value.trim(); if (m) { if (m.value.trim()) i.memo = m.value; else delete i.memo; }
   if (dt && dt.value) { i.date = dt.value; } if (en) { if (en.value && en.value > i.date) i.end = en.value; else delete i.end; } if (dn) i.done = dn.checked;
 }
@@ -5184,6 +5194,7 @@ function ncSave(e) {
   else if (t.name === 'date') { if (t.value) { i.date = t.value; if (i.end && i.end < i.date) delete i.end; } }
   else if (t.name === 'end') { if (t.value && t.value > i.date) i.end = t.value; else delete i.end; }
   else if (t.name === 'done') i.done = t.checked;
+  else if (t.name === 'duet') { if (t.checked) i.duet = true; else delete i.duet; }
   else if (t.name === 'dl') { i.dl = t.checked; if (t.checked) { const dlg = document.getElementById('ncpeek'); const on = dlg ? [...dlg.querySelectorAll('[name=al]:checked')].length : 0; if (!on) { i.al = [1, 0]; if (dlg) dlg.querySelectorAll('[name=al]').forEach(c => { c.checked = (+c.value === 1 || +c.value === 0); }); } } else { delete i.al; if (document.getElementById('ncpeek')) document.querySelectorAll('#ncpeek [name=al]').forEach(c => { c.checked = false; }); } }
   else if (t.name === 'al') { const dlg = document.getElementById('ncpeek'); i.al = dlg ? [...dlg.querySelectorAll('[name=al]:checked')].map(c => +c.value) : []; if (i.al.length && !i.dl) { i.dl = true; const c = dlg && dlg.querySelector('[name=dl]'); if (c) c.checked = true; } }
   else if (t.name === 'kind') {
@@ -6744,7 +6755,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v247', _cmFt = footer;
+const TF_VER = 'v251', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span> · <span class="mu" id="tfSyInfo">${window.TF_SYINFO ? TF_SYINFO() : ''}</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */
@@ -8210,19 +8221,31 @@ try {
     Object.keys(base).forEach(p => { const la = arrAt(loc, p), ra = arrAt(o, p); if (!la || !ra) return; const bs = new Set(base[p]), ls = new Set(lm[p] || []); cut(ra, id => bs.has(id) && !ls.has(id)); }); /* 이 기기에서 지운 것은 되살리지 않음 */
     return o;
   }
+  /* v248: 설정(profile) 3자 합치기 — 연동 합치기 때 지금까지는 같은 설정 칸이면 다른 기기(서버) 값이 이겨서, 이 기기에서 방금 바꾼
+     학년별 시간표 색(gcol)·일과표 같은 설정이 다른 기기의 옛 값으로 되돌아갔습니다. 마지막으로 맞춘 시점의 값(mk.pf)과 비교해
+     이 기기만 바꾼 칸은 이 기기 값을, 서버만 바꾼 칸은 서버 값을 씁니다. 둘 다 바꾼 칸은 서버 값(예전과 같음).
+     단, gcol 처럼 바꾼 시각(키+'At')이 함께 있는 칸은 더 나중에 바꾼 쪽이 이깁니다(처음 맞출 때도 적용). */
+  const PF_TS = ['gcol'], pfH = v => { const t = v === undefined ? '\u2205' : JSON.stringify(v); let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return x; };
+  const pfSig = pf => { const m = {}; Object.keys(pf || {}).forEach(k => { m[k] = pfH(pf[k]); }); return m; };
+  function pfKeep(o, loc, base, r0) { /* r0 = 합치기 전 서버 설정(합치기가 이 기기 값을 채워 넣기 전 원본) */
+    const lo = isO(loc && loc.profile) ? loc.profile : null; if (!lo) return; if (!isO(o.profile)) o.profile = {}; const ro = o.profile, rp = isO(r0) ? r0 : {};
+    const put = (src, k) => { if (src[k] === undefined) delete ro[k]; else ro[k] = JSON.parse(JSON.stringify(src[k])); };
+    if (base) new Set(Object.keys(lo).concat(Object.keys(rp), Object.keys(base))).forEach(k => { const bh = k in base ? base[k] : pfH(undefined), lc = pfH(lo[k]) !== bh, rc = pfH(rp[k]) !== bh; if (lc && !rc) put(lo, k); else if (rc && !lc) put(rp, k); });
+    PF_TS.forEach(k => { const la = +lo[k + 'At'] || 0, ra = +rp[k + 'At'] || 0; if (la || ra) { const w = la > ra ? lo : rp; put(w, k); put(w, k + 'At'); } });
+  }
   async function seal() { const iv = crypto.getRandomValues(new Uint8Array(12)), d = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aes(), enc.encode(payload())); return { u: Date.now(), iv: b64(iv), d: b64(d) }; }
   async function open(r, k) { return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(r.iv) }, await aes(k), unb64(r.d)))); }
   async function remote(k) { const r = await fetch(url(k), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '저장소가 쓰기를 막았습니다(보안 규칙 확인)' : '저장소 응답 오류 ' + r.status); return r.json(); }
-  async function push(over) { if (!over) { const ru = await remoteU(); if (typeof ru === 'number' && ru !== mk().rseen) { const e = new Error('다른 기기에서 방금 바뀌어 다시 맞춥니다'); e.race = true; throw e; } } /* v212: 올리기 직전에 서버가 그새 바뀌었으면 덮어쓰지 않고 먼저 받아 합칩니다 */ const body = await seal(), r = await fetch(url(), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '저장소가 쓰기를 막았습니다(보안 규칙 확인)' : '올리기 실패 ' + r.status); setMk({ base: S.updatedAt || 0, rseen: body.u, h: hsh(), w: tfWeight(S), ids: nowIds() }); }
+  async function push(over) { if (!over) { const ru = await remoteU(); if (typeof ru === 'number' && ru !== mk().rseen) { const e = new Error('다른 기기에서 방금 바뀌어 다시 맞춥니다'); e.race = true; throw e; } } /* v212: 올리기 직전에 서버가 그새 바뀌었으면 덮어쓰지 않고 먼저 받아 합칩니다 */ const body = await seal(), r = await fetch(url(), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '저장소가 쓰기를 막았습니다(보안 규칙 확인)' : '올리기 실패 ' + r.status); setMk({ base: S.updatedAt || 0, rseen: body.u, h: hsh(), w: tfWeight(S), ids: nowIds(), pf: pfSig(S.profile) }); }
   async function applyRemote(r, k, merge) {
     const o = await open(r, k), sec = o.__sec; delete o.__sec; const keep = (S.notes || []).filter(n => n.lock), keepP = (S.pages || []).filter(n => n.lock);
     { const lw = tfWeight(S), rw = tfWeight(o); if (lw >= 8 && rw < lw * 0.6 && !pureDel(o)) { const ch = await askLoss(lw, rw); if (ch === 'cancel') throw new Error('연동을 취소했습니다(이 기기 자료는 그대로입니다)'); if (ch === 'push') { await push(true); return; } merge = ch !== 'replace'; } }
     applying = true;
     try { if (typeof snapPush === 'function') snapPush(merge ? '연동 직전(이 기기 내용)' : '다른 기기 내용 불러오기 직전', JSON.stringify(snapPick())); if (typeof idb !== 'undefined') idb.set('prelink', { t: Date.now(), s: JSON.stringify(S) }).catch(() => { }); } catch (e) { }
     if (merge) { /* 처음 연결할 때는 이 기기에 있던 내용을 버리지 않고 합칩니다(같은 id는 연동된 쪽 기준) */
-      { const lc = JSON.parse(payload()); delete lc.__sec; twMerge(o, lc, mk().ids); } /* 모든 항목을 id 기준으로 합집합: 연동본 기준 + 이 기기에만 있던 것 추가 */
+      { const lc = JSON.parse(payload()); delete lc.__sec; const rp0 = isO(o.profile) ? JSON.parse(JSON.stringify(o.profile)) : {}; twMerge(o, lc, mk().ids); pfKeep(o, lc, mk().pf, rp0); } /* 모든 항목을 id 기준으로 합집합: 연동본 기준 + 이 기기에만 있던 것 추가 */
     }
-    if (sec) { if (sec.k) localStorage.setItem('tf.claudeKey', sec.k); if (sec.m) localStorage.setItem('tf.botModel', sec.m); } Object.assign(S, o); S.notes = (o.notes || []).concat(keep); S.pages = (o.pages || []).concat(keepP); save(true); applying = false; setMk({ base: S.updatedAt || 0, rseen: r.u, h: hsh(), w: tfWeight(S), ids: nowIds() }); TF.render && TF.render(); toast('다른 기기의 최신 내용을 불러왔습니다.');
+    if (sec) { if (sec.k) localStorage.setItem('tf.claudeKey', sec.k); if (sec.m) localStorage.setItem('tf.botModel', sec.m); } Object.assign(S, o); S.notes = (o.notes || []).concat(keep); S.pages = (o.pages || []).concat(keepP); save(true); applying = false; setMk({ base: S.updatedAt || 0, rseen: r.u, h: hsh(), w: tfWeight(S), ids: nowIds(), pf: pfSig(S.profile) }); TF.render && TF.render(); toast('다른 기기의 최신 내용을 불러왔습니다.');
   }
   async function bakRemote(r) { const d = today(); if (localStorage.getItem('tf.bakd') === d) return; localStorage.setItem('tf.bakd', d); try { await fetch(`${dbUrl()}/rooms/tfsync_${key().id}_bak${Math.floor(Date.now() / 864e5) % 7}.json`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r) }); } catch (e) { localStorage.removeItem('tf.bakd'); } }
   /* v218: 이 기기에 꿈송이 열쇠가 없으면 서버 자료에서 열쇠만 꺼내 옵니다(다른 내용은 건드리지 않음). 컴이 열쇠를 올려 두었다면 폰·태블릿이 스스로 받습니다 */
@@ -8262,6 +8285,9 @@ try {
   }
   const _p = TF.sync && TF.sync.push; if (TF.sync) TF.sync.push = function () { if (_p) _p.apply(this, arguments); if (on()) { clearTimeout(timer); timer = setTimeout(() => tick(), 2000); } };
   setInterval(() => { if (!document.hidden) tick(); }, 8000); window.addEventListener('focus', () => tick()); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); }); window.addEventListener('online', () => tick()); setTimeout(() => tick(), 2500);
+  /* v248: 앱을 닫거나 다른 앱으로 넘어갈 때 아직 안 올린 변경이 있으면 바로 올립니다(폰은 닫히면 2초 대기 타이머가 멈춰서, 다음에 열 때 합치기로 넘어가며 방금 바꾼 설정이 밀릴 수 있었음) */
+  const flush = () => { try { if (on() && !st.busy && !applying && !window.TF_SYNC_HOLD && hsh() !== mk().h) { clearTimeout(timer); tick(); } } catch (e) { } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); }); window.addEventListener('pagehide', flush);
   Object.assign(A, {
     pwOn() {
       if (!dbUrl()) { toast('연동 주소가 아직 없습니다. 아래 「연동 주소 넣기」를 먼저 하세요.'); return; }
@@ -9379,6 +9405,231 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.tagNam
     if (r) r.innerHTML = results(UI.cq); if (x) x.hidden = !UI.cq;
   });
   Object.assign(A, { cqClear() { UI.cq = ''; const i = document.getElementById('cqin'); if (i) { i.value = ''; i.focus(); } const r = document.getElementById('cqres'), x = document.getElementById('cqx'); if (r) r.innerHTML = ''; if (x) x.hidden = true; } });
+})();
+
+/* gcal.js (v247) — 업무파탈 일정을 선생님 구글 캘린더(「업무파탈」 캘린더)에 뒤에서 함께 저장합니다.
+   화면은 그대로이고, 눈에 보이는 것은 설정의 「📅 구글 캘린더로 함께 저장」 칸과 맨 아래 버전 줄의 짧은 상태뿐입니다.
+   방식: 선생님 구글 계정에 붙여 넣은 앱스 스크립트(아래 GC_SCRIPT, 웹 앱으로 배포)에 바뀐 일정만 보냅니다.
+   - 한 방향(업무파탈 → 구글)입니다. 구글 캘린더에서 고친 내용은 업무파탈로 돌아오지 않고, 업무파탈에서 다시 고치면 덮어씁니다.
+   - 일정마다 「💬 듀엣으로 알려줘」를 켜면 구글 일정 제목 앞에 [듀엣], 설명에 "듀엣 알림"이 붙습니다(Claude 듀엣이 이 표시로 골라 알려 줌).
+   - 연결 정보(S.gcal = {url, token})는 수첩 자료라서 비밀번호 연동으로 폰·태블릿에도 따라가고, 어느 기기에서 고쳐도 올라갑니다.
+   - 기기마다 「마지막으로 보낸 상태」(localStorage tf.gcSnap)를 기억해 달라진 것만 보냅니다. 서버도 같은 내용이면 건너뜁니다. */
+(function () {
+  if (window.TF_DEMO) return;
+  const K_SNAP = 'tf.gcSnap', BATCH = 30, BACK = 45, AHEAD = 400;
+  const st = { busy: false, err: '', at: 0, n: 0, again: false, fails: 0 };
+  const cfg = () => (S.gcal && S.gcal.url && S.gcal.token) ? S.gcal : null;
+  const snap = () => { try { return JSON.parse(localStorage.getItem(K_SNAP) || '{}'); } catch (e) { return {}; } };
+  const setSnap = o => { try { localStorage.setItem(K_SNAP, JSON.stringify(o)); } catch (e) { } };
+  const hs = s => { let h = 5381; s = String(s); for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+  const addD = (ds, n) => { const d = new Date(ds + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
+
+  /* 캘린더 화면에 보이는 것(allEvents)과 똑같은 목록을 구글용 한 줄씩으로 만듭니다. 기록(📝)은 빼고, 오늘 기준 45일 전~400일 뒤만. */
+  function gcList() {
+    const lo = addD(today(), -BACK), hi = addD(today(), AHEAD), out = {}, seen = new Set();
+    let ev = []; try { ev = allEvents(); } catch (e) { return null; }
+    ev.forEach(e => {
+      if (!e || e.note || !e.date) return;
+      let k, t, d = e.date, en = '', desc = [], duet = false;
+      if (e.id && !e.rep) {
+        if (seen.has(e.id)) return; seen.add(e.id);
+        const it = S.items.find(x => x.id === e.id); if (!it || !it.date) return;
+        k = 'i' + it.id; d = it.date; en = it.end && it.end > it.date ? it.end : ''; duet = !!it.duet;
+        t = (it.title || String(it.memo || '').split('\n')[0] || '제목 없음').slice(0, 200);
+        if (it.done) t = '✓ ' + t;
+        desc.push('구분: ' + e.kind); if (it.dl) desc.push('⏰ 기한(마감)'); if (it.memo) desc.push(String(it.memo).slice(0, 3000));
+      } else if (e.rep && e.id) {
+        k = 'r' + e.id + '_' + e.date; t = String(e.t || '').replace(/\s*🔁$/, ''); if (e.done) t = '✓ ' + t;
+        const it = S.items.find(x => x.id === e.id); duet = !!(it && it.duet); desc.push('구분: ' + e.kind, '반복 일정');
+      } else {
+        k = 'a' + hs((e.kind || '') + '|' + e.date + '|' + (e.t || '')); t = String(e.t || '').slice(0, 200); if (e.done) t = '✓ ' + t;
+        desc.push('구분: ' + (e.kind || '일정'), '(업무파탈의 ' + (e.kind || '일정') + ' 화면에서 자동으로 온 일정)');
+      }
+      if ((en || d) < lo || d > hi || out[k]) return;
+      if (duet) { t = '[듀엣] ' + t; desc.unshift('듀엣 알림'); }
+      desc.push('— 업무파탈에서 보냄');
+      const o = { k, t, d, m: desc.join('\n') }; if (en) o.e = en;
+      o.h = hs(JSON.stringify([o.t, o.d, o.e || '', o.m]));
+      out[k] = o;
+    });
+    return { list: out, lo };
+  }
+  async function call(body) {
+    const c = cfg(); if (!c) throw new Error('연결 안 됨');
+    const r = await fetch(c.url, { method: 'POST', body: JSON.stringify(Object.assign({ token: c.token }, body)), redirect: 'follow' });
+    if (!r.ok) throw new Error('구글 응답 ' + r.status);
+    let j; try { j = await r.json(); } catch (e) { throw new Error('스크립트 응답을 읽지 못했습니다(배포 설정의 액세스 권한이 「모든 사용자」인지 확인)'); }
+    if (!j.ok) throw new Error(j.err === 'denied' ? '다른 연결 열쇠로 이미 쓰인 스크립트입니다' : (j.err || '알 수 없는 오류'));
+    return j;
+  }
+  async function run(full) {
+    if (!cfg() || st.busy) { if (st.busy) st.again = true; paint(); return; }
+    if (!navigator.onLine) { st.err = '오프라인 · 연결되면 보냅니다'; paint(); return; }
+    const L = gcList(); if (!L) return;
+    st.busy = true; st.again = false;
+    try {
+      const sn = full ? {} : snap(), ops = [];
+      Object.values(L.list).forEach(o => { const p = (sn[o.k] || '').split('|')[0]; if (p !== o.h) ops.push(full ? Object.assign({ chk: 1 }, o) : o); });
+      Object.keys(sn).forEach(k => { if (L.list[k]) return; const dt = (sn[k] || '').split('|')[1] || ''; if (dt && dt < L.lo) { delete sn[k]; return; } ops.push({ k, del: 1 }); });
+      const cur = full ? {} : sn; let fail = 0;
+      for (let i = 0; i < ops.length; i += BATCH) {
+        const part = ops.slice(i, i + BATCH), j = await call({ act: 'sync', ops: part }), ok = new Set(j.done || []);
+        part.forEach(o => { if (!ok.has(o.k)) return; if (o.del) delete cur[o.k]; else cur[o.k] = o.h + '|' + (o.e || o.d); });
+        fail += (j.fail || []).length + part.filter(o => !ok.has(o.k) && !(j.fail || []).some(f => f.k === o.k)).length;
+        setSnap(cur);
+      }
+      st.n = Object.keys(cur).length; st.at = Date.now(); st.err = fail ? `${fail}개는 다음에 다시 보냅니다` : ''; st.fails = 0;
+      if (fail) setTimeout(() => run(), 60000);
+    } catch (e) { st.err = e.message || String(e); st.fails++; setTimeout(() => run(), Math.min(600000, 30000 * st.fails)); }
+    st.busy = false; paint();
+    if (st.again) setTimeout(() => run(), 500);
+    return st;
+  }
+  const hm = t => new Date(t).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+  const info = () => !cfg() ? '' : st.err ? '구글 캘린더 ⚠' : st.at ? '구글 캘린더 ✓ ' + hm(st.at) : '구글 캘린더 …';
+  function paint() { const f = document.getElementById('tfGcInfo'); if (f) { f.textContent = info(); f.title = st.err || ''; } const s = document.getElementById('gcState'); if (s) s.innerHTML = stateHtml(); }
+  function stateHtml() {
+    if (!cfg()) return '아직 연결하지 않았습니다.';
+    return `✅ 연결됨${st.at ? ` · 마지막 저장 ${hm(st.at)} · 일정 ${st.n}개` : ''}${st.err ? ` · <b>⚠ ${esc(st.err)}</b>` : ''}`;
+  }
+  let timer = 0; const soon = (ms) => { if (!cfg()) return; clearTimeout(timer); timer = setTimeout(() => run(), ms || 5000); };
+  window.tfGcRun = run; window.tfGcList = gcList; window.TF_GCINFO = info;
+
+  /* 저장할 때마다(이 기기에서 고친 것 + 다른 기기에서 받아 온 것) 5초 뒤 바뀐 것만 보냅니다 */
+  { const _sv = save; save = function () { const r = _sv.apply(this, arguments); soon(5000); return r; }; }
+  setInterval(() => { if (!document.hidden) soon(100); }, 180000);
+  window.addEventListener('online', () => soon(1500));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(3000); });
+  setTimeout(() => soon(100), 6000);
+
+  /* 맨 아래 버전 줄에 짧은 상태(연결한 경우에만) */
+  { const _f = footer; footer = function () { const h = _f.apply(this, arguments); return cfg() ? h.replace('</footer>', ` · <span class="mu" id="tfGcInfo">${info()}</span></footer>`) : h; }; }
+
+  /* 설정 칸 */
+  const SCRIPT_URL = 'https://script.new';
+  { const _s = setView; setView = function () {
+    const h = _s.apply(this, arguments), mark = '<h3 class="h3">📱 비밀번호로 폰·PC 연동</h3>'; if (h.indexOf(mark) < 0) return h;
+    const on = !!cfg();
+    const steps = `<ol class="gcsteps">
+<li>아래 <b>① 연결 코드 복사</b>를 누릅니다.</li>
+<li><b>② 구글 앱스 스크립트 열기</b>를 누릅니다(선생님 구글 계정으로 로그인된 크롬). 새 창 가운데 글을 모두 지우고 붙여 넣은 뒤 💾(저장)를 누릅니다.</li>
+<li>오른쪽 위 <b>배포 → 새 배포</b> → 「유형 선택」 옆 톱니바퀴 → <b>웹 앱</b>. 다음 사용자 인증 정보로 실행: <b>나</b>, 액세스 권한이 있는 사용자: <b>모든 사용자</b> → <b>배포</b>.</li>
+<li><b>액세스 승인</b> → 내 계정 → 「Google에서 확인하지 않은 앱」이 뜨면 <b>고급 → (안전하지 않음)으로 이동 → 허용</b>. 선생님이 직접 붙여 넣은 코드라서 뜨는 안내입니다.</li>
+<li>마지막 화면의 <b>웹 앱 URL</b>(…/exec 로 끝남)을 복사해 <b>③ 연결하기</b>에 붙여 넣으면 끝입니다.</li></ol>`;
+    const sec = `<h3 class="h3">📅 구글 캘린더로 함께 저장</h3><p class="mu">업무파탈에 넣은 일정이 선생님 구글 캘린더의 「업무파탈」 캘린더에도 저장됩니다. 업무파탈 화면은 그대로이고, 폰 기본 달력과 Claude 듀엣 아침 브리핑에서도 보입니다. 한 방향(업무파탈 → 구글)이라 고칠 때는 업무파탈에서 고치세요.</p>
+<p id="gcState">${stateHtml()}</p>
+${on ? `<div class="tools"><button class="btn pri" data-act="gcNow">지금 보내기</button><button class="btn" data-act="gcFull">전부 다시 보내기</button><button class="btn sm" data-act="gcOff">연결 끊기</button></div>`
+    : `${steps}<div class="tools"><button class="btn" data-act="gcCopy">① 연결 코드 복사</button><a class="btn" href="${SCRIPT_URL}" target="_blank" rel="noopener">② 구글 앱스 스크립트 열기</a><button class="btn pri" data-act="gcOn">③ 연결하기</button></div>`}`;
+    return h.replace(mark, sec + mark);
+  }; }
+
+  Object.assign(A, {
+    async gcCopy() { try { await navigator.clipboard.writeText(GC_SCRIPT); toast('연결 코드를 복사했습니다. 앱스 스크립트 창에 붙여 넣으세요.'); } catch (e) { const d = document.createElement('dialog'); d.className = 'dlg'; d.innerHTML = `<form method="dialog"><h3>연결 코드</h3><p class="mu">아래 글을 모두 선택해 복사하세요.</p><textarea readonly rows="10" style="width:100%">${esc(GC_SCRIPT)}</textarea><div class="btns"><button value="ok">닫기</button></div></form>`; document.body.appendChild(d); d.addEventListener('close', () => d.remove()); d.showModal(); d.querySelector('textarea').select(); } },
+    gcOn() {
+      ask('구글 캘린더 연결하기', [{ k: 'u', label: '웹 앱 URL (https://script.google.com/macros/s/…/exec)', req: 1 }], async o => {
+        const u = String(o.u || '').trim();
+        if (!/^https:\/\/script\.google\.com\/(a\/[\w.-]+\/)?macros\/s\/[\w-]+\/exec$/.test(u)) { toast('주소 모양이 다릅니다. 배포 마지막 화면의 「웹 앱 URL」(…/exec)을 붙여 넣어 주세요.'); return; }
+        const tok = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
+        const prev = S.gcal; S.gcal = { url: u, token: tok };
+        try { const j = await call({ act: 'ping' }); S.gcal.cal = j.cal || '업무파탈'; setSnap({}); commit(); toast(`연결했습니다. 일정을 「${S.gcal.cal}」 캘린더로 보냅니다.`); run(); }
+        catch (e) { S.gcal = prev; toast('연결 실패: ' + e.message); }
+      }, '연결하기');
+    },
+    gcNow() { run().then(() => toast(st.err ? '⚠ ' + st.err : '구글 캘린더에 보냈습니다.')); },
+    gcFull() { sure('모든 일정을 구글 캘린더로 다시 보낼까요? (구글 쪽에서 지워진 일정도 다시 만들어집니다. 일정이 많으면 1~2분 걸립니다)', () => { toast('보내는 중입니다…'); run(true).then(() => toast(st.err ? '⚠ ' + st.err : '모두 다시 보냈습니다.')); }); },
+    gcOff() { sure('이 수첩의 구글 캘린더 연결을 끊을까요? (폰·태블릿도 함께 끊깁니다. 구글 캘린더에 이미 들어간 일정은 그대로 남습니다)', () => { delete S.gcal; setSnap({}); st.at = 0; st.err = ''; commit(); toast('연결을 끊었습니다.'); }); }
+  });
+
+  /* 선생님 구글 계정에 붙여 넣는 코드(앱스 스크립트). 고치면 STRUCTURE.md의 v247 설명도 함께 고치세요. */
+  const GC_SCRIPT = `/* 업무파탈 → 구글 캘린더 연결 코드  © 김정환 · M.A.D.T (Moral And Digital Teacher)
+   선생님 구글 계정 안에서만 돌아갑니다. 고치지 말고 그대로 저장 → 배포(웹 앱, 실행: 나, 액세스: 모든 사용자)하세요.
+   처음 연결한 업무파탈의 열쇠만 받아들이고, 「업무파탈」 캘린더 안의 일정만 만들고·고치고·지웁니다. */
+var CAL_NAME = '업무파탈';
+function doGet() { return out_({ ok: true, app: 'travail-fatal-gcal', v: 1 }); }
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(28000);
+    var q = JSON.parse((e && e.postData && e.postData.contents) || '{}'), P = PropertiesService.getScriptProperties();
+    if (!q.token || String(q.token).length < 32) return out_({ ok: false, err: 'token' });
+    var tok = P.getProperty('TOKEN');
+    if (!tok) { P.setProperty('TOKEN', q.token); tok = q.token; }
+    if (tok !== q.token) return out_({ ok: false, err: 'denied' });
+    var cal = cal_(P);
+    if (q.act === 'ping') return out_({ ok: true, cal: cal.getName() });
+    var done = [], fail = [], t0 = Date.now();
+    (q.ops || []).forEach(function (o) {
+      if (Date.now() - t0 > 200000) return;
+      try { op_(cal, P, o); done.push(o.k); } catch (err) { fail.push({ k: o.k, e: String(err) }); }
+    });
+    return out_({ ok: true, done: done, fail: fail });
+  } catch (err) { return out_({ ok: false, err: String(err) }); }
+  finally { try { lock.releaseLock(); } catch (x) {} }
+}
+function cal_(P) {
+  var id = P.getProperty('CAL'), c = id ? CalendarApp.getCalendarById(id) : null;
+  if (!c) { var L = CalendarApp.getOwnedCalendarsByName(CAL_NAME); c = L.length ? L[0] : CalendarApp.createCalendar(CAL_NAME); P.setProperty('CAL', c.getId()); }
+  return c;
+}
+function d_(s) { var a = String(s).split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); }
+function op_(cal, P, o) {
+  if (!o || !o.k) throw new Error('bad');
+  var key = 'k:' + o.k, v = P.getProperty(key) || '', id = v.split('|')[0], h = v.split('|')[1], ev = null;
+  if (!o.del && id && h === o.h && !o.chk) return;
+  if (id) { try { ev = cal.getEventById(id); } catch (x) { ev = null; } }
+  if (o.del) { if (ev) ev.deleteEvent(); P.deleteProperty(key); return; }
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(o.d || '')) throw new Error('date');
+  var s = d_(o.d), en = d_(o.e || o.d); en.setDate(en.getDate() + 1);
+  var title = String(o.t || '').slice(0, 250), desc = String(o.m || '').slice(0, 4000);
+  if (ev) { ev.setTitle(title); ev.setAllDayDates(s, en); ev.setDescription(desc); }
+  else ev = cal.createAllDayEvent(title, s, en, { description: desc });
+  P.setProperty(key, ev.getId() + '|' + o.h);
+}
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+`;
+  window.TF_GC_SCRIPT = GC_SCRIPT;
+})();
+
+/* 특별실·기자재 예약(../yeyak/) 연결 — 그 앱에서 이름을 정하면 내 예약이 캘린더에 「예약」으로 저절로 보입니다.
+   - 예약 앱이 같은 사이트 주소의 브라우저 저장소에 'yeyak.link'(학교 코드·내 열쇠)와 'yeyak.cache'(내 예약 목록)를 남깁니다.
+   - 여기서는 그 값을 S.profile.yeyak 에 옮겨 두어(기기 연동을 켰다면 다른 기기 수첩에도 따라감) 서버에서 내 예약만 다시 받아 옵니다.
+   - 예약은 S 에 저장하지 않고 화면에만 덧붙입니다(지우거나 고치는 것은 예약 앱에서). */
+(function () {
+  const LK = 'yeyak.link', CK = 'yeyak.cache';
+  const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  let list = [];
+  function link() {
+    const l = rd(LK), p = (typeof S !== 'undefined' && S.profile) ? S.profile : null;
+    if (l && l.off) { if (p && p.yeyak) { delete p.yeyak; try { save(true); } catch (e) { } } return null; }
+    if (l && l.code && l.key) { if (p && (!p.yeyak || p.yeyak.code !== l.code || p.yeyak.key !== l.key)) { p.yeyak = { db: l.db, code: l.code, key: l.key, name: l.name, school: l.school }; try { save(true); } catch (e) { } } return l; }
+    return p && p.yeyak && p.yeyak.code ? p.yeyak : null;
+  }
+  function fromCache() { const l = link(), c = rd(CK); list = l && c && c.code === l.code && c.key === l.key && Array.isArray(c.list) ? c.list : list; }
+  async function refresh() {
+    const l = link(); if (!l || !/^https:\/\//.test(l.db || '')) { list = []; return; }
+    try {
+      const r = await fetch(`${l.db.replace(/\/+$/, '')}/rooms/yeyak_${encodeURIComponent(l.code)}/m/${encodeURIComponent(l.key)}.json`, { cache: 'no-store' });
+      if (!r.ok) return; const v = await r.json(), nl = v ? Object.values(v) : [];
+      const changed = JSON.stringify(nl) !== JSON.stringify(list); list = nl;
+      try { localStorage.setItem(CK, JSON.stringify({ code: l.code, key: l.key, at: Date.now(), list: nl })); } catch (e) { }
+      if (changed && TF.render && !document.querySelector('dialog[open],.modal.open,#dlg:not(.hide)') && !/input|textarea|select/i.test((document.activeElement || {}).tagName || '')) TF.render();
+    } catch (e) { /* 인터넷이 없으면 저장해 둔 목록으로 보여 줌 */ }
+  }
+  function events() {
+    const G = {}; list.forEach(m => { if (!m || !m.d) return; const k = m.d + '|' + (m.rid || m.rn); (G[k] = G[k] || []).push(m); });
+    return Object.values(G).map(g => {
+      g.sort((a, b) => (a.p || 0) - (b.p || 0)); const ns = g.map(x => x.pn || '');
+      const pj = ns.every(n => /^\d+교시$/.test(n)) ? ns.map(n => n.replace('교시', '')).join('·') + '교시' : ns.join(', ');
+      return { date: g[0].d, t: `[예약] ${g[0].rn} ${pj}${g[0].what ? ' · ' + g[0].what : ''}`, kind: '예약', done: false };
+    });
+  }
+  if (typeof CAL_KINDS !== 'undefined' && !CAL_KINDS['예약']) CAL_KINDS['예약'] = '#d9ebe4';
+  if (typeof allEvents === 'function') { const _ae = allEvents; allEvents = function () { const e = _ae.apply(this, arguments); try { return e.concat(events()); } catch (x) { return e; } }; }
+  fromCache();
+  setTimeout(refresh, 1500); setInterval(refresh, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { fromCache(); refresh(); } });
+  addEventListener('storage', e => { if (e.key === CK || e.key === LK) { fromCache(); TF.render && TF.render(); } });
+  window.tfYeyak = { refresh, events, link };
 })();
 
 /* v247 상담주간 예약 연결: 「도디쌤의 상담주간 예약」(../sangdam/)에서 받은 예약을 캘린더에 "내 상담 예약"으로 저절로 넣습니다.
