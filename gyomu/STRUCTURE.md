@@ -650,3 +650,7 @@ service cloud.firestore {
 ## 특별실·기자재 예약 연결 (v250, js/yeyak.js)
 - 별도 앱 `../yeyak/`(도디쌤의 특별실·기자재 예약)에서 이름을 정하면 내 예약이 캘린더에 「예약」 종류로 저절로 보입니다. 같은 사이트 주소라 브라우저 저장소(`yeyak.link`, `yeyak.cache`)로 넘겨받고, `S.profile.yeyak`에 옮겨 기기 연동에도 따라갑니다.
 - 예약은 S에 저장하지 않고 `allEvents()`에 덧붙이기만 합니다. 취소·변경은 예약 앱에서 합니다. 5분마다, 창을 다시 볼 때 서버에서 다시 받습니다.
+
+## 시험 감독 배정기 연결 (v251, js/gamdok.js)
+- 별도 앱 `../gamdok/` (도디쌤의 시험 감독 배정기, Firebase RTDB `rooms/EXAMSUP/{학교코드}`). 교무부가 공개한 감독표의 `my/{교사}` 목록을 REST로 읽어 `allEvents()`에 kind '감독'으로 넣음(캐시 localStorage `tf.gamdok.cache`, 10분 간격·화면 복귀 시 갱신).
+- 연결: 감독 배정기 [업무파탈 캘린더에 연결] → `gyomu/#gamdok=코드.교사id` 를 열면 `S.profile.gamdok={s,t,n}` 저장(연동 기기에도 따라감). 설정 화면에 '시험 감독 배정기 연결' 칸(코드로 연결·새로 받기·끊기).
