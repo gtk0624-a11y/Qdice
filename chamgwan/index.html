@@ -39,6 +39,8 @@ nav.tabs button{flex:1;max-width:190px;border:0;background:none;border-radius:12
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button.on{background:var(--plane);color:var(--ink)}
 body.pm #nvR{order:-1}
+.lsum b{display:block;font-size:16.5px;line-height:1.35}.lsum p{margin:2px 0 0;color:var(--sub);font-size:14px}
+.lsum.big b{font-size:22px;letter-spacing:-.02em}.lsum.big p{font-size:15px;color:var(--ink)}
 /* 공통 */
 .card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
 .card.flat{background:var(--plane);border-color:transparent}
@@ -147,7 +149,7 @@ footer{text-align:center;font-size:12px;color:var(--sub);padding:8px 0 0}
 .share .sq img,.share .sq canvas{width:120px!important;height:120px!important}
 .share .si{min-width:0;flex:1}.share .si b{display:block;font-size:15px}.share .si .codebox{max-height:60px;font-size:12px;margin:6px 0}
 .roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}.roles .card{margin:0}
-.role{font-size:12px;font-weight:800;color:var(--sub);letter-spacing:.02em}
+.role{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:800;border-radius:8px;padding:4px 10px;margin:0 0 6px}.role span{font-size:12px;font-weight:700;opacity:.75}.role.adm{background:var(--pri);color:var(--prink)}.role.obs{background:var(--acc);color:var(--accink)}
 #qrFull{position:fixed;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
 #qrFull h2{font-size:clamp(22px,4vw,40px);margin:0;color:#111}#qrFull p{margin:0;color:#444;font-size:clamp(15px,2.2vw,22px)}
 #qrFull .qq{background:#fff;padding:10px}#qrFull .qq img,#qrFull .qq canvas{width:min(70vh,80vw)!important;height:min(70vh,80vw)!important}
@@ -234,7 +236,7 @@ details.pl>summary{list-style:none;cursor:pointer}details.pl>summary::-webkit-de
 <nav class="tabs" id="nav">
  <button data-act="tab" data-t="write" id="nvW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>쓰기</span></button>
  <button data-act="tab" data-t="list" id="nvL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>내 기록</button>
- <button data-act="tab" data-t="room" id="nvR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 16h7"/></svg><span>운영방</span></button>
+ <button data-act="tab" data-t="room" id="nvR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 16h7"/></svg><span>관리자용</span></button>
  <button data-act="tab" data-t="collect" id="nvC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>의견 모으기</button>
 </nav>
 <div id="toast"></div>
@@ -420,9 +422,9 @@ function render(){
  if(PM&&tab==="collect")tab="room";
  $$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
  $("#nvC").classList.toggle("hide",!!PM);document.body.classList.toggle("pm",!!PM);
- $("#nvW span").textContent=PM?"참관록 쓰기":"쓰기";$("#nvR span").textContent=PM?"수업 목록":"운영방";
+ $("#nvW span").textContent=PM?"참관록 쓰기":"쓰기";$("#nvR span").textContent=PM?"수업 목록":"관리자용";
  $("#hOut").classList.toggle("hide",tab!=="write"||(PM&&!pmRec()));
- $("#hT").firstChild.nodeValue="도디쌤의 스마트 수업참관록";$("#hS").textContent=PM?"참관자 화면"+(RM.meta&&RM.meta.name?" · "+RM.meta.name:""):tab==="collect"?"공개수업 의견 모으기":tab==="room"?(RM.rid&&isAdmin()?"연구부장 관리 화면":"공개수업 운영"):"보면서 쓰고 · 바로 출력";
+ $("#hT").firstChild.nodeValue="도디쌤의 스마트 수업참관록";$("#hS").textContent=PM?"참관자 화면"+(RM.meta&&RM.meta.name?" · "+RM.meta.name:""):tab==="collect"?"공개수업 의견 모으기":tab==="room"?(RM.rid&&isAdmin()?"관리자용 화면":"관리자용 · 공개수업 운영"):"보면서 쓰고 · 바로 출력";
  const bn=FRAMED?'<div class="banner"><span>휴대폰 홈 화면에 두고 쓰면 인쇄·음성 입력까지 다 됩니다.</span><a href="'+APP+'" target="_blank" rel="noopener">바로가기 주소 열기 →</a></div>':"";
  app.innerHTML=bn+(tab==="write"?(PM&&!pmRec()?vPmNone():vWrite()):tab==="list"?vList():tab==="room"?vRoom():vCollect())+'<footer>© 김정환 · M.A.D.T · 개인 기록은 이 기기에만 저장되고, 공개수업 운영방에 제출한 참관록과 지도안만 운영방 서버에 저장됩니다</footer>';
  if(tab==="write"){refreshCounts();const R=cur();if(R&&R.room)planAutoOpen()}
@@ -433,8 +435,8 @@ function chips(tid,list,cls){return list.map(s=>'<button type="button" class="ch
 function recTitle(R){const i=R.info;return [i.cls,i.subj].filter(Boolean).join(" ")+(i.teacher?" · "+i.teacher+" 선생님":"")||"새 참관록"}
 function vWrite(){
  const R=ensure(),TL=tplList(),t=TL.find(x=>x.k===R.tpl)||TPL[0],sc=scOf(R);
- let h='<section class="hero"><div class="hrow"><div><h2>'+esc(recTitle(R))+'</h2><p class="sub">'+esc(korDate(R.info.date))+' · 쓰는 즉시 이 기기에 자동 저장</p></div>'+(PM?'<button class="btn ghost sm" data-act="tab" data-t="room">수업 목록</button>':'<button class="btn ghost sm" data-act="new">+ 새로 쓰기</button>')+'</div>';
- if(R.room)h+='<p class="tdesc">공개수업 운영방 「'+esc(R.room.name||"")+'」 양식으로 쓰는 중 · 다 쓰면 아래에서 연구부장에게 제출</p></section>'+planCard(R);
+ let h='<section class="hero"><div class="hrow"><div>'+(R.room?'<p class="role obs" style="margin-bottom:8px">공개수업 「'+esc(R.room.name||"")+'」</p>'+lessonHTML(R.info,true)+'<p class="sub" style="margin-top:4px">'+esc(korDate(R.info.date))+' · 쓰는 즉시 이 기기에 자동 저장</p>':'<h2>'+esc(recTitle(R))+'</h2><p class="sub">'+esc(korDate(R.info.date))+' · 쓰는 즉시 이 기기에 자동 저장</p>')+'</div>'+(PM?'<button class="btn ghost sm" data-act="tab" data-t="room">수업 목록</button>':'<button class="btn ghost sm" data-act="new">+ 새로 쓰기</button>')+'</div>';
+ if(R.room)h+='<p class="tdesc">연구부 양식으로 쓰는 중 · 다 쓰면 아래에서 연구부장에게 제출</p></section>'+planCard(R);
  else h+='<div class="tpls scroll" role="group" aria-label="수업 유형">'+TL.map(x=>'<button class="tpl'+(x.k===R.tpl?" on":"")+'" data-act="tpl" data-k="'+x.k+'">'+x.n+'</button>').join("")+'</div><p class="tdesc">수업 유형: '+esc(t.d)+'</p></section>';
  h+='<section class="card"><div class="ah"><h3>수업 정보</h3></div><div class="grid g4">'+field("date","참관일","","","date")+field("period","교시","예) 3교시")+field("cls","학년·반","예) 2학년 3반")+field("subj","교과","예) 국어")+
  field("teacher","수업자","예) 김OO")+field("observer","참관자","내 이름")+field("unit","단원(차시)","예) 3. 생각과 표현 (2/6)","w2")+field("topic","학습 주제","예) 근거를 들어 주장하는 글 쓰기","w2")+'</div></section>';
@@ -681,6 +683,8 @@ function sortedLessons(){const now=Date.now(),rk={now:0,today:1,later:2,"":3,don
  L.forEach(x=>{x._st=lessonState(x,now);const t=lessonTime(x);x._t=t?t.s:9e15});
  L.sort((a,b)=>(rk[a._st]-rk[b._st])||(a._st==="done"?b._t-a._t:a._t-b._t)||String(a.period||"").localeCompare(String(b.period||""),"ko",{numeric:true})||String(a.cls||"").localeCompare(String(b.cls||""),"ko",{numeric:true})||(a.order||0)-(b.order||0));
  if(!L.some(x=>x._st==="now")){const n=L.find(x=>x._st==="later");if(n)n._next=true}return L}
+function lessonHTML(L,big){const t=[L.period,L.cls,L.subj].filter(Boolean).join(" · ");const d=[L.teacher&&("수업자 "+L.teacher+" 선생님"),(L.topic||L.unit)&&("주제 "+(L.topic||L.unit))].filter(Boolean);
+ return '<div class="lsum'+(big?" big":"")+'"><b>'+esc(t||"수업 정보가 아직 없어요")+'</b>'+(d.length?'<p>'+d.map(esc).join(" · ")+'</p>':'')+'</div>'}
 const lessonTitle=L=>([L.period,L.cls,L.subj].filter(Boolean).join(" · ")+(L.teacher?" · "+L.teacher+" 선생님":""))||"(수업 정보를 적어 주세요)";
 
 /* 파일 읽기 (지도안·양식) */
@@ -829,8 +833,8 @@ function vRoom(){
  if(!RM.rid){const L=myRooms(),A=L.filter(r=>r.k),O=L.filter(r=>!r.k);
   const row=r=>'<div class="rec"><div><b>'+esc(r.name||"운영방 "+r.rid)+'</b><p>방 코드 '+esc(r.rid)+'</p></div><div class="ra"><button class="btn sm" data-act="roomGo" data-r="'+esc(r.rid)+'">들어가기</button><button class="btn ghost sm" data-act="roomForget" data-r="'+esc(r.rid)+'" aria-label="목록에서 빼기">빼기</button></div></div>';
   let h='<section class="hero"><h2>공개수업 운영</h2><p class="sub">연구부장이 운영방을 만들어 지도안을 올리고 QR·링크를 보내면, 그 QR·링크로 들어온 선생님은 참관자 화면에서 참관록만 쓰고 제출합니다.</p></section><div class="roles">';
-  h+='<section class="card"><p class="role">연구부장 (관리자)</p><div class="ah"><h3>운영방 만들기</h3></div><div class="grid"><div class="w2"><label for="nrName">운영방 이름</label><input type="text" id="nrName" placeholder="예) 2학기 동료 공개수업 주간"></div><div><label for="nrDate">공개수업 날짜</label><input type="date" id="nrDate" value="'+today()+'"></div><div><label for="nrSchool">학교명</label><input type="text" id="nrSchool" value="'+esc(me.school)+'" placeholder="예) OO중학교"></div></div><button class="btn acc big" data-act="roomCreate" style="margin-top:12px">운영방 만들기</button>'+(A.length?'<div class="ah" style="margin-top:16px"><h3>내가 관리하는 운영방</h3></div>'+A.map(row).join(""):'<p class="hint">방을 만들면 바로 관리 화면이 열리고, 맨 위에 참관 선생님께 보낼 QR과 링크가 나와요.</p>')+'</section>';
-  h+='<section class="card"><p class="role">참관 선생님</p><div class="ah"><h3>QR·링크로 들어오기</h3></div><p class="hint" style="margin-top:0">연구부장님이 보낸 QR을 휴대폰 카메라로 찍거나 링크를 누르면 바로 참관자 화면이 열려요. 링크만 있다면 여기 붙여 넣어도 됩니다.</p><div class="frow"><input type="text" id="joinIn" placeholder="받은 링크나 방 코드"><button class="btn" data-act="roomJoin">들어가기</button></div>'+(O.length?'<div class="ah" style="margin-top:16px"><h3>최근 참관한 공개수업</h3></div>'+O.map(row).join(""):'')+'</section></div>';
+  h+='<section class="card"><p class="role adm">관리자용 <span>연구부장</span></p><div class="ah"><h3>운영방 만들기</h3></div><div class="grid"><div class="w2"><label for="nrName">운영방 이름</label><input type="text" id="nrName" placeholder="예) 2학기 동료 공개수업 주간"></div><div><label for="nrDate">공개수업 날짜</label><input type="date" id="nrDate" value="'+today()+'"></div><div><label for="nrSchool">학교명</label><input type="text" id="nrSchool" value="'+esc(me.school)+'" placeholder="예) OO중학교"></div></div><button class="btn acc big" data-act="roomCreate" style="margin-top:12px">운영방 만들기</button>'+(A.length?'<div class="ah" style="margin-top:16px"><h3>내가 관리하는 운영방</h3></div>'+A.map(row).join(""):'<p class="hint">방을 만들면 바로 관리 화면이 열리고, 맨 위에 참관 선생님께 보낼 QR과 링크가 나와요.</p>')+'</section>';
+  h+='<section class="card"><p class="role obs">참관자용 <span>참관 선생님</span></p><div class="ah"><h3>QR·링크로 들어오기</h3></div><p class="hint" style="margin-top:0">연구부장님이 보낸 QR을 휴대폰 카메라로 찍거나 링크를 누르면 바로 참관자 화면이 열려요. 링크만 있다면 여기 붙여 넣어도 됩니다.</p><div class="frow"><input type="text" id="joinIn" placeholder="받은 링크나 방 코드"><button class="btn" data-act="roomJoin">들어가기</button></div>'+(O.length?'<div class="ah" style="margin-top:16px"><h3>최근 참관한 공개수업</h3></div>'+O.map(row).join(""):'')+'</section></div>';
   return h}
  if(!RM.meta){if(RM.loading)return '<section class="card"><p class="empty">운영방을 불러오는 중…</p></section>';
   const m=RM.err==="none"?"운영방을 찾지 못했어요. 링크가 맞는지, 방이 지워지지 않았는지 확인해 주세요.":RM.err==="deny"?"운영방 서버에 접근하지 못했어요. 잠시 뒤 다시 시도해 주세요.":"운영방 서버를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.";
@@ -844,11 +848,11 @@ function vRoomObs(admin){
  if(!L.length)h+='<p class="empty">아직 올라온 수업이 없어요.</p>';
  L.forEach(x=>{const mine=recs.find(r=>r.room&&r.room.rid===RM.rid&&r.room.lid===x.id),hot=x._st==="now"||x._next;
   const tg=x._st==="now"?'<span class="tag now">지금 수업</span>':x._next?'<span class="tag nx">다음 수업</span>':x._st==="today"?'<span class="tag now">오늘</span>':x._st==="done"?'<span class="tag">지난 수업</span>':'';
-  h+='<div class="ls'+(x._st==="now"?" now":"")+'"><div class="lh"><div><b>'+tg+esc(lessonTitle(x))+'</b><p>'+esc([x.date&&korDate(x.date),x.topic||x.unit].filter(Boolean).join(" · "))+(mine?mine.sent?' · <span class="sent">제출함</span>':' · 작성 중':'')+'</p></div></div>'+
+  h+='<div class="ls'+(x._st==="now"?" now":"")+'"><div class="lh"><div style="min-width:0">'+tg+lessonHTML(x)+'<p class="hint" style="margin:2px 0 0">'+esc(x.date?korDate(x.date):"")+(mine?mine.sent?' · <span class="sent">제출함</span>':' · 작성 중':'')+'</p></div></div>'+
   '<div class="btns" style="margin-top:8px"><button class="btn sm'+(hot?" acc":"")+'" data-act="obsWrite" data-l="'+esc(x.id)+'">'+(mine?"참관록 이어 쓰기":"지도안 보며 참관록 쓰기")+'</button>'+(x.file?'<button class="btn ghost sm" data-act="planToggle" data-l="'+esc(x.id)+'">'+(RM.openPl.has(x.id)?"지도안 닫기":"지도안만 보기")+'</button>':'<span class="hint" style="align-self:center">지도안 없음</span>')+'</div><div id="pl_'+esc(x.id)+'"></div></div>'});
  return h+'</section>'}
 function vAdmin(){const M=RM.meta,nS=allSubs().length;
- let h='<section class="hero"><div class="hrow"><div><h2>'+esc(M.name||"공개수업 운영방")+'</h2><p class="sub">연구부장 관리 화면 · 방 코드 '+esc(RM.rid)+'</p></div><button class="btn ghost sm" data-act="roomLeave">나가기</button></div></section>';
+ let h='<section class="hero"><div class="hrow"><div><h2>'+esc(M.name||"공개수업 운영방")+'</h2><p class="sub">관리자용 화면 · 방 코드 '+esc(RM.rid)+'</p></div><button class="btn ghost sm" data-act="roomLeave">나가기</button></div></section>';
  const tl=APP+"#room="+RM.rid;
  h+='<section class="share"><div class="sq" id="shQR" data-act="qrBig" role="button" tabindex="0" aria-label="QR 크게 띄우기"></div><div class="si"><b>참관 선생님께 보낼 QR·링크</b><span class="hint">이 QR·링크로 들어온 사람은 참관자 화면만 봐요</span><div class="codebox">'+esc(tl)+'</div><div class="btns"><button class="btn sm" data-act="cpTxt" data-v="'+esc(tl)+'">링크 복사</button><button class="btn ghost sm" data-act="qrBig">QR 크게 띄우기</button>'+(navigator.share&&!FRAMED?'<button class="btn ghost sm" data-act="shTxt" data-v="'+esc(tl)+'">공유</button>':'')+'</div></div></section>';
  h+='<div class="sub2">'+[["plans","① 지도안"],["form","② 양식"],["stat","③ 현황 "+nS],["set","④ 설정"]].map(([k,l])=>'<button data-act="atab" data-t="'+k+'" class="'+(RM.atab===k?"on":"")+'">'+l+'</button>').join("")+'</div>';
@@ -894,6 +898,7 @@ function statCSV(){const S=subsSorted(),rows=[["참관자","수업일","교시",
 function roomRec(lid){const M=RM.meta,L=RM.lessons[lid]||{};let R=recs.find(r=>r.room&&r.room.rid===RM.rid&&r.room.lid===lid);
  if(!R){R=newRec();const f=M.form;if(f&&f.areas&&f.areas.length){R.areas=formAreas(f);R.scale=f.scale||"3";R.qs=(f.qs||[]).slice()}R.tpl="room";
   Object.assign(R.info,{date:L.date||M.date||today(),period:L.period||"",cls:L.cls||"",subj:L.subj||"",teacher:L.teacher||"",unit:L.unit||"",topic:L.topic||"",observer:me.name||R.info.observer||""});recs.unshift(R)}
+ ["period","cls","subj","teacher","unit","topic"].forEach(k=>{if(!R.info[k]&&L[k])R.info[k]=L[k]});
  R.room={rid:RM.rid,lid,name:M.name||"",title:M.title||"",school:M.school||"",hasFile:!!L.file};R.sign=signOfRoom(M);curId=R.id;saveNow();return R}
 async function submitRec(btn){const R=cur();if(!R||!R.room)return;saveNow();const nm=(R.info.observer||"").trim();
  if(!nm){toast("참관자 이름을 적어 주세요");const f=$("#f_observer");if(f){f.focus();f.scrollIntoView({block:"center"})}return}
@@ -1025,7 +1030,7 @@ function importData(o){
 }
 document.addEventListener("click",e=>{const m=e.target.closest("[data-mic]");if(m){e.preventDefault();micToggle(m);return}const b=e.target.closest("[data-act]");if(b&&ACT[b.dataset.act]){ACT[b.dataset.act](b,e)}});
 document.addEventListener("input",e=>{const t=e.target;
- if(t.dataset.k){const R=cur();if(!R)return;setPath(R,t.dataset.k,t.value);saveSoon();if(t.dataset.k.startsWith("info.")){const h2=$(".hero h2");if(h2)h2.textContent=recTitle(R);const sb=$(".hero .sub");if(sb&&t.dataset.k==="info.date")sb.textContent=korDate(R.info.date)+" · 쓰는 즉시 이 기기에 자동 저장"}}
+ if(t.dataset.k){const R=cur();if(!R)return;setPath(R,t.dataset.k,t.value);saveSoon();if(t.dataset.k.startsWith("info.")){const h2=$(".hero h2");if(h2)h2.textContent=recTitle(R);const ls2=$(".hero .lsum");if(ls2&&R.room)ls2.outerHTML=lessonHTML(R.info,true);const sb=$(".hero .sub");if(sb&&t.dataset.k==="info.date")sb.textContent=korDate(R.info.date)+" · 쓰는 즉시 이 기기에 자동 저장"}}
  else if(t.dataset.m!==undefined){me[t.dataset.m]=t.value;ls.set(K.me,me);$("#st").textContent="저장됨 "+hhmm()}
  else if(t.id==="q"){q=t.value;$("#rlist").innerHTML=listHTML()}
  else if(t.dataset.h!==undefined)readSet();
