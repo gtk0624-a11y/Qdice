@@ -632,3 +632,7 @@ service cloud.firestore {
 - v243: 꿈송이 비서가 올린 사진·PDF의 글자를 직접 읽도록 수정 (js/tools.js tfFileRun → window.__chAtt 에 60분간 기억, js/bot2.js b2Loop 가 첫 메시지에 이미지/PDF를 붙여 Claude 에 전달). 회의록 요청은 add_note 제안. 챗 말풍선의 **굵게** 표시 변환(app.js chMd). 개인정보: 자료는 이 기기 메모리에만 있고 서버(연동)에는 저장되지 않으며 Claude API 로만 전송됩니다.
 - v244: 꿈송이 비서 확장 js/bot5.js — 시간표 읽기·고치기(get_timetable/set_timetable), 회의록 덧붙이기(append_note), 제안 자동 적용(기본 켜짐, 삭제·화면 바꾸기·도구 열기는 [적용] 필요, 설정 tf.botAuto), 사진·PDF가 붙으면 Sonnet 자동 사용, 회의록·일정·예산·시간표·업무 정리 지침 보강. 적용 직전에 자동으로 되돌릴 보관본(snapPush)을 남김. 개인정보: 올린 사진·PDF는 Claude API로 전송되므로 학생 실명·민감 서류는 올리지 마세요.
 - v245: 자료실에 올려 둔 사진·PDF 의 글자가 비어 비서가 못 읽던 문제 — js/bot5.js b5Ocr: 비서를 부를 때 글자 없는 사진·PDF(원본이 이 기기 idb 'file:id' 에 있는 것)를 Sonnet 으로 읽어 LIB[].text 에 저장(최대 3건, 실패 2회까지 재시도). 원본이 없는 옛 자료는 다시 올려야 합니다.
+
+## v247 시험 감독 배정기 연결 (js/gamdok.js)
+- 별도 앱 `../gamdok/` (도디쌤의 시험 감독 배정기, Firebase RTDB `rooms/EXAMSUP/{학교코드}`). 교무부가 공개한 감독표의 `my/{교사}` 목록을 REST로 읽어 `allEvents()`에 kind '감독'으로 넣음(캐시: localStorage `tf.gamdok.cache`, 10분 간격·화면 복귀 시 갱신).
+- 연결: 감독 배정기 [업무파탈 캘린더에 연결] → `gyomu/#gamdok=코드.교사id` 를 열면 `S.profile.gamdok={s,t,n}` 저장(연동 기기에도 따라감). 설정 화면에 '시험 감독 배정기 연결' 칸(코드로 연결·새로 받기·끊기).

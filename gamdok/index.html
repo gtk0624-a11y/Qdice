@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>도디쌤의 시험 감독 배정기</title>
+<meta name="description" content="교무부는 한 번에 배정하고, 선생님은 내 감독만 보는 시험 감독 배정기">
+<meta name="theme-color" content="#1e3a5f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a5f'/%3E%3Cpath d='M18 20h28v6H18zM18 31h28v6H18zM18 42h18v6H18z' fill='%23fff'/%3E%3Ccircle cx='46' cy='45' r='7' fill='%23e8a33d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f5f3ee;--card:#fff;--ink:#1c2530;--mute:#66707c;--line:#e2ddd2;--pri:#1e3a5f;--pri2:#2f5d8a;--acc:#e8a33d;--soft:#eef3f8;--warn:#b45309;--bad:#c0392b;--ok:#1f7a4d;--r:12px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--pri2)}
+.top{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:8px;cursor:pointer;margin-right:auto}
+.brand b{font-size:17px;letter-spacing:-.02em}
+.brand span{font-size:13px;opacity:.75}
+.top .sch{font-size:14px;opacity:.9}
+.top select{background:#ffffff1a;border:1px solid #ffffff40;color:#fff;border-radius:8px;padding:6px 8px;max-width:220px}
+.top select option{color:#111}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#ffffff1f;border:1px solid #ffffff38;border-radius:999px;padding:4px 10px;font-size:13px;color:#fff;cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block}
+.dot.off{background:#f87171}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 0 18px;scrollbar-width:none}
+.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font-weight:600;color:var(--mute);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--pri);border-color:var(--acc)}
+.tabs .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--bad);color:#fff;font-size:12px;line-height:18px;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 4px}
+.card h3{font-size:15px;margin:14px 0 6px}
+.mu{color:var(--mute);font-size:13.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600;font-size:14px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--pri2)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#1c1406}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+.btn.ghost{background:transparent}
+.btn.bad{color:var(--bad)}
+.btn[aria-pressed=true]{background:var(--soft);border-color:var(--pri2);color:var(--pri)}
+input[type=text],input[type=date],input[type=time],input[type=number],input[type=password],input:not([type]),select,textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;min-height:38px}
+textarea{width:100%;min-height:120px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--pri2);outline-offset:1px}
+label.ck{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.hero{padding:34px 0 10px}
+.hero h1{font-size:clamp(26px,4.4vw,40px);line-height:1.25;letter-spacing:-.03em;margin:0 0 14px}
+.hero p{font-size:16.5px;color:#3d4753;max-width:62ch;margin:0 0 20px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:26px}
+.steps div{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.steps b{display:block;color:var(--pri);margin-bottom:4px}
+.steps em{font-style:normal;color:var(--acc);font-weight:800;font-size:22px;display:block}
+.day{margin-bottom:18px}
+.day h3{font-size:16px;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
+.gwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+table.g{border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:100%}
+table.g th,table.g td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;text-align:center;vertical-align:middle;white-space:nowrap}
+table.g thead th{background:var(--soft);font-weight:700;position:sticky;top:0}
+table.g .st{position:sticky;left:0;background:#faf9f6;z-index:1;text-align:left;min-width:118px}
+table.g thead .st{z-index:2;background:var(--soft)}
+table.g .st b{display:block}
+table.g .st span{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.nm{display:block;width:100%;min-width:64px;margin:2px 0;padding:6px 4px;border-radius:7px;border:1px solid transparent;background:#f2efe8;cursor:pointer;font-weight:600;font-size:13.5px}
+.nm.e{background:transparent;border:1px dashed #cfc8b9;color:#a39b8a}
+.nm.w{background:#fff4e0;border-color:#f0b860;color:#7a4a05}
+.nm.x{background:#fde8e6;border-color:#e59a92;color:var(--bad)}
+.nm.me{background:var(--acc);color:#1c1406}
+.nm.sel{outline:3px solid var(--pri2)}
+.nm small{font-weight:500;opacity:.7;margin-left:2px}
+.nm.ro{cursor:default}
+.tm td.on{background:#eef3f8;font-weight:600}
+.tm td.off{color:#a39b8a;font-size:12px}
+.stats{display:flex;gap:18px;flex-wrap:wrap}
+.stats div b{display:block;font-size:24px;color:var(--pri);line-height:1.1}
+.stats div span{font-size:12.5px;color:var(--mute)}
+.bars{display:grid;gap:4px;margin-top:8px}
+.bars div{display:grid;grid-template-columns:70px 1fr 40px;gap:8px;align-items:center;font-size:13px}
+.bars i{display:block;height:12px;background:var(--pri2);border-radius:3px}
+.tt{width:100%;border-collapse:collapse;font-size:14px}
+.tt th,.tt td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:middle}
+.tt th{font-size:12.5px;color:var(--mute);font-weight:600}
+.tt input,.tt select{width:100%;min-height:34px;padding:5px 7px}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:#f0ece3;color:#4a4235;margin:1px 2px 1px 0}
+.tag.off{background:#fde8e6;color:var(--bad)}
+.tag.ok{background:#e3f4ea;color:var(--ok)}
+.tag.wait{background:#fff4e0;color:var(--warn)}
+.per{display:grid;grid-template-columns:64px 110px 12px 110px 1fr 36px;gap:6px;align-items:center;margin:6px 0}
+.per .subs{display:flex;gap:6px;flex-wrap:wrap}
+.per .subs label{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--mute)}
+.per .subs input{width:92px}
+.dbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:#fcfbf8}
+.rooms{display:flex;flex-wrap:wrap;gap:6px}
+.room{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:9px;padding:4px 6px;background:#fff}
+.room input{width:84px;min-height:30px;padding:3px 6px}
+.room select{min-height:30px;padding:2px 4px}
+.room button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:16px;padding:0 4px}
+.next{background:var(--pri);color:#fff;border-radius:var(--r);padding:18px 20px;margin-bottom:14px}
+.next .k{font-size:13px;opacity:.75}
+.next .big{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:2px 0}
+.next .dd{display:inline-block;background:var(--acc);color:#1c1406;border-radius:999px;padding:1px 10px;font-weight:700;font-size:13px;margin-left:6px;vertical-align:middle}
+.slot{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.slot:last-child{border-bottom:0}
+.slot .p{font-weight:800;color:var(--pri)}
+.slot .p span{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.slot .r{font-size:16px;font-weight:700}
+.slot .r em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--warn);margin-left:4px}
+.slot .j{font-size:13px;color:var(--mute)}
+.slot.past{opacity:.5}
+.dg{font-weight:700;margin:14px 0 2px;color:var(--ink)}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}
+.names button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer}
+.names button span{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.names button:hover{border-color:var(--pri2)}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(560px,94vw);width:100%;box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#10182499}
+dialog form{padding:18px 20px}
+dialog h3{margin:0 0 10px;font-size:17px}
+dialog .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+dialog .fl{display:grid;gap:4px;margin:10px 0}
+dialog .fl>span{font-size:13px;color:var(--mute);font-weight:600}
+.plist{max-height:52vh;overflow:auto;display:grid;gap:4px;margin-top:6px}
+.plist button{display:grid;grid-template-columns:1fr auto;text-align:left;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.plist button:hover{border-color:var(--pri2)}
+.plist button.w{background:#fffaf0}
+.plist button b{font-weight:700}
+.plist button span{font-size:12.5px;color:var(--mute)}
+.plist button i{font-style:normal;font-size:12px;color:var(--warn)}
+.plist h4{margin:10px 0 2px;font-size:12.5px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1c2530;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.qr{display:inline-block;background:#fff;padding:8px;border:1px solid var(--line);border-radius:10px}
+.qr svg{display:block;width:150px;height:150px}
+.link{display:flex;gap:6px;align-items:center;margin:6px 0}
+.link input{flex:1;min-width:0;font-size:13px}
+.sw{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:700}
+.sw input{width:44px;height:24px;appearance:none;background:#cfc8b9;border-radius:12px;position:relative;cursor:pointer;transition:.2s;margin:0}
+.sw input::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.sw input:checked{background:var(--ok)}
+.sw input:checked::after{left:23px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin:6px 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+footer.ft{text-align:center;color:var(--mute);font-size:12.5px;padding:24px 16px 36px}
+#print{display:none}
+@media (max-width:640px){
+  .wrap{padding:14px 12px 30px}
+  .per{grid-template-columns:52px 1fr 10px 1fr 32px}
+  .per .subs{grid-column:1/-1;padding-left:52px}
+  .per>button{grid-row:1;grid-column:5}
+  .per .subs input{width:74px}
+  .top{padding:8px 12px}
+  .brand span{display:none}
+  .card{padding:14px}
+  .slot{grid-template-columns:62px 1fr}
+  .slot .act{grid-column:1/-1}
+}
+/* 인쇄 */
+@page{size:A4 portrait;margin:10mm}
+@page land{size:A4 landscape;margin:8mm}
+@media print{
+  body{background:#fff}
+  body>*:not(#print){display:none!important}
+  #print{display:block;font-size:10pt;color:#000}
+  .pg{break-after:page}
+  .pg:last-child{break-after:auto}
+  .land{page:land}
+  .pt{font-size:15pt;font-weight:800;margin:0 0 2mm}
+  .ps{font-size:9.5pt;color:#333;margin:0 0 3mm}
+  table.p{border-collapse:collapse;width:100%}
+  table.p th,table.p td{border:1px solid #444;padding:1.4mm 1mm;text-align:center;font-size:9pt}
+  table.p th{background:#eee}
+  table.p td.l,table.p th.l{text-align:left}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+  .pc{border:1px dashed #555;padding:3mm 4mm;break-inside:avoid}
+  .pc h4{margin:0 0 1.5mm;font-size:11.5pt}
+  .pc table{width:100%;border-collapse:collapse}
+  .pc td{border-bottom:1px solid #ccc;padding:1mm;font-size:9.5pt}
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="empty">불러오는 중…</div></div>
+<footer class="ft">© 김정환 · M.A.D.T (Moral And Digital Teacher)</footer>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="print"></div>
+<script type="module">
+/* =========================================================
+   도디쌤의 시험 감독 배정기
+   - 저장: Firebase 실시간 DB  rooms/EXAMSUP/{학교코드}
+     meta{school,pin,cre} · t{교사} · ex{시험} · a{시험:{칸:교사}} · rq{시험:{요청}} · log{시험:{이력}} · my{교사:[내 감독]}(업무파탈 캘린더용)
+   - 학교코드 주소(#s=코드)만 알면 어느 학교든 따로 씀. 교무부는 비밀번호로 편집.
+   ========================================================= */
+const FB = {
+  apiKey: "AIzaSyAPJAMUITr6w0H63Ze1L1eViCsuq3zXlbE",
+  authDomain: "nation-game-cf684.firebaseapp.com",
+  databaseURL: "https://nation-game-cf684-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "nation-game-cf684",
+  storageBucket: "nation-game-cf684.firebasestorage.app",
+  messagingSenderId: "947361689624",
+  appId: "1:947361689624:web:9f09cd27fbd2334ae0136d"
+};
+const ROOT = 'rooms/EXAMSUP';
+const COMCI = 'https://raw.githubusercontent.com/gtk0624-a11y/Qdice/data/comcigan.json';
+const TF_URL = new URL('../gyomu/', location.href).href;
+const DOW = '일월화수목금토';
+const REASONS = ['출장', '연수', '병가·휴가', '보직·업무', '임신·육아', '기타'];
+
+/* ---------- 작은 도구 ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rid = (n = 6) => { const A = 'abcdefghijkmnpqrstuvwxyz23456789'; let s = ''; for (const x of crypto.getRandomValues(new Uint8Array(n))) s += A[x % A.length]; return s; };
+const pid = () => Date.now().toString(36) + rid(4);
+const arr = v => Array.isArray(v) ? v.filter(x => x != null) : (v && typeof v === 'object' ? Object.keys(v).sort((a, b) => a - b).map(k => v[k]).filter(x => x != null) : []);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const fmtD = d => { if (!d) return '날짜 미정'; const x = new Date(d + 'T00:00:00'); return `${x.getMonth() + 1}/${x.getDate()}(${DOW[x.getDay()]})`; };
+const dday = d => { if (!d) return ''; const n = Math.round((new Date(d + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5); return n === 0 ? '오늘' : n === 1 ? '내일' : n > 0 ? `D-${n}` : ''; };
+const ko = (a, b) => String(a).localeCompare(String(b), 'ko');
+const normC = s => String(s || '').replace(/\s/g, '').replace(/학년/, '-').replace(/반$/, '').replace(/[^0-9-]/g, '');
+const subjM = (a, b) => { a = String(a || '').replace(/\s/g, ''); if (!a) return false; return String(b || '').split(/[\/,·]/).map(x => x.replace(/\s/g, '')).filter(Boolean).some(x => x.includes(a) || a.includes(x)); };
+const canon = v => v && typeof v === 'object' ? (Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}') : JSON.stringify(v);
+async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+let tT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 2600); }
+function fail(e) { const c = String((e && (e.code || e.message)) || ''); let m = '저장하지 못했습니다. 잠시 뒤 다시 해 주세요.'; if (/permission/i.test(c)) m = '서버가 저장을 허락하지 않았습니다. (권한 없음)'; else if (/network|offline|unavailable|disconnect/i.test(c)) m = '인터넷 연결을 확인해 주세요. 연결되면 자동으로 저장됩니다.'; toast(m); console.warn(e); }
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast('복사했습니다.'); } catch (e) { const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); toast('복사했습니다.'); } catch (er) { toast('길게 눌러 복사해 주세요.'); } x.remove(); } }
+function download(name, text, type) { const b = new Blob([text], { type }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function loadScript(src) { return new Promise((ok, no) => { if ([...document.scripts].some(s => s.src === src)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('스크립트를 불러오지 못했습니다')); document.head.appendChild(s); }); }
+
+/* ---------- 저장소(파이어베이스 / 예시용 기기 저장) ---------- */
+let DB = null;
+async function initDB(demo) {
+  if (demo) { DB = localDB(); return; }
+  const A = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const D = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js');
+  const app = A.initializeApp(FB, 'gamdok'); const db = D.getDatabase(app);
+  const clean = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
+  DB = {
+    get: p => D.get(D.ref(db, p)).then(s => s.val()),
+    set: (p, v) => D.set(D.ref(db, p), clean(v)),
+    update: (p, v) => D.update(D.ref(db, p), clean(v)),
+    on: (p, cb) => D.onValue(D.ref(db, p), s => cb(s.val()), err => { fail(err); }),
+    conn: cb => D.onValue(D.ref(db, '.info/connected'), s => cb(!!s.val()))
+  };
+}
+function localDB() {
+  const KEY = 'gamdok.demo.v1'; let root = {}; try { root = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { }
+  const L = [], seg = p => p.split('/').filter(Boolean), cl = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
+  const get = p => seg(p).reduce((o, k) => o == null ? undefined : o[k], root);
+  const setv = (p, v) => { const s = seg(p); let o = root; for (let i = 0; i < s.length - 1; i++) { if (o[s[i]] == null || typeof o[s[i]] !== 'object') o[s[i]] = {}; o = o[s[i]]; } const k = s[s.length - 1]; if (v == null) delete o[k]; else o[k] = cl(v); };
+  const fire = () => { try { localStorage.setItem(KEY, JSON.stringify(root)); } catch (e) { } L.forEach(([p, cb]) => cb(cl(get(p)))); };
+  return {
+    get: async p => cl(get(p)), set: async (p, v) => { setv(p, v); fire(); },
+    update: async (p, o) => { for (const k in o) setv(p + '/' + k, o[k]); fire(); },
+    on: (p, cb) => { const it = [p, cb]; L.push(it); setTimeout(() => cb(cl(get(p)))); return () => L.splice(L.indexOf(it), 1); },
+    conn: cb => cb(true), reset: () => { root = {}; localStorage.removeItem(KEY); }
+  };
+}
+
+/* ---------- 상태 ---------- */
+const S = { code: null, demo: false, d: {}, ready: false, missing: false, admin: false, mode: 'teacher', tab: 'exam', ttab: 'mine', eid: null, me: null, sel: null, swap: false, view: 'grid', online: true, pend: false, err: '' };
+const D = () => S.d || {}; const T = () => D().t || {}; const EX = () => D().ex || {};
+const AS = eid => (D().a || {})[eid] || {};
+const P = (...a) => [ROOT, S.code, ...a].filter(x => x !== '' && x != null).join('/');
+const put = (p, v) => DB.set(P(p), v).catch(fail);
+const upd = o => DB.update(P(), o).catch(fail);
+const tName = id => (T()[id] || {}).n || '(삭제된 교사)';
+
+function NE(eid) {
+  const e = EX()[eid]; if (!e) return null;
+  return { ...e, id: eid, title: e.title || '시험', days: arr(e.days).map(d => ({ ...d, per: arr(d.per).map(p => ({ ...p, sub: p.sub || {} })) })), rooms: arr(e.rooms), opt: e.opt || {}, x: e.x || {} };
+}
+const firstDate = e => (arr(e.days).map(d => d.date).filter(Boolean).sort()[0]) || '';
+function examIds(onlyPub) { return Object.keys(EX()).filter(id => !onlyPub || EX()[id].pub).sort((a, b) => ko(firstDate(EX()[a]) || '9', firstDate(EX()[b]) || '9') || (EX()[a].cre || 0) - (EX()[b].cre || 0)); }
+function grades(e) { const g = [...new Set(e.rooms.map(r => +r.g).filter(x => x > 0))].sort((a, b) => a - b); return g.length ? g : [1, 2, 3]; }
+function slots(e) {
+  const out = [];
+  e.days.forEach((d, di) => d.per.forEach((p, pi) => e.rooms.forEach((r, ri) => {
+    const n = Math.max(1, +(r.need || e.opt.need || 1));
+    for (let k = 0; k < n; k++) out.push({ key: `${d.id}_${p.id}_${r.id}_${k}`, pk: `${d.id}_${p.id}`, day: d, per: p, room: r, di, pi, ri, k });
+  })));
+  return out;
+}
+const perSubs = (sl, e) => +sl.room.g > 0 ? [sl.per.sub[sl.room.g] || ''] : grades(e).map(g => sl.per.sub[g] || '');
+const subjText = (sl, e) => +sl.room.g > 0 ? (sl.per.sub[sl.room.g] ? `${sl.room.g}학년 ${sl.per.sub[sl.room.g]}` : '') : grades(e).filter(g => sl.per.sub[g]).map(g => `${g}학년 ${sl.per.sub[g]}`).join(' · ');
+function exOff(e, tid, dayId) { const x = e.x[tid]; if (!x) return ''; if (typeof x === 'string') return x; return x[dayId] || ''; }
+/* 넘을 수 없는 조건 */
+function hardWhy(e, tid, sl) {
+  const t = T()[tid], r = []; if (!t) return ['명단에 없음'];
+  if (+(t.r ?? 1) === 0) r.push('감독 제외 교사');
+  const off = exOff(e, tid, sl.day.id); if (off) r.push(off);
+  if (e.opt.home !== false && t.h && normC(t.h) && normC(t.h) === normC(sl.room.n)) r.push('자기 반 담임');
+  if (e.opt.subj !== false && t.s && perSubs(sl, e).some(x => subjM(t.s, x))) r.push('시험 과목 교사');
+  return r;
+}
+function busyMap(e, A) { const b = {}; for (const sl of slots(e)) { const id = A[sl.key]; if (id) ((b[sl.pk] ??= {})[id] ??= []).push(sl.key); } return b; }
+function dayCount(e, A) { const c = {}; for (const sl of slots(e)) { const id = A[sl.key]; if (id) { c[id] ??= {}; c[id][sl.day.id] = (c[id][sl.day.id] || 0) + 1; } } return c; }
+function counts(eid) {
+  const cur = {}, prior = {};
+  for (const id2 of Object.keys(EX())) { const e = NE(id2), A = AS(id2), valid = new Set(slots(e).map(s => s.key)); for (const k in A) if (valid.has(k) && A[k]) { const m = id2 === eid ? cur : prior; m[A[k]] = (m[A[k]] || 0) + 1; } }
+  return { cur, prior };
+}
+function warnOf(e, A, sl, B, DC) {
+  const id = A[sl.key]; if (!id) return { cls: 'e', why: [] };
+  if (!T()[id]) return { cls: 'x', why: ['명단에서 삭제된 교사'] };
+  const w = hardWhy(e, id, sl);
+  if ((B[sl.pk]?.[id] || []).length > 1) w.unshift('같은 시간 다른 고사실');
+  const md = +e.opt.maxDay || 0; if (md && (DC[id]?.[sl.day.id] || 0) > md) w.push(`하루 ${md}회 초과`);
+  return { cls: w.some(x => /같은 시간|제외|삭제|출장|연수|병가|임신|보직|기타/.test(x)) ? 'x' : w.length ? 'w' : '', why: w };
+}
+
+/* ---------- 자동 배정 ---------- */
+function autoAssign(eid, mode) {
+  const e = NE(eid), SL = slots(e), keep = mode === 'fill' ? { ...AS(eid) } : {};
+  const valid = new Set(SL.map(s => s.key)); for (const k in keep) if (!valid.has(k) || !T()[keep[k]]) delete keep[k];
+  const res = { ...keep }, tids = Object.keys(T()).filter(id => +(T()[id].r ?? 1) > 0);
+  if (!tids.length) return { res, empty: SL.length, err: '감독할 교사가 없습니다. 교사 명단부터 넣어 주세요.' };
+  const { prior } = counts(eid), cum = e.opt.cum !== false, rat = id => +(T()[id].r ?? 1) || 1;
+  const cnt = {}, dc = {}, busy = {}; tids.forEach(id => { cnt[id] = 0; dc[id] = {}; });
+  const add = (id, sl, v) => { cnt[id] = (cnt[id] || 0) + v; dc[id] ??= {}; dc[id][sl.day.id] = (dc[id][sl.day.id] || 0) + v; busy[sl.pk] ??= new Set(); v > 0 ? busy[sl.pk].add(id) : busy[sl.pk].delete(id); };
+  for (const sl of SL) if (res[sl.key]) add(res[sl.key], sl, 1);
+  const load = id => ((cum ? (prior[id] || 0) : 0) + (cnt[id] || 0)) / rat(id);
+  const md = +e.opt.maxDay || 0;
+  const can = (id, sl) => !busy[sl.pk]?.has(id) && !hardWhy(e, id, sl).length && (!md || (dc[id][sl.day.id] || 0) < md);
+  const order = [...new Set(SL.map(s => s.pk))]; let empty = 0;
+  const prevPk = sl => { const p = sl.day.per[sl.pi - 1]; return p ? `${sl.day.id}_${p.id}` : ''; };
+  for (const pk of order) {
+    const open = SL.filter(s => s.pk === pk && !res[s.key]);
+    while (open.length) {
+      open.sort((a, b) => tids.filter(id => can(id, a)).length - tids.filter(id => can(id, b)).length);
+      const sl = open.shift(), c = tids.filter(id => can(id, sl));
+      if (!c.length) { empty++; continue; }
+      const pp = prevPk(sl), sc = id => load(id) * 10 + (dc[id][sl.day.id] || 0) * 4 + (pp && busy[pp]?.has(id) ? 1.5 : 0) + (sl.k === 0 && 0) + Math.random() * 2;
+      const m = c.map(id => [id, sc(id)]).sort((a, b) => a[1] - b[1])[0][0];
+      res[sl.key] = m; add(m, sl, 1);
+    }
+  }
+  /* 고르게 다듬기: 가장 많은 사람 칸을 가장 적은 사람에게 넘길 수 있으면 넘김 */
+  for (let it = 0; it < 800; it++) {
+    const ord = tids.slice().sort((a, b) => load(a) - load(b)); let moved = false;
+    outer: for (let j = ord.length - 1; j > 0; j--) {
+      const hi = ord[j];
+      for (let i = 0; i < j; i++) {
+        const lo = ord[i]; if (!(load(lo) + 1 / rat(lo) < load(hi) - 1e-9)) break;
+        for (const sl of SL) if (res[sl.key] === hi && !keep[sl.key] && can(lo, sl)) { add(hi, sl, -1); res[sl.key] = lo; add(lo, sl, 1); moved = true; break outer; }
+      }
+    }
+    if (!moved) break;
+  }
+  return { res, empty };
+}
+
+/* ---------- 내 감독 목록 ---------- */
+function myList(tid, onlyPub = true) {
+  const out = [];
+  for (const eid of examIds(onlyPub)) { const e = NE(eid), A = AS(eid); for (const sl of slots(e)) if (A[sl.key] === tid) out.push({ eid, key: sl.key, x: e.title, d: sl.day.date || '', p: sl.pi + 1, s: sl.per.start || '', e: sl.per.end || '', r: sl.room.n || '', k: sl.k, j: subjText(sl, e) }); }
+  return out.sort((a, b) => ko(a.d || '9', b.d || '9') || a.p - b.p);
+}
+let myTimer = 0;
+function syncMy() {
+  if (!S.admin) return; clearTimeout(myTimer);
+  myTimer = setTimeout(() => {
+    const out = {}; Object.keys(T()).forEach(tid => { const L = myList(tid, true).map(({ eid, key, ...x }) => x); if (L.length) out[tid] = L; });
+    if (canon(out) !== canon(D().my || {})) DB.set(P('my'), Object.keys(out).length ? out : null).catch(fail);
+  }, 1200);
+}
+function ics(list, who) {
+  const z = (d, t) => { const [y, m, dd] = d.split('-').map(Number), [h, mi] = (t || '09:00').split(':').map(Number), u = new Date(Date.UTC(y, m - 1, dd, h - 9, mi)); return `${u.getUTCFullYear()}${pad(u.getUTCMonth() + 1)}${pad(u.getUTCDate())}T${pad(u.getUTCHours())}${pad(u.getUTCMinutes())}00Z`; };
+  const plus = (t, n) => { const [h, m] = (t || '09:00').split(':').map(Number), x = h * 60 + m + n; return `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; };
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//dodi//gamdok//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:시험 감독'];
+  list.filter(x => x.d).forEach((x, i) => L.push('BEGIN:VEVENT', `UID:gamdok-${S.code}-${x.d}-${x.p}-${i}@dodi`, `DTSTAMP:${z(today(), '09:00')}`, `DTSTART:${z(x.d, x.s)}`, `DTEND:${z(x.d, x.e || plus(x.s, 45))}`, `SUMMARY:시험 감독 ${x.p}교시 ${x.r}${x.k ? ' (부감독)' : ''}`, `DESCRIPTION:${x.x}${x.j ? ' · ' + x.j : ''} · ${who}`, 'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', 'DESCRIPTION:시험 감독', 'END:VALARM', 'END:VEVENT'));
+  L.push('END:VCALENDAR'); return L.join('\r\n');
+}
+
+/* ---------- 화면 그리기 ---------- */
+function schedule() { const a = document.activeElement; if (a && a.closest && a.closest('#app') && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== 'checkbox') { S.pend = true; return; } render(); }
+document.addEventListener('focusout', () => setTimeout(() => { if (S.pend) { S.pend = false; schedule(); } }, 50));
+function render() {
+  const sx = window.scrollX, sy = window.scrollY, gl = [...document.querySelectorAll('.gwrap')].map(g => g.scrollLeft);
+  $('#app').innerHTML = view();
+  document.querySelectorAll('.gwrap').forEach((g, i) => { if (gl[i]) g.scrollLeft = gl[i]; });
+  window.scrollTo(sx, sy);
+  if (S.tab === 'share' && S.mode === 'admin') drawQR();
+}
+function head() {
+  const ids = S.mode === 'admin' ? examIds(false) : examIds(true);
+  const sel = ids.length ? `<select data-ch="selExam" aria-label="시험 고르기">${ids.map(id => `<option value="${id}" ${id === S.eid ? 'selected' : ''}>${esc(EX()[id].title || '시험')}${S.mode === 'admin' && !EX()[id].pub ? ' (비공개)' : ''}</option>`).join('')}</select>` : '';
+  const who = S.mode === 'admin' ? `<button class="chip" data-act="toTeacher" title="선생님 화면으로 보기">교무부 편집 중</button>` : S.me && T()[S.me] ? `<button class="chip" data-act="notMe" title="다른 이름 고르기">${esc(tName(S.me))} 선생님</button>` : '';
+  const adm = S.mode === 'admin' ? '' : `<button class="chip" data-act="${S.admin ? 'toAdmin' : 'login'}">교무부</button>`;
+  return `<header class="top"><div class="brand" data-act="home"><b>도디쌤의 시험 감독 배정기</b></div>${S.code ? `<span class="sch">${esc(D().meta?.school || '')}${S.demo ? ' · 예시' : ''}</span>${sel}${who}${adm}<span class="dot ${S.online ? '' : 'off'}" title="${S.online ? '서버와 연결됨' : '연결 끊김 (다시 연결되면 자동 저장)'}"></span>` : ''}</header>`;
+}
+function view() {
+  if (!S.code) return head() + homeView();
+  if (S.err) return head() + `<main class="wrap"><div class="card"><h2>열지 못했습니다</h2><p>${esc(S.err)}</p><button class="btn" data-act="home">처음으로</button></div></main>`;
+  if (!S.ready) return head() + `<main class="wrap"><div class="empty">감독표를 불러오는 중…</div></main>`;
+  if (S.missing) return head() + `<main class="wrap"><div class="card"><h2>학교 코드 ${esc(S.code)}를 찾지 못했습니다</h2><p class="mu">코드를 다시 확인하거나, 처음 화면에서 우리 학교 감독표를 새로 만들어 주세요.</p><button class="btn" data-act="home">처음으로</button></div></main>`;
+  return head() + `<main class="wrap">${S.mode === 'admin' ? adminView() : teacherView()}</main>`;
+}
+
+/* 처음 화면 */
+function homeView() {
+  let rec = []; try { rec = JSON.parse(localStorage.getItem('gamdok.recent') || '[]'); } catch (e) { }
+  return `<main class="wrap"><section class="hero">
+  <h1>시험 감독표, 교무부는 한 번에 짜고<br>선생님은 내 감독만 봅니다</h1>
+  <p>교사 명단과 시험 시간표만 넣으면 담임 반, 시험 과목, 출장, 지난 시험까지의 누적 횟수를 따져 고르게 배정합니다. 학교 주소 하나로 전 교직원이 같은 감독표를 보고, 선생님마다 자기 감독 시간만 따로 봅니다.</p>
+  <div class="row"><button class="btn pri" data-act="newSpace">우리 학교 감독표 만들기</button><button class="btn" data-act="demo">예시로 먼저 둘러보기</button></div>
+  <form class="card" data-form="join" style="margin-top:22px;max-width:520px"><h2>받은 학교 코드로 들어가기</h2><p class="mu">교무부에서 받은 주소를 누르면 바로 들어옵니다. 코드만 받았다면 여기에 넣으세요.</p><div class="row"><input name="code" maxlength="8" placeholder="예: K7M2QX" autocapitalize="characters" style="flex:1;text-transform:uppercase"><button class="btn pri">들어가기</button></div>
+  ${rec.length ? `<h3>최근 들어간 학교</h3><div class="row">${rec.map(r => `<a class="btn sm" href="#s=${esc(r.c)}">${esc(r.n || r.c)} <span class="mu">${esc(r.c)}</span></a>`).join('')}</div>` : ''}</form>
+  <div class="steps">
+   <div><em>1</em><b>명단과 시간표 넣기</b>교사 명단은 엑셀 붙여넣기나 컴시간 자료로 한 번에. 날짜·교시·학년별 과목과 고사실을 적습니다.</div>
+   <div><em>2</em><b>자동 배정, 손으로 다듬기</b>출장·담임 반·시험 과목 교사를 빼고 누적 횟수가 고르게 되도록 채웁니다. 이름을 끌어 맞바꿀 수 있습니다.</div>
+   <div><em>3</em><b>주소 하나로 공개</b>선생님은 이름만 누르면 내 감독표가 나옵니다. 폰 캘린더·업무파탈 캘린더로 넘기고, 바꿔야 하면 교체 요청을 보냅니다.</div>
+  </div></section></main>`;
+}
+
+/* 선생님 화면 */
+function teacherView() {
+  const ids = examIds(true);
+  if (!S.me || !T()[S.me]) return pickMeView();
+  const tabs = [['mine', '내 감독'], ['all', '전체 감독표'], ['req', '내 요청']];
+  let h = `<div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${S.ttab === k}" data-act="ttab" data-k="${k}">${l}</button>`).join('')}</div>`;
+  if (!ids.length) return h + `<div class="card empty">아직 공개된 감독표가 없습니다. 교무부에서 공개하면 여기에 나옵니다.</div>`;
+  if (S.ttab === 'all') { const e = NE(S.eid); return h + (e ? `<div class="card"><h2>${esc(e.title)} 전체 감독표</h2><p class="mu">내 이름은 노란색으로 표시됩니다.</p></div>` + gridView(e, false) : ''); }
+  if (S.ttab === 'req') return h + myReqView();
+  const L = myList(S.me, true), now = today(), up = L.filter(x => x.d >= now), nx = up[0];
+  const { cur } = counts(S.eid), vals = Object.keys(T()).filter(id => +(T()[id].r ?? 1) > 0).map(id => cur[id] || 0), avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+  const mineCur = L.filter(x => x.eid === S.eid).length;
+  h += nx ? `<div class="next"><div class="k">다음 감독</div><div class="big">${fmtD(nx.d)} ${nx.p}교시 · ${esc(nx.r)}${nx.k ? ' (부감독)' : ''}${dday(nx.d) ? `<span class="dd">${dday(nx.d)}</span>` : ''}</div><div>${esc(nx.s)}${nx.e ? '~' + esc(nx.e) : ''} · ${esc(nx.j || '')} · ${esc(nx.x)}</div></div>` : `<div class="card">${L.length ? '남은 감독이 없습니다. 수고하셨습니다.' : '공개된 시험에 배정된 감독이 없습니다.'}</div>`;
+  h += `<div class="card"><div class="row"><div class="sp"><h2>${esc(tName(S.me))} 선생님 감독표</h2><p class="mu">이번 시험 ${mineCur}회 · 선생님 평균 ${avg.toFixed(1)}회</p></div></div>
+  <div class="row" style="margin:8px 0 4px"><button class="btn" data-act="ics">📅 폰 캘린더에 넣기</button><button class="btn" data-act="linkTF">업무파탈 캘린더에 연결</button><button class="btn" data-act="printMe">🖨 인쇄</button></div>`;
+  const rq = allReqs().filter(r => r.from === S.me && r.st === 'wait');
+  let last = '';
+  for (const x of L) {
+    if (x.x + x.d !== last) { h += `<div class="dg">${esc(x.x)} · ${fmtD(x.d)} ${dday(x.d) ? `<span class="tag wait">${dday(x.d)}</span>` : ''}</div>`; last = x.x + x.d; }
+    const pend = rq.find(r => r.eid === x.eid && r.key === x.key);
+    h += `<div class="slot ${x.d && x.d < now ? 'past' : ''}"><div class="p">${x.p}교시<span>${esc(x.s)}${x.e ? '~' + esc(x.e) : ''}</span></div><div><div class="r">${esc(x.r)}${x.k ? '<em>부감독</em>' : ''}</div><div class="j">${esc(x.j || '')}</div></div><div class="act">${x.d && x.d < now ? '' : pend ? '<span class="tag wait">교체 요청 중</span>' : `<button class="btn sm" data-act="reqNew" data-e="${x.eid}" data-k="${x.key}">교체 요청</button>`}</div></div>`;
+  }
+  if (!L.length) h += `<p class="mu">배정된 감독이 없습니다.</p>`;
+  return h + '</div>';
+}
+function pickMeView() {
+  const L = Object.entries(T()).sort((a, b) => ko(a[1].n, b[1].n));
+  return `<div class="card"><h2>선생님 이름을 눌러 주세요</h2><p class="mu">한 번 고르면 이 기기에서는 다음부터 바로 내 감독표가 열립니다.</p>
+  <input type="search" data-in="findMe" placeholder="이름 찾기" style="margin-top:10px;width:100%;max-width:320px">
+  <div class="names" id="names">${L.map(([id, t]) => `<button data-act="pickMe" data-id="${id}" data-n="${esc(t.n)}">${esc(t.n)}<span>${esc(t.s || '')}</span></button>`).join('') || '<p class="mu">아직 교사 명단이 없습니다.</p>'}</div></div>`;
+}
+function allReqs() { const out = []; const R = D().rq || {}; for (const eid in R) for (const id in R[eid]) out.push({ ...R[eid][id], eid, id }); return out.sort((a, b) => (b.t || 0) - (a.t || 0)); }
+function slotLabel(eid, key) { const e = NE(eid); if (!e) return ''; const sl = slots(e).find(s => s.key === key); return sl ? `${fmtD(sl.day.date)} ${sl.pi + 1}교시 ${sl.room.n}${sl.k ? '(부)' : ''}` : '(바뀐 칸)'; }
+function myReqView() {
+  const L = allReqs().filter(r => r.from === S.me);
+  return `<div class="card"><h2>내 교체 요청</h2>${L.length ? `<table class="tt"><tr><th>시험·칸</th><th>대신</th><th>상태</th><th></th></tr>${L.map(r => `<tr><td>${esc((EX()[r.eid] || {}).title || '')}<br><span class="mu">${esc(slotLabel(r.eid, r.key))}</span></td><td>${r.to ? esc(tName(r.to)) : '<span class="mu">교무부에 맡김</span>'}</td><td>${r.st === 'ok' ? `<span class="tag ok">반영됨${r.by ? ' · ' + esc(tName(r.by)) : ''}</span>` : r.st === 'no' ? '<span class="tag off">반려</span>' : '<span class="tag wait">대기</span>'}</td><td>${r.st === 'wait' ? `<button class="btn sm ghost" data-act="reqCancel" data-e="${r.eid}" data-id="${r.id}">취소</button>` : ''}</td></tr>`).join('')}</table>` : '<p class="mu">보낸 요청이 없습니다. 내 감독 화면에서 바꿀 칸의 [교체 요청]을 누르세요.</p>'}</div>`;
+}
+
+/* 교무부 화면 */
+function adminView() {
+  const nReq = allReqs().filter(r => r.st === 'wait').length;
+  const tabs = [['exam', '1. 시험 설정'], ['tch', '2. 교사 명단'], ['asg', '3. 배정'], ['req', '교체 요청' + (nReq ? `<span class="n">${nReq}</span>` : '')], ['share', '4. 공개·출력']];
+  let h = `<div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${S.tab === k}" data-act="tab" data-k="${k}">${l}</button>`).join('')}</div>`;
+  const e = NE(S.eid);
+  if (!e && S.tab !== 'tch') return h + `<div class="card"><h2>첫 시험 만들기</h2><p class="mu">예: 2학기 기말고사. 날짜·교시·고사실은 다음 화면에서 적습니다.</p><button class="btn pri" data-act="newExam">+ 새 시험 만들기</button></div>`;
+  if (S.tab === 'exam') return h + examView(e);
+  if (S.tab === 'tch') return h + teacherListView(e);
+  if (S.tab === 'asg') return h + assignView(e);
+  if (S.tab === 'req') return h + reqAdminView();
+  return h + shareView(e);
+}
+function examView(e) {
+  const G = grades(e);
+  let h = `<div class="card"><div class="row"><div class="sp"><h2>시험 기본</h2></div><button class="btn sm" data-act="newExam">+ 새 시험</button><button class="btn sm" data-act="copyExam">이 시험 복사</button><button class="btn sm bad" data-act="delExam">삭제</button></div>
+  <div class="row" style="margin-top:8px"><input data-ch="exTitle" value="${esc(e.title)}" style="flex:1;max-width:420px" aria-label="시험 이름"></div></div>`;
+  h += `<div class="card"><h2>날짜·교시·과목</h2><p class="mu">교시마다 학년별 시험 과목을 적으면, 그 과목 선생님은 그 교시 감독에서 빠지고 순회를 돕니다. 시간은 업무파탈·폰 캘린더에 그대로 들어갑니다.</p>`;
+  e.days.forEach((d, di) => {
+    h += `<div class="dbox"><div class="row"><b>${di + 1}일차</b><input type="date" data-ch="dayDate" data-di="${di}" value="${esc(d.date || '')}"><span class="mu">${d.date ? fmtD(d.date) : ''}</span><span class="sp"></span><button class="btn sm" data-act="addPer" data-di="${di}">+ 교시</button><button class="btn sm ghost bad" data-act="delDay" data-di="${di}">날짜 삭제</button></div>`;
+    d.per.forEach((p, pi) => {
+      h += `<div class="per"><b>${pi + 1}교시</b><input type="time" data-ch="perF" data-di="${di}" data-pi="${pi}" data-f="start" value="${esc(p.start || '')}" aria-label="시작"><span>~</span><input type="time" data-ch="perF" data-di="${di}" data-pi="${pi}" data-f="end" value="${esc(p.end || '')}" aria-label="끝"><div class="subs">${G.map(g => `<label>${g}학년<input data-ch="perF" data-di="${di}" data-pi="${pi}" data-f="sub" data-g="${g}" value="${esc(p.sub[g] || '')}" placeholder="과목"></label>`).join('')}</div><button class="btn sm ghost" data-act="delPer" data-di="${di}" data-pi="${pi}" aria-label="교시 삭제">✕</button></div>`;
+    });
+    h += `</div>`;
+  });
+  h += `<button class="btn" data-act="addDay">+ 날짜 추가</button></div>`;
+  h += `<div class="card"><h2>고사실</h2><p class="mu">학년을 정해 두면 그 교시의 해당 학년 과목으로 판단합니다. 복도·본부처럼 학년이 없는 곳은 '학년 없음'으로 두세요. 인원 2는 정·부감독입니다.</p>
+  <div class="rooms">${e.rooms.map((r, ri) => `<div class="room"><input data-ch="roomF" data-ri="${ri}" data-f="n" value="${esc(r.n)}" aria-label="고사실 이름"><select data-ch="roomF" data-ri="${ri}" data-f="g" aria-label="학년"><option value="0">학년 없음</option>${[1, 2, 3, 4, 5, 6].map(g => `<option value="${g}" ${+r.g === g ? 'selected' : ''}>${g}학년</option>`).join('')}</select><select data-ch="roomF" data-ri="${ri}" data-f="need" aria-label="감독 인원"><option value="">${e.opt.need || 1}명</option><option value="1" ${+r.need === 1 ? 'selected' : ''}>1명</option><option value="2" ${+r.need === 2 ? 'selected' : ''}>2명</option><option value="3" ${+r.need === 3 ? 'selected' : ''}>3명</option></select><button data-act="delRoom" data-ri="${ri}" aria-label="삭제">✕</button></div>`).join('') || '<span class="mu">아직 고사실이 없습니다.</span>'}</div>
+  <form class="row" data-form="mkRooms" style="margin-top:12px"><span class="mu">학년별 반 수로 한 번에:</span>${[1, 2, 3].map(g => `<label class="ck">${g}학년 <input type="number" name="g${g}" min="0" max="20" style="width:64px" value="${e.rooms.filter(r => +r.g === g).length || ''}">반</label>`).join('')}<button class="btn sm pri">만들기</button></form>
+  <div class="row" style="margin-top:8px"><button class="btn sm" data-act="roomsComci">컴시간 반 목록으로</button><button class="btn sm" data-act="addRoom">+ 고사실 하나</button><button class="btn sm" data-act="addHall">+ 복도 감독</button></div></div>`;
+  const o = e.opt;
+  h += `<div class="card"><h2>배정 규칙</h2><div class="grid2" style="margin-top:6px">
+   <label class="ck"><input type="checkbox" data-ch="opt" data-f="home" ${o.home !== false ? 'checked' : ''}> 담임은 자기 반 감독에서 뺍니다</label>
+   <label class="ck"><input type="checkbox" data-ch="opt" data-f="subj" ${o.subj !== false ? 'checked' : ''}> 그 교시 시험 과목 선생님은 뺍니다 (순회)</label>
+   <label class="ck"><input type="checkbox" data-ch="opt" data-f="cum" ${o.cum !== false ? 'checked' : ''}> 지난 시험 감독 횟수까지 합쳐 고르게</label>
+   <label class="ck">하루 최대 <select data-ch="opt" data-f="maxDay">${[0, 1, 2, 3, 4, 5].map(n => `<option value="${n}" ${+(o.maxDay || 0) === n ? 'selected' : ''}>${n ? n + '회' : '제한 없음'}</option>`).join('')}</select></label>
+   <label class="ck">고사실 기본 감독 <select data-ch="opt" data-f="need">${[1, 2].map(n => `<option value="${n}" ${+(o.need || 1) === n ? 'selected' : ''}>${n}명${n === 2 ? ' (정·부)' : ''}</option>`).join('')}</select></label>
+  </div></div>`;
+  return h;
+}
+function teacherListView(e) {
+  const { cur, prior } = e ? counts(e.id) : { cur: {}, prior: {} };
+  const L = Object.entries(T()).sort((a, b) => ko(a[1].n, b[1].n));
+  const offTxt = id => { if (!e) return ''; const x = e.x[id]; if (!x) return ''; if (typeof x === 'string') return `<span class="tag off">${esc(x)} · 전체</span>`; return Object.entries(x).map(([did, r]) => { const d = e.days.find(z => z.id === did); return d ? `<span class="tag off">${esc(r)} ${d.date ? fmtD(d.date) : ''}</span>` : ''; }).join(''); };
+  return `<div class="card"><div class="row"><div class="sp"><h2>교사 명단 <span class="mu">${L.length}명</span></h2><p class="mu">감독 비율 '절반'은 다른 선생님의 반만큼, '제외'는 배정하지 않습니다(교장·교감 등). 이름 칸은 바로 고칠 수 있습니다.</p></div></div>
+  <div class="row" style="margin:8px 0 12px"><button class="btn sm pri" data-act="pasteT">엑셀에서 붙여넣기</button><label class="btn sm">엑셀·CSV 파일<input type="file" accept=".xlsx,.xls,.csv" data-ch="fileT" hidden></label><button class="btn sm" data-act="comciT">컴시간에서 불러오기</button><button class="btn sm" data-act="addT">+ 한 명</button>${L.length ? '<button class="btn sm ghost bad" data-act="clearT">명단 비우기</button>' : ''}</div>
+  ${L.length ? `<div style="overflow-x:auto"><table class="tt"><tr><th style="min-width:110px">이름</th><th style="min-width:90px">과목</th><th style="min-width:80px">담임반</th><th style="min-width:90px">감독 비율</th>${e ? `<th style="min-width:150px">이번 시험 빠짐</th><th>이번</th><th>누적</th>` : ''}<th></th></tr>
+  ${L.map(([id, t]) => `<tr><td><input data-ch="tF" data-id="${id}" data-f="n" value="${esc(t.n)}"></td><td><input data-ch="tF" data-id="${id}" data-f="s" value="${esc(t.s || '')}"></td><td><input data-ch="tF" data-id="${id}" data-f="h" value="${esc(t.h || '')}" placeholder="예: 2-3"></td><td><select data-ch="tF" data-id="${id}" data-f="r">${[[1, '보통'], [0.5, '절반'], [0, '제외']].map(([v, l]) => `<option value="${v}" ${+(t.r ?? 1) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></td>${e ? `<td>${offTxt(id)} <button class="btn sm ghost" data-act="offT" data-id="${id}">${e.x[id] ? '고치기' : '빠짐 넣기'}</button></td><td>${cur[id] || 0}</td><td>${(cur[id] || 0) + (prior[id] || 0)}</td>` : ''}<td><button class="btn sm ghost" data-act="delT" data-id="${id}" aria-label="삭제">✕</button></td></tr>`).join('')}</table></div>` : '<p class="mu">엑셀에서 「이름 · 과목 · 담임반」 세 칸을 복사해 붙여넣으면 한 번에 들어갑니다.</p>'}</div>`;
+}
+function assignView(e) {
+  const SL = slots(e), A = AS(e.id), B = busyMap(e, A), DC = dayCount(e, A);
+  const filled = SL.filter(s => A[s.key] && T()[A[s.key]]).length, bad = SL.filter(s => warnOf(e, A, s, B, DC).cls === 'x').length;
+  const { cur, prior } = counts(e.id), act = Object.keys(T()).filter(id => +(T()[id].r ?? 1) > 0 && typeof e.x[id] !== 'string'), v = act.map(id => cur[id] || 0);
+  const mx = v.length ? Math.max(...v) : 0, mn = v.length ? Math.min(...v) : 0, dist = {}; v.forEach(n => dist[n] = (dist[n] || 0) + 1);
+  let h = `<div class="card"><div class="row"><div class="sp"><h2>${esc(e.title)} 배정</h2><p class="mu">이름을 누르면 바꿀 선생님 목록이 뜹니다. 컴퓨터에서는 이름을 다른 칸으로 끌어 놓으면 맞바꿉니다.</p></div>
+  <button class="btn acc" data-act="auto" data-m="all">자동 배정 (새로)</button><button class="btn" data-act="auto" data-m="fill">빈 칸만 채우기</button></div>
+  <div class="stats" style="margin-top:12px"><div><b>${filled}/${SL.length}</b><span>채운 칸</span></div><div><b style="color:${bad ? 'var(--bad)' : 'var(--ok)'}">${bad}</b><span>겹침·제외 문제</span></div><div><b>${mn}~${mx}회</b><span>1인 감독 (이번)</span></div><div><b>${act.length}명</b><span>감독 교사</span></div></div>
+  ${v.length ? `<div class="bars">${Object.keys(dist).sort((a, b) => a - b).map(n => `<div><span>${n}회</span><i style="width:${Math.max(4, dist[n] / act.length * 100)}%"></i><span>${dist[n]}명</span></div>`).join('')}</div>` : ''}
+  <div class="row" style="margin-top:12px"><button class="btn sm" aria-pressed="${S.view === 'grid'}" data-act="view" data-v="grid">고사실별</button><button class="btn sm" aria-pressed="${S.view === 'tm'}" data-act="view" data-v="tm">교사별</button><span class="sp"></span><button class="btn sm" aria-pressed="${S.swap}" data-act="swapMode">🔁 눌러서 맞바꾸기 ${S.swap ? '켜짐' : ''}</button><button class="btn sm ghost bad" data-act="clearA">배정 지우기</button></div>
+  <div class="legend"><span><i style="background:#f2efe8"></i>정상</span><span><i style="background:#fff4e0;border:1px solid #f0b860"></i>주의(담임 반·시험 과목·하루 초과)</span><span><i style="background:#fde8e6;border:1px solid #e59a92"></i>문제(같은 시간 겹침·빠지는 날)</span></div></div>`;
+  if (!e.days.length || !e.rooms.length) return h + `<div class="card empty">1. 시험 설정에서 날짜·교시·고사실을 먼저 넣어 주세요.</div>`;
+  return h + (S.view === 'tm' ? tmView(e, cur, prior) : gridView(e, true));
+}
+function gridView(e, edit) {
+  const A = AS(e.id), B = busyMap(e, A), DC = dayCount(e, A), G = grades(e), all = slots(e);
+  let h = '';
+  e.days.forEach(d => {
+    h += `<section class="day"><h3>${fmtD(d.date)} <span class="mu">${d.per.length}개 교시</span></h3><div class="gwrap"><table class="g"><thead><tr><th class="st">교시</th>${e.rooms.map(r => `<th>${esc(r.n)}</th>`).join('')}</tr></thead><tbody>`;
+    d.per.forEach((p, pi) => {
+      h += `<tr><th class="st"><b>${pi + 1}교시</b><span>${esc(p.start || '')}${p.end ? '~' + esc(p.end) : ''}</span><span>${G.filter(g => p.sub[g]).map(g => `${g}학년 ${esc(p.sub[g])}`).join('<br>')}</span></th>`;
+      e.rooms.forEach(r => {
+        const cell = all.filter(s => s.day.id === d.id && s.per.id === p.id && s.room.id === r.id);
+        h += `<td>${cell.map(sl => { const id = A[sl.key], w = edit ? warnOf(e, A, sl, B, DC) : { cls: id ? '' : 'e', why: [] }, me = !edit && id && id === S.me; return `<button class="nm ${me ? 'me' : w.cls} ${S.sel === sl.key ? 'sel' : ''} ${edit ? '' : 'ro'}" ${edit ? `data-act="cell" data-k="${sl.key}" draggable="true"` : ''} title="${esc(w.why.join(', '))}">${id ? esc(tName(id)) : (edit ? '＋' : '-')}${sl.k ? '<small>부</small>' : ''}</button>`; }).join('')}</td>`;
+      });
+      h += `</tr>`;
+    });
+    h += `</tbody></table></div></section>`;
+  });
+  return h;
+}
+function tmView(e, cur, prior) {
+  const A = AS(e.id), SL = slots(e), cols = []; e.days.forEach(d => d.per.forEach((p, pi) => cols.push({ d, p, pi })));
+  const L = Object.entries(T()).sort((a, b) => ko(a[1].n, b[1].n));
+  const at = {}; SL.forEach(s => { const id = A[s.key]; if (id) ((at[id] ??= {})[s.pk] ??= []).push(s); });
+  let h = `<div class="gwrap"><table class="g tm"><thead><tr><th class="st">교사</th>${cols.map(c => `<th>${fmtD(c.d.date)}<br>${c.pi + 1}교시</th>`).join('')}<th>이번</th><th>누적</th></tr></thead><tbody>`;
+  L.forEach(([id, t]) => {
+    h += `<tr><th class="st"><b>${esc(t.n)}</b><span>${esc(t.s || '')}${+(t.r ?? 1) === 0 ? ' · 제외' : +(t.r ?? 1) === .5 ? ' · 절반' : ''}</span></th>${cols.map(c => { const s = at[id]?.[`${c.d.id}_${c.p.id}`]; const off = exOff(e, id, c.d.id); return s ? `<td class="on">${s.map(x => esc(x.room.n) + (x.k ? '(부)' : '')).join(', ')}</td>` : `<td class="off">${off ? esc(off) : ''}</td>`; }).join('')}<td><b>${cur[id] || 0}</b></td><td>${(cur[id] || 0) + (prior[id] || 0)}</td></tr>`;
+  });
+  return h + `</tbody></table></div>`;
+}
+function reqAdminView() {
+  const L = allReqs();
+  return `<div class="card"><h2>교체 요청</h2><p class="mu">선생님이 보낸 요청입니다. [반영]을 누르면 감독표가 바로 바뀌고 교체 이력에 남습니다.</p>${L.length ? `<div style="overflow-x:auto"><table class="tt"><tr><th>보낸 분</th><th>시험·칸</th><th>대신</th><th>사유</th><th>상태</th><th></th></tr>${L.map(r => `<tr><td><b>${esc(tName(r.from))}</b><br><span class="mu">${new Date(r.t || 0).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span></td><td>${esc((EX()[r.eid] || {}).title || '')}<br><span class="mu">${esc(slotLabel(r.eid, r.key))}</span></td><td>${r.to ? esc(tName(r.to)) + (r.ok ? ' <span class="tag ok">합의함</span>' : '') : '<span class="mu">교무부에 맡김</span>'}</td><td>${esc(r.why || '')}</td><td>${r.st === 'ok' ? `<span class="tag ok">반영${r.by ? ' · ' + esc(tName(r.by)) : ''}</span>` : r.st === 'no' ? '<span class="tag off">반려</span>' : '<span class="tag wait">대기</span>'}</td><td style="white-space:nowrap">${r.st === 'wait' ? `<button class="btn sm pri" data-act="reqOk" data-e="${r.eid}" data-id="${r.id}">반영</button> <button class="btn sm ghost" data-act="reqNo" data-e="${r.eid}" data-id="${r.id}">반려</button>` : ''}</td></tr>`).join('')}</table></div>` : '<p class="mu">아직 요청이 없습니다.</p>'}</div>`;
+}
+function shareView(e) {
+  const tu = `${location.origin}${location.pathname}#s=${S.code}`, au = tu + '&a=1';
+  const msg = `[${D().meta?.school || ''}] ${e.title} 감독표가 나왔습니다.\n아래 주소를 열고 이름을 누르면 내 감독 시간만 보입니다. 폰 캘린더·업무파탈 캘린더로 바로 넘길 수 있고, 바꿔야 하면 [교체 요청]을 눌러 주세요.\n${tu}`;
+  const lg = Object.values((D().log || {})[e.id] || {}).sort((a, b) => (b.t || 0) - (a.t || 0));
+  return `<div class="card"><h2>선생님들에게 공개</h2><p class="mu">공개하기 전에는 교무부만 봅니다. 공개 뒤에 고친 내용은 선생님 화면에 바로 반영되고 교체 이력에 남습니다.</p>
+   <label class="sw" style="margin-top:8px"><input type="checkbox" data-ch="pub" ${e.pub ? 'checked' : ''}> ${esc(e.title)} ${e.pub ? '공개 중' : '비공개'}</label></div>
+  <div class="grid2"><div class="card"><h2>선생님용 주소</h2><div class="link"><input readonly value="${esc(tu)}"><button class="btn sm" data-act="copy" data-t="${esc(tu)}">복사</button></div>
+   <div class="row" style="margin-top:8px;align-items:flex-start"><div class="qr" id="qr"></div><div class="sp"><button class="btn sm" data-act="copy" data-t="${esc(msg)}">메신저 안내 문구 복사</button><p class="mu" style="margin-top:8px">학교 코드 <b style="font-size:18px;color:var(--pri)">${esc(S.code)}</b><br>QR은 교무실 게시용 감독표 위에 붙이면 편합니다.</p></div></div></div>
+   <div class="card"><h2>교무부용 주소</h2><div class="link"><input readonly value="${esc(au)}"><button class="btn sm" data-act="copy" data-t="${esc(au)}">복사</button></div><p class="mu">비밀번호를 아는 사람만 편집할 수 있습니다. 시험 담당이 바뀌면 이 주소와 비밀번호를 넘겨주세요.</p>
+   <div class="row" style="margin-top:8px"><button class="btn sm" data-act="chPin">비밀번호 바꾸기</button><button class="btn sm" data-act="chSchool">학교 이름 바꾸기</button><button class="btn sm ghost" data-act="logout">교무부 나가기</button>${S.demo ? '<button class="btn sm ghost bad" data-act="demoReset">예시 처음으로</button>' : ''}</div></div></div>
+  <div class="card"><h2>인쇄·내려받기</h2><div class="row" style="margin-top:8px"><button class="btn" data-act="print" data-t="rooms">🖨 고사실별 감독표</button><button class="btn" data-act="print" data-t="tm">🖨 교사별 감독 일람표</button><button class="btn" data-act="print" data-t="cards">🖨 개인별 감독 안내(오려 나눠주기)</button><button class="btn" data-act="print" data-t="stat">🖨 감독 횟수 통계</button><button class="btn" data-act="print" data-t="log">🖨 교체 이력</button></div>
+   <div class="row" style="margin-top:8px"><button class="btn sm" data-act="csv" data-t="tm">엑셀(CSV) · 교사별</button><button class="btn sm" data-act="csv" data-t="rooms">엑셀(CSV) · 고사실별</button></div></div>
+  <div class="card"><h2>교체 이력 <span class="mu">${lg.length}건</span></h2>${lg.length ? `<table class="tt">${lg.slice(0, 50).map(x => `<tr><td style="white-space:nowrap" class="mu">${new Date(x.t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</td><td>${esc(x.m)}</td></tr>`).join('')}</table>` : '<p class="mu">공개 뒤 바뀐 내용이 여기에 쌓입니다.</p>'}</div>`;
+}
+async function drawQR() {
+  const el = $('#qr'); if (!el) return;
+  try { await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'); const q = qrcode(0, 'M'); q.addData(`${location.origin}${location.pathname}#s=${S.code}`); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { el.innerHTML = '<span class="mu">QR을 만들지 못했습니다</span>'; }
+}
+
+/* ---------- 대화창 ---------- */
+function dlg(html, onSubmit, onClick) {
+  const d = $('#dlg'); d.innerHTML = `<form method="dialog">${html}</form>`;
+  const f = d.querySelector('form');
+  f.onsubmit = ev => { const v = ev.submitter ? ev.submitter.value : 'ok'; if (v === 'cancel') return; if (onSubmit) { const r = onSubmit(v, new FormData(f), f); if (r === false) { ev.preventDefault(); } } };
+  f.onclick = ev => { if (onClick) onClick(ev, d); };
+  if (!d.open) d.showModal();
+  const fi = f.querySelector('input:not([type=hidden]):not([readonly]),select,textarea'); if (fi) setTimeout(() => fi.focus(), 30);
+  return d;
+}
+const closeDlg = () => { const d = $('#dlg'); if (d.open) d.close(); };
+
+/* ---------- 기록 ---------- */
+function logIt(eid, m) { if (!EX()[eid]?.pub) return; put(`log/${eid}/${pid()}`, { t: Date.now(), m }); }
+function setCell(eid, key, tid) {
+  const e = NE(eid), A = AS(eid), sl = slots(e).find(s => s.key === key); if (!sl) return;
+  const old = A[key] || null, o = { [`a/${eid}/${key}`]: tid || null };
+  let msg = `${slotLabel(eid, key)}: ${old ? tName(old) : '빈칸'} → ${tid ? tName(tid) : '빈칸'}`;
+  if (tid) { const other = slots(e).find(s => s.pk === sl.pk && s.key !== key && A[s.key] === tid); if (other) { o[`a/${eid}/${other.key}`] = old; msg += ` (${tName(tid)} 선생님이 있던 ${other.room.n}에는 ${old ? tName(old) : '빈칸'})`; } }
+  upd(o); logIt(eid, '직접 변경 · ' + msg);
+}
+function swapKeys(eid, k1, k2) {
+  if (k1 === k2) return; const A = AS(eid);
+  upd({ [`a/${eid}/${k1}`]: A[k2] || null, [`a/${eid}/${k2}`]: A[k1] || null });
+  logIt(eid, `맞바꿈 · ${slotLabel(eid, k1)} ${A[k1] ? tName(A[k1]) : '빈칸'} ↔ ${slotLabel(eid, k2)} ${A[k2] ? tName(A[k2]) : '빈칸'}`);
+  toast('맞바꿨습니다.');
+}
+function pickDialog(eid, key) {
+  const e = NE(eid), A = AS(eid), sl = slots(e).find(s => s.key === key); if (!sl) return;
+  const B = busyMap(e, A), DC = dayCount(e, A), { cur, prior } = counts(eid), md = +e.opt.maxDay || 0, curId = A[key];
+  const rows = Object.entries(T()).filter(([id]) => id !== curId).map(([id, t]) => {
+    const w = hardWhy(e, id, sl), at = (B[sl.pk]?.[id] || []).filter(k => k !== key);
+    if (at.length) { const o = slots(e).find(s => s.key === at[0]); w.unshift(`같은 시간 ${o ? o.room.n : ''} 감독 → 맞바꿈`); }
+    if (md && (DC[id]?.[sl.day.id] || 0) >= md) w.push(`이날 ${DC[id][sl.day.id]}회`);
+    return { id, t, w, n: cur[id] || 0, c: (cur[id] || 0) + (prior[id] || 0) };
+  }).sort((a, b) => (a.w.length > 0) - (b.w.length > 0) || a.n - b.n || a.c - b.c || ko(a.t.n, b.t.n));
+  const ok = rows.filter(r => !r.w.length), wn = rows.filter(r => r.w.length);
+  const btn = r => `<button type="button" class="${r.w.length ? 'w' : ''}" data-pick="${r.id}"><div><b>${esc(r.t.n)}</b> <span>${esc(r.t.s || '')}</span>${r.w.length ? `<br><i>${esc(r.w.join(' · '))}</i>` : ''}</div><span>이번 ${r.n} · 누적 ${r.c}</span></button>`;
+  dlg(`<h3>${esc(slotLabel(eid, key))}</h3><p class="mu">${esc(subjText(sl, e) || '')} · 지금: <b>${curId ? esc(tName(curId)) : '빈칸'}</b></p>
+   <input type="search" placeholder="이름 찾기" data-in="findPick" style="width:100%;margin-top:6px">
+   <div class="plist" id="plist"><h4>바로 가능 (${ok.length}명, 적게 한 순)</h4>${ok.map(btn).join('') || '<p class="mu">가능한 선생님이 없습니다.</p>'}${wn.length ? `<h4>조건에 걸림</h4>${wn.map(btn).join('')}` : ''}</div>
+   <div class="btns">${curId ? `<button type="button" class="btn ghost bad" data-pick="">비우기</button>` : ''}<button type="button" class="btn" data-x="swap">다른 칸과 맞바꾸기</button><button value="cancel" class="btn" formnovalidate>닫기</button></div>`, null,
+    (ev, d) => { const b = ev.target.closest('[data-pick]'); if (b) { setCell(eid, key, b.dataset.pick); d.close(); return; } const x = ev.target.closest('[data-x=swap]'); if (x) { d.close(); S.sel = key; S.swap = true; render(); toast('맞바꿀 다른 칸을 누르세요.'); } if (ev.target.value === 'cancel') d.close(); });
+}
+
+/* ---------- 가져오기 ---------- */
+function parseRows(rows) {
+  rows = rows.map(r => r.map(c => String(c ?? '').trim())).filter(r => r.some(Boolean));
+  let hi = rows.findIndex(r => r.some(c => /^(이름|성명|교사명|교원명)$/.test(c))), cN = 0, cS = 1, cH = 2;
+  if (hi >= 0) { const h = rows[hi]; cN = h.findIndex(c => /^(이름|성명|교사명|교원명)$/.test(c)); cS = h.findIndex(c => /과목|교과/.test(c)); cH = h.findIndex(c => /담임|학급/.test(c)); rows = rows.slice(hi + 1); }
+  return rows.map(r => ({ n: (r[cN] || '').replace(/\s*(선생님|교사)$/, ''), s: cS >= 0 ? r[cS] || '' : '', h: cH >= 0 ? normC(r[cH] || '') || r[cH] || '' : '' })).filter(x => x.n && x.n.length <= 12 && !/^\d+$/.test(x.n));
+}
+function addTeachers(list) {
+  const have = new Set(Object.values(T()).map(t => t.n)), o = {}; let n = 0;
+  list.forEach(x => { if (have.has(x.n)) return; have.add(x.n); o[`t/${rid(5)}`] = { n: x.n, s: x.s || '', h: x.h || '', r: 1 }; n++; });
+  if (n) upd(o); toast(n ? `${n}명을 넣었습니다.` : '새로 넣을 이름이 없습니다. (이미 있는 이름은 건너뜁니다)');
+}
+async function comciData() { const r = await fetch(COMCI, { cache: 'no-store' }); if (!r.ok) throw new Error('컴시간 자료 없음'); return r.json(); }
+
+/* ---------- 인쇄·CSV ---------- */
+function printDoc(type) {
+  const e = NE(S.eid), sch = esc(D().meta?.school || ''), A = AS(e.id), G = grades(e), all = slots(e), { cur, prior } = counts(e.id);
+  const L = Object.entries(T()).sort((a, b) => ko(a[1].n, b[1].n)); let h = '';
+  const ttl = (t, s) => `<div class="pt">${sch} ${esc(e.title)} ${t}</div><div class="ps">${s || ''}</div>`;
+  if (type === 'rooms') {
+    e.days.forEach(d => {
+      h += `<div class="pg land">${ttl('고사실별 감독표', fmtD(d.date))}<table class="p"><tr><th>교시</th>${e.rooms.map(r => `<th>${esc(r.n)}</th>`).join('')}</tr>${d.per.map((p, pi) => `<tr><th class="l">${pi + 1}교시 ${esc(p.start || '')}${p.end ? '~' + esc(p.end) : ''}<br><span style="font-weight:400">${G.filter(g => p.sub[g]).map(g => `${g}학년 ${esc(p.sub[g])}`).join(' / ')}</span></th>${e.rooms.map(r => `<td>${all.filter(s => s.day.id === d.id && s.per.id === p.id && s.room.id === r.id).map(s => A[s.key] ? esc(tName(A[s.key])) + (s.k ? '(부)' : '') : '').join('<br>')}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    });
+  } else if (type === 'tm') {
+    const cols = []; e.days.forEach(d => d.per.forEach((p, pi) => cols.push({ d, p, pi })));
+    const at = {}; all.forEach(s => { const id = A[s.key]; if (id) ((at[id] ??= {})[s.pk] ??= []).push(s); });
+    h = `<div class="pg land">${ttl('교사별 감독 일람표', '')}<table class="p"><tr><th>교사</th>${cols.map(c => `<th>${fmtD(c.d.date)}<br>${c.pi + 1}교시</th>`).join('')}<th>계</th></tr>${L.filter(([id, t]) => +(t.r ?? 1) > 0 || cur[id]).map(([id, t]) => `<tr><th class="l">${esc(t.n)}</th>${cols.map(c => { const s = at[id]?.[`${c.d.id}_${c.p.id}`]; const off = exOff(e, id, c.d.id); return `<td>${s ? s.map(x => esc(x.room.n) + (x.k ? '(부)' : '')).join(',') : off ? `<span style="color:#888">${esc(off)}</span>` : ''}</td>`; }).join('')}<td><b>${cur[id] || 0}</b></td></tr>`).join('')}</table></div>`;
+  } else if (type === 'cards') {
+    h = `<div class="cards">${L.map(([id, t]) => { const my = myList(id, false).filter(x => x.eid === e.id); if (!my.length) return ''; return `<div class="pc"><h4>${esc(t.n)} 선생님 감독 안내</h4><div style="font-size:9pt;color:#444;margin-bottom:1mm">${sch} ${esc(e.title)} · ${my.length}회</div><table>${my.map(x => `<tr><td>${fmtD(x.d)}</td><td>${x.p}교시 ${esc(x.s)}${x.e ? '~' + esc(x.e) : ''}</td><td><b>${esc(x.r)}</b>${x.k ? ' (부)' : ''}</td><td>${esc(x.j)}</td></tr>`).join('')}</table></div>`; }).join('')}</div>`;
+  } else if (type === 'stat') {
+    h = `<div class="pg">${ttl('감독 횟수 통계', '누적 = 이 학교 코드에 저장된 모든 시험 합계')}<table class="p"><tr><th>교사</th><th>과목</th><th>감독 비율</th><th>이번 시험</th><th>다른 시험</th><th>누적</th></tr>${L.map(([id, t]) => `<tr><td class="l">${esc(t.n)}</td><td>${esc(t.s || '')}</td><td>${+(t.r ?? 1) === 0 ? '제외' : +(t.r ?? 1) === .5 ? '절반' : '보통'}</td><td>${cur[id] || 0}</td><td>${prior[id] || 0}</td><td><b>${(cur[id] || 0) + (prior[id] || 0)}</b></td></tr>`).join('')}</table></div>`;
+  } else if (type === 'log') {
+    const lg = Object.values((D().log || {})[e.id] || {}).sort((a, b) => (a.t || 0) - (b.t || 0));
+    const rq = allReqs().filter(r => r.eid === e.id);
+    h = `<div class="pg">${ttl('감독 교체 이력', '')}<table class="p"><tr><th>일시</th><th class="l">내용</th></tr>${lg.map(x => `<tr><td>${new Date(x.t).toLocaleString('ko-KR')}</td><td class="l">${esc(x.m)}</td></tr>`).join('') || '<tr><td colspan="2">이력 없음</td></tr>'}</table>
+    ${rq.length ? `<div class="pt" style="margin-top:6mm;font-size:12pt">교체 요청</div><table class="p"><tr><th>요청</th><th>칸</th><th>대신</th><th>사유</th><th>결과</th></tr>${rq.map(r => `<tr><td>${esc(tName(r.from))}</td><td>${esc(slotLabel(r.eid, r.key))}</td><td>${r.by ? esc(tName(r.by)) : r.to ? esc(tName(r.to)) : ''}</td><td class="l">${esc(r.why || '')}</td><td>${r.st === 'ok' ? '반영' : r.st === 'no' ? '반려' : '대기'}</td></tr>`).join('')}</table>` : ''}</div>`;
+  } else if (type === 'me') {
+    const my = myList(S.me, true);
+    h = `<div class="pg"><div class="pt">${esc(tName(S.me))} 선생님 시험 감독표</div><div class="ps">${sch}</div><table class="p"><tr><th>시험</th><th>날짜</th><th>교시</th><th>시간</th><th>고사실</th><th>과목</th></tr>${my.map(x => `<tr><td>${esc(x.x)}</td><td>${fmtD(x.d)}</td><td>${x.p}교시</td><td>${esc(x.s)}${x.e ? '~' + esc(x.e) : ''}</td><td><b>${esc(x.r)}</b>${x.k ? ' (부)' : ''}</td><td>${esc(x.j)}</td></tr>`).join('')}</table></div>`;
+  }
+  $('#print').innerHTML = h || '<p>인쇄할 내용이 없습니다.</p>';
+  setTimeout(() => window.print(), 60);
+}
+function csv(type) {
+  const e = NE(S.eid), A = AS(e.id), all = slots(e), q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, rows = [];
+  if (type === 'tm') {
+    const cols = []; e.days.forEach(d => d.per.forEach((p, pi) => cols.push({ d, p, pi }))); const { cur } = counts(e.id);
+    rows.push(['교사', '과목', ...cols.map(c => `${fmtD(c.d.date)} ${c.pi + 1}교시`), '계']);
+    Object.entries(T()).sort((a, b) => ko(a[1].n, b[1].n)).forEach(([id, t]) => rows.push([t.n, t.s || '', ...cols.map(c => all.filter(s => s.day.id === c.d.id && s.per.id === c.p.id && A[s.key] === id).map(s => s.room.n + (s.k ? '(부)' : '')).join(',')), cur[id] || 0]));
+  } else {
+    rows.push(['날짜', '교시', '시간', ...e.rooms.map(r => r.n)]);
+    e.days.forEach(d => d.per.forEach((p, pi) => rows.push([d.date || '', `${pi + 1}교시`, `${p.start || ''}~${p.end || ''}`, ...e.rooms.map(r => all.filter(s => s.day.id === d.id && s.per.id === p.id && s.room.id === r.id).map(s => A[s.key] ? tName(A[s.key]) + (s.k ? '(부)' : '') : '').join(' / '))])));
+  }
+  download(`${e.title}_${type === 'tm' ? '교사별' : '고사실별'}_감독표.csv`, '﻿' + rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+}
+
+/* ---------- 예시 자료 ---------- */
+async function demoSeed() {
+  const names = [['김민준', '국어', '1-1'], ['이서연', '국어', ''], ['박도윤', '수학', '1-2'], ['최지우', '수학', '2-1'], ['정하준', '영어', '1-3'], ['강서윤', '영어', '2-2'], ['조은우', '과학', '3-1'], ['윤지아', '과학', '2-3'], ['장시우', '사회', '3-2'], ['임하은', '역사', '3-3'], ['한유준', '도덕', ''], ['오수아', '체육', ''], ['서지호', '음악', ''], ['신채원', '미술', ''], ['권도현', '기술가정', ''], ['황예린', '정보', ''], ['안주원', '한문', ''], ['송다인', '진로', ''], ['류건우', '보건', ''], ['전서아', '영양', ''], ['홍민재', '상담', ''], ['고나윤', '특수', ''], ['문태윤', '교감', ''], ['양소율', '사서', '']];
+  const t = {}; names.forEach(([n, s, h], i) => t['d' + i] = { n, s, h, r: s === '교감' ? 0 : 1 });
+  const base = new Date(); base.setDate(base.getDate() + ((8 - base.getDay()) % 7 || 7));
+  const day = k => { const d = new Date(base); d.setDate(d.getDate() + k); return ymd(d); };
+  const subs = [[{ 1: '국어', 2: '수학', 3: '영어' }, { 1: '과학', 2: '역사', 3: '도덕' }, { 1: '정보', 2: '기술가정', 3: '한문' }], [{ 1: '수학', 2: '영어', 3: '국어' }, { 1: '사회', 2: '과학', 3: '역사' }], [{ 1: '영어', 2: '국어', 3: '수학' }, { 1: '도덕', 2: '사회', 3: '과학' }]];
+  const T0 = [['09:00', '09:45'], ['10:00', '10:45'], ['11:00', '11:45']];
+  const days = subs.map((ps, di) => ({ id: 'D' + di, date: day(di), per: ps.map((sub, pi) => ({ id: 'P' + pi, start: T0[pi][0], end: T0[pi][1], sub })) }));
+  const rooms = []; [1, 2, 3].forEach(g => [1, 2, 3].forEach(c => rooms.push({ id: `R${g}${c}`, n: `${g}-${c}`, g }))); rooms.push({ id: 'RH', n: '복도(2층)', g: 0 });
+  return { meta: { school: '예시중학교', pin: await sha('DEMO:0000'), cre: Date.now() }, t, ex: { E1: { title: '2학기 기말고사', cre: Date.now(), days, rooms, opt: { need: 1 }, x: { d10: { D1: '출장' }, d4: '연수' }, pub: true } } };
+}
+
+/* ---------- 이벤트 ---------- */
+const H = {
+  home() { location.hash = ''; },
+  async demo() { location.hash = '#s=DEMO'; },
+  newSpace() {
+    dlg(`<h3>우리 학교 감독표 만들기</h3><p class="mu">학교마다 코드가 하나 생깁니다. 선생님들은 그 주소만 받으면 됩니다.</p>
+    <label class="fl"><span>학교 이름</span><input name="school" required placeholder="예: 곡선중학교"></label>
+    <label class="fl"><span>교무부 비밀번호 (4자 이상, 편집할 때만 씀)</span><input name="pin" type="password" required minlength="4" autocomplete="new-password"></label>
+    <div class="btns"><button value="cancel" class="btn" formnovalidate>취소</button><button value="ok" class="btn pri">만들기</button></div>`, (v, f) => {
+      (async () => {
+        try {
+          if (!DB || S.demo) await initDB(false);
+          let code = ''; for (let i = 0; i < 6; i++) { code = [...crypto.getRandomValues(new Uint8Array(6))].map(x => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 32]).join(''); if (!(await DB.get(`${ROOT}/${code}/meta`))) break; }
+          const pin = await sha(code + ':' + f.get('pin'));
+          await DB.set(`${ROOT}/${code}/meta`, { school: f.get('school').trim(), pin, cre: Date.now() });
+          sessionStorage.setItem('gamdok.adm.' + code, pin);
+          location.hash = '#s=' + code;
+        } catch (e) { fail(e); }
+      })();
+    });
+  },
+  login() {
+    dlg(`<h3>교무부 편집</h3><p class="mu">감독표를 만들고 고치는 사람만 들어갑니다.${S.demo ? ' (예시 비밀번호: 0000)' : ''}</p><label class="fl"><span>비밀번호</span><input name="pin" type="password" required autocomplete="current-password"></label><label class="ck"><input type="checkbox" name="keep"> 이 기기에서 계속 로그인</label>
+    <div class="btns"><button value="cancel" class="btn" formnovalidate>취소</button><button value="ok" class="btn pri">들어가기</button></div>`, (v, f) => {
+      (async () => { const h = await sha(S.code + ':' + f.get('pin')); if (h !== D().meta?.pin) { toast('비밀번호가 맞지 않습니다.'); return; } sessionStorage.setItem('gamdok.adm.' + S.code, h); if (f.get('keep')) localStorage.setItem('gamdok.adm.' + S.code, h); S.admin = true; S.mode = 'admin'; pickExam(); render(); syncMy(); })();
+    });
+  },
+  logout() { sessionStorage.removeItem('gamdok.adm.' + S.code); localStorage.removeItem('gamdok.adm.' + S.code); S.admin = false; S.mode = 'teacher'; pickExam(); render(); },
+  toTeacher() { S.mode = 'teacher'; pickExam(); render(); },
+  toAdmin() { S.mode = 'admin'; pickExam(); render(); },
+  tab(b) { S.tab = b.dataset.k; S.sel = null; render(); },
+  ttab(b) { S.ttab = b.dataset.k; render(); },
+  pickMe(b) { S.me = b.dataset.id; localStorage.setItem('gamdok.me.' + S.code, S.me); render(); },
+  notMe() { S.me = null; localStorage.removeItem('gamdok.me.' + S.code); render(); },
+  copy(b) { copy(b.dataset.t); },
+  newExam() {
+    const y = new Date(); dlg(`<h3>새 시험</h3><label class="fl"><span>시험 이름</span><input name="t" required value="${y.getMonth() < 6 ? '1' : '2'}학기 ${y.getMonth() % 6 < 3 ? '중간' : '기말'}고사"></label><div class="btns"><button value="cancel" class="btn" formnovalidate>취소</button><button class="btn pri">만들기</button></div>`, (v, f) => {
+      const id = 'e' + pid(), prev = examIds(false).map(NE).pop();
+      const rooms = prev ? prev.rooms : [], opt = prev ? prev.opt : { need: 1 };
+      put(`ex/${id}`, { title: f.get('t').trim(), cre: Date.now(), rooms, opt, days: [{ id: rid(4), date: '', per: [{ id: rid(4), start: '09:00', end: '09:45', sub: {} }, { id: rid(4), start: '10:00', end: '10:45', sub: {} }] }], pub: false });
+      S.eid = id; S.tab = 'exam'; toast(prev ? '지난 시험의 고사실·규칙을 가져왔습니다.' : '시험을 만들었습니다.');
+    });
+  },
+  copyExam() { const e = NE(S.eid), id = 'e' + pid(); put(`ex/${id}`, { title: e.title + ' (복사)', cre: Date.now(), rooms: e.rooms, opt: e.opt, days: e.days.map(d => ({ ...d, date: '' })), pub: false }); S.eid = id; toast('복사했습니다. 날짜를 새로 넣어 주세요.'); },
+  delExam() { const e = NE(S.eid); dlg(`<h3>「${esc(e.title)}」를 지울까요?</h3><p class="mu">배정·요청·이력도 함께 지워지고, 누적 횟수에서도 빠집니다.</p><div class="btns"><button value="cancel" class="btn" formnovalidate>취소</button><button class="btn pri" style="background:var(--bad);border-color:var(--bad)">지우기</button></div>`, () => { const id = S.eid; upd({ [`ex/${id}`]: null, [`a/${id}`]: null, [`rq/${id}`]: null, [`log/${id}`]: null }); S.eid = null; }); },
+  addDay() { const e = NE(S.eid), last = e.days[e.days.length - 1]; let date = ''; if (last?.date) { const d = new Date(last.date + 'T00:00:00'); do d.setDate(d.getDate() + 1); while (d.getDay() === 0 || d.getDay() === 6); date = ymd(d); } const per = (last?.per || [{ start: '09:00', end: '09:45' }, { start: '10:00', end: '10:45' }]).map(p => ({ id: rid(4), start: p.start || '', end: p.end || '', sub: {} })); put(`ex/${S.eid}/days`, [...e.days, { id: rid(4), date, per }]); },
+  delDay(b) { const e = NE(S.eid); e.days.splice(+b.dataset.di, 1); put(`ex/${S.eid}/days`, e.days); },
+  addPer(b) { const e = NE(S.eid), d = e.days[+b.dataset.di], l = d.per[d.per.length - 1]; let s = '09:00', en = '09:45'; if (l?.end) { const [h, m] = l.end.split(':').map(Number), x = h * 60 + m + 15, y = x + 45; s = `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; en = `${pad(Math.floor(y / 60))}:${pad(y % 60)}`; } d.per.push({ id: rid(4), start: s, end: en, sub: {} }); put(`ex/${S.eid}/days`, e.days); },
+  delPer(b) { const e = NE(S.eid); e.days[+b.dataset.di].per.splice(+b.dataset.pi, 1); put(`ex/${S.eid}/days`, e.days); },
+  delRoom(b) { const e = NE(S.eid); e.rooms.splice(+b.dataset.ri, 1); put(`ex/${S.eid}/rooms`, e.rooms); },
+  addRoom() { const e = NE(S.eid); put(`ex/${S.eid}/rooms`, [...e.rooms, { id: rid(4), n: `고사실${e.rooms.length + 1}`, g: 0 }]); },
+  addHall() { const e = NE(S.eid); put(`ex/${S.eid}/rooms`, [...e.rooms, { id: rid(4), n: `복도(${e.rooms.filter(r => /복도/.test(r.n)).length + 1}층)`, g: 0 }]); },
+  async roomsComci() {
+    try { const j = await comciData(); const cls = [...new Set((j.lessons || []).map(l => `${l.g}-${l.c}`))].sort((a, b) => { const [x1, y1] = a.split('-').map(Number), [x2, y2] = b.split('-').map(Number); return x1 - x2 || y1 - y2; }); if (!cls.length) throw 0; const e = NE(S.eid), keep = e.rooms.filter(r => !(+r.g > 0)); put(`ex/${S.eid}/rooms`, [...cls.map(c => { const old = e.rooms.find(r => r.n === c); return old || { id: rid(4), n: c, g: +c.split('-')[0] }; }), ...keep]); toast(`${j.school || ''} 컴시간 반 ${cls.length}개로 맞췄습니다.`); } catch (e) { toast('컴시간 자료를 불러오지 못했습니다. 학년별 반 수로 만들어 주세요.'); }
+  },
+  addT() { const id = rid(5); put(`t/${id}`, { n: `새 선생님${Object.keys(T()).length + 1}`, s: '', h: '', r: 1 }); },
+  delT(b) { const id = b.dataset.id; dlg(`<h3>${esc(tName(id))} 선생님을 명단에서 뺄까요?</h3><p class="mu">이미 배정된 칸은 빨간색으로 남으니 다시 배정해 주세요.</p><div class="btns"><button value="cancel" class="btn" formnovalidate>취소</button><button class="btn pri">빼기</button></div>`, () => put(`t/${id}`, null)); },
+  clearT() { dlg(`<h3>교사 명단을 모두 지울까요?</h3><p class="mu">배정 칸은 남지만 이름이 사라집니다. 새 학년도에 명단을 새로 넣을 때 쓰세요.</p><div class="btns"><button value="cancel" class="btn" formnovalidate>취소</button><button class="btn pri" style="background:var(--bad);border-color:var(--bad)">모두 지우기</button></div>`, () => put('t', null)); },
+  pasteT() {
+    dlg(`<h3>엑셀에서 붙여넣기</h3><p class="mu">엑셀에서 「이름 · 과목 · 담임반」 칸을 드래그해 복사한 뒤 붙여넣으세요. 제목 줄(이름, 과목…)이 있어도 됩니다. 과목·담임반은 없어도 됩니다.</p><textarea name="x" placeholder="김민준	국어	1-1&#10;이서연	국어&#10;박도윤	수학	1-2"></textarea><div class="btns"><button value="cancel" class="btn" formnovalidate>취소</button><button class="btn pri">넣기</button></div>`, (v, f) => {
+      const rows = String(f.get('x') || '').split(/\r?\n/).map(l => l.includes('\t') ? l.split('\t') : l.includes(',') ? l.split(',') : l.trim().split(/\s+/));
+      addTeachers(parseRows(rows));
+    });
+  },
+  async comciT() {
+    try {
+      const j = await comciData(), by = {};
+      (j.lessons || []).forEach(l => { if (!l.t) return; by[l.t] ??= {}; if (!/^(자율|스동|동아리|창체|진로|봉사)/.test(l.s)) by[l.t][l.s] = (by[l.t][l.s] || 0) + 1; });
+      const list = []; Object.keys(by).sort(ko).forEach(t => { const subs = Object.entries(by[t]).sort((a, b) => b[1] - a[1]).map(x => x[0]); if (!subs.length) list.push({ n: t + '○', s: '' }); else if (subs.length === 1) list.push({ n: t + '○', s: subs[0] }); else subs.forEach((s, i) => list.push({ n: `${t}○${i + 1}`, s })); });
+      dlg(`<h3>컴시간에서 불러오기</h3><p class="mu">${esc(j.school || '')} 컴시간 자료(${esc(String(j.updated || '').slice(0, 10))} 기준)에는 이름이 앞 두 글자만 있습니다. 아래에서 끝 글자를 채워 넣으세요. 같은 두 글자에 과목이 둘이면 두 분으로 나눴습니다. 한 분이면 하나를 지우세요.</p>${D().meta?.school && j.school && !String(j.school).includes(String(D().meta.school).slice(0, 2)) ? `<p style="color:var(--bad)">이 컴시간 자료는 ${esc(j.school)} 것입니다.</p>` : ''}<textarea name="x" rows="12">${esc(list.map(x => `${x.n}\t${x.s}`).join('\n'))}</textarea><div class="btns"><button value="cancel" class="btn" formnovalidate>취소</button><button class="btn pri">넣기</button></div>`, (v, f) => addTeachers(parseRows(String(f.get('x') || '').split(/\r?\n/).map(l => l.split(/\t|\s{2,}/)))));
+    } catch (e) { toast('컴시간 자료를 불러오지 못했습니다. 엑셀 붙여넣기를 써 주세요.'); }
+  },
+  offT(b) {
+    const id = b.dataset.id, e = NE(S.eid), x = e.x[id], all = typeof x === 'string', rs = all ? x : x ? Object.values(x)[0] : '출장';
+    dlg(`<h3>${esc(tName(id))} 선생님 빠지는 날</h3><label class="fl"><span>사유</span><select name="r">${REASONS.map(r => `<option ${r === rs ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
+    <div class="fl"><span>언제</span><label class="ck"><input type="checkbox" name="all" ${all ? 'checked' : ''}> 시험 기간 전체</label>${e.days.map(d => `<label class="ck"><input type="checkbox" name="d" value="${d.id}" ${x && typeof x === 'object' && x[d.id] ? 'checked' : ''}> ${fmtD(d.date)}</label>`).join('')}</div>
+    <div class="btns"><button value="clear" class="btn ghost bad">빠짐 없음</button><button value="cancel" class="btn" formnovalidate>취소</button><button value="ok" class="btn pri">저장</button></div>`, (v, f) => {
+      if (v === 'clear') return put(`ex/${S.eid}/x/${id}`, null);
+      const r = f.get('r'); if (f.get('all')) return put(`ex/${S.eid}/x/${id}`, r);
+      const ds = f.getAll('d'); put(`ex/${S.eid}/x/${id}`, ds.length ? Object.fromEntries(ds.map(d => [d, r])) : null);
+    });
+  },
+  auto(b) {
+    const run = () => { const e = NE(S.eid), { res, empty, err } = autoAssign(S.eid, b.dataset.m); if (err) return toast(err); put(`a/${S.eid}`, res); logIt(S.eid, b.dataset.m === 'all' ? '자동 배정을 새로 했습니다' : '빈 칸을 자동으로 채웠습니다'); toast(empty ? `배정했습니다. ${empty}칸은 조건에 맞는 선생님이 없어 비워 두었습니다.` : `${slots(e).length}칸을 모두 배정했습니다.`); };
+    if (b.dataset.m === 'all' && Object.keys(AS(S.eid)).length) dlg(`<h3>처음부터 새로 배정할까요?</h3><p class="mu">지금 배정(손으로 고친 칸 포함)이 모두 바뀝니다. 손으로 고친 칸을 살리려면 [빈 칸만 채우기]를 쓰세요.</p><div class="btns"><button value="cancel" class="btn" formnovalidate>취소</button><button class="btn pri">새로 배정</button></div>`, run);
+    else run();
+  },
+  clearA() { dlg(`<h3>배정을 모두 지울까요?</h3><div class="btns"><button value="cancel" class="btn" formnovalidate>취소</button><button class="btn pri">지우기</button></div>`, () => { put(`a/${S.eid}`, null); logIt(S.eid, '배정을 모두 지웠습니다'); }); },
+  view(b) { S.view = b.dataset.v; render(); },
+  swapMode() { S.swap = !S.swap; S.sel = null; render(); },
+  cell(b) {
+    const k = b.dataset.k;
+    if (S.swap) { if (!S.sel) { S.sel = k; render(); return; } const a = S.sel; S.sel = null; swapKeys(S.eid, a, k); return; }
+    pickDialog(S.eid, k);
+  },
+  reqNew(b) {
+    const eid = b.dataset.e, key = b.dataset.k, e = NE(eid), A = AS(eid), sl = slots(e).find(s => s.key === key), { cur } = counts(eid), B = busyMap(e, A);
+    const free = Object.entries(T()).filter(([id]) => id !== S.me && !B[sl.pk]?.[id] && !hardWhy(e, id, sl).length).sort((a, b) => (cur[a[0]] || 0) - (cur[b[0]] || 0) || ko(a[1].n, b[1].n));
+    dlg(`<h3>교체 요청</h3><p><b>${esc(slotLabel(eid, key))}</b> <span class="mu">${esc(subjText(sl, e))}</span></p>
+    <label class="fl"><span>대신 맡아 줄 선생님 (그 시간 비어 있는 분)</span><select name="to"><option value="">교무부에 맡기기</option>${free.map(([id, t]) => `<option value="${id}">${esc(t.n)} (${esc(t.s || '')}, 이번 ${cur[id] || 0}회)</option>`).join('')}</select></label>
+    <label class="ck"><input type="checkbox" name="ok"> 그 선생님과 이미 이야기했어요</label>
+    <label class="fl"><span>사유</span><input name="why" required placeholder="예: 출장, 병원 진료"></label>
+    <div class="btns"><button value="cancel" class="btn" formnovalidate>취소</button><button class="btn pri">요청 보내기</button></div>`, (v, f) => { put(`rq/${eid}/${pid()}`, { from: S.me, key, to: f.get('to') || '', ok: !!f.get('ok'), why: f.get('why').trim(), st: 'wait', t: Date.now() }); toast('교무부에 요청을 보냈습니다. 내 요청 탭에서 결과를 볼 수 있습니다.'); });
+  },
+  reqCancel(b) { put(`rq/${b.dataset.e}/${b.dataset.id}`, null); toast('요청을 취소했습니다.'); },
+  reqNo(b) { put(`rq/${b.dataset.e}/${b.dataset.id}/st`, 'no'); },
+  reqOk(b) {
+    const eid = b.dataset.e, r = (D().rq || {})[eid]?.[b.dataset.id]; if (!r) return; const e = NE(eid), A = AS(eid), sl = slots(e).find(s => s.key === r.key);
+    if (!sl) { toast('그 칸이 시험 설정에서 바뀌어 반영할 수 없습니다.'); return; }
+    const { cur } = counts(eid), B = busyMap(e, A);
+    const cands = Object.entries(T()).filter(([id]) => id !== r.from).map(([id, t]) => ({ id, t, w: [...hardWhy(e, id, sl), ...(B[sl.pk]?.[id] ? ['같은 시간 감독'] : [])] })).sort((a, b) => (a.id === r.to ? -1 : b.id === r.to ? 1 : 0) || (a.w.length > 0) - (b.w.length > 0) || (cur[a.id] || 0) - (cur[b.id] || 0));
+    dlg(`<h3>교체 반영</h3><p>${esc(tName(r.from))} 선생님 · <b>${esc(slotLabel(eid, r.key))}</b><br><span class="mu">사유: ${esc(r.why || '')}</span></p><label class="fl"><span>맡을 선생님</span><select name="to">${cands.map(c => `<option value="${c.id}">${esc(c.t.n)} · 이번 ${cur[c.id] || 0}회${c.w.length ? ' · ⚠ ' + esc(c.w.join(', ')) : ''}</option>`).join('')}</select></label><div class="btns"><button value="cancel" class="btn" formnovalidate>취소</button><button class="btn pri">반영</button></div>`, (v, f) => {
+      const to = f.get('to'); if (A[r.key] !== r.from) toast('참고: 그 칸은 이미 다른 분으로 바뀌어 있었습니다.');
+      upd({ [`a/${eid}/${r.key}`]: to, [`rq/${eid}/${b.dataset.id}/st`]: 'ok', [`rq/${eid}/${b.dataset.id}/by`]: to });
+      logIt(eid, `교체 요청 반영 · ${slotLabel(eid, r.key)}: ${tName(r.from)} → ${tName(to)} (${r.why || ''})`); toast('반영했습니다.');
+    });
+  },
+  chPin() { dlg(`<h3>교무부 비밀번호 바꾸기</h3><label class="fl"><span>새 비밀번호 (4자 이상)</span><input name="p" type="password" minlength="4" required autocomplete="new-password"></label><div class="btns"><button value="cancel" class="btn" formnovalidate>취소</button><button class="btn pri">바꾸기</button></div>`, (v, f) => { (async () => { const h = await sha(S.code + ':' + f.get('p')); await DB.set(P('meta/pin'), h).catch(fail); sessionStorage.setItem('gamdok.adm.' + S.code, h); if (localStorage.getItem('gamdok.adm.' + S.code)) localStorage.setItem('gamdok.adm.' + S.code, h); toast('바꿨습니다.'); })(); }); },
+  chSchool() { dlg(`<h3>학교 이름</h3><input name="s" required value="${esc(D().meta?.school || '')}" style="width:100%"><div class="btns"><button value="cancel" class="btn" formnovalidate>취소</button><button class="btn pri">저장</button></div>`, (v, f) => put('meta/school', f.get('s').trim())); },
+  demoReset() { DB.reset && DB.reset(); location.reload(); },
+  print(b) { printDoc(b.dataset.t); },
+  printMe() { printDoc('me'); },
+  csv(b) { csv(b.dataset.t); },
+  ics() { const L = myList(S.me, true).filter(x => x.d >= today()); if (!L.length) return toast('넣을 감독 일정이 없습니다.'); download(`시험감독_${tName(S.me)}.ics`, ics(L, tName(S.me) + ' 선생님'), 'text/calendar;charset=utf-8'); toast('내려받은 파일을 열면 폰·구글 캘린더에 들어갑니다.'); },
+  linkTF() {
+    const u = `${TF_URL}#gamdok=${S.code}.${S.me}`;
+    dlg(`<h3>업무파탈 캘린더에 연결</h3><p class="mu">아래 버튼을 한 번 누르면 업무파탈이 열리면서 연결됩니다. 그다음부터는 감독표가 바뀔 때마다 업무파탈 캘린더와 「다가오는 일정」에 내 감독 시간이 저절로 들어갑니다. 업무파탈을 연동해 둔 다른 기기에도 함께 들어갑니다.</p><div class="link"><input readonly value="${esc(u)}"><button type="button" class="btn sm" data-x="c">복사</button></div><div class="btns"><button value="cancel" class="btn" formnovalidate>닫기</button><a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener">업무파탈 열어 연결하기</a></div>`, null, ev => { if (ev.target.dataset.x === 'c') copy(u); if (ev.target.value === 'cancel') closeDlg(); });
+  }
+};
+const CH = {
+  selExam(el) { S.eid = el.value; S.sel = null; render(); },
+  exTitle(el) { put(`ex/${S.eid}/title`, el.value.trim() || '시험'); },
+  dayDate(el) { put(`ex/${S.eid}/days/${el.dataset.di}/date`, el.value); },
+  perF(el) { const p = `ex/${S.eid}/days/${el.dataset.di}/per/${el.dataset.pi}`; if (el.dataset.f === 'sub') put(`${p}/sub/${el.dataset.g}`, el.value.trim() || null); else put(`${p}/${el.dataset.f}`, el.value); },
+  roomF(el) { const f = el.dataset.f, v = f === 'n' ? el.value.trim() : f === 'need' ? (el.value ? +el.value : null) : +el.value; put(`ex/${S.eid}/rooms/${el.dataset.ri}/${f}`, v); },
+  opt(el) { put(`ex/${S.eid}/opt/${el.dataset.f}`, el.type === 'checkbox' ? el.checked : +el.value); },
+  tF(el) { const f = el.dataset.f; put(`t/${el.dataset.id}/${f}`, f === 'r' ? +el.value : f === 'h' ? (normC(el.value) || el.value.trim()) : el.value.trim()); },
+  pub(el) { put(`ex/${S.eid}/pub`, el.checked); toast(el.checked ? '공개했습니다. 선생님용 주소를 나눠 주세요.' : '비공개로 바꿨습니다.'); },
+  async fileT(el) {
+    const f = el.files[0]; if (!f) return;
+    try {
+      let rows;
+      if (/\.csv$/i.test(f.name)) { let t = await f.text(); if (t.includes('�')) t = new TextDecoder('euc-kr').decode(await f.arrayBuffer()); rows = t.split(/\r?\n/).map(l => l.split(/,|\t/).map(x => x.replace(/^"|"$/g, ''))); }
+      else { await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'); const wb = XLSX.read(await f.arrayBuffer()); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' }); }
+      addTeachers(parseRows(rows));
+    } catch (e) { toast('파일을 읽지 못했습니다. 엑셀에서 복사해 붙여넣기를 써 주세요.'); }
+    el.value = '';
+  }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.closest('dialog')) return;
+  const f = H[b.dataset.act]; if (f) { e.preventDefault(); f(b); }
+});
+document.addEventListener('change', e => { const el = e.target.closest('[data-ch]'); if (el && CH[el.dataset.ch] && !el.closest('dialog')) CH[el.dataset.ch](el); });
+document.addEventListener('input', e => {
+  const el = e.target; if (!el.dataset) return;
+  if (el.dataset.in === 'findMe') { const q = el.value.trim(); document.querySelectorAll('#names button').forEach(b => b.hidden = q && !b.dataset.n.includes(q)); }
+  if (el.dataset.in === 'findPick') { const q = el.value.trim(); document.querySelectorAll('#plist button').forEach(b => b.hidden = q && !b.textContent.includes(q)); }
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); const fd = new FormData(f);
+  if (f.dataset.form === 'join') { const c = String(fd.get('code') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return toast('학교 코드를 확인해 주세요.'); location.hash = '#s=' + c; }
+  if (f.dataset.form === 'mkRooms') { const e = NE(S.eid), keep = e.rooms.filter(r => !(+r.g >= 1 && +r.g <= 3)), out = []; [1, 2, 3].forEach(g => { const n = +fd.get('g' + g) || 0; for (let c = 1; c <= n; c++) { const nm = `${g}-${c}`, old = e.rooms.find(r => r.n === nm); out.push(old || { id: rid(4), n: nm, g }); } }); put(`ex/${S.eid}/rooms`, [...out, ...keep]); toast(`고사실 ${out.length + keep.length}개`); }
+});
+/* 끌어서 맞바꾸기 (컴퓨터) */
+document.addEventListener('dragstart', e => { const b = e.target.closest && e.target.closest('.nm[draggable=true]'); if (b) { e.dataTransfer.setData('text/plain', b.dataset.k); e.dataTransfer.effectAllowed = 'move'; } });
+document.addEventListener('dragover', e => { if (e.target.closest && e.target.closest('.nm[draggable=true]')) e.preventDefault(); });
+document.addEventListener('drop', e => { const b = e.target.closest && e.target.closest('.nm[draggable=true]'); if (!b) return; e.preventDefault(); const k = e.dataTransfer.getData('text/plain'); if (k && k !== b.dataset.k) swapKeys(S.eid, k, b.dataset.k); });
+
+/* ---------- 시작 ---------- */
+function pickExam() {
+  const ids = examIds(S.mode !== 'admin'); if (S.eid && ids.includes(S.eid)) return;
+  const now = today(); S.eid = ids.find(id => { const ds = arr(EX()[id].days).map(d => d.date).filter(Boolean).sort(); return ds.length && ds[ds.length - 1] >= now; }) || ids[ids.length - 1] || null;
+}
+function remember() { try { let r = JSON.parse(localStorage.getItem('gamdok.recent') || '[]'); r = r.filter(x => x.c !== S.code); r.unshift({ c: S.code, n: D().meta?.school || '' }); localStorage.setItem('gamdok.recent', JSON.stringify(r.slice(0, 5))); } catch (e) { } }
+let unsub = null;
+async function boot() {
+  const m = /[#&]s=([A-Za-z0-9]+)/.exec(location.hash);
+  S.code = m ? m[1].toUpperCase() : null; S.demo = S.code === 'DEMO';
+  S.ready = false; S.err = ''; S.d = {};
+  render();
+  if (!S.code) return;
+  try { await initDB(S.demo); } catch (e) { S.err = '서버에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 새로 고침해 주세요.'; render(); return; }
+  if (S.demo && !(await DB.get(`${ROOT}/DEMO/meta`))) { const seed = await demoSeed(); await DB.set(`${ROOT}/DEMO`, seed); S.d = seed; const { res } = autoAssign('E1', 'all'); await DB.set(`${ROOT}/DEMO/a/E1`, res); }
+  if (unsub) unsub();
+  let first = true;
+  unsub = DB.on(P(), v => {
+    S.d = v || {}; S.ready = true; S.missing = !v || !v.meta;
+    if (first && !S.missing) {
+      first = false; remember();
+      const h = sessionStorage.getItem('gamdok.adm.' + S.code) || localStorage.getItem('gamdok.adm.' + S.code);
+      if (h && h === S.d.meta.pin) { S.admin = true; S.mode = 'admin'; }
+      S.me = localStorage.getItem('gamdok.me.' + S.code);
+      if (/[#&]a=1/.test(location.hash) && !S.admin) setTimeout(() => H.login(), 300);
+      if (S.demo && !S.admin) { S.admin = true; S.mode = 'admin'; sessionStorage.setItem('gamdok.adm.DEMO', S.d.meta.pin); toast('예시 학교입니다. 위 [교무부 편집 중]을 누르면 선생님 화면이 보입니다.'); }
+    }
+    if (S.admin && S.d.meta && sessionStorage.getItem('gamdok.adm.' + S.code) !== S.d.meta.pin && localStorage.getItem('gamdok.adm.' + S.code) !== S.d.meta.pin) { S.admin = false; S.mode = 'teacher'; }
+    pickExam(); schedule(); syncMy();
+  });
+  DB.conn(c => { S.online = c; const d = document.querySelector('.top .dot'); if (d) d.classList.toggle('off', !c); });
+}
+window.addEventListener('hashchange', () => location.reload());
+boot();
+</script>
+</body>
+</html>
