@@ -124,6 +124,8 @@ const _cv2 = classView;
 classView = function () {
   let h = _cv2(); const gc = `<div class="gcrow"><b>학년별 색</b> ${[1, 2, 3].map(g => `<label>${g}학년 <input type="color" data-gcol="${g}" value="${gcol(g)}"></label>`).join('')}<button class="x" data-act="gcolReset">처음 색으로</button></div>`;
   const i = h.indexOf('<table class="tbl tt"'); if (i >= 0) h = h.slice(0, i) + gc + h.slice(i);
+  /* v249: 칸 색을 화면을 그릴 때 HTML 에 바로 넣음 — 예전엔 그린 뒤 ttColor()로만 칠해서, 다른 메뉴에 갔다 오면(render 직접 호출) 색이 빠졌음 */
+  h = h.replace(/<td>(<input data-tt="\d-\d+" value=")([^"]*)"/g, (m, a, v) => { const g = gradeOf(v.replace(/&amp;/g, '&')); return g ? `<td style="background:${gcol(g)}">${a}${v}"` : m; });
   const sec = `<div id="tchSec">${tchHtml()}</div>`, t0 = h.indexOf('<table class="tbl tt"'), t1 = t0 >= 0 ? h.indexOf('</table>', t0) : -1;
   if (t1 >= 0) { const e = t1 + 8; return h.slice(0, e) + sec + h.slice(e); }
   const j = h.indexOf('<h3 class="h3">이 화면의 자료'); return j >= 0 ? h.slice(0, j) + sec + h.slice(j) : h + sec;

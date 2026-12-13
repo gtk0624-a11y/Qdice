@@ -645,3 +645,4 @@ service cloud.firestore {
   - 고친 곳: js/pwsync.js `pfKeep()` — 마지막으로 맞춘 시점의 설정 지문(mk.pf, `pfSig`)과 비교하는 3자 합치기(이 기기만 바꾼 칸=이 기기 값, 서버만 바꾼 칸=서버 값, 둘 다=서버 값). `PF_TS`(지금은 gcol)에 든 칸은 바꾼 시각 `키+At`(S.profile.gcolAt, js/teach.js 색 바꾸기·「처음 색으로」에서 기록)이 더 나중인 쪽이 이김. 앱을 닫거나 숨길 때(visibilitychange hidden·pagehide) 안 올린 변경을 바로 올리는 `flush` 추가.
   - 자주 고칠 곳: 시각으로 겨룰 설정 칸 늘리기 → pwsync.js `PF_TS` 에 이름 추가 + 그 칸을 바꾸는 곳에서 `S.profile.이름At = Date.now()`.
   - 위험 지점: 합치기 규칙을 바꾸면 다른 기기 설정이 되돌아갈 수 있음. mk.pf 가 없던 옛 기기는 첫 맞춤 때 시각(gcolAt)만으로 판단하고, 그 뒤부터 3자 합치기.
+- v249: (진짜 원인) 수업 화면 시간표 칸 색이 다른 메뉴에 갔다 오면 빠지던 문제 수정. 칸 색은 화면을 그린 뒤 `ttColor()`(TF.render 감싸기)로만 칠했는데, 메뉴 이동(hashchange)은 `render()`를 직접 불러 ttColor 가 안 돌았음. 이제 js/teach.js 의 classView 감싸기에서 `<td>` 에 `style="background:학년색"` 을 HTML 로 바로 넣음. 색 자료(S.profile.gcol)는 원래 잘 저장되고 있었음. 자주 고칠 곳: 칸 색 규칙 → teach.js `gradeOf`·`gcol`·classView 감싸기의 td 바꾸기 줄.
