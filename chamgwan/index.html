@@ -27,6 +27,7 @@ button{cursor:pointer}
 /* 머리띠 */
 header{position:sticky;top:0;z-index:20;background:var(--pri);color:var(--prink);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 .hb{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.ava{width:40px;height:40px;border-radius:50%;background:#fff;flex:none;object-fit:cover;border:2px solid rgba(255,255,255,.7)}
 .hb h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;flex:1;line-height:1.2}
 .hb h1 small{display:block;font-size:12px;font-weight:500;opacity:.7;letter-spacing:0}
 .st{font-size:12px;opacity:.75;white-space:nowrap}
@@ -37,6 +38,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);
 nav.tabs button{flex:1;max-width:190px;border:0;background:none;border-radius:12px;padding:8px 4px;min-height:52px;font-size:13px;font-weight:700;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button.on{background:var(--plane);color:var(--ink)}
+body.pm #nvR{order:-1}
 /* 공통 */
 .card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
 .card.flat{background:var(--plane);border-color:transparent}
@@ -140,6 +142,16 @@ body.canmic .mic{display:inline-flex}
 footer{text-align:center;font-size:12px;color:var(--sub);padding:8px 0 0}
 /* 공개수업 운영방 */
 .hrow>.btn{white-space:nowrap;flex:none}
+.share{display:flex;gap:14px;align-items:center;border:2px solid var(--acc);border-radius:16px;padding:12px;margin:0 0 14px;background:var(--bg)}
+.share .sq{flex:none;width:132px;height:132px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:6px}
+.share .sq img,.share .sq canvas{width:120px!important;height:120px!important}
+.share .si{min-width:0;flex:1}.share .si b{display:block;font-size:15px}.share .si .codebox{max-height:60px;font-size:12px;margin:6px 0}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}.roles .card{margin:0}
+.role{font-size:12px;font-weight:800;color:var(--sub);letter-spacing:.02em}
+#qrFull{position:fixed;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+#qrFull h2{font-size:clamp(22px,4vw,40px);margin:0;color:#111}#qrFull p{margin:0;color:#444;font-size:clamp(15px,2.2vw,22px)}
+#qrFull .qq{background:#fff;padding:10px}#qrFull .qq img,#qrFull .qq canvas{width:min(70vh,80vw)!important;height:min(70vh,80vw)!important}
+@media(max-width:700px){.share .si .codebox,.share .si .hint{display:none}.share{gap:12px;padding:10px}.share .si b{margin-bottom:8px}.share .btns{flex-direction:column;align-items:stretch}.sub2 button{white-space:nowrap;font-size:13.5px;padding:0 2px}.roles{grid-template-columns:1fr}.share .sq{width:108px;height:108px}.share .sq img,.share .sq canvas{width:96px!important;height:96px!important}}
 .drop{border:2px dashed var(--line);border-radius:16px;background:var(--plane2);padding:22px 14px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
 .drop b{display:block;font-size:17px;margin-bottom:4px}
 .drop.over{border-color:var(--ink);background:var(--plane)}
@@ -217,13 +229,13 @@ details.pl>summary{list-style:none;cursor:pointer}details.pl>summary::-webkit-de
 </style>
 </head>
 <body>
-<header><div class="hb"><h1 id="hT">도디쌤의 스마트 수업참관록<small id="hS">보면서 쓰고 · 바로 출력</small></h1><span class="st" id="st"></span><button class="hbtn hide" id="hOut" data-act="preview">출력</button></div></header>
+<header><div class="hb"><img class="ava" src="dodi.jpg" alt="도디쌤" width="40" height="40"><h1 id="hT">도디쌤의 스마트 수업참관록<small id="hS">보면서 쓰고 · 바로 출력</small></h1><span class="st" id="st"></span><button class="hbtn hide" id="hOut" data-act="preview">출력</button></div></header>
 <main id="app"></main>
 <nav class="tabs" id="nav">
- <button data-act="tab" data-t="write"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>쓰기</button>
- <button data-act="tab" data-t="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>내 기록</button>
- <button data-act="tab" data-t="room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 16h7"/></svg>공개수업</button>
- <button data-act="tab" data-t="collect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>의견 모으기</button>
+ <button data-act="tab" data-t="write" id="nvW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>쓰기</span></button>
+ <button data-act="tab" data-t="list" id="nvL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>내 기록</button>
+ <button data-act="tab" data-t="room" id="nvR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 16h7"/></svg><span>운영방</span></button>
+ <button data-act="tab" data-t="collect" id="nvC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>의견 모으기</button>
 </nav>
 <div id="toast"></div>
 <div id="modal" class="hide"><div class="box"><p id="mMsg"></p><div class="btns" style="justify-content:flex-end"><button class="btn ghost" id="mNo">취소</button><button class="btn" id="mYes">확인</button></div></div></div>
@@ -254,7 +266,7 @@ const hhmm=(t)=>{const d=t?new Date(t):new Date();return p2(d.getHours())+":"+p2
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const korDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");if(!m)return s||"";const d=new Date(+m[1],m[2]-1,+m[3]);return m[1]+". "+(+m[2])+". "+(+m[3])+". ("+"일월화수목금토"[d.getDay()]+")"};
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>';
-const K={recs:"chamgwan-v2-recs",cur:"chamgwan-v2-cur",me:"chamgwan-v2-me",tab:"chamgwan-v2-tab",host:"cham2-host-v1",rooms:"chamgwan-v2-rooms",dev:"chamgwan-v2-dev",last:"chamgwan-v2-lastroom"};
+const K={recs:"chamgwan-v2-recs",cur:"chamgwan-v2-cur",me:"chamgwan-v2-me",tab:"chamgwan-v2-tab",host:"cham2-host-v1",rooms:"chamgwan-v2-rooms",dev:"chamgwan-v2-dev",last:"chamgwan-v2-lastroom",pm:"chamgwan-v2-pm"};
 /* 운영방 서버: 학교 앱들이 함께 쓰는 Firebase 실시간 DB (rooms/CG방코드 아래에만 저장) */
 const FB={apiKey:"AIzaSyAPJAMUITr6w0H63Ze1L1eViCsuq3zXlbE",authDomain:"nation-game-cf684.firebaseapp.com",databaseURL:"https://nation-game-cf684-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"nation-game-cf684",storageBucket:"nation-game-cf684.firebasestorage.app",messagingSenderId:"947361689624",appId:"1:947361689624:web:9f09cd27fbd2334ae0136d"};
 const LIB={pdf:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",pdfw:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",mammoth:"https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js",jszip:"https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",xlsx:"https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",h2p:"https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js",fbapp:"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",fbdb:"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"};
@@ -405,11 +417,14 @@ const micB=id=>'<button type="button" class="mic" data-mic="'+id+'" aria-label="
 
 /* ───── 화면 그리기 ───── */
 function render(){
+ if(PM&&tab==="collect")tab="room";
  $$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
- $("#hOut").classList.toggle("hide",tab!=="write");
- $("#hT").firstChild.nodeValue="도디쌤의 스마트 수업참관록";$("#hS").textContent=tab==="collect"?"공개수업 의견 모으기":tab==="room"?(RM.meta?RM.meta.name||"공개수업 운영방":"공개수업 운영방"):"보면서 쓰고 · 바로 출력";
+ $("#nvC").classList.toggle("hide",!!PM);document.body.classList.toggle("pm",!!PM);
+ $("#nvW span").textContent=PM?"참관록 쓰기":"쓰기";$("#nvR span").textContent=PM?"수업 목록":"운영방";
+ $("#hOut").classList.toggle("hide",tab!=="write"||(PM&&!pmRec()));
+ $("#hT").firstChild.nodeValue="도디쌤의 스마트 수업참관록";$("#hS").textContent=PM?"참관자 화면"+(RM.meta&&RM.meta.name?" · "+RM.meta.name:""):tab==="collect"?"공개수업 의견 모으기":tab==="room"?(RM.rid&&isAdmin()?"연구부장 관리 화면":"공개수업 운영"):"보면서 쓰고 · 바로 출력";
  const bn=FRAMED?'<div class="banner"><span>휴대폰 홈 화면에 두고 쓰면 인쇄·음성 입력까지 다 됩니다.</span><a href="'+APP+'" target="_blank" rel="noopener">바로가기 주소 열기 →</a></div>':"";
- app.innerHTML=bn+(tab==="write"?vWrite():tab==="list"?vList():tab==="room"?vRoom():vCollect())+'<footer>© 김정환 · M.A.D.T · 개인 기록은 이 기기에만 저장되고, 공개수업 운영방에 제출한 참관록과 지도안만 운영방 서버에 저장됩니다</footer>';
+ app.innerHTML=bn+(tab==="write"?(PM&&!pmRec()?vPmNone():vWrite()):tab==="list"?vList():tab==="room"?vRoom():vCollect())+'<footer>© 김정환 · M.A.D.T · 개인 기록은 이 기기에만 저장되고, 공개수업 운영방에 제출한 참관록과 지도안만 운영방 서버에 저장됩니다</footer>';
  if(tab==="write"){refreshCounts();const R=cur();if(R&&R.room)planAutoOpen()}
  if(tab==="room")afterRoomRender();
 }
@@ -418,7 +433,7 @@ function chips(tid,list,cls){return list.map(s=>'<button type="button" class="ch
 function recTitle(R){const i=R.info;return [i.cls,i.subj].filter(Boolean).join(" ")+(i.teacher?" · "+i.teacher+" 선생님":"")||"새 참관록"}
 function vWrite(){
  const R=ensure(),TL=tplList(),t=TL.find(x=>x.k===R.tpl)||TPL[0],sc=scOf(R);
- let h='<section class="hero"><div class="hrow"><div><h2>'+esc(recTitle(R))+'</h2><p class="sub">'+esc(korDate(R.info.date))+' · 쓰는 즉시 이 기기에 자동 저장</p></div><button class="btn ghost sm" data-act="new">+ 새로 쓰기</button></div>';
+ let h='<section class="hero"><div class="hrow"><div><h2>'+esc(recTitle(R))+'</h2><p class="sub">'+esc(korDate(R.info.date))+' · 쓰는 즉시 이 기기에 자동 저장</p></div>'+(PM?'<button class="btn ghost sm" data-act="tab" data-t="room">수업 목록</button>':'<button class="btn ghost sm" data-act="new">+ 새로 쓰기</button>')+'</div>';
  if(R.room)h+='<p class="tdesc">공개수업 운영방 「'+esc(R.room.name||"")+'」 양식으로 쓰는 중 · 다 쓰면 아래에서 연구부장에게 제출</p></section>'+planCard(R);
  else h+='<div class="tpls scroll" role="group" aria-label="수업 유형">'+TL.map(x=>'<button class="tpl'+(x.k===R.tpl?" on":"")+'" data-act="tpl" data-k="'+x.k+'">'+x.n+'</button>').join("")+'</div><p class="tdesc">수업 유형: '+esc(t.d)+'</p></section>';
  h+='<section class="card"><div class="ah"><h3>수업 정보</h3></div><div class="grid g4">'+field("date","참관일","","","date")+field("period","교시","예) 3교시")+field("cls","학년·반","예) 2학년 3반")+field("subj","교과","예) 국어")+
@@ -634,6 +649,8 @@ const BELL=[["1","09:00","09:45"],["2","09:55","10:40"],["3","10:50","11:35"],["
 const SIGN0=["담당","연구부장","교감","교장"];
 const signOfRoom=M=>M.sign==null?SIGN0:(Array.isArray(M.sign)?M.sign:String(M.sign).split(/[,，]/)).map(x=>String(x).trim()).filter(Boolean);
 let RM={rid:null,meta:null,lessons:{},subs:{},un:[],atab:"plans",err:"",loading:false,pend:false,prog:"",openPl:new Set(),subsOn:false};
+let PM=ls.get(K.pm,"")||"";
+function setPM(r){PM=r||"";if(PM)ls.set(K.pm,PM);else ls.del(K.pm)}
 const myRooms=()=>{const v=ls.get(K.rooms,[]);return Array.isArray(v)?v:[]};
 function rememberRoom(rid,k,name){const o=myRooms().find(x=>x.rid===rid)||{};const L=myRooms().filter(x=>x.rid!==rid);L.unshift({rid,k:k||o.k||"",name:name||o.name||"",at:Date.now()});ls.set(K.rooms,L.slice(0,20))}
 const roomKey=()=>(myRooms().find(x=>x.rid===RM.rid)||{}).k||"";
@@ -651,7 +668,7 @@ async function openRoom(rid){
 const editing=()=>{const a=document.activeElement;return a&&app.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
 function liveRender(force){if(tab!=="room")return;if(!force&&editing()){RM.pend=true;return}RM.pend=false;const y=scrollY;render();scrollTo(0,y)}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(RM.pend&&!editing())liveRender()},300));
-function afterRoomRender(){RM.openPl.forEach(lid=>{const el=$("#pl_"+lid);if(el)showPlan(RM.rid,lid,el)})}
+function afterRoomRender(){const q=$("#shQR");if(q)qrMake(q,APP+"#room="+RM.rid,120);RM.openPl.forEach(lid=>{const el=$("#pl_"+lid);if(el)showPlan(RM.rid,lid,el)})}
 
 /* 수업 시각 → 지금/다음 수업 */
 function lessonTime(L){const d=L.date||(RM.meta&&RM.meta.date)||"";if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;
@@ -804,21 +821,24 @@ function planAutoOpen(){const d=$("#plD"),R=cur();if(!d||!R||!R.room||!d.open)re
 document.addEventListener("toggle",e=>{if(e.target&&e.target.id==="plD"){planOpen=e.target.open;const s=e.target.querySelector("summary .btn");if(s)s.textContent=planOpen?"접기":"펼치기";planAutoOpen()}},true);
 function dlBytes(name,u,type){if(FRAMED){toast("Claude 화면에서는 파일 받기가 막혀 있어요. 바로가기 주소에서 받아 주세요");return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u],{type:type||"application/octet-stream"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 
+/* 참관자 모드 */
+function pmRec(){const R=cur();return R&&R.room&&R.room.rid===PM?R:null}
+function vPmNone(){return '<section class="hero"><h2>참관할 수업을 먼저 골라 주세요</h2><p class="sub">수업 목록에서 ‘지도안 보며 참관록 쓰기’를 누르면 이 화면에 연구부 양식이 열려요.</p></section><button class="btn acc big" data-act="tab" data-t="room">수업 목록 보기</button>'}
 /* 화면: 운영방 */
 function vRoom(){
- if(!RM.rid){const L=myRooms();
-  let h='<section class="hero"><h2>공개수업 운영방</h2><p class="sub">연구부장이 방을 만들고 지도안을 한 번에 끌어다 놓으면, 선생님들은 링크 하나로 들어와 그 시간 수업의 지도안을 보면서 학교 양식대로 참관록을 쓰고 제출합니다.</p></section>';
-  if(L.length)h+='<section class="card"><div class="ah"><h3>내 운영방</h3></div>'+L.map(r=>'<div class="rec"><div><b>'+esc(r.name||"운영방 "+r.rid)+'</b><p>'+(r.k?"연구부장(관리)":"참관")+' · 방 코드 '+esc(r.rid)+'</p></div><div class="ra"><button class="btn sm" data-act="roomGo" data-r="'+esc(r.rid)+'">들어가기</button><button class="btn ghost sm" data-act="roomForget" data-r="'+esc(r.rid)+'">목록에서 빼기</button></div></div>').join("")+'</section>';
-  h+='<section class="card"><div class="ah"><h3>선생님: 받은 링크로 들어가기</h3></div><div class="frow"><input type="text" id="joinIn" placeholder="받은 링크나 방 코드 붙여넣기"><button class="btn" data-act="roomJoin">들어가기</button></div></section>';
-  h+='<section class="card"><div class="ah"><h3>연구부장: 운영방 만들기</h3></div><div class="grid"><div class="w2"><label for="nrName">운영방 이름</label><input type="text" id="nrName" placeholder="예) 2학기 동료 공개수업 주간"></div><div><label for="nrDate">공개수업 날짜</label><input type="date" id="nrDate" value="'+today()+'"></div><div><label for="nrSchool">학교명</label><input type="text" id="nrSchool" value="'+esc(me.school)+'" placeholder="예) OO중학교"></div></div><button class="btn acc big" data-act="roomCreate" style="margin-top:12px">운영방 만들기</button><p class="hint">방을 만들면 선생님용 링크와 관리자 링크가 생겨요. 관리자 링크는 연구부장만 보관하세요.</p></section>';
+ if(!RM.rid){const L=myRooms(),A=L.filter(r=>r.k),O=L.filter(r=>!r.k);
+  const row=r=>'<div class="rec"><div><b>'+esc(r.name||"운영방 "+r.rid)+'</b><p>방 코드 '+esc(r.rid)+'</p></div><div class="ra"><button class="btn sm" data-act="roomGo" data-r="'+esc(r.rid)+'">들어가기</button><button class="btn ghost sm" data-act="roomForget" data-r="'+esc(r.rid)+'" aria-label="목록에서 빼기">빼기</button></div></div>';
+  let h='<section class="hero"><h2>공개수업 운영</h2><p class="sub">연구부장이 운영방을 만들어 지도안을 올리고 QR·링크를 보내면, 그 QR·링크로 들어온 선생님은 참관자 화면에서 참관록만 쓰고 제출합니다.</p></section><div class="roles">';
+  h+='<section class="card"><p class="role">연구부장 (관리자)</p><div class="ah"><h3>운영방 만들기</h3></div><div class="grid"><div class="w2"><label for="nrName">운영방 이름</label><input type="text" id="nrName" placeholder="예) 2학기 동료 공개수업 주간"></div><div><label for="nrDate">공개수업 날짜</label><input type="date" id="nrDate" value="'+today()+'"></div><div><label for="nrSchool">학교명</label><input type="text" id="nrSchool" value="'+esc(me.school)+'" placeholder="예) OO중학교"></div></div><button class="btn acc big" data-act="roomCreate" style="margin-top:12px">운영방 만들기</button>'+(A.length?'<div class="ah" style="margin-top:16px"><h3>내가 관리하는 운영방</h3></div>'+A.map(row).join(""):'<p class="hint">방을 만들면 바로 관리 화면이 열리고, 맨 위에 참관 선생님께 보낼 QR과 링크가 나와요.</p>')+'</section>';
+  h+='<section class="card"><p class="role">참관 선생님</p><div class="ah"><h3>QR·링크로 들어오기</h3></div><p class="hint" style="margin-top:0">연구부장님이 보낸 QR을 휴대폰 카메라로 찍거나 링크를 누르면 바로 참관자 화면이 열려요. 링크만 있다면 여기 붙여 넣어도 됩니다.</p><div class="frow"><input type="text" id="joinIn" placeholder="받은 링크나 방 코드"><button class="btn" data-act="roomJoin">들어가기</button></div>'+(O.length?'<div class="ah" style="margin-top:16px"><h3>최근 참관한 공개수업</h3></div>'+O.map(row).join(""):'')+'</section></div>';
   return h}
  if(!RM.meta){if(RM.loading)return '<section class="card"><p class="empty">운영방을 불러오는 중…</p></section>';
   const m=RM.err==="none"?"운영방을 찾지 못했어요. 링크가 맞는지, 방이 지워지지 않았는지 확인해 주세요.":RM.err==="deny"?"운영방 서버에 접근하지 못했어요. 잠시 뒤 다시 시도해 주세요.":"운영방 서버를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.";
   return '<section class="card"><h3 class="ngt">들어갈 수 없어요</h3><p>'+m+'</p><div class="btns"><button class="btn sm" data-act="roomRetry">다시 시도</button><button class="btn ghost sm" data-act="roomLeave">운영방 목록</button></div></section>'}
- return isAdmin()?vAdmin():vRoomObs(false)}
+ return PM||!isAdmin()?vRoomObs(false):vAdmin()}
 function vRoomObs(admin){
  const M=RM.meta,L=sortedLessons();let h="";
- if(!admin)h+='<section class="hero"><div class="hrow"><div><h2>'+esc(M.name||"공개수업")+'</h2><p class="sub">'+esc([M.school,M.date&&korDate(M.date)].filter(Boolean).join(" · "))+' · 지금 시간 수업이 맨 위에 와요</p></div><button class="btn ghost sm" data-act="roomLeave">나가기</button></div></section>'+
+ if(!admin)h+='<section class="hero"><div class="hrow"><div><h2>'+esc(M.name||"공개수업")+'</h2><p class="sub">'+esc([M.school,M.date&&korDate(M.date)].filter(Boolean).join(" · "))+' · 지금 시간 수업이 맨 위에 와요</p></div><div class="ra">'+(isAdmin()?'<button class="btn ghost sm" data-act="toAdmin">관리 화면</button>':'')+'<button class="btn ghost sm" data-act="roomLeave">나가기</button></div></div></section>'+
   '<section class="card"><label for="obsName">내 이름(참관자)</label><input type="text" id="obsName" data-m="name" value="'+esc(me.name)+'" placeholder="적어 두면 참관록에 자동으로 들어가요"></section>';
  h+='<section class="card"><div class="ah"><h3>공개수업 '+L.length+'개</h3></div>';
  if(!L.length)h+='<p class="empty">아직 올라온 수업이 없어요.</p>';
@@ -829,7 +849,9 @@ function vRoomObs(admin){
  return h+'</section>'}
 function vAdmin(){const M=RM.meta,nS=allSubs().length;
  let h='<section class="hero"><div class="hrow"><div><h2>'+esc(M.name||"공개수업 운영방")+'</h2><p class="sub">연구부장 관리 화면 · 방 코드 '+esc(RM.rid)+'</p></div><button class="btn ghost sm" data-act="roomLeave">나가기</button></div></section>';
- h+='<div class="sub2">'+[["plans","① 지도안"],["form","② 양식"],["stat","③ 현황 "+nS],["set","④ 링크·설정"]].map(([k,l])=>'<button data-act="atab" data-t="'+k+'" class="'+(RM.atab===k?"on":"")+'">'+l+'</button>').join("")+'</div>';
+ const tl=APP+"#room="+RM.rid;
+ h+='<section class="share"><div class="sq" id="shQR" data-act="qrBig" role="button" tabindex="0" aria-label="QR 크게 띄우기"></div><div class="si"><b>참관 선생님께 보낼 QR·링크</b><span class="hint">이 QR·링크로 들어온 사람은 참관자 화면만 봐요</span><div class="codebox">'+esc(tl)+'</div><div class="btns"><button class="btn sm" data-act="cpTxt" data-v="'+esc(tl)+'">링크 복사</button><button class="btn ghost sm" data-act="qrBig">QR 크게 띄우기</button>'+(navigator.share&&!FRAMED?'<button class="btn ghost sm" data-act="shTxt" data-v="'+esc(tl)+'">공유</button>':'')+'</div></div></section>';
+ h+='<div class="sub2">'+[["plans","① 지도안"],["form","② 양식"],["stat","③ 현황 "+nS],["set","④ 설정"]].map(([k,l])=>'<button data-act="atab" data-t="'+k+'" class="'+(RM.atab===k?"on":"")+'">'+l+'</button>').join("")+'</div>';
  return h+(RM.atab==="form"?aForm():RM.atab==="stat"?aStat():RM.atab==="set"?aSet():RM.atab==="obs"?'<button class="lnk" data-act="atab" data-t="set">← 관리 화면으로</button>'+vRoomObs(true):aPlans())}
 function aPlans(){const L=sortedLessons();
  let h='<section class="card"><div class="drop" data-drop="plans" role="button" tabindex="0"><b>지도안 파일을 여기로 끌어다 놓기</b><span class="hint">여러 개를 한 번에 · PDF, 한글(hwpx), 워드, 사진 · 누르면 파일 고르기</span></div><div class="prog" id="prog">'+esc(RM.prog||"")+'</div><p class="hint" style="margin:8px 0 0">파일 이름과 지도안 내용에서 학년·반, 교시, 교과, 수업자, 날짜, 주제를 찾아 수업별로 자동 등록해요. 틀린 칸만 아래에서 고치면 됩니다. 한글 .hwp는 PDF로 저장해서 올리면 휴대폰에서 가장 잘 보여요.</p></section>';
@@ -848,13 +870,13 @@ function aStat(){const L=sortedLessons(),S=allSubs(),by={};S.forEach(x=>{const n
  h+='<section class="card"><div class="ah"><h3>선생님별 참관 횟수</h3><span class="cnt">'+names.length+'명</span></div>'+(names.length?'<table class="tbl"><tr><th>참관자</th><th style="text-align:right">참관 횟수</th></tr>'+names.map(n=>'<tr><td>'+esc(n)+'</td><td class="n">'+by[n].size+'</td></tr>').join("")+'</table>':'<p class="empty">아직 제출된 참관록이 없어요.</p>')+'</section>';
  h+='<section class="card"><div class="ah"><h3>출력·내보내기</h3></div><div class="btns"><button class="btn acc" data-act="statAll"'+(S.length?"":" disabled")+'>참관록 전체 모아 출력·PDF</button><button class="btn ghost" data-act="statSheet">참관 현황표 출력·PDF</button><button class="btn ghost" data-act="statCsv">엑셀(CSV) 받기</button></div><p class="hint">참관록은 한 장에 한 건씩, 결재란이 붙은 A4로 나와요. PDF 파일로 바로 저장해 결재에 올리면 됩니다.</p></section>';
  return h}
-function aSet(){const M=RM.meta,tl=APP+"#room="+RM.rid,al=APP+"#room="+RM.rid+"."+roomKey();
- let h='<section class="card"><div class="ah"><h3>선생님께 보낼 링크</h3></div><div class="codebox">'+esc(tl)+'</div><div class="btns"><button class="btn sm" data-act="cpTxt" data-v="'+esc(tl)+'">링크 복사</button><button class="btn ghost sm" data-act="roomQR" data-v="'+esc(tl)+'">QR 코드</button>'+(navigator.share&&!FRAMED?'<button class="btn ghost sm" data-act="shTxt" data-v="'+esc(tl)+'">공유하기</button>':'')+'</div><div id="qrBox"></div></section>';
+function aSet(){const M=RM.meta,al=APP+"#room="+RM.rid+"."+roomKey();
+ let h='';
  h+='<section class="card"><div class="ah"><h3>관리자 링크</h3><span class="hint">연구부장만 보관 · 다른 기기에서 관리할 때</span></div><div class="codebox">'+esc(al)+'</div><button class="btn ghost sm" data-act="cpTxt" data-v="'+esc(al)+'">관리자 링크 복사</button></section>';
  h+='<section class="card"><div class="ah"><h3>운영방 설정</h3><span class="hint">고친 칸은 다른 곳을 누르면 저장돼요</span></div><div class="grid"><div class="w2"><label for="rs_name">운영방 이름</label><input type="text" id="rs_name" data-rs="name" value="'+esc(M.name||"")+'"></div><div><label for="rs_date">공개수업 날짜</label><input type="date" id="rs_date" data-rs="date" value="'+esc(M.date||"")+'"></div><div><label for="rs_school">학교명</label><input type="text" id="rs_school" data-rs="school" value="'+esc(M.school||"")+'"></div>'+
  '<div class="w2"><label for="rs_sign">결재란 칸 <span class="hint">(쉼표로 · 비우면 결재란 없음)</span></label><input type="text" id="rs_sign" data-rs="sign" value="'+esc(signOfRoom(M).join(", "))+'"></div>'+
  '<div class="w2"><label for="rs_bell">시정표 <span class="hint">(한 줄에 하나 · 지금 수업을 맨 위에 올리는 데 써요)</span></label><textarea id="rs_bell" data-rs="bell" style="min-height:150px">'+esc((M.bell||BELL).map(b=>b[0]+"교시 "+b[1]+"-"+b[2]).join("\n"))+'</textarea></div></div></section>';
- h+='<section class="card"><div class="btns"><button class="btn ghost sm" data-act="atab" data-t="obs">선생님들이 보는 화면 보기</button><button class="btn warn sm" data-act="roomDelete">운영방 삭제(지도안·참관록 모두)</button></div></section>';
+ h+='<section class="card"><div class="btns"><button class="btn ghost sm" data-act="atab" data-t="obs">참관자 화면 미리 보기</button><button class="btn warn sm" data-act="roomDelete">운영방 삭제(지도안·참관록 모두)</button></div></section>';
  return h}
 function roomSheets(list){return list.map(x=>{const R=x.rec;return sheetRec(R,R.room&&R.room.title,R.room&&R.room.school)}).join('<div class="pb"></div>')}
 function subsSorted(lids){const S=allSubs(),ord=sortedLessons().map(x=>x.id);return S.filter(x=>!lids||lids.includes(x.lid)).sort((a,b)=>(ord.indexOf(a.lid)-ord.indexOf(b.lid))||String(a.name).localeCompare(String(b.name),"ko"))}
@@ -955,6 +977,9 @@ const ACT={
  shMsg(){navigator.share({text:MSG}).catch(()=>{})}
 };
 /* 운영방 동작 */
+function qrLib(cb,fail){if(window.QRCode)return cb();const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";s.onload=cb;s.onerror=fail||(()=>{});document.head.appendChild(s)}
+function qrMake(el,text,size){qrLib(()=>{el.innerHTML="";try{new QRCode(el,{text,width:size*2,height:size*2,correctLevel:QRCode.CorrectLevel.M})}catch(e){el.textContent="QR 오류"}},()=>{el.innerHTML='<span class="hint" style="text-align:center">QR을 불러오지 못했어요</span>'})}
+function qrBig(){const M=RM.meta||{},tl=APP+"#room="+RM.rid;let o=$("#qrFull");if(o)o.remove();o=document.createElement("div");o.id="qrFull";o.innerHTML='<h2>'+esc(M.name||"공개수업")+'</h2><p>휴대폰 카메라로 찍으면 참관록 쓰는 화면이 열려요</p><div class="qq" id="qqB"></div><p style="font-size:14px;word-break:break-all">'+esc(tl)+'</p><button class="btn" data-act="qrClose">닫기</button>';document.body.appendChild(o);qrMake($("#qqB"),tl,400)}
 function qrInto(text){const box=$("#qrBox");if(!box)return;box.innerHTML='<div class="qr" id="qrc"></div><p class="hint" style="text-align:center">휴대폰 카메라로 찍으면 바로 열려요</p>';
  const go=()=>{try{new QRCode($("#qrc"),{text,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})}catch(e){box.innerHTML='<p class="ngt">QR을 만들지 못했어요. 링크로 보내 주세요.</p>'}};
  if(window.QRCode)return go();const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";s.onload=go;s.onerror=()=>box.innerHTML='<p class="ngt">QR 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>';document.head.appendChild(s)}
@@ -962,12 +987,14 @@ function parseRoomLink(v){const m=/room=([a-z0-9]{4,12})(?:\.([a-z0-9]{6,20}))?/
 function goRoom(rid){tab="room";ls.set(K.tab,tab);openRoom(rid);render();scrollTo(0,0)}
 const roomOut=(list,name)=>openPV("room",roomSheets(list),list.map(x=>textRec(x.rec)).join("\n\n────────\n\n"),name.replace(/[\\/:*?"<>|\s]+/g,"_"));
 Object.assign(ACT,{
- roomGo(b){goRoom(b.dataset.r)},
+ roomGo(b){const r=myRooms().find(x=>x.rid===b.dataset.r)||{};setPM(r.k?"":b.dataset.r);goRoom(b.dataset.r)},
  roomForget(b){ls.set(K.rooms,myRooms().filter(x=>x.rid!==b.dataset.r));render()},
- roomJoin(){const p=parseRoomLink($("#joinIn").value);if(!p){toast("받은 링크를 그대로 붙여 넣어 주세요");return}rememberRoom(p.rid,p.k,"");goRoom(p.rid)},
+ roomJoin(){const p=parseRoomLink($("#joinIn").value);if(!p){toast("받은 링크를 그대로 붙여 넣어 주세요");return}rememberRoom(p.rid,p.k,"");setPM(p.k?"":p.rid);goRoom(p.rid)},
+ qrBig(){qrBig()},qrClose(){const o=$("#qrFull");if(o)o.remove()},
+ toAdmin(){setPM("");RM.atab="plans";render();scrollTo(0,0)},
  roomCreate(){createRoom()},
  roomRetry(){const r=RM.rid;closeRoom();openRoom(r)},
- roomLeave(){closeRoom();ls.del(K.last);render();scrollTo(0,0)},
+ roomLeave(){const w=!!PM;closeRoom();ls.del(K.last);setPM("");if(w&&tab!=="room")tab="room";render();scrollTo(0,0)},
  obsWrite(b){roomRec(b.dataset.l);tab="write";ls.set(K.tab,tab);planOpen=true;render();scrollTo(0,0)},
  planToggle(b){const l=b.dataset.l;if(RM.openPl.has(l))RM.openPl.delete(l);else RM.openPl.add(l);const y=scrollY;render();scrollTo(0,y)},
  async planDl(b){try{const P=await fetchPlan(b.dataset.r,b.dataset.l);dlBytes(P.name,b64u8(P.b64),P.type)}catch(e){toast("파일을 받지 못했어요")}},
@@ -1005,6 +1032,7 @@ document.addEventListener("input",e=>{const t=e.target;
  else if(t.dataset.j!==undefined)oSave();
 });
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="fx"&&!e.isComposing){e.preventDefault();ACT.flowAdd()}
+ if(e.key==="Escape"&&$("#qrFull")){$("#qrFull").remove();return}
  if(e.key==="Escape"){if(!$("#modal").classList.contains("hide"))$("#modal").classList.add("hide");else if(!$("#pv").classList.contains("hide"))closePV()}});
 $("#fileIn").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{importData(JSON.parse(String(rd.result).replace(/^﻿/,"")))}catch(x){toast("백업 파일을 읽지 못했어요")}};rd.readAsText(f);e.target.value=""});
 window.addEventListener("pagehide",()=>{if(saveT){clearTimeout(saveT);saveNow()}});
@@ -1020,7 +1048,8 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&saveT){cle
  if(m){try{const r=JSON.parse(b64d(m[1]));if(r&&r.id&&r.info&&Array.isArray(r.areas)){const i=recs.findIndex(x=>x.id===r.id);if(i>=0)recs[i]=r;else recs.unshift(r);curId=r.id;ls.set(K.recs,recs);ls.set(K.cur,curId);tab="write";setTimeout(()=>toast("참관록을 가져왔어요"),300)}}catch(e){}
   try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
  m=/^#room=(.+)$/.exec(hs);let rj=null;
- if(m){const p=parseRoomLink("room="+m[1]);if(p){rememberRoom(p.rid,p.k,"");rj=p.rid;tab="room";ls.set(K.tab,tab)}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+ if(m){const p=parseRoomLink("room="+m[1]);if(p){rememberRoom(p.rid,p.k,"");setPM(p.k?"":p.rid);rj=p.rid;tab="room";ls.set(K.tab,tab)}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+ else if(PM)rj=PM;
  else if(tab==="room"){const l=ls.get(K.last,null);if(l)rj=l}
  if(rj)openRoom(rj);
  ensure();render();
