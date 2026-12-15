@@ -1653,7 +1653,7 @@ function dutyLabel(d){ return esc(d.field)+' · '+(d.sub? esc(d.sub) : '<b class
 function isClubF(f){ return /동아리/.test(String(f||'')); }
 function dutyHit(d,r){ if(!d.field) return false;
   const club=isClubF(d.field)&&isClubF(r.field);
-  if(club && d.sub && r.sub) return areaSame(d.sub,r.sub);
+  if(club && normArea(d.field)!==normArea(r.field)) return !!d.sub && !!r.sub && normArea(d.sub)===normArea(r.sub);  // 분야가 다르면(창체↔스포츠) 이름이 똑같을 때만
   if(normArea(d.field)!==normArea(r.field)) return false;
   if(club) return !d.sub || !r.sub || areaSame(d.sub,r.sub);
   return (!d.sub || !r.sub || areaSame(d.sub,r.sub)) && clsHit(d,r); }
@@ -1830,7 +1830,9 @@ const DEFAULT_SUBS={
 };
 const NOSUB_RE=/^(자율|진로|행동|독서|출결|수상)/;
 function noSub(field){ return NOSUB_RE.test(String(field||'').replace(/\s/g,'')); }
-function subOptions(field){ const a=(DEFAULT_SUBS[field]||[]).slice(); if(/동아리/.test(field)){ schoolClubList().map(c=>c.name).concat((S.groups||[]).map(g=>g.name)).forEach(x=>{ if(x&&!a.includes(x)) a.push(x); }); } subList(field).forEach(x=>{ if(x&&!a.includes(x)) a.push(x); }); return a; }
+// 다른 동아리 분야(창체↔스포츠)로 이미 등록된 동아리 이름은 이 분야 목록에 섞지 않음
+function clubOwnedElsewhere(name,field){ const all=(S.reqDuties||[]).concat(myDuties()); const k=normArea(name); const own=all.filter(d=>isClubF(d.field)&&d.sub&&normArea(d.sub)===k); return own.length>0 && !own.some(d=>normArea(d.field)===normArea(field)); }
+function subOptions(field){ const a=(DEFAULT_SUBS[field]||[]).slice(); if(/동아리/.test(field)){ schoolClubList().map(c=>c.name).concat((S.groups||[]).map(g=>g.name)).forEach(x=>{ if(x&&!a.includes(x)&&!clubOwnedElsewhere(x,field)) a.push(x); }); } subList(field).forEach(x=>{ if(x&&!a.includes(x)) a.push(x); }); return a; }
 function dSubSelHTML(field){ if(noSub(field)) return '<input type="hidden" id="dSubSel" value="__none"><span class="hint" style="color:var(--grn,#2a7);font-weight:700">상세 분야 없음 — 아래에서 반만 고르면 됩니다</span>'; const o=subOptions(field); return '<select id="dSubSel"><option value="">— 상세 분야 고르기 —</option>'+o.map(x=>'<option>'+esc(x)+'</option>').join('')+'<option value="__type">✏ 목록에 없음 (직접 쓰기)</option><option value="__all">⚠ 이 분야 전부 (모든 과목·동아리)</option></select>'; }
 function clsPickHTML(){ const cls=Array.from(new Set(classes().concat(['1-1','1-2','1-3','2-1','2-2','2-3','3-1','3-2','3-3']))).sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));
   const by={}; cls.forEach(c=>{ const g=c.split('-')[0]; (by[g]=by[g]||[]).push(c); });
@@ -1872,7 +1874,7 @@ function saveDuty(){ dutyBoxSave(); if(S.schoolClubs){ const mk=autoClubs(); if(
 // 브라우저 탭 제목에 숫자 표시 + 다른 탭을 보고 있을 때 새 알림이 오면 깜박임
 const BASE_TITLE='도디쌤의 생기발랄';
 // 새 버전 알림: 사이트가 고쳐져 올라오면 화면 위에 띠를 띄움(브라우저가 예전 화면을 기억하는 문제 해결)
-const BUILD_V='20261215-133508';
+const BUILD_V='20261215-160752';
 async function checkNewVersion(){ if(!/^https?:/.test(location.protocol)) return; try{ const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const j=await r.json();
   // 새 판이 나왔는데 이 탭을 안 보고 있으면 저장 후 조용히 새 판으로 (옛 판 탭이 남아 덮어쓰지 않게)
   if(j && j.v && j.v!==BUILD_V && document.hidden){ (FROZEN? Promise.resolve() : flushReal()).then(()=>location.reload()); return; }
@@ -1982,7 +1984,7 @@ function rqTabsHTML(SEC){
 // 상세 분야 고르기 — 옆에 받는 선생님 이름을 같이 보여 줌
 function rqSubVal(){ const v=($('#rqSub')||{}).value||''; return v==='__type'? (($('#rqSubTxt')||{}).value||'').trim() : v; }
 function rqSubSelHTML(field){
-  const du=(S.reqDuties||[]).filter(d=>d.field===field || (isClubF(field)&&isClubF(d.field))); const subs=subOptions(field); du.forEach(d=>{ if(d.sub&&!subs.includes(d.sub)) subs.push(d.sub); });
+  const du=(S.reqDuties||[]).filter(d=>d.field===field); const subs=subOptions(field); du.forEach(d=>{ if(d.sub&&!subs.includes(d.sub)) subs.push(d.sub); });
   const g=+(($('#rqG')||{}).value||0), c=+(($('#rqC')||{}).value||0); const who=sub=>{ const t=responsible({field,sub,g,c,n:0}); return t.length? t.join(', ') : (g&&c? g+'-'+c+' 담당 없음' : '담당 미정'); };
   return '<select id="rqSub"><option value="">— 고르기 —</option>'+subs.map(x=>'<option value="'+esc(x)+'">'+esc(x)+' → '+esc(who(x))+'</option>').join('')+'<option value="__type">✏ 목록에 없음 (직접 쓰기)</option></select><input id="rqSubTxt" type="text" placeholder="상세 분야 직접 쓰기" style="display:none;margin-top:4px">';
 }
