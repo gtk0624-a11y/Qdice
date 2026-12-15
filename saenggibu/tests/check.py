@@ -61,6 +61,8 @@ async def main():
         ok(await inbox([{'field':'창체동아리','sub':'보드게임반','cls':'3-*'}])==['r1'],'창체 보드게임반 담당 → r1만 받음(반 달라도)')
         ok(await inbox([{'field':'스포츠동아리','sub':'보드게임','cls':''}])==['r2'],'스포츠 보드게임 담당 → r2만 받음')
         ok(await inbox([{'field':'스포츠동아리','sub':'농구','cls':''}])==[],'다른 동아리 담당 → 안 받음')
+        ok(await inbox([{'field':'창체동아리','sub':'보드게임','cls':''}])==['r1','r2'],'분야 이름이 달라도(창체↔스포츠) 동아리 이름이 똑같으면 담당에게')
+        ok(await inbox([{'field':'창체동아리','sub':'보드게임반','cls':''}])==['r1'],'보드게임반 담당은 스포츠 보드게임 요청을 안 받음')
         print('[5] 담당 추가 화면')
         await pg.evaluate("()=>{ S.settings.duties=[]; }")
         await pg.click('[data-tab="set"]'); await pg.evaluate("()=>{ UI.dutyOpen=true; render(); }"); await pg.wait_for_timeout(300)
