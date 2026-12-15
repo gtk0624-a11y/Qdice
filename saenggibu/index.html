@@ -1648,7 +1648,15 @@ function clsHit(d,r){ const a=clsArr(d.cls); if(!a.length || !r.g || !r.c) retur
 function clsLabel(x){ const a=clsArr(x); if(!a.length) return '전체 학급'; const by={}; a.forEach(v=>{ const [g,c]=v.split('-'); (by[g]=by[g]||[]).push(c); });
   return Object.keys(by).sort().map(g=> by[g].includes('*')? g+'학년 전체' : g+'학년 '+by[g].sort((x,y)=>x-y).join('·')+'반').join(', '); }
 function dutyLabel(d){ return esc(d.field)+' · '+(d.sub? esc(d.sub) : '<b class="neg">전부</b>')+(d.field&&!isHrField(d)? ' · <span style="color:var(--navy2)">'+esc(clsLabel(d.cls))+'</span>' : ''); }
-function dutyHit(d,r){ return !!d.field && normArea(d.field)===normArea(r.field) && (!d.sub || !r.sub || areaSame(d.sub,r.sub)) && clsHit(d,r); }
+// 동아리는 부원이 여러 반에 흩어져 있고 부원 명단을 안 넣은 선생님도 많으므로, 반·명단과 상관없이 '동아리 이름'만 맞으면 담당 선생님께 갑니다.
+// (분야 이름이 창체동아리/스포츠동아리/동아리활동으로 달라도 동아리 이름이 같으면 같은 담당)
+function isClubF(f){ return /동아리/.test(String(f||'')); }
+function dutyHit(d,r){ if(!d.field) return false;
+  const club=isClubF(d.field)&&isClubF(r.field);
+  if(club && d.sub && r.sub) return areaSame(d.sub,r.sub);
+  if(normArea(d.field)!==normArea(r.field)) return false;
+  if(club) return !d.sub || !r.sub || areaSame(d.sub,r.sub);
+  return (!d.sub || !r.sub || areaSame(d.sub,r.sub)) && clsHit(d,r); }
 function myDuties(){ return S.settings.duties||[]; }
 // 담임이 받는 분야: 이름에 '담임'이 있거나, 자율·진로·행특·출결·독서·수상인데 따로 맡은 선생님(내 담당)이 없으면 담임에게
 const HR_RE=/담임|자율|진로|행동|종합|출결|독서|수상/;
@@ -1827,12 +1835,13 @@ function dSubSelHTML(field){ if(noSub(field)) return '<input type="hidden" id="d
 function clsPickHTML(){ const cls=Array.from(new Set(classes().concat(['1-1','1-2','1-3','2-1','2-2','2-3','3-1','3-2','3-3']))).sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));
   const by={}; cls.forEach(c=>{ const g=c.split('-')[0]; (by[g]=by[g]||[]).push(c); });
   return '<div id="dClsBox" style="margin-top:6px"><b style="font-size:13px">담당 학급</b> <span class="hint">맡은 반만 고르세요 (세특은 꼭)</span>'+Object.keys(by).sort().map(g=>'<div style="margin-top:3px"><label style="font-weight:700;margin-right:6px"><input type="checkbox" data-dg="'+g+'"> '+g+'학년 전체</label>'+by[g].map(c=>'<label style="margin-right:6px"><input type="checkbox" data-dc="'+c+'"> '+c.split('-')[1]+'반</label>').join('')+'</div>').join('')+'</div>'; }
+function dClsVis(){ const f=$('#dField'), bx=$('#dClsBox'); if(f&&bx) bx.style.display=isClubF(f.value)?'none':''; }
 function pickedCls(){ const out=[]; document.querySelectorAll('#dClsBox [data-dg]').forEach(x=>{ if(x.checked) out.push(x.dataset.dg+'-*'); }); document.querySelectorAll('#dClsBox [data-dc]').forEach(x=>{ const g=x.dataset.dc.split('-')[0]; if(x.checked && !out.includes(g+'-*')) out.push(x.dataset.dc); }); return out.join(','); }
 function dutyHTML(){
   const st=S.settings, ds=myDuties(); const cls=Array.from(new Set(classes().concat(['1-1','1-2','1-3','2-1','2-2','2-3','3-1','3-2','3-3'])));
   const f0=fieldList().find(f=>/교과세특/.test(f))||fieldList().find(f=>DEFAULT_SUBS[f])||fieldList()[0];
   let h='<table class="dtab"><tr><th style="width:110px">담임 학급</th><td class="l"><select id="dHome"><option value="">담임 아님</option>'+cls.map(c=>'<option value="'+c+'"'+(st.homeroom===c?' selected':'')+'>'+esc(clsName(c))+'</option>').join('')+'</select> <span class="hint"><b>담임이면 여기만 고르면 됩니다.</b> 자율·자치, 진로, 행동특성, 출결, 독서, 수상 요청과 "담임 확인" 알림이 이 반으로 오고, [영역별 입력]에 출결상황 특기사항·독서활동상황 칸도 생깁니다. (따로 맡은 선생님이 있으면 그 선생님께 갑니다)</span></td></tr>';
-  h+='<tr><th>내 담당 분야</th><td class="l">'+(ds.length? '<table class="dlist"><tr><th>분야</th><th>상세 분야</th><th>담당 학급</th><th></th></tr>'+ds.map((d,i)=>'<tr'+((d.sub||noSub(d.field))&&(d.cls||!/세특|교과/.test(d.field))?'':' style="background:#fff3f0"')+'><td>'+esc(d.field)+'</td><td>'+(d.sub? esc(d.sub) : noSub(d.field)? '—' : '<b style="color:var(--red)">⚠ 전부</b> <span class="hint">이 분야 요청이 모두 옵니다</span>')+'</td><td>'+(d.cls? esc(clsLabel(d.cls)) : (/세특|교과/.test(d.field)?'<b style="color:var(--red)">⚠ 전체 학급</b> <span class="hint">맡은 반만 고르세요</span>':'전체 학급'))+'</td><td><button class="b s" data-dedit="'+i+'">반 고치기</button> <button class="b g s" data-ddel="'+i+'">빼기</button></td></tr>').join('')+'</table>' : '<span class="hint" style="color:var(--red)">아직 없습니다. 아래에서 추가해 주세요. 담당이 없으면 수정 요청 팝업이 오지 않습니다.</span>')+'</td></tr>';
+  h+='<tr><th>내 담당 분야</th><td class="l">'+(ds.length? '<table class="dlist"><tr><th>분야</th><th>상세 분야</th><th>담당 학급</th><th></th></tr>'+ds.map((d,i)=>'<tr'+((d.sub||noSub(d.field))&&(d.cls||!/세특|교과/.test(d.field))?'':' style="background:#fff3f0"')+'><td>'+esc(d.field)+'</td><td>'+(d.sub? esc(d.sub) : noSub(d.field)? '—' : '<b style="color:var(--red)">⚠ 전부</b> <span class="hint">이 분야 요청이 모두 옵니다</span>')+'</td><td>'+(isClubF(d.field)? '반 상관없음 <span class="hint">(동아리 이름으로 받음)</span>' : d.cls? esc(clsLabel(d.cls)) : (/세특|교과/.test(d.field)?'<b style="color:var(--red)">⚠ 전체 학급</b> <span class="hint">맡은 반만 고르세요</span>':'전체 학급'))+'</td><td>'+(isClubF(d.field)?'':'<button class="b s" data-dedit="'+i+'">반 고치기</button> ')+'<button class="b g s" data-ddel="'+i+'">빼기</button></td></tr>').join('')+'</table>' : '<span class="hint" style="color:var(--red)">아직 없습니다. 아래에서 추가해 주세요. 담당이 없으면 수정 요청 팝업이 오지 않습니다.</span>')+'</td></tr>';
   h+='<tr><th>담당 추가</th><td class="l"><div style="margin:0 0 6px"><b style="font-size:13px">① 분야 누르기</b> <span class="hint">눌러서 고르세요</span><div id="dFieldBtns" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">'+fieldList().map(f=>'<button type="button" class="b s'+(f===f0?'':' g')+'" data-dfb="'+esc(f)+'">'+esc(f)+'</button>').join('')+'</div></div><div class="row" style="margin:0"><b style="font-size:13px">② 과목·동아리 고르기</b> <select id="dField" style="display:none">'+fieldList().map(f=>'<option'+(f===f0?' selected':'')+'>'+esc(f)+'</option>').join('')+'</select><span id="dSubBox">'+dSubSelHTML(f0)+'</span><input id="dSub" placeholder="직접 쓰기 (시트에 적힌 이름 그대로)" style="display:none;min-width:200px"></div>'
     +clsPickHTML()+'<div style="margin-top:8px"><button class="b" id="dAdd" style="font-size:15px;padding:8px 18px">＋ 이 담당 추가하기</button>'+(suggestDuties().length?' <button class="b g s" id="dAuto">내 입력 영역으로 자동 채우기</button>':'')+'</div>'+'<div id="dHrHint" class="hint" style="display:none;color:var(--org);font-weight:700">자율·자치, 진로, 행동특성은 따로 추가하지 않아도 됩니다. 위 <u>담임 학급</u>만 고르면 그 반 요청이 자동으로 옵니다.</div>'
     +'<div class="hint">과목·동아리·주제마다 한 줄씩 추가하세요. 같은 과목이라도 맡은 반만 고르면 그 반 요청만 옵니다. (예: 교과세특 · 도덕 · 1학년 전체 + 2학년 1·2반)</div></td></tr></table>';
@@ -1863,7 +1872,7 @@ function saveDuty(){ dutyBoxSave(); if(S.schoolClubs){ const mk=autoClubs(); if(
 // 브라우저 탭 제목에 숫자 표시 + 다른 탭을 보고 있을 때 새 알림이 오면 깜박임
 const BASE_TITLE='도디쌤의 생기발랄';
 // 새 버전 알림: 사이트가 고쳐져 올라오면 화면 위에 띠를 띄움(브라우저가 예전 화면을 기억하는 문제 해결)
-const BUILD_V='20261122-133554';
+const BUILD_V='20261215-133508';
 async function checkNewVersion(){ if(!/^https?:/.test(location.protocol)) return; try{ const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const j=await r.json();
   // 새 판이 나왔는데 이 탭을 안 보고 있으면 저장 후 조용히 새 판으로 (옛 판 탭이 남아 덮어쓰지 않게)
   if(j && j.v && j.v!==BUILD_V && document.hidden){ (FROZEN? Promise.resolve() : flushReal()).then(()=>location.reload()); return; }
@@ -1973,7 +1982,7 @@ function rqTabsHTML(SEC){
 // 상세 분야 고르기 — 옆에 받는 선생님 이름을 같이 보여 줌
 function rqSubVal(){ const v=($('#rqSub')||{}).value||''; return v==='__type'? (($('#rqSubTxt')||{}).value||'').trim() : v; }
 function rqSubSelHTML(field){
-  const du=(S.reqDuties||[]).filter(d=>d.field===field); const subs=subOptions(field); du.forEach(d=>{ if(d.sub&&!subs.includes(d.sub)) subs.push(d.sub); });
+  const du=(S.reqDuties||[]).filter(d=>d.field===field || (isClubF(field)&&isClubF(d.field))); const subs=subOptions(field); du.forEach(d=>{ if(d.sub&&!subs.includes(d.sub)) subs.push(d.sub); });
   const g=+(($('#rqG')||{}).value||0), c=+(($('#rqC')||{}).value||0); const who=sub=>{ const t=responsible({field,sub,g,c,n:0}); return t.length? t.join(', ') : (g&&c? g+'-'+c+' 담당 없음' : '담당 미정'); };
   return '<select id="rqSub"><option value="">— 고르기 —</option>'+subs.map(x=>'<option value="'+esc(x)+'">'+esc(x)+' → '+esc(who(x))+'</option>').join('')+'<option value="__type">✏ 목록에 없음 (직접 쓰기)</option></select><input id="rqSubTxt" type="text" placeholder="상세 분야 직접 쓰기" style="display:none;margin-top:4px">';
 }
@@ -2056,7 +2065,7 @@ function applyLinkFromUrl(){
 // 시트 소식을 받아 화면을 다시 그릴 때(90초마다 등) 내 담당 입력 중인 내용이 지워지지 않게
 function dutyFormState(){ const f=$('#dField'); if(!f) return null; const sel=$('#dSubSel'), ip=$('#dSub'), b=$('#dAdd');
   return {f:f.value, sv:sel?sel.value:'', st:ip?ip.value:'', ipShow:ip?ip.style.display:'none', cls:Array.from(document.querySelectorAll('#dClsBox input[type=checkbox]')).filter(x=>x.checked).map(x=>x.dataset.dc?'c:'+x.dataset.dc:'g:'+x.dataset.dg), btn:b?b.textContent:'', open:!!(document.getElementById('dutyBox')&&document.getElementById('dutyBox').open)}; }
-function dutyFormRestore(x){ if(!x) return; const f=$('#dField'); if(!f) return; const changed=f.value!==x.f; f.value=x.f; if(changed){ const b=$('#dSubBox'); if(b) b.innerHTML=dSubSelHTML(x.f); }
+function dutyFormRestore(x){ if(!x) return; const f=$('#dField'); if(!f) return; const changed=f.value!==x.f; f.value=x.f; dClsVis(); if(changed){ const b=$('#dSubBox'); if(b) b.innerHTML=dSubSelHTML(x.f); }
   const sel=$('#dSubSel'); if(sel && sel.tagName==='SELECT' && [...sel.options].some(o=>o.value===x.sv)) sel.value=x.sv; const ip=$('#dSub'); if(ip){ ip.value=x.st; ip.style.display=x.ipShow; }
   x.cls.forEach(k=>{ const e=k.startsWith('c:')? document.querySelector('#dClsBox [data-dc="'+k.slice(2)+'"]') : document.querySelector('#dClsBox [data-dg="'+k.slice(2)+'"]'); if(e) e.checked=true; });
   document.querySelectorAll('[data-dfb]').forEach(e=>e.classList.toggle('g', e.dataset.dfb!==x.f));
@@ -2205,7 +2214,7 @@ M.addEventListener('change',e=>{
   if(t.dataset&&t.dataset.dg!==undefined){ document.querySelectorAll('#dClsBox [data-dc^="'+t.dataset.dg+'-"]').forEach(x=>{ x.checked=t.checked; }); return; }
   if(t.id==='rqRound'){ st.lastRound=t.value; save(); return; }
   if(t.id==='rqSub'){ const ip=$('#rqSubTxt'); if(ip){ ip.style.display=t.value==='__type'?'':'none'; if(t.value==='__type') ip.focus(); } rqAutofill(); return; }
-  if(t.id==='dField'){ document.querySelectorAll('[data-dfb]').forEach(x=>x.classList.toggle('g', x.dataset.dfb!==t.value)); const hh=$('#dHrHint'); if(hh) hh.style.display=/담임/.test(t.value)?'':'none'; const b=$('#dSubBox'); if(b) b.innerHTML=dSubSelHTML(t.value); const ip=$('#dSub'); if(ip){ ip.style.display='none'; ip.value=''; } return; }
+  if(t.id==='dField'){ document.querySelectorAll('[data-dfb]').forEach(x=>x.classList.toggle('g', x.dataset.dfb!==t.value)); const hh=$('#dHrHint'); if(hh) hh.style.display=/담임/.test(t.value)?'':'none'; const b=$('#dSubBox'); if(b) b.innerHTML=dSubSelHTML(t.value); const ip=$('#dSub'); if(ip){ ip.style.display='none'; ip.value=''; } dClsVis(); return; }
   if(t.id==='dSubSel'){ const ip=$('#dSub'); if(ip){ ip.style.display=t.value==='__type'?'':'none'; if(t.value==='__type') ip.focus(); } return; }
   if(t.id==='dHome'){ st.homeroom=t.value; saveDuty(); UI.dutyOpen=true; render(); toast(t.value? clsName(t.value)+' 담임으로 정했습니다.' : '담임 아님으로 정했습니다.'); return; }
   if(t.id==='stAsk'){ st.askDone=t.checked; save(); return; }
@@ -2233,7 +2242,7 @@ M.addEventListener('click',async e=>{
   if(t.id==='rqAdAll'){ const ready=S.reqs.filter(adminReady); if(!ready.length||!confirm(ready.length+'건을 모두 담당자 확인으로 적을까요?')) return; for(const r of ready) await adminOk(r.id,true); toast(ready.length+'건 담당자 확인을 적었습니다.'); return; }
   { const fb=t.closest&&t.closest('[data-dfb]'); if(fb){ const F=$('#dField'); if(F){ F.value=fb.dataset.dfb; F.dispatchEvent(new Event('change',{bubbles:true})); } document.querySelectorAll('[data-dfb]').forEach(x=>x.classList.toggle('g', x!==fb)); return; } }
   if(t.id==='dAdd'){ const f=$('#dField').value, sv=($('#dSubSel')||{}).value||''; let sb=''; if(sv==='__type') sb=$('#dSub').value.trim(); else if(sv==='__all') sb=''; else sb=sv;
-    if(sv==='__none') sb=''; if(sv===''){ toast('② 과목·동아리를 목록에서 골라 주세요.'); const q=$('#dSubSel'); if(q&&q.focus) q.focus(); return; } if(sv==='__type'&&!sb){ toast('상세 분야 이름을 적어 주세요.'); $('#dSub').focus(); return; } if(sv==='__all'&&!confirm(f+' 분야의 요청이 전부 옵니다. 정말 이렇게 할까요?')) return; const cl=pickedCls(); if(/세특|교과/.test(f) && !cl){ toast('맡은 반을 체크해 주세요.'); const bx=$('#dClsBox'); if(bx){ bx.style.outline='3px solid var(--org)'; if(bx.scrollIntoView) bx.scrollIntoView({block:'center'}); } return; }
+    if(sv==='__none') sb=''; if(sv===''){ toast('② 과목·동아리를 목록에서 골라 주세요.'); const q=$('#dSubSel'); if(q&&q.focus) q.focus(); return; } if(sv==='__type'&&!sb){ toast('상세 분야 이름을 적어 주세요.'); $('#dSub').focus(); return; } if(sv==='__all'&&!confirm(f+' 분야의 요청이 전부 옵니다. 정말 이렇게 할까요?')) return; const cl=isClubF(f)? '' : pickedCls(); if(/세특|교과/.test(f) && !cl){ toast('맡은 반을 체크해 주세요.'); const bx=$('#dClsBox'); if(bx){ bx.style.outline='3px solid var(--org)'; if(bx.scrollIntoView) bx.scrollIntoView({block:'center'}); } return; }
     S.settings.duties=myDuties().filter(x=>!(x.field===f&&x.sub===sb)).concat([{field:f,sub:sb,cls:cl}]); saveDuty(); toast('담당을 더했습니다: '+f+(sb?' · '+sb:'')+' · '+clsLabel(cl)); UI.dutyOpen=true; render(); return; }
   if(t.id==='dAuto'){ S.settings.duties=myDuties().concat(suggestDuties()).filter((d,i,a)=>a.findIndex(x=>x.field===d.field&&x.sub===d.sub)===i); saveDuty(); toast('내 영역에서 담당을 정했습니다. 동아리 담당이면 직접 더해 주세요.'); UI.dutyOpen=true; render(); return; }
   if(t.dataset.dedit!==undefined){ const d=myDuties()[+t.dataset.dedit]; if(!d) return; UI.dutyOpen=true; render();
