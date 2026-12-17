@@ -72,6 +72,14 @@ async def main():
         ok(await pg.evaluate("()=>JSON.stringify(myDuties())")=='[{"field":"스포츠동아리","sub":"배드민턴","cls":""}]','동아리 담당이 반 없이 저장됨')
         await pg.evaluate("()=>{ const F=document.querySelector('#dField'); F.value='교과세특'; F.dispatchEvent(new Event('change',{bubbles:true})); const e=document.querySelector('#dSubSel'); e.value='도덕'; }"); await pg.click('#dAdd'); await pg.wait_for_timeout(200)
         ok(await pg.evaluate("()=>myDuties().length")==1,'교과세특은 반을 안 고르면 추가 안 됨')
+        print('[5b] 선생님 연결 현황(접속 기록이 빠져도 담당 저장 시각으로 표시)')
+        h=await pg.evaluate("""()=>{ const d=new Date(Date.now()+9*3600000-120000).toISOString(); const at=d.slice(0,10)+' '+String(+d.slice(11,13))+':'+d.slice(14,16);
+          S.reqSeenT=[{teacher:'접속있음',last:d.slice(0,10)+' '+d.slice(11,16),first:''}];
+          S.reqDuties=[{teacher:'이인숙',field:'교과세특',sub:'수학',at:at,cls:'1-3',homeroom:''},{teacher:'기록없음',field:'교과세특',sub:'국어',at:'',cls:'1-1',homeroom:''}]; S.reqWho=[]; return teamHTML(); }""")
+        rows={m.group(1):m.group(0) for m in re.finditer(r'<tr><td class="l"><b>([^<]+)</b>.*?</tr>',h)}
+        ok('연결 기록 없음' not in rows.get('이인숙',''),'접속 기록이 없어도 담당을 저장한 선생님은 연결 기록 없음으로 안 나옴')
+        ok('연결 기록 없음' not in rows.get('접속있음',''),'접속 기록 있는 선생님은 정상 표시')
+        ok('연결 기록 없음' in rows.get('기록없음',''),'아무 기록도 없는 선생님만 연결 기록 없음')
         print('[6] 요청 전송')
         await pg.evaluate("()=>sendReqs([{hak:'20103',name:'시험',field:'창체동아리',sub:'보드게임반',text:'시험요청',after:'',memo:''}])"); await pg.wait_for_timeout(600)
         ok(any('시험요청' in x and '"action":"request"' in x for x in posts),'수정 요청이 시트로 전송됨')
