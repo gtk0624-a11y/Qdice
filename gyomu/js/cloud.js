@@ -31,7 +31,11 @@ async function cloudPush() {
 async function cloudPull(t) {
   await cloudKeys(); const d = await cloudGet('');
   let s, l, m, a; try { s = await openObj(d.s); l = await openObj(d.l); m = await openObj(d.m); a = d.a ? await openObj(d.a) : []; } catch (e) { throw new Error('pass'); }
-  S = Object.assign(DEF(), s); S.updatedAt = d.t; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
+  S = Object.assign(DEF(), s); S.updatedAt = d.t; /* v253: 옛 연동은 통째로 바꾸므로 구글 캘린더 연결 정보가 빠지지 않게 이 기기 것을 지킨다 */
+  if (!(S.gcal && S.gcal.url && S.gcal.token) && !(+(S.gcalOffAt || 0) > +(S.gcalAt || 0))) {
+    try { const b = JSON.parse(localStorage.getItem('tf.gcalBak') || 'null'); if (b && b.url && b.token) { S.gcal = b; if (!S.gcalAt) S.gcalAt = Date.now(); } } catch (e) { }
+  }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
   LIB = l || []; await saveLib(); ARCH = a || []; await saveArch();
   MASCOT = m.mascot || ''; await idb.set('mascot', MASCOT); LOGO = m.logo || ''; await idb.set('logo', LOGO);
   if (typeof MYSTK !== 'undefined') { MYSTK = m.mystk || []; await saveMy(); }

@@ -10,11 +10,31 @@
   const dbUrl = () => (localStorage.getItem(K_DB) || '').replace(/\/+$/, ''), key = () => get(K_KEY, null), on = () => !!(dbUrl() && key());
   const b64 = u => { u = new Uint8Array(u); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), hex = u => [...new Uint8Array(u)].map(x => x.toString(16).padStart(2, '0')).join('');
+  /* v253: 「📅 구글 캘린더로 함께 저장」 연결 정보(S.gcal)가 기기 연동 때 사라지던 문제.
+     연동은 서버(다른 기기) 내용을 기준으로 삼기 때문에, 연결을 켠 기기(컴)와 아직 그 내용을 못 받은 기기(태블릿)가
+     엇갈리면 S.gcal 이 빠진 내용이 올라가고 그 뒤로는 어느 기기에서도 「아직 연결하지 않았습니다」가 되었습니다.
+     이제 ① 마지막으로 알던 연결 정보를 이 기기에 따로 남겨 두고(localStorage tf.gcalBak)
+          ② 연동으로 받은 내용에 연결 정보가 없으면 이 기기에 있던 것을 채워 넣고
+          ③ 연결을 끊은 시각(S.gcalOffAt)이 켠 시각(S.gcalAt)보다 나중이면 되살리지 않습니다(끈 상태가 다른 기기에도 퍼짐). */
+  const K_GBAK = 'tf.gcalBak';
+  const gcOk = g => !!(g && typeof g === 'object' && g.url && g.token);
+  const gcAt = v => +v || 0;
+  const gcBak = () => { try { const g = JSON.parse(localStorage.getItem(K_GBAK) || 'null'); return gcOk(g) ? g : null; } catch (e) { return null; } };
+  const gcKeep = g => { if (!gcOk(g)) return; try { localStorage.setItem(K_GBAK, JSON.stringify(g)); } catch (e) { } };
+  const gcLocal = () => gcOk(S.gcal) ? S.gcal : gcBak();
+  function gcHeal(o) { /* o = 연동으로 받은(또는 올릴) 내용. 연결 정보를 채우거나, 끈 상태를 지킵니다 */
+    if (!o || typeof o !== 'object') return;
+    const off = Math.max(gcAt(o.gcalOffAt), gcAt(S.gcalOffAt)), onat = Math.max(gcAt(o.gcalAt), gcAt(S.gcalAt));
+    if (off > onat) { if (gcOk(o.gcal)) delete o.gcal; if (!gcAt(o.gcalOffAt)) o.gcalOffAt = off; if (gcOk(S.gcal)) delete S.gcal; if (!gcAt(S.gcalOffAt)) S.gcalOffAt = off; return; }
+    if (gcOk(o.gcal)) { gcKeep(o.gcal); if (!gcAt(o.gcalAt)) o.gcalAt = onat || Date.now(); if (!gcAt(S.gcalAt)) S.gcalAt = o.gcalAt; return; }
+    const loc = gcLocal(); if (!loc) return;
+    o.gcal = JSON.parse(JSON.stringify(loc)); o.gcalAt = onat || Date.now(); S.gcalAt = o.gcalAt;
+  }
   async function derive(pw) { const m = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']), bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode('travail-fatal-sync-v1'), iterations: 200000, hash: 'SHA-256' }, m, 384)); return { id: hex(bits.slice(0, 16)), k: b64(bits.slice(16, 48)) }; }
   const aes = (k = key()) => crypto.subtle.importKey('raw', unb64(k.k), 'AES-GCM', false, ['encrypt', 'decrypt']);
   const url = (k = key()) => `${dbUrl()}/rooms/tfsync_${k.id}.json`;
   const hsh = () => { const t = payload().replace(/"updatedAt":\d+/, ''); let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return x; };
-  const payload = () => { const c = JSON.parse(JSON.stringify(S)); c.notes = (c.notes || []).filter(n => !n.lock); c.pages = (c.pages || []).filter(n => !n.lock); const ck = localStorage.getItem('tf.claudeKey') || '', cm = localStorage.getItem('tf.botModel') || ''; if (ck || cm) c.__sec = { k: ck, m: cm }; /* v209: 꿈송이 비서 열쇠·모델도 같은 암호로 함께 맞춤(암호화되어 올라가며 S에는 저장되지 않음) */ return JSON.stringify(c); };
+  const payload = () => { gcHeal(S); const c = JSON.parse(JSON.stringify(S)); c.notes = (c.notes || []).filter(n => !n.lock); c.pages = (c.pages || []).filter(n => !n.lock); const ck = localStorage.getItem('tf.claudeKey') || '', cm = localStorage.getItem('tf.botModel') || ''; if (ck || cm) c.__sec = { k: ck, m: cm }; /* v209: 꿈송이 비서 열쇠·모델도 같은 암호로 함께 맞춤(암호화되어 올라가며 S에는 저장되지 않음) */ return JSON.stringify(c); };
   /* v205: 삭제가 되살아나지 않게 — 마지막으로 맞춘 시점의 항목 id 목록(mk.ids)을 기준으로 3자 합치기 */
   const isO = x => x && typeof x === 'object' && !Array.isArray(x), SEP = '\u0001';
   function idMap(o) { const m = {}, ids = v => v.filter(i => isO(i) && i.id != null).map(i => String(i.id)); Object.keys(o || {}).forEach(k => { const v = o[k]; if (Array.isArray(v)) { const a = ids(v); if (a.length) m[k] = a; } else if (isO(v)) Object.keys(v).forEach(j => { if (Array.isArray(v[j])) { const a = ids(v[j]); if (a.length) m[k + SEP + j] = a; } }); }); return m; }
@@ -46,14 +66,15 @@
   async function remote(k) { const r = await fetch(url(k), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '저장소가 쓰기를 막았습니다(보안 규칙 확인)' : '저장소 응답 오류 ' + r.status); return r.json(); }
   async function push(over) { if (!over) { const ru = await remoteU(); if (typeof ru === 'number' && ru !== mk().rseen) { const e = new Error('다른 기기에서 방금 바뀌어 다시 맞춥니다'); e.race = true; throw e; } } /* v212: 올리기 직전에 서버가 그새 바뀌었으면 덮어쓰지 않고 먼저 받아 합칩니다 */ const body = await seal(), r = await fetch(url(), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '저장소가 쓰기를 막았습니다(보안 규칙 확인)' : '올리기 실패 ' + r.status); setMk({ base: S.updatedAt || 0, rseen: body.u, h: hsh(), w: tfWeight(S), ids: nowIds(), pf: pfSig(S.profile) }); }
   async function applyRemote(r, k, merge) {
-    const o = await open(r, k), sec = o.__sec; delete o.__sec; const keep = (S.notes || []).filter(n => n.lock), keepP = (S.pages || []).filter(n => n.lock);
+    const o = await open(r, k), sec = o.__sec; delete o.__sec; const gBefore = gcOk(o.gcal) ? o.gcal.url + '|' + o.gcal.token : ''; const keep = (S.notes || []).filter(n => n.lock), keepP = (S.pages || []).filter(n => n.lock);
     { const lw = tfWeight(S), rw = tfWeight(o); if (lw >= 8 && rw < lw * 0.6 && !pureDel(o)) { const ch = await askLoss(lw, rw); if (ch === 'cancel') throw new Error('연동을 취소했습니다(이 기기 자료는 그대로입니다)'); if (ch === 'push') { await push(true); return; } merge = ch !== 'replace'; } }
     applying = true;
     try { if (typeof snapPush === 'function') snapPush(merge ? '연동 직전(이 기기 내용)' : '다른 기기 내용 불러오기 직전', JSON.stringify(snapPick())); if (typeof idb !== 'undefined') idb.set('prelink', { t: Date.now(), s: JSON.stringify(S) }).catch(() => { }); } catch (e) { }
     if (merge) { /* 처음 연결할 때는 이 기기에 있던 내용을 버리지 않고 합칩니다(같은 id는 연동된 쪽 기준) */
       { const lc = JSON.parse(payload()); delete lc.__sec; const rp0 = isO(o.profile) ? JSON.parse(JSON.stringify(o.profile)) : {}; twMerge(o, lc, mk().ids); pfKeep(o, lc, mk().pf, rp0); } /* 모든 항목을 id 기준으로 합집합: 연동본 기준 + 이 기기에만 있던 것 추가 */
     }
-    if (sec) { if (sec.k) localStorage.setItem('tf.claudeKey', sec.k); if (sec.m) localStorage.setItem('tf.botModel', sec.m); } Object.assign(S, o); S.notes = (o.notes || []).concat(keep); S.pages = (o.pages || []).concat(keepP); save(true); applying = false; setMk({ base: S.updatedAt || 0, rseen: r.u, h: hsh(), w: tfWeight(S), ids: nowIds(), pf: pfSig(S.profile) }); TF.render && TF.render(); toast('다른 기기의 최신 내용을 불러왔습니다.');
+    gcHeal(o); /* v253: 받은 내용에 구글 캘린더 연결 정보가 없어도 이 기기의 연결을 잃지 않게 */
+    if (sec) { if (sec.k) localStorage.setItem('tf.claudeKey', sec.k); if (sec.m) localStorage.setItem('tf.botModel', sec.m); } Object.assign(S, o); S.notes = (o.notes || []).concat(keep); S.pages = (o.pages || []).concat(keepP); if (gcOk(S.gcal)) gcKeep(S.gcal); save(true); applying = false; setMk({ base: S.updatedAt || 0, rseen: r.u, h: hsh(), w: tfWeight(S), ids: nowIds(), pf: pfSig(S.profile) }); { const gNow = gcOk(S.gcal) ? S.gcal.url + '|' + S.gcal.token : ''; if (gNow !== gBefore) { try { await push(true); } catch (e) { } } } /* v253: 이 기기에만 있던(또는 끈) 연결 정보를 연동본에도 바로 반영 */ TF.render && TF.render(); toast('다른 기기의 최신 내용을 불러왔습니다.');
   }
   async function bakRemote(r) { const d = today(); if (localStorage.getItem('tf.bakd') === d) return; localStorage.setItem('tf.bakd', d); try { await fetch(`${dbUrl()}/rooms/tfsync_${key().id}_bak${Math.floor(Date.now() / 864e5) % 7}.json`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r) }); } catch (e) { localStorage.removeItem('tf.bakd'); } }
   /* v218: 이 기기에 꿈송이 열쇠가 없으면 서버 자료에서 열쇠만 꺼내 옵니다(다른 내용은 건드리지 않음). 컴이 열쇠를 올려 두었다면 폰·태블릿이 스스로 받습니다 */
