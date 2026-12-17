@@ -67,7 +67,7 @@ tr.total td{background:var(--cream);font-weight:900;border-bottom:0}
 td input.cell{width:100%;border-width:1.5px;padding:5px 8px;border-radius:8px}
 td input.cell.amt{text-align:right;min-width:90px}
 .tw{overflow-x:auto}
-table.wide{min-width:620px}.grp{border:2px solid var(--ink,#2a2a35);border-radius:16px;padding:12px 14px;margin:12px 0;background:#fffdf3}.ghd{display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:6px}.grp>.nums{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}.gseg{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:8px 0 4px;border:1.5px solid #2a2a35}.gseg i{display:block;height:100%}.gleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-bottom:8px}.gleg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;border:1px solid #2a2a35}.kids{margin-top:10px;padding-left:12px;border-left:4px solid #ffd84d}table.tpl td{min-width:64px;vertical-align:middle}table.tpl td.num{white-space:nowrap}
+table.wide{min-width:620px}table.ledger{min-width:680px}table.ledger tr.lr{cursor:pointer}table.ledger tr.lr:hover td{background:#fff8dc}table.ledger tr.gr td{background:#fff0b3;font-weight:700;cursor:pointer}table.ledger tr.detail>td{background:#fffdf3;padding:14px}table.ledger td small{margin-left:6px;color:#555}table.ledger td .bar{display:inline-block;width:70px;vertical-align:middle}.grp{border:2px solid var(--ink,#2a2a35);border-radius:16px;padding:12px 14px;margin:12px 0;background:#fffdf3}.ghd{display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:6px}.grp>.nums{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}.gseg{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:8px 0 4px;border:1.5px solid #2a2a35}.gseg i{display:block;height:100%}.gleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-bottom:8px}.gleg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;border:1px solid #2a2a35}.kids{margin-top:10px;padding-left:12px;border-left:4px solid #ffd84d}table.tpl td{min-width:64px;vertical-align:middle}table.tpl td.num{white-space:nowrap}
 table.wide td input.cell:not(.amt){min-width:140px}
 table.wide td input.cell.amt{min-width:110px}
 .item{border:3px solid var(--ink);border-radius:20px;margin-bottom:12px;background:#fff;overflow:hidden}
@@ -173,7 +173,7 @@ function sample() {
     { id: uid(), name: '교권보호 연수', dept: '학생인권부', alloc: 300000, deadline: addDays(40), memo: '',
       spent: [{ id: uid(), date: addDays(-50), title: '연수 강사비', amount: 300000 }] },
     { id: uid(), name: '곡선제 운영', dept: '학생인권부', alloc: 800000, deadline: addDays(25), memo: '무대·음향·간식',
-      spent: [{ id: uid(), date: addDays(-8), title: '현수막 제작', amount: 195000 }] },
+      spent: [{ id: uid(), date: addDays(-8), title: '현수막 제작', amount: 195000 }, { id: uid(), date: addDays(1), title: '간식 구입(품의)', amount: 150000, st: 'plan' }] },
     { id: uid(), name: '인권규정 개정 협의회', dept: '학생인권부', alloc: 200000, deadline: addDays(6), memo: '다과·회의 자료', spent: [] },
     { id: uid(), name: '운영비', group: '학부모회비', dept: '학생인권부', alloc: 700000, deadline: addDays(60), memo: '',
       spent: [{ id: uid(), date: addDays(-20), title: '학부모 총회 자료', amount: 150000 }] },
@@ -198,12 +198,18 @@ function save() {
 }
 const ui = { tab: 'home', open: new Set(), edit: null, draft: null, req: null, tpl: null, gclosed: new Set(), report: null, quickItem: '', reqPct: 0, reqTitle: '' };
 
-function calc(it) {
-  const spent = (it.spent || []).reduce((a, b) => a + (Number(b.amount) || 0), 0);
-  const alloc = Number(it.alloc) || 0;
-  return { spent, alloc, bal: alloc - spent, pct: alloc > 0 ? Math.min(100, spent / alloc * 100) : (spent > 0 ? 100 : 0) };
+function iAmt(v) { const n = Math.round(Number(v)); return Number.isSafeInteger(n) ? n : 0; }
+function intIn(v) {
+  const t = String(v ?? '').trim().replace(/[\(（][^\)）]*[\)）]/g, '');
+  if (/\d\.\d/.test(t) && !/[만천억]/.test(t)) return null;
+  const n = toNum(t); return Number.isSafeInteger(n) ? n : null;
 }
-function totals() { return S.items.reduce((t, it) => { const c = calc(it); t.alloc += c.alloc; t.spent += c.spent; t.bal += c.bal; return t; }, { alloc: 0, spent: 0, bal: 0 }); }
+function calc(it) {
+  const sum = st => (it.spent || []).filter(x => (x.st || 'done') === st).reduce((a, b) => a + iAmt(b.amount), 0);
+  const spent = sum('done'), held = sum('plan'), alloc = iAmt(it.alloc), bal = alloc - spent - held;
+  return { spent, held, alloc, bal, pct: alloc > 0 ? Math.min(100, (spent + held) / alloc * 100) : (spent + held > 0 ? 100 : 0) };
+}
+function totals() { return S.items.reduce((t, it) => { const c = calc(it); t.alloc += c.alloc; t.spent += c.spent; t.held += c.held; t.bal += c.bal; return t; }, { alloc: 0, spent: 0, held: 0, bal: 0 }); }
 function chipFor(it) {
   const c = calc(it), d = dday(it.deadline);
   if (c.bal < 0) return '<span class="chip over">예산 초과</span>';
@@ -527,7 +533,7 @@ function render() {
 }
 function vSummary() {
   const t = totals();
-  return '<div class="sumrow"><div class="sumbox"><small>총 배정</small><b>' + won(t.alloc) + '</b></div><div class="sumbox"><small>집행</small><b>' + won(t.spent) + '</b></div><div class="sumbox bal"><small>남은 예산(잔액)</small><b>' + won(t.bal) + '</b></div></div>';
+  return '<div class="sumrow"><div class="sumbox"><small>총 배정</small><b>' + won(t.alloc) + '</b></div><div class="sumbox"><small>집행' + (t.held ? ' · 품의 중 ' + won(t.held) : '') + '</small><b>' + won(t.spent) + '</b></div><div class="sumbox bal"><small>남은 예산(잔액)</small><b>' + won(t.bal) + '</b></div></div>';
 }
 function itemLabel(it) { return (it.group ? it.group + ' › ' : '') + it.name; }
 function vQuick() {
@@ -537,6 +543,7 @@ function vQuick() {
     '<label class="f">내용<input name="title" required placeholder="예: 현수막 제작"></label>' +
     '<label class="f">금액(원)<input name="amount" required inputmode="numeric" placeholder="195,000"></label>' +
     '<label class="f">날짜<input type="date" name="date" value="' + iso(today()) + '"></label>' +
+    '<label class="f">상태<select name="st"><option value="done">집행 완료</option><option value="plan">품의 중(예정)</option></select></label>' +
     '<button class="btn pri">＋ 기록</button></div></form></div>';
 }
 function vBackupBanner() {
@@ -577,6 +584,22 @@ function itemForm(it) {
     '<datalist id="grpList">' + Array.from(new Set(S.items.map(i => i.group).filter(Boolean))).map(g => '<option value="' + esc(g) + '">').join('') + '</datalist>' +
     '<label class="f">메모<input name="memo" value="' + esc(v.memo) + '"></label>' +
     '</div><div class="row" style="margin-top:12px"><button class="btn pri">' + (it ? '저장' : '＋ 장부에 추가') + '</button>' + (it ? '<button type="button" class="btn" data-act="cancelEdit">취소</button>' : '') + '</div></form>';
+}
+function itemBody(it) {
+  const c = calc(it), editing = ui.edit === it.id; let h = '<div class="bd" style="border:0;padding:0">';
+  if (editing) return h + '<h3>사업 정보 고치기</h3>' + itemForm(it) + '</div>';
+  if (it.memo) h += '<div class="hint">📌 ' + esc(it.memo) + '</div>';
+  if (it.details && it.details.length) h += '<h3 style="margin-top:12px">예산 세부 항목 <span class="tag">(계획서에서 읽음)</span></h3><div class="tw"><table><tr><th>항목</th><th>산출 내역</th><th class="num">금액</th></tr>' + it.details.map(d => '<tr><td>' + esc(d.name) + '</td><td>' + esc(d.calc || '') + '</td><td class="num">' + won(d.amount) + '</td></tr>').join('') + '</table></div>';
+  h += '<h3 style="margin-top:12px">집행 내역</h3>';
+  const sp = (it.spent || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  if (sp.length) {
+    let run = c.alloc;
+    h += '<div class="tw"><table><tr><th>날짜</th><th>내용</th><th>상태</th><th class="num">금액</th><th class="num">이후 잔액</th><th></th></tr>' + sp.map(x => { run -= iAmt(x.amount); const plan = x.st === 'plan';
+      return '<tr><td>' + esc(x.date) + '</td><td>' + esc(x.title) + '</td><td>' + (plan ? '<span class="chip soon">품의 중</span> <button class="btn sm yel" data-act="spentDone" data-id="' + it.id + '" data-sid="' + x.id + '">집행 처리</button>' : '<span class="chip done">집행</span>') + '</td><td class="num">' + won(x.amount) + '</td><td class="num">' + won(run) + '</td><td><button class="btn sm del" data-act="delSpent" data-id="' + it.id + '" data-sid="' + x.id + '">삭제</button></td></tr>'; }).join('') + '</table></div>';
+  } else h += '<div class="hint">아직 쓴 내역이 없어요.</div>';
+  h += '<form data-form="addSpent" data-id="' + it.id + '" style="margin-top:12px"><div class="form"><label class="f">날짜<input type="date" name="date" value="' + iso(today()) + '"></label><label class="f">내용<input name="title" required placeholder="예: 간식 구입"></label><label class="f">금액(원)<input name="amount" inputmode="numeric" required placeholder="50,000"></label><label class="f">상태<select name="st"><option value="done">집행 완료</option><option value="plan">품의 중(예정)</option></select></label><button class="btn pri">＋ 기록</button></div></form>';
+  h += '<div class="row" style="margin-top:12px"><button class="btn" data-act="editItem" data-id="' + it.id + '">✏️ 사업 정보 고치기</button><button class="btn" data-act="reportItem" data-id="' + it.id + '">🧾 집행 내역서</button><button class="btn del" data-act="delItem" data-id="' + it.id + '">🗑️ 이 사업 삭제</button></div>';
+  return h + '</div>';
 }
 function itemCard(it) {
   const c = calc(it), open = ui.open.has(it.id), editing = ui.edit === it.id;
@@ -619,36 +642,47 @@ function reportOf(r) {
 }
 function vReport() {
   const R = reportOf(ui.report), its = R.items; if (!its.length) { ui.report = null; return ''; }
-  const t = its.reduce((a, it) => { const c = calc(it); a.alloc += c.alloc; a.spent += c.spent; return a; }, { alloc: 0, spent: 0 });
+  const t = its.reduce((a, it) => { const c = calc(it); a.alloc += c.alloc; a.spent += c.spent; a.held += c.held; return a; }, { alloc: 0, spent: 0, held: 0 });
   const rows = []; its.forEach(it => (it.spent || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).forEach(sp => rows.push([it, sp])));
   let h = '<div class="card"><div class="row noprint" style="margin-bottom:10px"><button class="btn" data-act="reportClose">← 장부로</button><span class="grow"></span><button class="btn" data-act="reqPrint">🖨️ 출력</button><button class="btn pri" data-act="reportXlsx">⬇️ 엑셀</button></div>' +
     '<h2 style="text-align:center;margin:6px 0 2px">집행 내역서</h2><div style="text-align:center" class="hint">' + esc(R.title) + (S.owner ? ' · ' + esc(S.owner) : '') + ' · 작성일 ' + iso(today()) + '</div>' +
-    '<div class="tw"><table><tr><th>배정 예산</th><th>집행액</th><th>잔액</th></tr><tr><td class="num">' + won(t.alloc) + '</td><td class="num">' + won(t.spent) + '</td><td class="num"><b>' + won(t.alloc - t.spent) + '</b></td></tr></table></div>' +
-    '<h3 style="margin-top:14px">집행 내역</h3><div class="tw"><table class="wide"><tr><th>날짜</th>' + (its.length > 1 ? '<th>예산</th>' : '') + '<th>내용</th><th class="num">금액</th></tr>' +
-    (rows.length ? rows.map(([it, sp]) => '<tr><td>' + esc(sp.date) + '</td>' + (its.length > 1 ? '<td>' + esc(it.name) + '</td>' : '') + '<td>' + esc(sp.title) + '</td><td class="num">' + won(sp.amount) + '</td></tr>').join('') : '<tr><td colspan="' + (its.length > 1 ? 4 : 3) + '">집행 내역이 없어요</td></tr>') +
-    '<tr class="total"><td' + (its.length > 1 ? ' colspan="3"' : ' colspan="2"') + '>합계</td><td class="num">' + won(t.spent) + '</td></tr></table></div>';
+    '<div class="tw"><table><tr><th>배정 예산</th><th>집행액</th><th>품의 중</th><th>남은 예산</th></tr><tr><td class="num">' + won(t.alloc) + '</td><td class="num">' + won(t.spent) + '</td><td class="num">' + won(t.held) + '</td><td class="num"><b>' + won(t.alloc - t.spent - t.held) + '</b></td></tr></table></div>' +
+    '<h3 style="margin-top:14px">집행 내역</h3><div class="tw"><table class="wide"><tr><th>날짜</th>' + (its.length > 1 ? '<th>예산</th>' : '') + '<th>내용</th><th>상태</th><th class="num">금액</th></tr>' +
+    (rows.length ? rows.map(([it, sp]) => '<tr><td>' + esc(sp.date) + '</td>' + (its.length > 1 ? '<td>' + esc(it.name) + '</td>' : '') + '<td>' + esc(sp.title) + '</td><td>' + (sp.st === 'plan' ? '품의 중' : '집행') + '</td><td class="num">' + won(sp.amount) + '</td></tr>').join('') : '<tr><td colspan="' + (its.length > 1 ? 5 : 4) + '">집행 내역이 없어요</td></tr>') +
+    '<tr class="total"><td' + (its.length > 1 ? ' colspan="4"' : ' colspan="3"') + '>집행 합계</td><td class="num">' + won(t.spent) + '</td></tr></table></div>';
   const dets = its.filter(it => it.details && it.details.length);
   if (dets.length) h += '<h3 style="margin-top:14px">예산 세부 계획</h3>' + dets.map(it => '<div class="tw"><table class="wide"><tr><th colspan="3">' + esc(it.name) + '</th></tr>' + it.details.map(d => '<tr><td>' + esc(d.name) + '</td><td>' + esc(d.calc || '') + '</td><td class="num">' + won(d.amount) + '</td></tr>').join('') + '</table></div>').join('');
   return h + '</div>';
 }
 function reportXlsx() {
-  if (!needX()) return; const R = reportOf(ui.report); const a = [['집행 내역서 · ' + R.title], ['날짜', '예산', '내용', '금액']]; let sum = 0;
-  R.items.forEach(it => (it.spent || []).forEach(sp => { a.push([sp.date, it.name, sp.title, sp.amount]); sum += Number(sp.amount) || 0; })); a.push(['합계', '', '', sum]);
-  const al = R.items.reduce((x, it) => x + (Number(it.alloc) || 0), 0); a.push(['배정 예산', '', '', al], ['잔액', '', '', al - sum]);
+  if (!needX()) return; const R = reportOf(ui.report); const a = [['집행 내역서 · ' + R.title], ['날짜', '예산', '내용', '상태', '금액']]; let sum = 0, hold = 0;
+  R.items.forEach(it => (it.spent || []).forEach(sp => { a.push([sp.date, it.name, sp.title, sp.st === 'plan' ? '품의중' : '집행', sp.amount]); if (sp.st === 'plan') hold += iAmt(sp.amount); else sum += iAmt(sp.amount); })); a.push(['집행 합계', '', '', '', sum], ['품의 중', '', '', '', hold]);
+  const al = R.items.reduce((x, it) => x + iAmt(it.alloc), 0); a.push(['배정 예산', '', '', '', al], ['남은 예산', '', '', '', al - sum - hold]);
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a), '집행내역서');
   try { XLSX.writeFile(wb, '집행내역서_' + R.title.replace(/[\\/:*?"<>|]/g, '') + '.xlsx'); } catch (e) { toast('내려받기가 막혔어요. 크롬에서 열어 주세요'); }
 }
 function vLedger() {
   if (ui.report) return vReport();
   let h = vSummary();
-  h += '<div class="card"><details' + (S.items.length ? '' : ' open') + '><summary class="btn pri" style="display:inline-block;list-style:none">＋ 예산 항목 추가</summary><div style="margin-top:14px">' + itemForm(null) + '</div></details><div class="hint" style="margin-top:12px">항목을 누르면 집행 내역을 쓰고 지울 수 있어요. 잔액은 자동 계산됩니다.</div></div>';
+  h += '<div class="card"><details' + (S.items.length ? '' : ' open') + '><summary class="btn pri" style="display:inline-block;list-style:none">＋ 예산 항목 추가</summary><div style="margin-top:14px">' + itemForm(null) + '</div></details><div class="hint" style="margin-top:12px">표의 줄을 누르면 집행 내역을 쓰고 지울 수 있어요. 남은 예산은 자동 계산되고, 아직 지급 전인 「품의 중」 금액도 미리 빼서 보여 줘요.</div></div>';
   if (!S.items.length) return h + '<div class="empty">아직 항목이 없어요. 위에서 추가하거나 「📄 계획서 올리기」를 써 보세요.</div>';
-  const done = new Set();
-  h += S.items.map(it => {
-    if (!it.group) return itemCard(it);
-    if (done.has(it.group)) return ''; done.add(it.group);
-    return groupBlock(it.group, S.items.filter(x => x.group === it.group));
-  }).join('');
+  const pc = c => (c.alloc > 0 ? Math.round((c.spent + c.held) / c.alloc * 100) + '%' : '-');
+  const bar = c => '<div class="bar" style="height:10px;min-width:60px"><i class="' + (c.bal < 0 ? 'over' : '') + '" style="width:' + c.pct + '%"></i></div>';
+  const rowOf = (it, kid) => { const c = calc(it), open = ui.open.has(it.id);
+    return '<tr class="lr" data-act="toggle" data-id="' + it.id + '"><td style="' + (kid ? 'padding-left:26px' : '') + '">' + (kid ? '└ ' : '') + '<b>' + esc(it.name) + '</b>' + (it.dept && !kid ? ' <span class="dp">' + esc(it.dept) + '</span>' : '') + ' <span aria-hidden="true">' + (open ? '▲' : '▼') + '</span></td><td class="num">' + won(c.alloc) + '</td><td class="num">' + won(c.spent) + '</td><td class="num">' + (c.held ? won(c.held) : '-') + '</td><td class="num"><b style="' + (c.bal < 0 ? 'color:var(--red)' : '') + '">' + won(c.bal) + '</b></td><td>' + bar(c) + '<small>' + pc(c) + '</small></td><td>' + (it.deadline ? esc(it.deadline) + '<br>' : '') + chipFor(it) + '</td></tr>' +
+      (open ? '<tr class="detail"><td colspan="7">' + itemBody(it) + '</td></tr>' : ''); };
+  const done = new Set(); let rows = '';
+  S.items.forEach(it => {
+    if (!it.group) { rows += rowOf(it, false); return; }
+    if (done.has(it.group)) return; done.add(it.group);
+    const kids = S.items.filter(x => x.group === it.group), cs = kids.map(calc), g = cs.reduce((a, c) => ({ alloc: a.alloc + c.alloc, spent: a.spent + c.spent, held: a.held + c.held, bal: a.bal + c.bal }), { alloc: 0, spent: 0, held: 0, bal: 0 });
+    g.pct = g.alloc > 0 ? Math.min(100, (g.spent + g.held) / g.alloc * 100) : 0; const open = !ui.gclosed.has(it.group);
+    rows += '<tr class="gr" data-act="gtoggle" data-g="' + esc(it.group) + '"><td>📁 ' + esc(it.group) + ' <span class="dp">' + kids.length + '개</span> <span aria-hidden="true">' + (open ? '▲' : '▼') + '</span></td><td class="num">' + won(g.alloc) + '</td><td class="num">' + won(g.spent) + '</td><td class="num">' + (g.held ? won(g.held) : '-') + '</td><td class="num"><b style="' + (g.bal < 0 ? 'color:var(--red)' : '') + '">' + won(g.bal) + '</b></td><td>' + bar(g) + '<small>' + pc(g) + '</small></td><td><button class="btn sm" data-act="reportGroup" data-g="' + esc(it.group) + '">🧾 내역서</button></td></tr>';
+    if (open) kids.forEach(k => { rows += rowOf(k, true); });
+  });
+  const T = totals();
+  h += '<div class="card"><div class="tw"><table class="ledger"><tr><th>예산</th><th class="num">배정</th><th class="num">집행</th><th class="num">품의 중</th><th class="num">남은 예산</th><th>집행률</th><th>기한</th></tr>' + rows +
+    '<tr class="total"><td>합계</td><td class="num">' + won(T.alloc) + '</td><td class="num">' + won(T.spent) + '</td><td class="num">' + (T.held ? won(T.held) : '-') + '</td><td class="num"><b>' + won(T.bal) + '</b></td><td colspan="2">남은 예산 = 배정 − 집행 − 품의 중</td></tr></table></div></div>';
   h += '<div class="row" style="margin-top:16px"><button class="btn del" data-act="clearItems">🧹 장부 전부 지우기 (' + S.items.length + '건)</button></div>';
   return h;
 }
@@ -864,10 +898,11 @@ function recalcReqTotals() { const t = reqTotals(); if ($('rtNext')) { $('rtNext
 document.addEventListener('submit', e => {
   const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault();
   const fd = Object.fromEntries(new FormData(f)); const kind = f.dataset.form;
-  if (kind === 'addItem') { S.items.push({ id: uid(), name: fd.name.trim(), group: (fd.group || '').trim(), dept: (fd.dept || '').trim(), alloc: toNum(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim(), spent: [] }); save(); toast('장부에 추가했어요'); render(); }
-  else if (kind === 'saveItem') { const it = S.items.find(x => x.id === f.dataset.id); Object.assign(it, { name: fd.name.trim(), group: (fd.group || '').trim(), dept: (fd.dept || '').trim(), alloc: toNum(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim() }); ui.edit = null; save(); toast('저장했어요'); render(); }
-  else if (kind === 'quickSpend') { const it = S.items.find(x => x.id === fd.itemId); if (!it) return toast('예산을 골라 주세요'); const am = toNum(fd.amount); if (!am) return toast('금액을 확인해 주세요'); it.spent.push({ id: uid(), date: fd.date || iso(today()), title: fd.title.trim(), amount: am }); ui.quickItem = it.id; save(); const c = calc(it); toast(c.bal < 0 ? '⚠️ ' + itemLabel(it) + ' 예산을 ' + won(-c.bal) + '원 넘었어요' : '기록했어요 · ' + itemLabel(it) + ' 잔액 ' + won(c.bal) + '원'); render(); }
-  else if (kind === 'addSpent') { const it = S.items.find(x => x.id === f.dataset.id); it.spent.push({ id: uid(), date: fd.date || iso(today()), title: fd.title.trim(), amount: toNum(fd.amount) }); save(); const c = calc(it); toast(c.bal < 0 ? '⚠️ 예산을 ' + won(-c.bal) + '원 넘었어요' : '기록했어요 · 잔액 ' + won(c.bal) + '원'); render(); }
+  if ((kind === 'addItem' || kind === 'saveItem') && intIn(fd.alloc) === null) return toast('금액은 원 단위 정수로 입력해 주세요(소수점 불가)');
+  if (kind === 'addItem') { S.items.push({ id: uid(), name: fd.name.trim(), group: (fd.group || '').trim(), dept: (fd.dept || '').trim(), alloc: intIn(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim(), spent: [] }); save(); toast('장부에 추가했어요'); render(); }
+  else if (kind === 'saveItem') { const it = S.items.find(x => x.id === f.dataset.id); Object.assign(it, { name: fd.name.trim(), group: (fd.group || '').trim(), dept: (fd.dept || '').trim(), alloc: intIn(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim() }); ui.edit = null; save(); toast('저장했어요'); render(); }
+  else if (kind === 'quickSpend') { const it = S.items.find(x => x.id === fd.itemId); if (!it) return toast('예산을 골라 주세요'); const am = intIn(fd.amount); if (am === null) return toast('금액은 원 단위 정수로 입력해 주세요(소수점 불가)'); if (!am) return toast('금액을 확인해 주세요'); it.spent.push({ id: uid(), date: fd.date || iso(today()), title: fd.title.trim(), amount: am, st: fd.st === 'plan' ? 'plan' : 'done' }); ui.quickItem = it.id; save(); const c = calc(it); toast(c.bal < 0 ? '⚠️ ' + itemLabel(it) + ' 예산을 ' + won(-c.bal) + '원 넘었어요' : '기록했어요 · ' + itemLabel(it) + ' 잔액 ' + won(c.bal) + '원'); render(); }
+  else if (kind === 'addSpent') { const it = S.items.find(x => x.id === f.dataset.id); const am2 = intIn(fd.amount); if (am2 === null) return toast('금액은 원 단위 정수로 입력해 주세요(소수점 불가)'); it.spent.push({ id: uid(), date: fd.date || iso(today()), title: fd.title.trim(), amount: am2, st: fd.st === 'plan' ? 'plan' : 'done' }); save(); const c = calc(it); toast(c.bal < 0 ? '⚠️ 예산을 ' + won(-c.bal) + '원 넘었어요' : '기록했어요 · 잔액 ' + won(c.bal) + '원'); render(); }
   else if (kind === 'addEvent') { S.events.push({ id: uid(), name: fd.name.trim(), date: fd.date || '', itemId: fd.itemId || '', done: false, todos: [] }); save(); render(); }
   else if (kind === 'addTodo') { const ev = S.events.find(x => x.id === f.dataset.id); ev.todos.push({ t: fd.t.trim(), d: false }); save(); render(); }
   else if (kind === 'meta') { S.owner = (fd.owner || '').trim(); S.year = (fd.year || '').trim() || String(today().getFullYear()); save(); toast('저장했어요'); render(); }
@@ -891,6 +926,7 @@ function act(a, d) {
   else if (a === 'editItem') { ui.edit = d.id; render(); }
   else if (a === 'cancelEdit') { ui.edit = null; render(); }
   else if (a === 'delItem') { if (confirm('이 사업과 집행 내역을 모두 지울까요?')) { S.items = S.items.filter(x => x.id !== d.id); S.events.forEach(e => { if (e.itemId === d.id) e.itemId = ''; }); save(); render(); } }
+  else if (a === 'spentDone') { const it = S.items.find(x => x.id === d.id); const x = it && it.spent.find(q => q.id === d.sid); if (x) { x.st = 'done'; save(); toast('집행으로 처리했어요'); render(); } }
   else if (a === 'delSpent') { const it = S.items.find(x => x.id === d.id); it.spent = it.spent.filter(s => s.id !== d.sid); save(); render(); }
   else if (a === 'clearItems') { if (confirm('장부의 사업 ' + S.items.length + '건과 집행 내역을 모두 지울까요? 되돌릴 수 없어요.')) { S.items = []; S.events.forEach(e => { e.itemId = ''; }); ui.open.clear(); save(); render(); } }
   else if (a === 'reportItem') { ui.report = { kind: 'item', key: d.id }; render(); window.scrollTo(0, 0); }
@@ -946,9 +982,9 @@ function importJson(file) {
 function needX() { if (window.XLSX) return true; toast('엑셀 도구를 못 불러왔어요. 인터넷을 확인해 주세요'); return false; }
 function exportXlsx() {
   if (!needX()) return;
-  const a = [['사업', '부서', '배정', '집행', '잔액', '기한', '메모', '묶음']].concat(S.items.map(i => { const c = calc(i); return [i.name, i.dept, c.alloc, c.spent, c.bal, i.deadline, i.memo, i.group || '']; }));
-  const t = totals(); a.push(['합계', '', t.alloc, t.spent, t.bal, '', '', '']);
-  const b = [['사업', '날짜', '내용', '금액']]; S.items.forEach(i => (i.spent || []).forEach(s => b.push([i.name, s.date, s.title, s.amount])));
+  const a = [['사업', '부서', '배정', '집행', '품의중', '남은예산', '기한', '메모', '묶음']].concat(S.items.map(i => { const c = calc(i); return [i.name, i.dept, c.alloc, c.spent, c.held, c.bal, i.deadline, i.memo, i.group || '']; }));
+  const t = totals(); a.push(['합계', '', t.alloc, t.spent, t.held, t.bal, '', '', '']);
+  const b = [['사업', '날짜', '내용', '금액', '상태']]; S.items.forEach(i => (i.spent || []).forEach(s => b.push([i.name, s.date, s.title, s.amount, s.st === 'plan' ? '품의중' : '집행'])));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a), '예산 현황'); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(b), '집행 내역');
   try { XLSX.writeFile(wb, '돈워리비해피_' + iso(today()) + '.xlsx'); } catch (e) { toast('내려받기가 막혔어요. 크롬에서 열어 주세요'); }
 }
