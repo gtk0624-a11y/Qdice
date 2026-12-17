@@ -536,6 +536,65 @@ function vSummary() {
   return '<div class="sumrow"><div class="sumbox"><small>총 배정</small><b>' + won(t.alloc) + '</b></div><div class="sumbox"><small>집행' + (t.held ? ' · 품의 중 ' + won(t.held) : '') + '</small><b>' + won(t.spent) + '</b></div><div class="sumbox bal"><small>남은 예산(잔액)</small><b>' + won(t.bal) + '</b></div></div>';
 }
 function itemLabel(it) { return (it.group ? it.group + ' › ' : '') + it.name; }
+
+/* ===== 지출 공문(품의서·지출결의서) 붙여넣기 ===== */
+function spAmt(str) {
+  const m = String(str).match(/(?:금\s*)?(\d{1,3}(?:,\d{3})+|\d+)\s*원/); if (!m) return 0;
+  const n = parseInt(m[1].replace(/,/g, ''), 10); return Number.isSafeInteger(n) ? n : 0;
+}
+function spDate(str) {
+  let m = String(str).match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);
+  if (m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+  m = String(str).match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+  if (m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) return inferYear(+m[1], +m[2]) + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0');
+  return '';
+}
+function spGrams(t) { const x = String(t).replace(/[^가-힣A-Za-z0-9]/g, ''); const g = new Set(); for (let i = 0; i < x.length - 1; i++) g.add(x.slice(i, i + 2)); return g; }
+function spMatch(text) {
+  const tg = spGrams(text); let best = null, bs = 0;
+  S.items.forEach(it => {
+    const ng = spGrams(it.name); if (!ng.size) return; let c = 0; ng.forEach(g => { if (tg.has(g)) c++; });
+    let sc = c / ng.size; if (String(text).replace(/\s/g, '').includes(String(it.name).replace(/\s/g, ''))) sc = 2;
+    if (sc > bs) { bs = sc; best = it; }
+  });
+  return bs >= 0.5 ? best : null;
+}
+function parseSpend(text) {
+  const raw = String(text || '').replace(/\r/g, '').replace(/[ \t\u00a0]+/g, ' ');
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean); if (!lines.length) return [];
+  const lab = (re, amt) => { for (let i = 0; i < lines.length; i++) { const m = lines[i].match(new RegExp('(?:' + re + ')\\s*[:：]?\\s*(.*)$')); if (m) { let v = m[1].trim(); if (!v && lines[i + 1]) v = lines[i + 1]; if (v && (!amt || spAmt(v))) return v; } } return ''; };
+  const isPlan = /품의/.test(raw) && !/결의/.test(raw);
+  const st = isPlan ? 'plan' : 'done';
+  let amtStr = lab('지출\\s*금액|지출액|결제\\s*금액|집행\\s*금액|합계\\s*금액|소요\\s*금액|총\\s*금액|금\\s*액|합\\s*계|총\\s*액', true);
+  let amount = amtStr ? spAmt(amtStr) : 0;
+  if (!amount) { let mx = 0; lines.forEach(l => { const a = spAmt(l); if (a > mx && !/계좌|전화|사업자|등록번호/.test(l)) mx = a; }); amount = mx; }
+  let title = lab('건\\s*명|제\\s*목|지출\\s*건명|품의\\s*제목|사용\\s*목적|구입\\s*내역|물품\\s*명|지출\\s*내용|내\\s*용|용\\s*도|목\\s*적');
+  title = title.replace(/\s*\(?\s*금?\s*\d[\d,]*\s*원.*$/, '').trim();
+  if (!title) { const hl = lines.find(l => !/^(문서|시행|수신|발신|참조|기안|결재|[\d.\s\-]+$)/.test(l) && !spAmt(l) && l.length >= 4); title = (hl || lines[0]).replace(/^[○◦ㆍ·\-\s■□▪]+/, '').slice(0, 60); }
+  const dateStr = lab('집행\\s*일|지출\\s*일|결제\\s*일|지출\\s*예정\\s*일|시행\\s*일자?|작성\\s*일|일\\s*자|기안\\s*일자?');
+  const date = spDate(dateStr) || spDate(raw) || iso(today());
+  const hint = lab('세부\\s*사업|단위\\s*사업|사\\s*업\\s*명|사업|예산\\s*과목|과\\s*목|정책\\s*사업');
+  const it = spMatch(hint + ' ' + title) || spMatch(raw);
+  // 한 줄에 하나씩 적힌 여러 건(라벨 없는 목록)
+  const multi = lines.filter(l => spAmt(l) && !/합\s*계|총\s*계|소\s*계/.test(l));
+  if (multi.length >= 2 && !lab('지출\\s*금액|지출액|결제\\s*금액|건\\s*명|제\\s*목')) {
+    return multi.map(l => { const t = l.replace(/^[○◦ㆍ·\-\s■□▪\d.)]+/, '').replace(/\s*[:：]?\s*(?:금\s*)?\d[\d,]*\s*원.*$/, '').trim() || l; return { on: true, title: t, amount: spAmt(l), date: spDate(l) || date, st, itemId: (spMatch(t) || it || {}).id || '' }; });
+  }
+  return [{ on: true, title, amount, date, st, itemId: it ? it.id : '' }];
+}
+function vSpendPaste() {
+  let h = '<details class="sp"' + (ui.spd ? ' open' : '') + '><summary class="btn" style="display:inline-block;list-style:none;margin-top:12px">📋 지출 공문(품의서·결의서) 붙여넣기</summary><div style="margin-top:10px"><textarea id="spTxt" placeholder="지출 품의서·지출결의서 내용을 복사해서 붙여넣으세요.&#10;건명, 금액, 날짜, 사업명을 찾아 알맞은 예산에 넣어요."></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-act="spParse">✨ 읽어서 정리</button></div>';
+  if (ui.spd) {
+    if (!ui.spd.length) h += '<div class="warn">금액(예: 150,000원)을 찾지 못했어요. 금액이 들어 있는 부분까지 복사해 주세요.</div>';
+    else {
+      const opts = S.items.map(i => '<option value="' + i.id + '">' + esc(itemLabel(i)) + '</option>').join('');
+      h += '<div class="tw" style="margin-top:10px"><table class="wide"><tr><th></th><th>예산</th><th>내용</th><th class="num">금액(원)</th><th>날짜</th><th>상태</th></tr>' + ui.spd.map((d, i) =>
+        '<tr><td><input type="checkbox" data-si="' + i + '" data-f="on"' + (d.on ? ' checked' : '') + '></td><td><select class="cell" data-si="' + i + '" data-f="itemId"><option value="">― 예산 고르기 ―</option>' + opts.replace('value="' + d.itemId + '"', 'value="' + d.itemId + '" selected') + '</select></td><td><input class="cell" data-si="' + i + '" data-f="title" value="' + esc(d.title) + '"></td><td><input class="cell amt" data-si="' + i + '" data-f="amount" inputmode="numeric" value="' + won(d.amount) + '"></td><td><input class="cell" type="date" data-si="' + i + '" data-f="date" value="' + esc(d.date) + '"></td><td><select class="cell" data-si="' + i + '" data-f="st"><option value="plan"' + (d.st === 'plan' ? ' selected' : '') + '>품의 중</option><option value="done"' + (d.st === 'done' ? ' selected' : '') + '>집행</option></select></td></tr>').join('') +
+        '</table></div><div class="hint">예산이 비어 있으면 직접 골라 주세요. 금액·날짜가 맞는지 꼭 확인하세요.</div><div class="row" style="margin-top:8px"><button class="btn pri" data-act="spAdd">✅ 체크한 건을 장부에 기록</button><button class="btn" data-act="spClear">지우기</button></div>';
+    }
+  }
+  return h + '</div></details>';
+}
 function vQuick() {
   const opts = S.items.slice().sort((a, b) => (a.deadline || '9').localeCompare(b.deadline || '9'));
   return '<div class="card"><h2>💸 지출 빠르게 기록</h2><div class="hint">품의 올리고 쓴 돈을 바로 적어 두세요. 잔액이 바로 계산돼요.</div>' +
@@ -544,7 +603,7 @@ function vQuick() {
     '<label class="f">금액(원)<input name="amount" required inputmode="numeric" placeholder="195,000"></label>' +
     '<label class="f">날짜<input type="date" name="date" value="' + iso(today()) + '"></label>' +
     '<label class="f">상태<select name="st"><option value="done">집행 완료</option><option value="plan">품의 중(예정)</option></select></label>' +
-    '<button class="btn pri">＋ 기록</button></div></form></div>';
+    '<button class="btn pri">＋ 기록</button></div></form>' + vSpendPaste() + '</div>';
 }
 function vBackupBanner() {
   if (DEMO || !S.items.length) return '';
@@ -870,6 +929,8 @@ document.addEventListener('change', e => {
   if (t.id === 'fileIn') { if (t.files[0]) handleFile(t.files[0], 'draft'); return; }
   if (t.id === 'fileReq') { if (t.files[0]) handleFile(t.files[0], 'req'); return; }
   if (t.id === 'tplAc') { const f = ui.tpl; const n = tplBuild(f.grid, f.src, f.name, +t.value); if (n) { ui.tpl = n; render(); } return; }
+  if (t.dataset.si !== undefined) { const d = ui.spd[+t.dataset.si], f = t.dataset.f;
+    if (f === 'on') d.on = t.checked; else if (f === 'amount') { const n = intIn(t.value); if (n === null) { toast('금액은 원 단위 정수로 입력해 주세요'); t.value = won(d.amount); } else { d.amount = n; t.value = won(n); } } else d[f] = t.value; return; }
   if (t.dataset.tc !== undefined) { t.value = won(toNum(t.value)); return; }
   if (t.id === 'jsonIn') { if (t.files[0]) importJson(t.files[0]); return; }
   if (t.dataset.di !== undefined) {
@@ -938,6 +999,14 @@ function act(a, d) {
   else if (a === 'doneEvent') { const ev = S.events.find(x => x.id === d.id); ev.done = !ev.done; save(); render(); }
   else if (a === 'delTodo') { const ev = S.events.find(x => x.id === d.id); ev.todos.splice(+d.i, 1); save(); render(); }
   else if (a === 'sampleTxt') { $('pasteTxt').value = '학생인권 교육 운영 500,000원 12월 20일까지\n교권보호 연수 300,000원 2026-12-10\n곡선제 운영 800,000원\n- 인권규정 개정 협의회 20만원 1월 15일'; }
+  else if (a === 'spParse') { const v = $('spTxt').value; ui.spd = parseSpend(v); render(); $('spTxt').value = v; toast(ui.spd.length ? ui.spd.length + '건을 읽었어요' : '읽은 내용이 없어요'); }
+  else if (a === 'spClear') { ui.spd = null; render(); }
+  else if (a === 'spAdd') {
+    const pick = (ui.spd || []).filter(x => x.on); if (!pick.length) return toast('체크된 건이 없어요');
+    if (pick.some(x => !x.itemId || !S.items.find(i => i.id === x.itemId))) return toast('예산을 고르지 않은 건이 있어요');
+    if (pick.some(x => !x.amount || !(x.title || '').trim())) return toast('내용과 금액을 확인해 주세요');
+    pick.forEach(x => S.items.find(i => i.id === x.itemId).spent.push({ id: uid(), date: x.date || iso(today()), title: x.title.trim(), amount: iAmt(x.amount), st: x.st === 'plan' ? 'plan' : 'done' }));
+    ui.spd = null; save(); toast(pick.length + '건을 장부에 기록했어요'); render(); }
   else if (a === 'parse') { ui.draft = parsePasted($('pasteTxt').value); const v = $('pasteTxt').value; render(); $('pasteTxt').value = v; toast(ui.draft.length ? ui.draft.length + '건을 찾았어요' : '찾은 항목이 없어요'); }
   else if (a === 'draftAdd') {
     const pick = ui.draft.filter(x => x.on && x.name && x.amount); if (!pick.length) return toast('체크된 항목이 없어요');
