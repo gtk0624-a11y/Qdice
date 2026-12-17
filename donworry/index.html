@@ -67,7 +67,7 @@ tr.total td{background:var(--cream);font-weight:900;border-bottom:0}
 td input.cell{width:100%;border-width:1.5px;padding:5px 8px;border-radius:8px}
 td input.cell.amt{text-align:right;min-width:90px}
 .tw{overflow-x:auto}
-table.wide{min-width:620px}
+table.wide{min-width:620px}table.tpl td{min-width:64px;vertical-align:middle}table.tpl td.num{white-space:nowrap}
 table.wide td input.cell:not(.amt){min-width:140px}
 table.wide td input.cell.amt{min-width:110px}
 .item{border:3px solid var(--ink);border-radius:20px;margin-bottom:12px;background:#fff;overflow:hidden}
@@ -145,7 +145,15 @@ const KEY = 'dwb_v1';
 const uid = () => Math.random().toString(36).slice(2, 9);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won = n => (Math.round(Number(n)) || 0).toLocaleString('ko-KR');
-const toNum = s => Number(String(s ?? '').replace(/[^\d.-]/g, '')) || 0;
+const toNum = s => {
+  if (typeof s === 'number') return isFinite(s) ? s : 0;
+  let t = String(s ?? '').replace(/[\(（][^\)）]*[\)）]/g, ' ').trim();
+  const m = t.match(/(-?)\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s*(천\s*원|만\s*원|억\s*원|천|만|억)?/);
+  if (!m) return 0;
+  let n = Number(m[2].replace(/,/g, '') + (m[3] || '')); const u = (m[4] || '').replace(/[\s원]/g, '');
+  if (u === '천') n *= 1000; else if (u === '만') n *= 10000; else if (u === '억') n *= 100000000;
+  return Math.round(n * (m[1] ? -1 : 1)) || 0;
+};
 const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const addDays = n => { const t = today(); return iso(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n)); };
@@ -185,7 +193,7 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch (e) { toast('이 브라우저에 저장하지 못했어요. 설정에서 백업을 내려받아 주세요'); }
 }
-const ui = { tab: 'home', open: new Set(), edit: null, draft: null, req: null, reqPct: 0, reqTitle: '' };
+const ui = { tab: 'home', open: new Set(), edit: null, draft: null, req: null, tpl: null, reqPct: 0, reqTitle: '' };
 
 function calc(it) {
   const spent = (it.spent || []).reduce((a, b) => a + (Number(b.amount) || 0), 0);
@@ -217,15 +225,16 @@ function findDate(str) {
   return null;
 }
 function findAmount(str, k) {
-  const re = /(\d{1,3}(?:,\d{3})+|\d+)\s*(천원|만원|원|명|회|학년|시간|차시|월|일|개|부|권|%|년|반|차)?/g;
+  const re = /(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s*(천\s*원|만\s*원|억\s*원|원|명|회|학년|시간|차시|월|일|개|부|권|%|년|반|차|(?:만|천|억)(?![가-힣]))?/g;
   let m, best = null;
   while ((m = re.exec(str))) {
-    const hasComma = m[1].includes(','); const n = Number(m[1].replace(/,/g, '')); const u = m[2];
+    const hasComma = m[1].includes(','); const n = Number(m[1].replace(/,/g, '') + (m[2] || '')); const u = (m[3] || '').replace(/\s/g, '');
     let v = 0;
-    if (u === '원') v = n; else if (u === '천원') v = n * 1000; else if (u === '만원') v = n * 10000;
+    if (u === '원') v = n; else if (u === '천원' || u === '천') v = n * 1000; else if (u === '만원' || u === '만') v = n * 10000; else if (u === '억원' || u === '억') v = n * 100000000;
     else if (!u && k && n >= 10) v = n * 1000;
     else if (!u && (hasComma || n >= 10000)) v = n;
     else continue;
+    v = Math.round(v);
     if (v >= 1000 && (!best || v > best.v)) best = { v, raw: m[0] };
   }
   return best;
@@ -298,9 +307,9 @@ const _ls = {};
 function loadScript(u) { return _ls[u] || (_ls[u] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = () => { delete _ls[u]; rej(new Error('읽기 도구를 못 불러왔어요. 인터넷을 확인해 주세요')); }; document.head.appendChild(s); })); }
 const isTotal = x => /^(합계|총계|소계|계|총액|예산계|총예산|합|총사업비)$/.test(String(x).replace(/\s/g, ''));
 function cellAmount(x, k) {
-  const m = String(x).replace(/\s*[\(（][^\)）]*[\)）]\s*$/, '').match(/^[\s₩\\]*([\d,]+)\s*(원|천원|만원)?\s*$/); if (!m) return 0;
+  const m = String(x).replace(/\s*[\(（][^\)）]*[\)）]\s*$/, '').match(/^[\s₩\\]*([\d,]+)\s*(원|천\s*원|만\s*원)?\s*$/); if (!m) return 0;
   const n = Number(m[1].replace(/,/g, '')); if (!n) return 0;
-  const v = m[2] === '천원' ? n * 1000 : m[2] === '만원' ? n * 10000 : (k ? n * 1000 : n);
+  const u2 = (m[2] || '').replace(/\s/g, ''); const v = u2 === '천원' ? n * 1000 : u2 === '만원' ? n * 10000 : (k ? n * 1000 : n);
   return v >= 1000 ? v : 0;
 }
 function xmlExtract(xmlStr) {
@@ -488,7 +497,17 @@ function classifyPlan(doc, fname) {
   const sum = details.reduce((a, b) => a + b.amount, 0);
   const amount = total || tText || sum;
   if (!amount) return parseRows(rows).concat([]).length ? parseRows(rows) : parseText(text);
-  return [{ name: title || '(사업명을 입력해 주세요)', amount, deadline: findEnd(text) || findLastDate(text), dept: findDept(text), details, on: true }];
+  const warns = [];
+  if (total || tText) {
+    const heads = details.filter(d => d.head), subs = details.filter(d => !d.head && /^└/.test(d.name)), plain = details.filter(d => !d.head && !/^└/.test(d.name));
+    const base = heads.length ? heads.reduce((a, b) => a + b.amount, 0) : sum;
+    if (base !== amount) warns.push('읽은 항목의 합 ' + won(base) + '원이 문서의 합계 ' + won(amount) + '원과 달라요');
+    let cur = null, cs = 0;
+    const flush = () => { if (cur && cs && cs !== cur.amount) warns.push('「' + cur.name + '」 세부 합 ' + won(cs) + '원이 ' + won(cur.amount) + '원과 달라요'); };
+    details.forEach(d => { if (d.head) { flush(); cur = d; cs = 0; } else if (cur && /^└/.test(d.name)) cs += d.amount; });
+    flush();
+  }
+  return [{ warn: warns.join(' / '), name: title || '(사업명을 입력해 주세요)', amount, deadline: findEnd(text) || findLastDate(text), dept: findDept(text), details, on: true }];
 }
 async function parseFile(file) { return classifyPlan(await extractDoc(file), file.name); }
 function parsePasted(t) { return classifyPlan(textDoc(t), ''); }
@@ -577,7 +596,7 @@ function vImport() {
     if (!ui.draft.length) h += '<div class="warn">사업명·금액을 찾지 못했어요. 예산 금액(예: 500,000원)이 있는 표나 줄을 찾지 못했어요. 파일 형식을 바꿔(PDF·hwpx) 올리거나 예산표만 복사해 붙여넣어 보세요.</div>';
     else {
       h += '<div class="card"><h2>미리보기 — ' + ui.draft.length + '건 찾았어요</h2><div class="hint">틀린 곳은 바로 고치고, 장부에 넣을 것만 체크하세요.</div><div class="tw"><table class="wide"><tr><th></th><th>사업</th><th>부서</th><th class="num">배정(원)</th><th>기한</th></tr>' +
-        ui.draft.map((d, i) => '<tr><td><input type="checkbox" data-di="' + i + '" data-f="on"' + (d.on ? ' checked' : '') + '></td><td><input class="cell" data-di="' + i + '" data-f="name" value="' + esc(d.name) + '">' + (d.details && d.details.length ? '<div class="hint" style="margin:4px 0 0">세부 ' + d.details.length + '건: ' + d.details.slice(0, 4).map(x => esc(x.name) + ' ' + won(x.amount)).join(' · ') + (d.details.length > 4 ? ' 외 ' + (d.details.length - 4) + '건' : '') + '</div>' : '') + '</td><td><input class="cell" data-di="' + i + '" data-f="dept" value="' + esc(d.dept) + '" style="min-width:80px"></td><td><input class="cell amt" data-di="' + i + '" data-f="amount" inputmode="numeric" value="' + won(d.amount) + '"></td><td><input class="cell" type="date" data-di="' + i + '" data-f="deadline" value="' + esc(d.deadline) + '"></td></tr>').join('') +
+        ui.draft.map((d, i) => '<tr><td><input type="checkbox" data-di="' + i + '" data-f="on"' + (d.on ? ' checked' : '') + '></td><td><input class="cell" data-di="' + i + '" data-f="name" value="' + esc(d.name) + '">' + (d.warn ? '<div class="hint" style="margin:4px 0 0;color:var(--red);font-weight:700">⚠️ 숫자를 꼭 확인하세요: ' + esc(d.warn) + '</div>' : '') + (d.details && d.details.length ? '<div class="hint" style="margin:4px 0 0">세부 ' + d.details.length + '건: ' + d.details.slice(0, 4).map(x => esc(x.name) + ' ' + won(x.amount)).join(' · ') + (d.details.length > 4 ? ' 외 ' + (d.details.length - 4) + '건' : '') + '</div>' : '') + '</td><td><input class="cell" data-di="' + i + '" data-f="dept" value="' + esc(d.dept) + '" style="min-width:80px"></td><td><input class="cell amt" data-di="' + i + '" data-f="amount" inputmode="numeric" value="' + won(d.amount) + '"></td><td><input class="cell" type="date" data-di="' + i + '" data-f="deadline" value="' + esc(d.deadline) + '"></td></tr>').join('') +
         '</table></div><div class="row" style="margin-top:12px"><button class="btn pri" data-act="draftAdd">✅ 체크한 항목을 예산 장부에 추가</button><button class="btn" data-act="draftClear">지우기</button></div></div>';
     }
   }
@@ -596,13 +615,127 @@ function vEvents() {
   });
   return h;
 }
+/* ===== 요구서 양식 그대로 초안: 올린 파일의 줄·칸을 그대로 두고 금액 칸만 올해 요구액으로 ===== */
+const SUBRE = /소\s*계/, TOTRE = /합\s*계|총\s*계|총합계|^계$/;
+function numOf(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : NaN;
+  if (v instanceof Date) return NaN;
+  const m = String(v ?? '').replace(/\s*[\(（][^\)）]*[\)）]\s*$/, '').match(/^[\s₩\\]*(-?[\d,]+(?:\.\d+)?)\s*원?\s*$/);
+  return m ? Number(m[1].replace(/,/g, '')) : NaN;
+}
+function colName(j) { return j < 26 ? String.fromCharCode(65 + j) : '열' + (j + 1); }
+function tplBuild(grid0, src, fname, forceAc) {
+  const W = Math.max(0, ...grid0.map(r => r.length)); if (!W) return null;
+  const grid = grid0.map(r => { const a = r.slice(); while (a.length < W) a.push(''); return a; });
+  const K = grid.slice(0, 40).some(r => r.some(c => typeof c === 'string' && hasK(c))); const thr = K ? 10 : 1000;
+  const isYear = (v, i) => i < 14 && typeof v === 'number' && Number.isInteger(v) && v >= 1990 && v <= 2100;
+  const sc = [], head = [];
+  for (let j = 0; j < W; j++) {
+    let n = 0, h = '';
+    grid.forEach((r, i) => { const v = numOf(r[j]); if (!isNaN(v) && v >= thr && !isYear(r[j], i)) n++; if (i < 15 && typeof r[j] === 'string') h += r[j] + ' '; });
+    head.push(h.trim()); let x = n; if (n) { if (/올해|금년|당해|요구|신청|소요/.test(h)) x += 1000; else if (/예산|금액|배정|계획/.test(h)) x += 500; if (/작년|전년|기정|집행|결산/.test(h)) x -= 300; } sc.push(n ? x : -1);
+  }
+  let ac = forceAc != null ? forceAc : sc.indexOf(Math.max(...sc)); if (ac < 0 || sc[ac] < 0) return null;
+  const type = [], prev = {}, next = {}, label = [];
+  grid.forEach((r, i) => {
+    const lb = r.filter((c, j) => j !== ac && typeof c === 'string' && /[가-힣A-Za-z]/.test(c)).join(' ').replace(/\s+/g, ' ').trim(); label.push(lb);
+    const v = numOf(r[ac]); const nolb = lb.replace(/\s/g, '');
+    if (/^(합계|총계|소계|총합계|계|총액|합)$/.test(nolb) && (isNaN(v) || String(r[ac]).trim() === '' || v >= 0)) { type.push('total'); return; }
+    if (isNaN(v) || v < thr || isYear(r[ac], i)) { type.push(''); return; }
+    if (TOTRE.test(nolb) || SUBRE.test(nolb)) type.push('total'); else if (lb) { type.push('data'); prev[i] = v; next[i] = v; } else type.push('');
+  });
+  if (!Object.keys(prev).length) return null;
+  const cand = sc.map((x, j) => x >= 0 ? j : -1).filter(j => j >= 0);
+  let hdr = -1; for (let i = 0; i < grid.length; i++) { if (type[i] === 'data') break; if (grid[i].some(c => typeof c === 'string' && c.trim())) hdr = i; }
+  return { name: fname || '', grid, W, ac, thr, K, type, prev, next, label, src, cand, head, hdr };
+}
+function tplCalc(t) {
+  let run = 0, all = 0, runP = 0, allP = 0; const tot = {};
+  t.grid.forEach((r, i) => {
+    if (t.type[i] === 'data') { run += t.next[i]; all += t.next[i]; runP += t.prev[i]; allP += t.prev[i]; }
+    else if (t.type[i] === 'total') { const sub = SUBRE.test(t.label[i].replace(/\s/g, '')) && !TOTRE.test(t.label[i].replace(/\s/g, '')); tot[i] = sub ? { next: run, prev: runP } : { next: all, prev: allP }; if (sub) { run = 0; runP = 0; } }
+  });
+  return tot;
+}
+async function tplLoad(file) {
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  if (['xlsx', 'xls', 'csv'].includes(ext)) {
+    if (!window.XLSX) throw new Error('엑셀 도구를 아직 못 불러왔어요. 잠시 뒤 다시 시도해 주세요');
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true, cellStyles: true }); let best = null;
+    wb.SheetNames.forEach(n => {
+      const ws = wb.Sheets[n]; if (!ws || !ws['!ref']) return; const rg = XLSX.utils.decode_range(ws['!ref']);
+      const g = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: true });
+      const t = tplBuild(g.map(r => r.map(c => c instanceof Date ? iso(c) : c)), { wb, sheet: n, r0: rg.s.r, c0: rg.s.c }, file.name);
+      if (t) { const c = Object.keys(t.prev).length; if (!best || c > best.c) best = { t, c }; }
+    });
+    return best ? best.t : null;
+  }
+  const d = await extractDoc(file);
+  return tplBuild(d.rows.filter(r => r.length >= 2 || (r.length === 1 && String(r[0]).length <= 40)), null, file.name);
+}
+function tplCellTxt(v) { return typeof v === 'number' ? (Math.abs(v) >= 1000 ? won(v) : String(v)) : esc(String(v ?? '')); }
+function vTplTable(nextYear) {
+  const t = ui.tpl, tot = tplCalc(t); const first = t.grid.findIndex(r => r.some(c => String(c).trim() !== '')); let last = t.grid.length - 1; while (last > 0 && t.grid[last].every(c => String(c).trim() === '')) last--;
+  let w = t.W; while (w > 1 && t.grid.slice(first, last + 1).every(r => String(r[w - 1]).trim() === '' && w - 1 !== t.ac)) w--;
+  let h = '<div class="card"><div class="printonly"><h2>' + nextYear + '학년도 예산요구서(초안)</h2><div>' + esc(S.owner) + '</div></div>' +
+    '<div class="row noprint" style="margin-bottom:6px"><b>올린 파일</b> <span class="tag">' + esc(t.name) + '</span><span class="grow"></span><button class="btn sm" data-act="tplClear">✕ 닫기</button></div>' +
+    '<div class="hint noprint" style="margin:0 0 10px">올린 파일의 <b>줄·칸을 그대로</b> 두었어요. 금액 칸(<b>' + colName(t.ac) + '열</b>)만 올해 요구액으로 고치면 합계는 자동으로 다시 계산돼요.</div>' +
+    '<div class="row noprint" style="margin-bottom:10px"><label>금액 칸 <select id="tplAc">' + t.cand.map(j => '<option value="' + j + '"' + (j === t.ac ? ' selected' : '') + '>' + colName(j) + '열' + (t.head[j] ? ' · ' + esc(t.head[j].slice(0, 14)) : '') + '</option>').join('') + '</select></label>' +
+    '<b>한꺼번에</b><input id="reqPct" type="number" step="1" value="' + ui.reqPct + '" style="width:80px"> % 증감 <button class="btn sm yel" data-act="tplApply">전체 적용</button><button class="btn sm" data-act="tplSync">📒 장부 배정액 반영</button></div>' +
+    '<div class="row noprint" style="margin-bottom:10px"><button class="btn" data-act="reqPrint">🖨️ 출력</button><button class="btn pri" data-act="tplXlsx">⬇️ 엑셀(같은 양식)</button></div>' +
+    '<div class="tw"><table class="wide tpl">';
+  for (let i = first; i <= last; i++) {
+    const r = t.grid[i], ty = t.type[i]; h += '<tr' + (ty === 'total' ? ' class="total"' : '') + '>';
+    if (!ty && typeof r[0] === 'string' && r[0].trim() && r.slice(1, w).every(c => String(c).trim() === '')) { h += '<td colspan="' + (w + 2) + '"><b>' + esc(r[0]) + '</b></td></tr>'; continue; }
+    for (let j = 0; j < w; j++) {
+      if (j === t.ac && ty === 'data') h += '<td class="num"><input class="cell amt" data-tc="' + i + '" inputmode="numeric" value="' + won(t.next[i]) + '"></td>';
+      else if (j === t.ac && ty === 'total') h += '<td class="num" id="tt' + i + '"><b>' + won(tot[i].next) + '</b></td>';
+      else h += '<td' + (typeof r[j] === 'number' ? ' class="num"' : '') + '>' + tplCellTxt(r[j]) + '</td>';
+    }
+    if (ty === 'data') h += '<td class="num noprint" id="tp' + i + '">' + won(t.prev[i]) + '</td><td class="num noprint" id="td' + i + '">' + diffTxt(t.next[i] - t.prev[i]) + '</td>';
+    else if (ty === 'total') h += '<td class="num noprint" id="tpt' + i + '">' + won(tot[i].prev) + '</td><td class="num noprint" id="tdt' + i + '">' + diffTxt(tot[i].next - tot[i].prev) + '</td>';
+    else h += '<td class="noprint">' + (i === t.hdr ? '<b>작년 금액 · 증감</b>' : '') + '</td><td class="noprint"></td>';
+    h += '</tr>';
+  }
+  return h + '</table></div><div class="hint noprint" style="margin-top:8px">※ 초안입니다. 작년 금액·증감은 화면에서만 보이고 출력·엑셀에는 들어가지 않아요. 실제 제출 양식에 맞춰 확인하세요.</div></div>';
+}
+function tplRefresh() {
+  const t = ui.tpl, tot = tplCalc(t);
+  Object.keys(t.next).forEach(i => { const d = $('td' + i); if (d) d.textContent = diffTxt(t.next[i] - t.prev[i]); });
+  Object.keys(tot).forEach(i => { if ($('tt' + i)) $('tt' + i).innerHTML = '<b>' + won(tot[i].next) + '</b>'; if ($('tdt' + i)) $('tdt' + i).textContent = diffTxt(tot[i].next - tot[i].prev); });
+}
+function tplXlsx() {
+  if (!needX()) return; const t = ui.tpl, tot = tplCalc(t); const y = (toNum(S.year) || today().getFullYear()) + 1;
+  const put = (set, i, v) => set(i, v);
+  let wb;
+  if (t.src) {
+    wb = t.src.wb; const ws = wb.Sheets[t.src.sheet];
+    const w = (i, v) => { const ad = XLSX.utils.encode_cell({ r: t.src.r0 + i, c: t.src.c0 + t.ac }); const old = ws[ad]; const wasStr = old && old.t === 's'; const keep = old ? Object.assign({}, old) : {};
+      ws[ad] = Object.assign(keep, wasStr ? { t: 's', v: won(v) + (/원/.test(String(old.v)) ? '원' : '') } : { t: 'n', v }); delete ws[ad].w; };
+    Object.keys(t.next).forEach(i => w(+i, t.next[i])); Object.keys(tot).forEach(i => w(+i, tot[i].next));
+    wb.Workbook = wb.Workbook || {}; wb.Workbook.CalcPr = { fullCalcOnLoad: true };
+  } else {
+    const g = t.grid.map(r => r.slice()); Object.keys(t.next).forEach(i => { g[i][t.ac] = t.next[i]; }); Object.keys(tot).forEach(i => { g[i][t.ac] = tot[i].next; });
+    wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(g), '예산요구서');
+  }
+  try { XLSX.writeFile(wb, '예산요구서_초안_' + y + '.xlsx', { cellStyles: true }); } catch (e) { toast('내려받기가 막혔어요. 크롬에서 열어 주세요'); }
+}
+function tplSync() {
+  const t = ui.tpl, nm = x => String(x).replace(/[\s()\[\]·\-_,.]/g, ''); const hit = {};
+  Object.keys(t.next).forEach(i => { const lb = nm(t.label[i]); if (!lb) return;
+    S.items.forEach(it => { const n = nm(it.name); if (n && (n === lb || (n.length >= 4 && lb.length >= 4 && (lb.includes(n) || n.includes(lb))))) (hit[it.id] = hit[it.id] || []).push(i); }); });
+  let ok = 0, dup = 0; Object.keys(hit).forEach(id => { if (hit[id].length === 1) { t.next[hit[id][0]] = Number(S.items.find(x => x.id === id).alloc) || 0; ok++; } else dup++; });
+  render(); toast(ok ? ok + '줄에 장부 배정액을 반영했어요' + (dup ? ' (이름이 겹치는 ' + dup + '건은 건너뜀)' : '') : '이름이 같은 항목을 못 찾았어요');
+}
+
 function reqTotals() { const r = ui.req || []; return { prev: r.reduce((a, b) => a + b.prev, 0), next: r.reduce((a, b) => a + b.next, 0) }; }
 function vRequest() {
   const nextYear = (toNum(S.year) || today().getFullYear()) + 1;
-  let h = '<div class="card noprint"><h2>📝 예산요구서·계획서 초안</h2><div class="hint">작년 자료를 올리면 항목과 금액을 가져와 올해(' + nextYear + '학년도) 요구액 틀을 잡아드려요. 금액·사유는 직접 고치세요.</div>' +
+  let h = '<div class="card noprint"><h2>📝 예산요구서·계획서 초안</h2><div class="hint">작년 예산요구서(엑셀·한글·PDF)를 올리면 <b>그 파일의 줄·칸 그대로</b> 올해(' + nextYear + '학년도) 초안을 만들어요. 금액 칸만 고치면 합계가 다시 계산돼요. 파일 없이 쓸 땐 글을 붙여넣거나 장부에서 불러오세요.</div>' +
     '<label class="drop" id="drop2"><b>📂 작년 예산요구서/계획서 올리기</b><div class="sub">한글 · PDF · 워드 · 엑셀 · txt</div><input type="file" id="fileReq" accept=".xlsx,.xls,.csv,.txt,.md,.hwp,.hwpx,.pdf,.docx" hidden></label>' +
-    '<textarea id="reqTxt" style="min-height:90px;margin-top:10px" placeholder="붙여넣기 — 한 줄에 사업 하나씩(이름 + 금액)"></textarea>' +
-    '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="reqParse">✨ 틀 만들기</button><button class="btn" data-act="reqLedger">📒 지금 장부에서 불러오기</button></div></div>';
+    '<textarea id="reqTxt" style="min-height:90px;margin-top:10px" placeholder="파일이 없으면 여기에 붙여넣기 — 한 줄에 항목 하나씩(이름 + 금액)"></textarea>' +
+    '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="reqParse">✨ 붙여넣은 글로 표 만들기</button><button class="btn" data-act="reqLedger">📒 지금 장부에서 불러오기</button></div></div>';
+  if (ui.tpl) return h + vTplTable(nextYear);
   if (ui.req && ui.req.length) {
     const t = reqTotals();
     h += '<div class="card"><div class="printonly"><h2>' + nextYear + '학년도 예산요구서(초안)</h2><div>' + esc(S.owner) + '</div></div>' +
@@ -637,6 +770,8 @@ document.addEventListener('change', e => {
   if (t.dataset.act === 'todo') { const ev = S.events.find(x => x.id === t.dataset.id); if (ev) { ev.todos[+t.dataset.i].d = t.checked; save(); render(); } return; }
   if (t.id === 'fileIn') { if (t.files[0]) handleFile(t.files[0], 'draft'); return; }
   if (t.id === 'fileReq') { if (t.files[0]) handleFile(t.files[0], 'req'); return; }
+  if (t.id === 'tplAc') { const f = ui.tpl; const n = tplBuild(f.grid, f.src, f.name, +t.value); if (n) { ui.tpl = n; render(); } return; }
+  if (t.dataset.tc !== undefined) { t.value = won(toNum(t.value)); return; }
   if (t.id === 'jsonIn') { if (t.files[0]) importJson(t.files[0]); return; }
   if (t.dataset.di !== undefined) {
     const d = ui.draft[+t.dataset.di], f = t.dataset.f;
@@ -647,6 +782,7 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.di !== undefined && t.dataset.f !== 'on' && t.dataset.f !== 'amount') ui.draft[+t.dataset.di][t.dataset.f] = t.value;
+  if (t.dataset.tc !== undefined) { ui.tpl.next[+t.dataset.tc] = toNum(t.value); tplRefresh(); return; }
   if (t.dataset.ri !== undefined) {
     const i = +t.dataset.ri, r = ui.req[i], f = t.dataset.f;
     if (f === 'next') { r.next = toNum(t.value); const c = $('rd' + i); if (c) c.textContent = diffTxt(r.next - r.prev); recalcReqTotals(); }
@@ -672,6 +808,7 @@ document.addEventListener('submit', e => {
 });
 async function handleFile(file, target) {
   try {
+    if (target === 'req') { const tp = await tplLoad(file); if (tp) { ui.tpl = tp; ui.req = null; ui.reqPct = 0; render(); toast(Object.keys(tp.prev).length + '줄을 그대로 가져왔어요'); return; } }
     const rows = await parseFile(file);
     if (target === 'draft') { ui.draft = rows; render(); toast(rows.length ? rows.length + '건을 찾았어요' : '찾은 항목이 없어요'); }
     else { setReq(flatForReq(rows)); }
@@ -679,7 +816,7 @@ async function handleFile(file, target) {
 }
 function flatForReq(ds) { return ds.flatMap(d => d.details && d.details.length ? d.details.map(x => ({ name: x.name, amount: x.amount })) : [{ name: d.name, amount: d.amount }]); }
 function setReq(rows) {
-  ui.req = rows.map(r => ({ name: r.name, prev: r.amount, next: r.amount, why: '' })); ui.reqPct = 0;
+  ui.tpl = null; ui.req = rows.map(r => ({ name: r.name, prev: r.amount, next: r.amount, why: '' })); ui.reqPct = 0;
   render(); toast(rows.length ? rows.length + '개 항목으로 틀을 만들었어요' : '찾은 항목이 없어요');
 }
 function act(a, d) {
@@ -703,8 +840,12 @@ function act(a, d) {
   else if (a === 'draftClear') { ui.draft = null; render(); }
   else if (a === 'reqParse') { setReq(flatForReq(parsePasted($('reqTxt').value))); }
   else if (a === 'reqLedger') { if (!S.items.length) return toast('장부에 항목이 없어요'); setReq(S.items.map(i => ({ name: i.name, amount: Number(i.alloc) || 0 }))); }
-  else if (a === 'reqApply') { const p = Number($('reqPct').value) || 0; ui.reqPct = p; ui.req.forEach(r => r.next = Math.round(r.prev * (1 + p / 100) / 1000) * 1000); render(); toast('전체 ' + (p >= 0 ? '+' : '') + p + '% 적용(천원 단위 반올림)'); }
+  else if (a === 'reqApply') { const p = Number($('reqPct').value) || 0; ui.reqPct = p; ui.req.forEach(r => { const st = r.prev % 1000 === 0 ? 1000 : 10; r.next = p === 0 ? r.prev : Math.round(r.prev * (1 + p / 100) / st) * st; }); render(); toast('전체 ' + (p >= 0 ? '+' : '') + p + '% 적용(천원 단위 반올림)'); }
   else if (a === 'reqDel') { ui.req.splice(+d.i, 1); render(); }
+  else if (a === 'tplApply') { const p = Number($('reqPct').value) || 0; ui.reqPct = p; const t = ui.tpl; Object.keys(t.prev).forEach(i => { const v = t.prev[i], st = t.K ? 1 : (v % 1000 === 0 ? 1000 : 10); t.next[i] = p === 0 ? v : Math.round(v * (1 + p / 100) / st) * st; }); render(); toast('전체 ' + p + '% 적용'); }
+  else if (a === 'tplSync') { tplSync(); }
+  else if (a === 'tplXlsx') { tplXlsx(); }
+  else if (a === 'tplClear') { ui.tpl = null; render(); }
   else if (a === 'reqPrint') { window.print(); }
   else if (a === 'reqXlsx') { reqXlsx(); }
   else if (a === 'exportXlsx') { exportXlsx(); }
@@ -738,7 +879,7 @@ function reqXlsx() {
   const a = [[y + '학년도 예산요구서(초안)'], ['항목', '작년', '올해 요구액', '증감', '산출 근거·사유']].concat(ui.req.map(r => [r.name, r.prev, r.next, r.next - r.prev, r.why]));
   const t = reqTotals(); a.push(['합계', t.prev, t.next, t.next - t.prev, '']);
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a), '예산요구서');
-  try { XLSX.writeFile(wb, '예산요구서_초안_' + y + '.xlsx'); } catch (e) { toast('내려받기가 막혔어요. 크롬에서 열어 주세요'); }
+  try { XLSX.writeFile(wb, '예산요구서_초안_' + y + '.xlsx', { cellStyles: true }); } catch (e) { toast('내려받기가 막혔어요. 크롬에서 열어 주세요'); }
 }
 render();
 </script>
