@@ -67,7 +67,7 @@ tr.total td{background:var(--cream);font-weight:900;border-bottom:0}
 td input.cell{width:100%;border-width:1.5px;padding:5px 8px;border-radius:8px}
 td input.cell.amt{text-align:right;min-width:90px}
 .tw{overflow-x:auto}
-table.wide{min-width:620px}table.tpl td{min-width:64px;vertical-align:middle}table.tpl td.num{white-space:nowrap}
+table.wide{min-width:620px}.grp{border:2px solid var(--ink,#2a2a35);border-radius:16px;padding:12px 14px;margin:12px 0;background:#fffdf3}.ghd{display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:6px}.grp>.nums{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}.gseg{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:8px 0 4px;border:1.5px solid #2a2a35}.gseg i{display:block;height:100%}.gleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-bottom:8px}.gleg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;border:1px solid #2a2a35}.kids{margin-top:10px;padding-left:12px;border-left:4px solid #ffd84d}table.tpl td{min-width:64px;vertical-align:middle}table.tpl td.num{white-space:nowrap}
 table.wide td input.cell:not(.amt){min-width:140px}
 table.wide td input.cell.amt{min-width:110px}
 .item{border:3px solid var(--ink);border-radius:20px;margin-bottom:12px;background:#fff;overflow:hidden}
@@ -174,7 +174,10 @@ function sample() {
       spent: [{ id: uid(), date: addDays(-50), title: '연수 강사비', amount: 300000 }] },
     { id: uid(), name: '곡선제 운영', dept: '학생인권부', alloc: 800000, deadline: addDays(25), memo: '무대·음향·간식',
       spent: [{ id: uid(), date: addDays(-8), title: '현수막 제작', amount: 195000 }] },
-    { id: uid(), name: '인권규정 개정 협의회', dept: '학생인권부', alloc: 200000, deadline: addDays(6), memo: '다과·회의 자료', spent: [] }
+    { id: uid(), name: '인권규정 개정 협의회', dept: '학생인권부', alloc: 200000, deadline: addDays(6), memo: '다과·회의 자료', spent: [] },
+    { id: uid(), name: '운영비', group: '학부모회비', dept: '학생인권부', alloc: 700000, deadline: addDays(60), memo: '',
+      spent: [{ id: uid(), date: addDays(-20), title: '학부모 총회 자료', amount: 150000 }] },
+    { id: uid(), name: '업무추진비', group: '학부모회비', dept: '학생인권부', alloc: 300000, deadline: addDays(60), memo: '', spent: [] }
   ];
   s.events = [
     { id: uid(), name: '제16회 곡선제', date: addDays(25), itemId: s.items[2].id, done: false,
@@ -193,7 +196,7 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch (e) { toast('이 브라우저에 저장하지 못했어요. 설정에서 백업을 내려받아 주세요'); }
 }
-const ui = { tab: 'home', open: new Set(), edit: null, draft: null, req: null, tpl: null, reqPct: 0, reqTitle: '' };
+const ui = { tab: 'home', open: new Set(), edit: null, draft: null, req: null, tpl: null, gclosed: new Set(), reqPct: 0, reqTitle: '' };
 
 function calc(it) {
   const spent = (it.spent || []).reduce((a, b) => a + (Number(b.amount) || 0), 0);
@@ -507,7 +510,8 @@ function classifyPlan(doc, fname) {
     details.forEach(d => { if (d.head) { flush(); cur = d; cs = 0; } else if (cur && /^└/.test(d.name)) cs += d.amount; });
     flush();
   }
-  return [{ warn: warns.join(' / '), name: title || '(사업명을 입력해 주세요)', amount, deadline: findEnd(text) || findLastDate(text), dept: findDept(text), details, on: true }];
+  const nh = details.filter(d => d.head).length;
+  return [{ split: nh >= 2, warn: warns.join(' / '), name: title || '(사업명을 입력해 주세요)', amount, deadline: findEnd(text) || findLastDate(text), dept: findDept(text), details, on: true }];
 }
 async function parseFile(file) { return classifyPlan(await extractDoc(file), file.name); }
 function parsePasted(t) { return classifyPlan(textDoc(t), ''); }
@@ -552,6 +556,8 @@ function itemForm(it) {
     '<label class="f">부서<input name="dept" value="' + esc(v.dept) + '" placeholder="예: 학생인권부"></label>' +
     '<label class="f">배정 예산(원)<input name="alloc" inputmode="numeric" required value="' + (v.alloc !== '' ? won(v.alloc) : '') + '" placeholder="500,000"></label>' +
     '<label class="f">집행 기한<input type="date" name="deadline" value="' + esc(v.deadline) + '"></label>' +
+    '<label class="f">묶음(상위 예산, 선택)<input name="group" list="grpList" value="' + esc(v.group || '') + '" placeholder="예: 학부모회비"></label>' +
+    '<datalist id="grpList">' + Array.from(new Set(S.items.map(i => i.group).filter(Boolean))).map(g => '<option value="' + esc(g) + '">').join('') + '</datalist>' +
     '<label class="f">메모<input name="memo" value="' + esc(v.memo) + '"></label>' +
     '</div><div class="row" style="margin-top:12px"><button class="btn pri">' + (it ? '저장' : '＋ 장부에 추가') + '</button>' + (it ? '<button type="button" class="btn" data-act="cancelEdit">취소</button>' : '') + '</div></form>';
 }
@@ -579,11 +585,27 @@ function itemCard(it) {
   }
   return h + '</div>';
 }
+function groupBlock(g, kids) {
+  const cs = kids.map(calc), al = cs.reduce((a, c) => a + c.alloc, 0), sp = cs.reduce((a, c) => a + c.spent, 0), bal = al - sp, open = !ui.gclosed.has(g);
+  const pct = al > 0 ? Math.min(100, sp / al * 100) : 0, cols = ['#ffd84d', '#9ad9c5', '#f5a3b8', '#a7c7f5', '#d9c2f5', '#f5c99a'];
+  const seg = kids.map((k, i) => '<i style="width:' + (al > 0 ? (cs[i].alloc / al * 100) : 100 / kids.length) + '%;background:' + cols[i % cols.length] + '" title="' + esc(k.name) + '"></i>').join('');
+  const leg = kids.map((k, i) => '<span><b style="background:' + cols[i % cols.length] + '"></b>' + esc(k.name) + ' ' + won(cs[i].alloc) + (al > 0 ? '(' + Math.round(cs[i].alloc / al * 100) + '%)' : '') + '</span>').join('');
+  return '<div class="grp"><div class="ghd" data-act="gtoggle" data-g="' + esc(g) + '"><div><span class="nm">📁 ' + esc(g) + '</span> <span class="dp">' + kids.length + '개 항목</span></div><div><span aria-hidden="true">' + (open ? '▲' : '▼') + '</span></div></div>' +
+    '<div class="nums"><span>총 배정 <b>' + won(al) + '</b></span><span>집행 <b>' + won(sp) + '</b></span><span>잔액 <b style="' + (bal < 0 ? 'color:var(--red)' : '') + '">' + won(bal) + '</b></span></div>' +
+    '<div class="gseg">' + seg + '</div><div class="gleg">' + leg + '</div>' +
+    '<div class="barw"><div class="bar"><i class="' + (bal < 0 ? 'over' : '') + '" style="width:' + pct + '%"></i></div></div>' +
+    (open ? '<div class="kids">' + kids.map(itemCard).join('') + '</div>' : '') + '</div>';
+}
 function vLedger() {
   let h = vSummary();
   h += '<div class="card"><details' + (S.items.length ? '' : ' open') + '><summary class="btn pri" style="display:inline-block;list-style:none">＋ 예산 항목 추가</summary><div style="margin-top:14px">' + itemForm(null) + '</div></details><div class="hint" style="margin-top:12px">항목을 누르면 집행 내역을 쓰고 지울 수 있어요. 잔액은 자동 계산됩니다.</div></div>';
   if (!S.items.length) return h + '<div class="empty">아직 항목이 없어요. 위에서 추가하거나 「📄 계획서 올리기」를 써 보세요.</div>';
-  h += S.items.map(itemCard).join('');
+  const done = new Set();
+  h += S.items.map(it => {
+    if (!it.group) return itemCard(it);
+    if (done.has(it.group)) return ''; done.add(it.group);
+    return groupBlock(it.group, S.items.filter(x => x.group === it.group));
+  }).join('');
   h += '<div class="row" style="margin-top:16px"><button class="btn del" data-act="clearItems">🧹 장부 전부 지우기 (' + S.items.length + '건)</button></div>';
   return h;
 }
@@ -596,7 +618,7 @@ function vImport() {
     if (!ui.draft.length) h += '<div class="warn">사업명·금액을 찾지 못했어요. 예산 금액(예: 500,000원)이 있는 표나 줄을 찾지 못했어요. 파일 형식을 바꿔(PDF·hwpx) 올리거나 예산표만 복사해 붙여넣어 보세요.</div>';
     else {
       h += '<div class="card"><h2>미리보기 — ' + ui.draft.length + '건 찾았어요</h2><div class="hint">틀린 곳은 바로 고치고, 장부에 넣을 것만 체크하세요.</div><div class="tw"><table class="wide"><tr><th></th><th>사업</th><th>부서</th><th class="num">배정(원)</th><th>기한</th></tr>' +
-        ui.draft.map((d, i) => '<tr><td><input type="checkbox" data-di="' + i + '" data-f="on"' + (d.on ? ' checked' : '') + '></td><td><input class="cell" data-di="' + i + '" data-f="name" value="' + esc(d.name) + '">' + (d.warn ? '<div class="hint" style="margin:4px 0 0;color:var(--red);font-weight:700">⚠️ 숫자를 꼭 확인하세요: ' + esc(d.warn) + '</div>' : '') + (d.details && d.details.length ? '<div class="hint" style="margin:4px 0 0">세부 ' + d.details.length + '건: ' + d.details.slice(0, 4).map(x => esc(x.name) + ' ' + won(x.amount)).join(' · ') + (d.details.length > 4 ? ' 외 ' + (d.details.length - 4) + '건' : '') + '</div>' : '') + '</td><td><input class="cell" data-di="' + i + '" data-f="dept" value="' + esc(d.dept) + '" style="min-width:80px"></td><td><input class="cell amt" data-di="' + i + '" data-f="amount" inputmode="numeric" value="' + won(d.amount) + '"></td><td><input class="cell" type="date" data-di="' + i + '" data-f="deadline" value="' + esc(d.deadline) + '"></td></tr>').join('') +
+        ui.draft.map((d, i) => '<tr><td><input type="checkbox" data-di="' + i + '" data-f="on"' + (d.on ? ' checked' : '') + '></td><td><input class="cell" data-di="' + i + '" data-f="name" value="' + esc(d.name) + '">' + (d.warn ? '<div class="hint" style="margin:4px 0 0;color:var(--red);font-weight:700">⚠️ 숫자를 꼭 확인하세요: ' + esc(d.warn) + '</div>' : '') + (d.details && d.details.filter(q => q.head).length >= 2 ? '<label class="hint" style="display:block;margin:6px 0 0"><input type="checkbox" data-di="' + i + '" data-f="split"' + (d.split ? ' checked' : '') + '> 비목별로 나눠 담고 「' + esc(d.name) + '」 아래에 묶기</label>' : '') + (d.details && d.details.length ? '<div class="hint" style="margin:4px 0 0">세부 ' + d.details.length + '건: ' + d.details.slice(0, 4).map(x => esc(x.name) + ' ' + won(x.amount)).join(' · ') + (d.details.length > 4 ? ' 외 ' + (d.details.length - 4) + '건' : '') + '</div>' : '') + '</td><td><input class="cell" data-di="' + i + '" data-f="dept" value="' + esc(d.dept) + '" style="min-width:80px"></td><td><input class="cell amt" data-di="' + i + '" data-f="amount" inputmode="numeric" value="' + won(d.amount) + '"></td><td><input class="cell" type="date" data-di="' + i + '" data-f="deadline" value="' + esc(d.deadline) + '"></td></tr>').join('') +
         '</table></div><div class="row" style="margin-top:12px"><button class="btn pri" data-act="draftAdd">✅ 체크한 항목을 예산 장부에 추가</button><button class="btn" data-act="draftClear">지우기</button></div></div>';
     }
   }
@@ -775,13 +797,13 @@ document.addEventListener('change', e => {
   if (t.id === 'jsonIn') { if (t.files[0]) importJson(t.files[0]); return; }
   if (t.dataset.di !== undefined) {
     const d = ui.draft[+t.dataset.di], f = t.dataset.f;
-    if (f === 'on') d.on = t.checked; else if (f === 'amount') { d.amount = toNum(t.value); t.value = won(d.amount); } else d[f] = t.value;
+    if (f === 'on') d.on = t.checked; else if (f === 'split') d.split = t.checked; else if (f === 'amount') { d.amount = toNum(t.value); t.value = won(d.amount); } else d[f] = t.value;
   }
   if (t.dataset.ri !== undefined && t.dataset.f === 'next') { t.value = won(toNum(t.value)); }
 });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.di !== undefined && t.dataset.f !== 'on' && t.dataset.f !== 'amount') ui.draft[+t.dataset.di][t.dataset.f] = t.value;
+  if (t.dataset.di !== undefined && t.dataset.f !== 'on' && t.dataset.f !== 'split' && t.dataset.f !== 'amount') ui.draft[+t.dataset.di][t.dataset.f] = t.value;
   if (t.dataset.tc !== undefined) { ui.tpl.next[+t.dataset.tc] = toNum(t.value); tplRefresh(); return; }
   if (t.dataset.ri !== undefined) {
     const i = +t.dataset.ri, r = ui.req[i], f = t.dataset.f;
@@ -799,8 +821,8 @@ function recalcReqTotals() { const t = reqTotals(); if ($('rtNext')) { $('rtNext
 document.addEventListener('submit', e => {
   const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault();
   const fd = Object.fromEntries(new FormData(f)); const kind = f.dataset.form;
-  if (kind === 'addItem') { S.items.push({ id: uid(), name: fd.name.trim(), dept: (fd.dept || '').trim(), alloc: toNum(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim(), spent: [] }); save(); toast('장부에 추가했어요'); render(); }
-  else if (kind === 'saveItem') { const it = S.items.find(x => x.id === f.dataset.id); Object.assign(it, { name: fd.name.trim(), dept: (fd.dept || '').trim(), alloc: toNum(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim() }); ui.edit = null; save(); toast('저장했어요'); render(); }
+  if (kind === 'addItem') { S.items.push({ id: uid(), name: fd.name.trim(), group: (fd.group || '').trim(), dept: (fd.dept || '').trim(), alloc: toNum(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim(), spent: [] }); save(); toast('장부에 추가했어요'); render(); }
+  else if (kind === 'saveItem') { const it = S.items.find(x => x.id === f.dataset.id); Object.assign(it, { name: fd.name.trim(), group: (fd.group || '').trim(), dept: (fd.dept || '').trim(), alloc: toNum(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim() }); ui.edit = null; save(); toast('저장했어요'); render(); }
   else if (kind === 'addSpent') { const it = S.items.find(x => x.id === f.dataset.id); it.spent.push({ id: uid(), date: fd.date || iso(today()), title: fd.title.trim(), amount: toNum(fd.amount) }); save(); const c = calc(it); toast(c.bal < 0 ? '⚠️ 예산을 ' + won(-c.bal) + '원 넘었어요' : '기록했어요 · 잔액 ' + won(c.bal) + '원'); render(); }
   else if (kind === 'addEvent') { S.events.push({ id: uid(), name: fd.name.trim(), date: fd.date || '', itemId: fd.itemId || '', done: false, todos: [] }); save(); render(); }
   else if (kind === 'addTodo') { const ev = S.events.find(x => x.id === f.dataset.id); ev.todos.push({ t: fd.t.trim(), d: false }); save(); render(); }
@@ -827,6 +849,7 @@ function act(a, d) {
   else if (a === 'delItem') { if (confirm('이 사업과 집행 내역을 모두 지울까요?')) { S.items = S.items.filter(x => x.id !== d.id); S.events.forEach(e => { if (e.itemId === d.id) e.itemId = ''; }); save(); render(); } }
   else if (a === 'delSpent') { const it = S.items.find(x => x.id === d.id); it.spent = it.spent.filter(s => s.id !== d.sid); save(); render(); }
   else if (a === 'clearItems') { if (confirm('장부의 사업 ' + S.items.length + '건과 집행 내역을 모두 지울까요? 되돌릴 수 없어요.')) { S.items = []; S.events.forEach(e => { e.itemId = ''; }); ui.open.clear(); save(); render(); } }
+  else if (a === 'gtoggle') { ui.gclosed.has(d.g) ? ui.gclosed.delete(d.g) : ui.gclosed.add(d.g); render(); }
   else if (a === 'delEvent') { if (confirm('이 행사를 지울까요?')) { S.events = S.events.filter(x => x.id !== d.id); save(); render(); } }
   else if (a === 'doneEvent') { const ev = S.events.find(x => x.id === d.id); ev.done = !ev.done; save(); render(); }
   else if (a === 'delTodo') { const ev = S.events.find(x => x.id === d.id); ev.todos.splice(+d.i, 1); save(); render(); }
@@ -834,7 +857,13 @@ function act(a, d) {
   else if (a === 'parse') { ui.draft = parsePasted($('pasteTxt').value); const v = $('pasteTxt').value; render(); $('pasteTxt').value = v; toast(ui.draft.length ? ui.draft.length + '건을 찾았어요' : '찾은 항목이 없어요'); }
   else if (a === 'draftAdd') {
     const pick = ui.draft.filter(x => x.on && x.name && x.amount); if (!pick.length) return toast('체크된 항목이 없어요');
-    pick.forEach(x => S.items.push({ id: uid(), name: x.name, dept: x.dept || '', alloc: x.amount, deadline: x.deadline || '', memo: '', spent: [], details: x.details || [] }));
+    pick.forEach(x => {
+      if (x.split && x.details && x.details.filter(q => q.head).length >= 2) {
+        let cur = null; const kids = [];
+        x.details.forEach(q => { if (q.head) { cur = { id: uid(), name: q.name, group: x.name, dept: x.dept || '', alloc: q.amount, deadline: x.deadline || '', memo: '', spent: [], details: [] }; kids.push(cur); } else if (cur) cur.details.push({ name: q.name.replace(/^└\s*/, ''), calc: q.calc, amount: q.amount }); });
+        kids.forEach(k => S.items.push(k));
+      } else S.items.push({ id: uid(), name: x.name, dept: x.dept || '', alloc: x.amount, deadline: x.deadline || '', memo: '', spent: [], details: x.details || [] });
+    });
     ui.draft = null; save(); ui.tab = 'ledger'; render(); toast(pick.length + '건을 장부에 넣었어요');
   }
   else if (a === 'draftClear') { ui.draft = null; render(); }
@@ -867,8 +896,8 @@ function importJson(file) {
 function needX() { if (window.XLSX) return true; toast('엑셀 도구를 못 불러왔어요. 인터넷을 확인해 주세요'); return false; }
 function exportXlsx() {
   if (!needX()) return;
-  const a = [['사업', '부서', '배정', '집행', '잔액', '기한', '메모']].concat(S.items.map(i => { const c = calc(i); return [i.name, i.dept, c.alloc, c.spent, c.bal, i.deadline, i.memo]; }));
-  const t = totals(); a.push(['합계', '', t.alloc, t.spent, t.bal, '', '']);
+  const a = [['사업', '부서', '배정', '집행', '잔액', '기한', '메모', '묶음']].concat(S.items.map(i => { const c = calc(i); return [i.name, i.dept, c.alloc, c.spent, c.bal, i.deadline, i.memo, i.group || '']; }));
+  const t = totals(); a.push(['합계', '', t.alloc, t.spent, t.bal, '', '', '']);
   const b = [['사업', '날짜', '내용', '금액']]; S.items.forEach(i => (i.spent || []).forEach(s => b.push([i.name, s.date, s.title, s.amount])));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a), '예산 현황'); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(b), '집행 내역');
   try { XLSX.writeFile(wb, '돈워리비해피_' + iso(today()) + '.xlsx'); } catch (e) { toast('내려받기가 막혔어요. 크롬에서 열어 주세요'); }
