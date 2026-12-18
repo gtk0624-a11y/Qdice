@@ -84,3 +84,4 @@
 - 예산줍줍 화면은 채팅형(ui.regChat 메모리 저장, 새로고침하면 대화 초기화). 규정 파일은 #regDrop 끌어놓기/클릭 → regLoad().
 - 기본 탑재 규정: dwb/regs-default.json(연수자료 73조각)을 빌드 때 donworry/에 복사. 앱 시작 시 한 번 fetch해 S.regs에 넣음(S.regsDefaultDone, 지우면 다시 안 넣음). 체험판 제외. 이 파일은 사이트에 공개되므로 학교 내부 자료 공개 범위 주의.
 - (수정) 기본 탑재 규정은 fetch가 아니라 빌드 때 index.html 안에 직접 박음(/*DEFREG*/ 자리 ← regs-default.json). 네트워크·캐시와 무관하게 항상 보임, 삭제 불가(목록에 「기본」 표시). 규정 추가 시 regs-default.json의 chunks에 파일 추가 후 build.py.
+- 기본 규정도 삭제 가능(S.hideDef=true), 삭제 후 「기본 규정 다시 넣기」 버튼(regRestore)으로 복구.
