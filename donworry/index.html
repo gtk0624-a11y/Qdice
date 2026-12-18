@@ -67,7 +67,7 @@ tr.total td{background:var(--cream);font-weight:900;border-bottom:0}
 td input.cell{width:100%;border-width:1.5px;padding:5px 8px;border-radius:8px}
 td input.cell.amt{text-align:right;min-width:90px}
 .tw{overflow-x:auto}
-table.wide{min-width:620px}table.ledger{min-width:680px}table.ledger tr.lr{cursor:pointer}table.ledger tr.lr:hover td{background:#fff8dc}table.ledger tr.gr td{background:#fff0b3;font-weight:700;cursor:pointer}table.ledger tr.detail>td{background:#fffdf3;padding:14px}table.ledger td small{margin-left:6px;color:#555}table.ledger td .bar{display:inline-block;width:70px;vertical-align:middle}.grp{border:2px solid var(--ink,#2a2a35);border-radius:16px;padding:12px 14px;margin:12px 0;background:#fffdf3}.ghd{display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:6px}.grp>.nums{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}.gseg{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:8px 0 4px;border:1.5px solid #2a2a35}.gseg i{display:block;height:100%}.gleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-bottom:8px}.gleg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;border:1px solid #2a2a35}.kids{margin-top:10px;padding-left:12px;border-left:4px solid #ffd84d}table.tpl td{min-width:64px;vertical-align:middle}table.tpl td.num{white-space:nowrap}
+table.wide{min-width:620px}table.ledger{min-width:680px}table.ledger .sub{font-size:12px;color:#777;font-weight:400;margin-top:2px}table.ledger tr.lr{cursor:pointer}table.ledger tr.lr:hover td{background:#fff8dc}table.ledger tr.gr td{background:#fff0b3;font-weight:700;cursor:pointer}table.ledger tr.detail>td{background:#fffdf3;padding:14px}table.ledger td small{margin-left:6px;color:#555}table.ledger td .bar{display:inline-block;width:70px;vertical-align:middle}.grp{border:2px solid var(--ink,#2a2a35);border-radius:16px;padding:12px 14px;margin:12px 0;background:#fffdf3}.ghd{display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:6px}.grp>.nums{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}.gseg{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:8px 0 4px;border:1.5px solid #2a2a35}.gseg i{display:block;height:100%}.gleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-bottom:8px}.gleg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;border:1px solid #2a2a35}.kids{margin-top:10px;padding-left:12px;border-left:4px solid #ffd84d}table.tpl td{min-width:64px;vertical-align:middle}table.tpl td.num{white-space:nowrap}
 table.wide td input.cell:not(.amt){min-width:140px}
 table.wide td input.cell.amt{min-width:110px}
 .item{border:3px solid var(--ink);border-radius:20px;margin-bottom:12px;background:#fff;overflow:hidden}
@@ -285,7 +285,7 @@ function parseRows(rows, strict) {
     const n = r.findIndex((c, j) => j !== a && nameRe.test(c));
     const pi = r.findIndex(c => /^부서명?$/.test(c.replace(/\s/g, ''))), ni = r.findIndex(c => /산출내역/.test(c)), gi = r.findIndex(c => /세부사업명/.test(c));
     const ai = r.findIndex(c => /요구액|요구금액|예산액|금액/.test(c) && !/산출식/.test(c));
-    if (pi >= 0 && ni >= 0 && gi >= 0 && ai >= 0) { hi = i; ci = { n: ni, a: ai, d: -1, p: pi, g: gi }; break; }
+    if (pi >= 0 && ni >= 0 && gi >= 0 && ai >= 0) { hi = i; ci = { n: ni, a: ai, d: -1, p: pi, g: gi, s: r.findIndex(c => /세부항목명/.test(c)), c: r.findIndex(c => /원가통계비목/.test(c)), f: r.findIndex(c => /^산출식$/.test(c.replace(/\s/g, ''))) }; break; }
     if (n >= 0 && a >= 0) { hi = i; ci = { n, a, d: r.findIndex(c => /기한|마감|집행일|일자|날짜/.test(c)), p: r.findIndex(c => /부서|담당/.test(c)) }; break; }
   }
   parseRows.dups = 0; const out = [], seen = new Set();
@@ -294,7 +294,7 @@ function parseRows(rows, strict) {
       const name = String(r[ci.n] ?? '').trim(); const amt = toNum(r[ci.a]) * mul;
       if (!name || !amt || isTotal(name) || (ci.g >= 0 && /소\s*계|합\s*계|세입|세출/.test(String(r[ci.g] ?? '')))) return;
       if (ci.g >= 0) { const key = [r[ci.p], r[ci.g], name, amt].join('|'); if (seen.has(key)) { parseRows.dups = (parseRows.dups || 0) + 1; return; } seen.add(key); }
-      out.push({ name, amount: amt, deadline: ci.d >= 0 ? cellDate(r[ci.d]) : '', dept: ci.p >= 0 ? String(r[ci.p] ?? '').replace(/\s+/g, ' ').trim() : '', group: ci.g >= 0 ? String(r[ci.g] ?? '').trim() : '', on: true });
+      out.push({ name, amount: amt, deadline: ci.d >= 0 ? cellDate(r[ci.d]) : '', dept: ci.p >= 0 ? String(r[ci.p] ?? '').replace(/\s+/g, ' ').trim() : '', group: ci.g >= 0 ? String(r[ci.g] ?? '').trim() : '', sub: ci.s >= 0 ? String(r[ci.s] ?? '').trim() : '', cost: ci.c >= 0 ? String(r[ci.c] ?? '').trim() : '', formula: ci.f >= 0 ? String(r[ci.f] ?? '').trim() : '', on: true });
     });
     if (out.length || strict) return out;
   }
@@ -539,7 +539,7 @@ function vSummary() {
   const t = totals();
   return '<div class="sumrow"><div class="sumbox"><small>총 배정</small><b>' + won(t.alloc) + '</b></div><div class="sumbox"><small>집행' + (t.held ? ' · 품의 중 ' + won(t.held) : '') + '</small><b>' + won(t.spent) + '</b></div><div class="sumbox bal"><small>남은 예산(잔액)</small><b>' + won(t.bal) + '</b></div></div>';
 }
-function itemLabel(it) { return (it.group ? it.group + ' › ' : '') + it.name; }
+function itemLabel(it) { return (it.group ? it.group + ' › ' : '') + (it.sub && it.sub !== it.group ? it.sub + ' › ' : '') + it.name; }
 
 /* ===== 지출 공문(품의서·지출결의서) 붙여넣기 ===== */
 function spAmt(str) {
@@ -557,7 +557,7 @@ function spGrams(t) { const x = String(t).replace(/[^가-힣A-Za-z0-9]/g, ''); c
 function spMatch(text) {
   const tg = spGrams(text); let best = null, bs = 0;
   S.items.forEach(it => {
-    const ng = spGrams(it.name); if (!ng.size) return; let c = 0; ng.forEach(g => { if (tg.has(g)) c++; });
+    const ng = spGrams(it.name + ' ' + (it.sub || '')); if (!ng.size) return; let c = 0; ng.forEach(g => { if (tg.has(g)) c++; });
     let sc = c / ng.size; if (String(text).replace(/\s/g, '').includes(String(it.name).replace(/\s/g, ''))) sc = 2;
     if (sc > bs) { bs = sc; best = it; }
   });
@@ -645,6 +645,9 @@ function itemForm(it) {
     '<label class="f">집행 기한<input type="date" name="deadline" value="' + esc(v.deadline) + '"></label>' +
     '<label class="f">묶음(상위 예산, 선택)<input name="group" list="grpList" value="' + esc(v.group || '') + '" placeholder="예: 학부모회비"></label>' +
     '<datalist id="grpList">' + Array.from(new Set(S.items.map(i => i.group).filter(Boolean))).map(g => '<option value="' + esc(g) + '">').join('') + '</datalist>' +
+    '<label class="f">세부항목명<input name="sub" value="' + esc(v.sub || '') + '" placeholder="예: 학교축제운영"></label>' +
+    '<label class="f">원가통계비목<input name="cost" value="' + esc(v.cost || '') + '" placeholder="예: 교육운영비"></label>' +
+    '<label class="f">산출식<input name="formula" value="' + esc(v.formula || '') + '" placeholder="예: 100,000원*2회="></label>' +
     '<label class="f">메모<input name="memo" value="' + esc(v.memo) + '"></label>' +
     '</div><div class="row" style="margin-top:12px"><button class="btn pri">' + (it ? '저장' : '＋ 장부에 추가') + '</button>' + (it ? '<button type="button" class="btn" data-act="cancelEdit">취소</button>' : '') + '</div></form>';
 }
@@ -732,7 +735,7 @@ function vLedger() {
   const pc = c => (c.alloc > 0 ? Math.round((c.spent + c.held) / c.alloc * 100) + '%' : '-');
   const bar = c => '<div class="bar" style="height:10px;min-width:60px"><i class="' + (c.bal < 0 ? 'over' : '') + '" style="width:' + c.pct + '%"></i></div>';
   const rowOf = (it, kid) => { const c = calc(it), open = ui.open.has(it.id);
-    return '<tr class="lr" data-act="toggle" data-id="' + it.id + '"><td style="' + (kid ? 'padding-left:26px' : '') + '">' + (kid ? '└ ' : '') + '<b>' + esc(it.name) + '</b>' + (it.dept && !kid ? ' <span class="dp">' + esc(it.dept) + '</span>' : '') + ' <span aria-hidden="true">' + (open ? '▲' : '▼') + '</span></td><td class="num">' + won(c.alloc) + '</td><td class="num">' + won(c.spent) + '</td><td class="num">' + (c.held ? won(c.held) : '-') + '</td><td class="num"><b style="' + (c.bal < 0 ? 'color:var(--red)' : '') + '">' + won(c.bal) + '</b></td><td>' + bar(c) + '<small>' + pc(c) + '</small></td><td>' + (it.deadline ? esc(it.deadline) + '<br>' : '') + chipFor(it) + '</td></tr>' +
+    return '<tr class="lr" data-act="toggle" data-id="' + it.id + '"><td style="' + (kid ? 'padding-left:26px' : '') + '">' + (kid ? '└ ' : '') + '<b>' + esc(it.name) + '</b>' + (it.dept && !kid ? ' <span class="dp">' + esc(it.dept) + '</span>' : '') + ([it.sub, it.cost, it.formula].filter(Boolean).length ? '<div class="sub">' + esc([it.sub, it.cost, it.formula].filter(Boolean).join(' · ')) + '</div>' : '') + ' <span aria-hidden="true">' + (open ? '▲' : '▼') + '</span></td><td class="num">' + won(c.alloc) + '</td><td class="num">' + won(c.spent) + '</td><td class="num">' + (c.held ? won(c.held) : '-') + '</td><td class="num"><b style="' + (c.bal < 0 ? 'color:var(--red)' : '') + '">' + won(c.bal) + '</b></td><td>' + bar(c) + '<small>' + pc(c) + '</small></td><td>' + (it.deadline ? esc(it.deadline) + '<br>' : '') + chipFor(it) + '</td></tr>' +
       (open ? '<tr class="detail"><td colspan="7">' + itemBody(it) + '</td></tr>' : ''); };
   const done = new Set(); let rows = '';
   S.items.forEach(it => {
@@ -972,8 +975,8 @@ document.addEventListener('submit', e => {
   const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault();
   const fd = Object.fromEntries(new FormData(f)); const kind = f.dataset.form;
   if ((kind === 'addItem' || kind === 'saveItem') && intIn(fd.alloc) === null) return toast('금액은 원 단위 정수로 입력해 주세요(소수점 불가)');
-  if (kind === 'addItem') { S.items.push({ id: uid(), name: fd.name.trim(), group: (fd.group || '').trim(), dept: (fd.dept || '').trim(), alloc: intIn(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim(), spent: [] }); save(); toast('장부에 추가했어요'); render(); }
-  else if (kind === 'saveItem') { const it = S.items.find(x => x.id === f.dataset.id); Object.assign(it, { name: fd.name.trim(), group: (fd.group || '').trim(), dept: (fd.dept || '').trim(), alloc: intIn(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim() }); ui.edit = null; save(); toast('저장했어요'); render(); }
+  if (kind === 'addItem') { S.items.push({ id: uid(), name: fd.name.trim(), group: (fd.group || '').trim(), sub: (fd.sub || '').trim(), cost: (fd.cost || '').trim(), formula: (fd.formula || '').trim(), dept: (fd.dept || '').trim(), alloc: intIn(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim(), spent: [] }); save(); toast('장부에 추가했어요'); render(); }
+  else if (kind === 'saveItem') { const it = S.items.find(x => x.id === f.dataset.id); Object.assign(it, { name: fd.name.trim(), group: (fd.group || '').trim(), sub: (fd.sub || '').trim(), cost: (fd.cost || '').trim(), formula: (fd.formula || '').trim(), dept: (fd.dept || '').trim(), alloc: intIn(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim() }); ui.edit = null; save(); toast('저장했어요'); render(); }
   else if (kind === 'quickSpend') { const it = S.items.find(x => x.id === fd.itemId); if (!it) return toast('예산을 골라 주세요'); const am = intIn(fd.amount); if (am === null) return toast('금액은 원 단위 정수로 입력해 주세요(소수점 불가)'); if (!am) return toast('금액을 확인해 주세요'); it.spent.push({ id: uid(), date: fd.date || iso(today()), title: fd.title.trim(), amount: am, st: fd.st === 'plan' ? 'plan' : 'done' }); ui.quickItem = it.id; save(); const c = calc(it); toast(c.bal < 0 ? '⚠️ ' + itemLabel(it) + ' 예산을 ' + won(-c.bal) + '원 넘었어요' : '기록했어요 · ' + itemLabel(it) + ' 잔액 ' + won(c.bal) + '원'); render(); }
   else if (kind === 'addSpent') { const it = S.items.find(x => x.id === f.dataset.id); const am2 = intIn(fd.amount); if (am2 === null) return toast('금액은 원 단위 정수로 입력해 주세요(소수점 불가)'); it.spent.push({ id: uid(), date: fd.date || iso(today()), title: fd.title.trim(), amount: am2, st: fd.st === 'plan' ? 'plan' : 'done' }); save(); const c = calc(it); toast(c.bal < 0 ? '⚠️ 예산을 ' + won(-c.bal) + '원 넘었어요' : '기록했어요 · 잔액 ' + won(c.bal) + '원'); render(); }
   else if (kind === 'addEvent') { S.events.push({ id: uid(), name: fd.name.trim(), date: fd.date || '', itemId: fd.itemId || '', done: false, todos: [] }); save(); render(); }
@@ -1028,7 +1031,7 @@ function act(a, d) {
         let cur = null; const kids = [];
         x.details.forEach(q => { if (q.head) { cur = { id: uid(), name: q.name, group: x.name, dept: x.dept || '', alloc: q.amount, deadline: x.deadline || '', memo: '', spent: [], details: [] }; kids.push(cur); } else if (cur) cur.details.push({ name: q.name.replace(/^└\s*/, ''), calc: q.calc, amount: q.amount }); });
         kids.forEach(k => S.items.push(k));
-      } else S.items.push({ id: uid(), name: x.name, group: x.group || '', dept: x.dept || '', alloc: x.amount, deadline: x.deadline || '', memo: '', spent: [], details: x.details || [] });
+      } else S.items.push({ id: uid(), name: x.name, group: x.group || '', sub: x.sub || '', cost: x.cost || '', formula: x.formula || '', dept: x.dept || '', alloc: x.amount, deadline: x.deadline || '', memo: '', spent: [], details: x.details || [] });
     });
     ui.draft = null; ui.draftDept = undefined; save(); ui.tab = 'ledger'; render(); toast(pick.length + '건을 장부에 넣었어요');
   }
@@ -1064,8 +1067,8 @@ function importJson(file) {
 function needX() { if (window.XLSX) return true; toast('엑셀 도구를 못 불러왔어요. 인터넷을 확인해 주세요'); return false; }
 function exportXlsx() {
   if (!needX()) return;
-  const a = [['사업', '부서', '배정', '집행', '품의중', '남은예산', '기한', '메모', '묶음']].concat(S.items.map(i => { const c = calc(i); return [i.name, i.dept, c.alloc, c.spent, c.held, c.bal, i.deadline, i.memo, i.group || '']; }));
-  const t = totals(); a.push(['합계', '', t.alloc, t.spent, t.held, t.bal, '', '', '']);
+  const a = [['세부사업명', '세부항목명', '원가통계비목', '산출내역', '산출식', '부서', '배정', '집행', '품의중', '남은예산', '기한', '메모']].concat(S.items.map(i => { const c = calc(i); return [i.group || '', i.sub || '', i.cost || '', i.name, i.formula || '', i.dept, c.alloc, c.spent, c.held, c.bal, i.deadline, i.memo]; }));
+  const t = totals(); a.push(['합계', '', '', '', '', '', t.alloc, t.spent, t.held, t.bal, '', '']);
   const b = [['사업', '날짜', '내용', '금액', '상태']]; S.items.forEach(i => (i.spent || []).forEach(s => b.push([i.name, s.date, s.title, s.amount, s.st === 'plan' ? '품의중' : '집행'])));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a), '예산 현황'); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(b), '집행 내역');
   try { XLSX.writeFile(wb, '돈워리비해피_' + iso(today()) + '.xlsx'); } catch (e) { toast('내려받기가 막혔어요. 크롬에서 열어 주세요'); }
