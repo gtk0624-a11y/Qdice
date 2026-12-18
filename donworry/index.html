@@ -1194,6 +1194,15 @@ function reqXlsx() {
   try { XLSX.writeFile(wb, '예산요구서_초안_' + y + '.xlsx', { cellStyles: true }); } catch (e) { toast('내려받기가 막혔어요. 크롬에서 열어 주세요'); }
 }
 render();
+/* 기본 탑재 규정: 처음 한 번만 regs-default.json 을 읽어 넣음(지우면 다시 안 넣음). 체험판은 제외 */
+(async () => {
+  if (DEMO || S.regsDefaultDone) return;
+  try {
+    const r = await fetch('regs-default.json', { cache: 'no-cache' }); if (!r.ok) return;
+    const d = await r.json(); S.regs = (S.regs || []).filter(x => x.name !== d.name).concat([{ id: uid(), name: d.name, chunks: d.chunks, def: true }]);
+    S.regsDefaultDone = true; save(); if (ui.tab === 'regs') render();
+  } catch (e) { }
+})();
 </script>
 </body>
 </html>
