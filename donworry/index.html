@@ -22,6 +22,12 @@ header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items
 .series{display:inline-block;background:var(--ink);color:#fff;border-radius:40px;padding:3px 14px;font-size:13px;font-weight:700}
 h1{margin:6px 0 0;font-size:32px;font-weight:900;letter-spacing:-1px;line-height:1.2}
 .sub{color:var(--mu);font-size:14px}
+.chat{background:#f6f8ff;border:3px solid var(--ink);border-radius:16px;padding:10px;max-height:52vh;min-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.cm{display:flex;gap:6px;align-items:flex-start}.cm.me{justify-content:flex-end}
+.cav{width:34px;height:34px;object-fit:contain;flex:none}
+.cb{max-width:86%;padding:8px 11px;border-radius:14px;border:2px solid var(--ink);background:#fff;font-size:14px;line-height:1.5;word-break:keep-all}
+.cm.me .cb{background:var(--ink);color:#fff}
+.chatin{display:flex;gap:6px}.chatin input{flex:1;min-width:0;border:3px solid var(--ink);border-radius:14px;padding:10px;font-size:15px}
 .mascot{width:78px;height:auto;display:block;margin-left:auto}
 .mwrap{display:flex;flex-direction:column;align-items:flex-end}
 .bub{position:relative;border:3px solid var(--ink);background:#fff8d6;border-radius:16px;padding:6px 10px;font-weight:800;font-size:12px;line-height:1.35;text-align:center;margin-bottom:8px;cursor:pointer}
@@ -578,22 +584,33 @@ function regHl(t, words) {
   const ws = words.filter(Boolean).map(w => [...w].map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*')); if (!ws.length) return esc(t);
   return t.split(new RegExp('(' + ws.join('|') + ')', 'g')).map((x, i) => i % 2 ? '<mark>' + esc(x) + '</mark>' : esc(x)).join('');
 }
+function botHtml(R) {
+  const regs = S.regs || [];
+  if (!regs.length) return '아직 규정 파일이 없어요 😅 아래 <b>📂 규정 파일 넣기</b>에 예산 규정·지침 파일을 끌어놓거나 눌러서 넣어 주세요.';
+  if (!R.hits.length) return '<b>넣어 둔 규정에서는 찾지 못했어요.</b> 다른 단어로 다시 물어보시거나 행정실에 확인해 주세요. 규정에 없는 내용은 지어내지 않아요.';
+  return '이런 규정이 있어요 👇' + R.hits.map(x => '<div class="reg"><div class="regsrc">📄 ' + esc(x.f) + (x.p ? ' · ' + x.p + '쪽' : '') + '</div><div>' + regHl(x.t, R.words) + '</div></div>').join('') + '<div class="hint">※ 파일 속 비슷한 문장을 찾아 보여 드려요. 중요한 결정은 원문과 행정실 확인을 거치세요.</div>';
+}
 function vRegs() {
-  const regs = S.regs || [], n = regs.reduce((a, r) => a + r.chunks.length, 0);
-  let h = '<div class="card"><h2>🔎 예산줍줍 <span class="tag">예산 규정만 찾아 드려요</span></h2><div class="hint">예산 규정·지침 파일을 넣어 두면, 질문과 가장 가까운 <b>규정 원문</b>을 쪽수와 함께 찾아 보여 줘요. AI가 지어낸 답이 아니라 파일 속 문장 그대로예요. 넣어 둔 규정에 없는 질문은 「찾지 못했어요」라고만 해요.</div>';
-  h += '<form data-form="regAsk"><div class="form"><label class="f" style="grid-column:1/-1">궁금한 점<input name="q" id="regQ" value="' + esc(ui.regQ || '') + '" placeholder="예: 예산요구서 언제까지 내요? / 산출기초는 어떻게 써요? / 잔액 반납 기준" autocomplete="off"></label><button class="btn pri">🔎 규정 찾기</button></div></form>';
-  h += '<div class="row" style="margin-top:8px">' + ['예산요구서 제출 기한', '산출기초 작성', '집행잔액 반납', '회계연도', '학생 및 학부모 참여예산제'].map(x => '<button class="btn sm" data-act="regEx" data-q="' + x + '">' + x + '</button>').join('') + '</div></div>';
-  if (ui.regRes) {
-    const R = ui.regRes;
-    h += '<div class="card"><h3>「' + esc(R.q) + '」 찾은 규정</h3>';
-    if (!regs.length) h += '<div class="warn">아직 넣어 둔 규정 파일이 없어요. 아래에서 규정 파일을 먼저 넣어 주세요.</div>';
-    else if (!R.hits.length) h += '<div class="warn">넣어 둔 규정에서 찾지 못했어요. 다른 단어로 물어보시거나, 담당 부서(행정실)에 확인해 주세요. 규정에 없는 내용은 답하지 않아요.</div>';
-    else h += R.hits.map(x => '<div class="reg"><div class="regsrc">📄 ' + esc(x.f) + (x.p ? ' · ' + x.p + '쪽' : '') + '</div><div>' + regHl(x.t, R.words) + '</div></div>').join('') + '<div class="hint">※ 비슷한 문장을 찾아 보여 드리는 거예요. 중요한 결정은 원문 파일과 행정실 확인을 거치세요.</div>';
-    h += '</div>';
-  }
-  h += '<div class="card"><h3>📚 넣어 둔 규정 (' + regs.length + '개 · ' + n + '조각)</h3>' + (regs.length ? '<div class="tw"><table><tr><th>파일</th><th class="num">조각</th><th></th></tr>' + regs.map(r => '<tr><td>' + esc(r.name) + '</td><td class="num">' + r.chunks.length + '</td><td><button class="btn sm del" data-act="regDel" data-id="' + r.id + '">삭제</button></td></tr>').join('') + '</table></div>' : '<div class="hint">아직 없어요.</div>') +
-    '<label class="drop" style="margin-top:10px"><b>📂 예산 규정 파일 넣기</b><div class="sub">PDF · 한글(hwpx) · 워드 · txt · 여러 개 가능 — 이 컴퓨터 브라우저에만 저장돼요</div><input type="file" id="regIn" accept=".pdf,.hwpx,.hwp,.docx,.txt,.md" multiple hidden></label></div>';
+  const regs = S.regs || [], n = regs.reduce((a, r) => a + r.chunks.length, 0), chat = ui.regChat || [];
+  const av = '<img class="cav" src="ggumsong.png" alt="" onerror="this.hidden=true">';
+  let h = '<div class="card chatcard"><h2>🔎 예산줍줍 <span class="tag">예산 규정만 봐 드려요</span></h2>';
+  h += '<div class="chat" id="chatBox">' +
+    '<div class="cm bot">' + av + '<div class="cb">안녕하세요, 꿈송이예요! 🌱 <b>넣어 둔 예산 규정 안에서만</b> 찾아 드려요.<br>' + (regs.length ? '지금 규정 ' + regs.length + '개(' + n + '조각)를 알고 있어요. 궁금한 걸 물어보세요!' : '먼저 아래에서 규정 파일을 넣어 주세요.') + '</div></div>' +
+    chat.map(m => m.r === 'u' ? '<div class="cm me"><div class="cb">' + esc(m.t) + '</div></div>' : '<div class="cm bot">' + av + '<div class="cb">' + botHtml(m.res) + '</div></div>').join('') + '</div>';
+  h += '<div class="row" style="margin:8px 0">' + ['예산요구서 제출 기한', '산출기초 작성', '집행잔액 반납', '회계연도', '학생 및 학부모 참여예산제'].map(x => '<button class="btn sm" data-act="regEx" data-q="' + x + '">' + x + '</button>').join('') + '</div>';
+  h += '<form data-form="regAsk" class="chatin"><input name="q" id="regQ" placeholder="예: 예산요구서 언제까지 내요?" autocomplete="off"><button class="btn pri">보내기</button></form></div>';
+  h += '<div class="card"><h3>📚 규정 파일 (' + regs.length + '개 · ' + n + '조각)</h3>' + (regs.length ? '<div class="tw"><table><tr><th>파일</th><th class="num">조각</th><th></th></tr>' + regs.map(r => '<tr><td>' + esc(r.name) + '</td><td class="num">' + r.chunks.length + '</td><td><button class="btn sm del" data-act="regDel" data-id="' + r.id + '">삭제</button></td></tr>').join('') + '</table></div>' : '') +
+    '<label class="drop" id="regDrop" style="margin-top:10px"><b>📂 규정 파일 끌어놓기 / 눌러서 고르기</b><div class="sub">PDF · 한글(hwpx) · 워드 · txt · 여러 개 가능 — 이 컴퓨터 브라우저에만 저장돼요</div><input type="file" id="regIn" accept=".pdf,.hwpx,.hwp,.docx,.txt,.md" multiple hidden></label></div>';
   return h;
+}
+async function regLoad(files) {
+  for (const f of files) { try { toast(f.name + ' 읽는 중…'); const ch = regChunks(await regPages(f)); if (!ch.length) { toast(f.name + ': 글자를 찾지 못했어요(스캔 파일은 안 돼요)'); continue; } S.regs = (S.regs || []).filter(r => r.name !== f.name).concat([{ id: uid(), name: f.name, chunks: ch }]); save(); toast(f.name + ' 넣었어요 (' + ch.length + '조각)'); } catch (er) { toast(f.name + ': ' + (er.message || '못 읽었어요')); } }
+  render();
+}
+function regAsk(q) {
+  q = (q || '').trim(); if (!q) return;
+  (ui.regChat = ui.regChat || []).push({ r: 'u', t: q }, { r: 'b', res: Object.assign({ q }, regSearch(q)) });
+  render(); const c = $('chatBox'); if (c) c.scrollTop = c.scrollHeight; const i = $('regQ'); if (i) i.focus();
 }
 const TABS = [['home', '🏠 홈'], ['ledger', '📒 예산 장부'], ['import', '📄 계획서 올리기'], ['events', '🗓️ 행사'], ['request', '📝 예산요구서'], ['regs', '🔎 예산줍줍'], ['settings', '⚙️ 설정·백업']];
 function render() {
@@ -1028,7 +1045,7 @@ document.addEventListener('change', e => {
   if (t.id === 'fileReq') { if (t.files[0]) handleFile(t.files[0], 'req'); return; }
   if (t.id === 'tplAc') { const f = ui.tpl; const n = tplBuild(f.grid, f.src, f.name, +t.value); if (n) { ui.tpl = n; render(); } return; }
   if (t.id === 'qsel') { ui.quickItem = t.value; qFull(); return; }
-  if (t.id === 'regIn') { const fs = [...t.files]; t.value = ''; (async () => { for (const f of fs) { try { toast(f.name + ' 읽는 중…'); const ch = regChunks(await regPages(f)); if (!ch.length) { toast(f.name + ': 글자를 찾지 못했어요(스캔 파일은 안 돼요)'); continue; } S.regs = (S.regs || []).filter(r => r.name !== f.name).concat([{ id: uid(), name: f.name, chunks: ch }]); save(); toast(f.name + ' 넣었어요 (' + ch.length + '조각)'); } catch (er) { toast(f.name + ': ' + (er.message || '못 읽었어요')); } } render(); })(); return; }
+  if (t.id === 'regIn') { const fs = [...t.files]; t.value = ''; regLoad(fs); return; }
   if (t.id === 'ldept') { ui.ldept = t.value; if (t.value !== '*') S.myDept = t.value; save(); render(); return; }
   if (t.dataset.dsel !== undefined) { ui.draftDept = t.value; if (t.value && t.value !== '*') S.myDept = t.value; ui.draft.forEach(d => { d.on = t.value !== '*' && d.dept === t.value; }); save(); render(); return; }
   if (t.dataset.all !== undefined) { ui.draft.forEach(d => { if (!ui.dv || ui.dv(d)) d.on = t.checked; }); render(); return; }
@@ -1060,6 +1077,7 @@ function recalcReqTotals() { const t = reqTotals(); if ($('rtNext')) { $('rtNext
   const z = e.target.closest && e.target.closest('.drop'); if (!z) return;
   e.preventDefault();
   if (ev === 'dragover') z.classList.add('over'); else z.classList.remove('over');
+  if (ev === 'drop' && z.id === 'regDrop') { regLoad([...e.dataTransfer.files]); return; }
   if (ev === 'drop' && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0], z.id === 'drop2' ? 'req' : 'draft');
 }));
 document.addEventListener('submit', e => {
@@ -1068,7 +1086,7 @@ document.addEventListener('submit', e => {
   if ((kind === 'addItem' || kind === 'saveItem') && intIn(fd.alloc) === null) return toast('금액은 원 단위 정수로 입력해 주세요(소수점 불가)');
   if (kind === 'addItem') { S.items.push({ id: uid(), name: fd.name.trim(), group: (fd.group || '').trim(), sub: (fd.sub || '').trim(), cost: (fd.cost || '').trim(), formula: (fd.formula || '').trim(), dept: (fd.dept || '').trim(), alloc: intIn(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim(), spent: [] }); save(); toast('장부에 추가했어요'); render(); }
   else if (kind === 'saveItem') { const it = S.items.find(x => x.id === f.dataset.id); Object.assign(it, { name: fd.name.trim(), group: (fd.group || '').trim(), sub: (fd.sub || '').trim(), cost: (fd.cost || '').trim(), formula: (fd.formula || '').trim(), dept: (fd.dept || '').trim(), alloc: intIn(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim() }); ui.edit = null; save(); toast('저장했어요'); render(); }
-  else if (kind === 'regAsk') { ui.regQ = (fd.q || '').trim(); ui.regRes = ui.regQ ? Object.assign({ q: ui.regQ }, regSearch(ui.regQ)) : null; render(); }
+  else if (kind === 'regAsk') regAsk(fd.q);
   else if (kind === 'quickSpend') { const it = S.items.find(x => x.id === fd.itemId); if (!it) return toast('예산을 골라 주세요'); const am = intIn(fd.amount); if (am === null) return toast('금액은 원 단위 정수로 입력해 주세요(소수점 불가)'); if (!am) return toast('금액을 확인해 주세요'); it.spent.push({ id: uid(), date: fd.date || iso(today()), title: fd.title.trim(), amount: am, st: fd.st === 'plan' ? 'plan' : 'done' }); ui.quickItem = it.id; save(); const c = calc(it); toast(c.bal < 0 ? '⚠️ ' + itemLabel(it) + ' 예산을 ' + won(-c.bal) + '원 넘었어요' : '기록했어요 · ' + itemLabel(it) + ' 잔액 ' + won(c.bal) + '원'); render(); }
   else if (kind === 'addSpent') { const it = S.items.find(x => x.id === f.dataset.id); const am2 = intIn(fd.amount); if (am2 === null) return toast('금액은 원 단위 정수로 입력해 주세요(소수점 불가)'); it.spent.push({ id: uid(), date: fd.date || iso(today()), title: fd.title.trim(), amount: am2, st: fd.st === 'plan' ? 'plan' : 'done' }); save(); const c = calc(it); toast(c.bal < 0 ? '⚠️ 예산을 ' + won(-c.bal) + '원 넘었어요' : '기록했어요 · 잔액 ' + won(c.bal) + '원'); render(); }
   else if (kind === 'addEvent') { S.events.push({ id: uid(), name: fd.name.trim(), date: fd.date || '', itemId: fd.itemId || '', done: false, todos: [] }); save(); render(); }
@@ -1106,8 +1124,8 @@ function act(a, d) {
   else if (a === 'doneEvent') { const ev = S.events.find(x => x.id === d.id); ev.done = !ev.done; save(); render(); }
   else if (a === 'delTodo') { const ev = S.events.find(x => x.id === d.id); ev.todos.splice(+d.i, 1); save(); render(); }
   else if (a === 'sampleTxt') { $('pasteTxt').value = '학생인권 교육 운영 500,000원 12월 20일까지\n교권보호 연수 300,000원 2027-03-10\n곡선제 운영 800,000원\n- 인권규정 개정 협의회 20만원 1월 15일'; }
-  else if (a === 'regEx') { ui.regQ = d.q; ui.regRes = Object.assign({ q: d.q }, regSearch(d.q)); render(); }
-  else if (a === 'regDel') { if (confirm('이 규정 파일을 지울까요?')) { S.regs = (S.regs || []).filter(r => r.id !== d.id); ui.regRes = null; save(); render(); } }
+  else if (a === 'regEx') regAsk(d.q);
+  else if (a === 'regDel') { if (confirm('이 규정 파일을 지울까요?')) { S.regs = (S.regs || []).filter(r => r.id !== d.id); save(); render(); } }
   else if (a === 'spParse') { const v = $('spTxt').value; ui.spd = parseSpend(v); render(); $('spTxt').value = v; toast(ui.spd.length ? ui.spd.length + '건을 읽었어요' : '읽은 내용이 없어요'); }
   else if (a === 'spClear') { ui.spd = null; render(); }
   else if (a === 'spAdd') {
