@@ -23,6 +23,9 @@ header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items
 h1{margin:6px 0 0;font-size:32px;font-weight:900;letter-spacing:-1px;line-height:1.2}
 .sub{color:var(--mu);font-size:14px}
 .mascot{width:78px;height:auto;display:block;margin-left:auto}
+.mwrap{display:flex;flex-direction:column;align-items:flex-end}
+.bub{position:relative;border:3px solid var(--ink);background:#fff8d6;border-radius:16px;padding:6px 10px;font-weight:800;font-size:12px;line-height:1.35;text-align:center;margin-bottom:8px;cursor:pointer}
+.bub:after{content:"";position:absolute;right:30px;bottom:-11px;width:14px;height:14px;background:#fff8d6;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg)}
 nav.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px 12px}
 nav.tabs button{flex:1 1 auto;border:3px solid var(--ink);background:#fff;border-radius:40px;padding:7px 12px;font-weight:700;font-size:14px;white-space:nowrap}
 nav.tabs button.on{background:var(--ink);color:#fff}
@@ -121,7 +124,7 @@ footer{text-align:center;font-size:12px;color:var(--mu);margin-top:26px}
       <h1>도디쌤의 돈워리 비해피</h1>
       <div class="sub">돈 걱정은 행복하지 않아 — 내 업무 예산을 세우고 · 쓰고 · 정리</div>
     </div>
-    <div><img class="mascot" src="ggumsong.png" alt="꿈송이" onerror="this.hidden=true"><div class="sub" id="ownerLine"></div></div>
+    <div class="mwrap"><button class="bub" data-act="tab" data-k="regs" type="button">예산 규정은<br>저에게 물어보세요!</button><img class="mascot" src="ggumsong.png" alt="꿈송이" onerror="this.hidden=true"><div class="sub" id="ownerLine"></div></div>
   </header>
   <nav class="tabs" id="tabs"></nav>
   <main id="view"></main>
