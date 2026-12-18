@@ -605,10 +605,15 @@ function vSpendPaste() {
   }
   return h + '</div></details>';
 }
+function qOpts(list, q) {
+  const k = String(q || '').replace(/\s+/g, '').toLowerCase();
+  const l = k ? list.filter(it => [it.group, it.sub, it.cost, it.name, it.formula].join('').replace(/\s+/g, '').toLowerCase().includes(k)) : list;
+  return l.map(it => '<option value="' + it.id + '"' + (it.id === ui.quickItem ? ' selected' : '') + '>' + esc(itemLabel(it)) + ' · 남은 ' + won(calc(it).bal) + '원</option>').join('') || '<option value="">찾는 예산이 없어요</option>';
+}
 function vQuick() {
   const opts = ledgerItems().slice().sort((a, b) => (a.deadline || '9').localeCompare(b.deadline || '9'));
   return '<div class="card"><h2>💸 지출 빠르게 기록</h2><div class="hint">품의 올리고 쓴 돈을 바로 적어 두세요. 잔액이 바로 계산돼요.</div>' +
-    '<form data-form="quickSpend"><div class="form"><label class="f">어느 예산에서<select name="itemId">' + opts.map(it => '<option value="' + it.id + '"' + (it.id === ui.quickItem ? ' selected' : '') + '>' + esc(itemLabel(it)) + ' (잔액 ' + won(calc(it).bal) + ')</option>').join('') + '</select></label>' +
+    '<form data-form="quickSpend"><div class="form"><label class="f" style="grid-column:1/-1">어느 예산에서 쓰나요? <span style="font-weight:400">(' + opts.length + '건 · 아래 칸에 글자를 치면 줄어들어요)</span><input id="qsearch" placeholder="예: 축제, 간식, 강사" style="margin-bottom:6px"><select name="itemId" id="qsel" size="1" style="width:100%">' + qOpts(opts, '') + '</select></label>' +
     '<label class="f">내용<input name="title" required placeholder="예: 현수막 제작"></label>' +
     '<label class="f">금액(원)<input name="amount" required inputmode="numeric" placeholder="195,000"></label>' +
     '<label class="f">날짜<input type="date" name="date" value="' + iso(today()) + '"></label>' +
@@ -974,6 +979,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => {
   const t = e.target;
+  if (t.id === 'qsearch') { const sel = $('qsel'); const cur = sel.value; sel.innerHTML = qOpts(ledgerItems(), t.value); if ([...sel.options].some(o => o.value === cur)) sel.value = cur; return; }
   if (t.id === 'lq') { ui.lq = t.value; const p = t.selectionStart; render(); const n = $('lq'); if (n) { n.focus(); n.setSelectionRange(p, p); } return; }
   if (t.dataset.di !== undefined && t.dataset.f !== 'on' && t.dataset.f !== 'split' && t.dataset.f !== 'amount') ui.draft[+t.dataset.di][t.dataset.f] = t.value;
   if (t.dataset.tc !== undefined) { ui.tpl.next[+t.dataset.tc] = toNum(t.value); tplRefresh(); return; }
