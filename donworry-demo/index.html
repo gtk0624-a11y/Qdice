@@ -540,6 +540,7 @@ function render() {
   $('demoBanner').hidden = !DEMO;
   const fn = { home: vHome, ledger: vLedger, import: vImport, events: vEvents, request: vRequest, settings: vSettings }[ui.tab];
   $('view').innerHTML = fn();
+  if (typeof qFull === 'function') qFull();
 }
 function vSummary() {
   const t = totals();
@@ -613,7 +614,7 @@ function qOpts(list, q) {
 function vQuick() {
   const opts = ledgerItems().slice().sort((a, b) => (a.deadline || '9').localeCompare(b.deadline || '9'));
   return '<div class="card"><h2>💸 지출 빠르게 기록</h2><div class="hint">품의 올리고 쓴 돈을 바로 적어 두세요. 잔액이 바로 계산돼요.</div>' +
-    '<form data-form="quickSpend"><div class="form"><label class="f" style="grid-column:1/-1">어느 예산에서 쓰나요? <span style="font-weight:400">(' + opts.length + '건 · 아래 칸에 글자를 치면 줄어들어요)</span><input id="qsearch" placeholder="예: 축제, 간식, 강사" style="margin-bottom:6px"><select name="itemId" id="qsel" size="1" style="width:100%">' + qOpts(opts, '') + '</select></label>' +
+    '<form data-form="quickSpend"><div class="form"><label class="f" style="grid-column:1/-1">어느 예산에서 쓰나요? <span style="font-weight:400">(' + opts.length + '건 · 아래 칸에 글자를 치면 줄어들어요)</span><input id="qsearch" placeholder="예: 축제, 간식, 강사" style="margin-bottom:6px"><select name="itemId" id="qsel" size="6" style="width:100%;height:auto;padding:6px;font-size:14px">' + qOpts(opts, '') + '</select><div id="qfull" class="hint" style="margin:6px 0 0;color:#222;font-weight:700"></div></label>' +
     '<label class="f">내용<input name="title" required placeholder="예: 현수막 제작"></label>' +
     '<label class="f">금액(원)<input name="amount" required inputmode="numeric" placeholder="195,000"></label>' +
     '<label class="f">날짜<input type="date" name="date" value="' + iso(today()) + '"></label>' +
@@ -964,6 +965,7 @@ document.addEventListener('change', e => {
   if (t.id === 'fileIn') { if (t.files[0]) handleFile(t.files[0], 'draft'); return; }
   if (t.id === 'fileReq') { if (t.files[0]) handleFile(t.files[0], 'req'); return; }
   if (t.id === 'tplAc') { const f = ui.tpl; const n = tplBuild(f.grid, f.src, f.name, +t.value); if (n) { ui.tpl = n; render(); } return; }
+  if (t.id === 'qsel') { ui.quickItem = t.value; qFull(); return; }
   if (t.id === 'ldept') { ui.ldept = t.value; if (t.value !== '*') S.myDept = t.value; save(); render(); return; }
   if (t.dataset.dsel !== undefined) { ui.draftDept = t.value; if (t.value && t.value !== '*') S.myDept = t.value; ui.draft.forEach(d => { d.on = t.value !== '*' && d.dept === t.value; }); save(); render(); return; }
   if (t.dataset.all !== undefined) { ui.draft.forEach(d => { if (!ui.dv || ui.dv(d)) d.on = t.checked; }); render(); return; }
@@ -977,9 +979,10 @@ document.addEventListener('change', e => {
   }
   if (t.dataset.ri !== undefined && t.dataset.f === 'next') { t.value = won(toNum(t.value)); }
 });
+function qFull() { const s = $('qsel'), f = $('qfull'); if (s && f) f.textContent = s.selectedOptions[0] ? '선택: ' + s.selectedOptions[0].text : ''; }
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'qsearch') { const sel = $('qsel'); const cur = sel.value; sel.innerHTML = qOpts(ledgerItems(), t.value); if ([...sel.options].some(o => o.value === cur)) sel.value = cur; return; }
+  if (t.id === 'qsearch') { const sel = $('qsel'); const cur = sel.value; sel.innerHTML = qOpts(ledgerItems(), t.value); if ([...sel.options].some(o => o.value === cur)) sel.value = cur; else if (sel.options[0]) sel.selectedIndex = 0; qFull(); return; }
   if (t.id === 'lq') { ui.lq = t.value; const p = t.selectionStart; render(); const n = $('lq'); if (n) { n.focus(); n.setSelectionRange(p, p); } return; }
   if (t.dataset.di !== undefined && t.dataset.f !== 'on' && t.dataset.f !== 'split' && t.dataset.f !== 'amount') ui.draft[+t.dataset.di][t.dataset.f] = t.value;
   if (t.dataset.tc !== undefined) { ui.tpl.next[+t.dataset.tc] = toNum(t.value); tplRefresh(); return; }
