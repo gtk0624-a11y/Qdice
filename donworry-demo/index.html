@@ -570,10 +570,12 @@ const REG_STOP = /^(알려|알려줘|알려주세요|어떻게|무엇|뭐|뭔가
 function regWords(q) {
   return String(q || '').replace(/[?？!.,"'“”()\[\]]/g, ' ').split(/\s+/).map(w => w.replace(/(으로|에서|까지|부터|에게|이나|이라|라고|은|는|이|가|을|를|에|의|도|로|와|과|만)$/, '')).filter(w => w.length >= 2 && !REG_STOP.test(w));
 }
+const DEFREG = /*DEFREG*/null;
+function allRegs() { return (S.regs || []).filter(r => !r.def).concat(DEFREG ? [{ id: 'def', name: DEFREG.name, chunks: DEFREG.chunks, def: true }] : []); }
 function regSearch(q) {
   const words = regWords(q); if (!words.length) return { words, hits: [] };
   const hits = [];
-  (S.regs || []).forEach(r => r.chunks.forEach((c, i) => {
+  allRegs().forEach(r => r.chunks.forEach((c, i) => {
     const ns = c.t.replace(/\s+/g, '');
     let sc = 0; words.forEach(w => { if (ns.includes(w)) sc += 3 + Math.min(2, w.length / 3); else { let b = 0; for (let k = 0; k < w.length - 1; k++) if (ns.includes(w.slice(k, k + 2))) b++; sc += (b / Math.max(1, w.length - 1)) * 1.2; } });
     if (sc >= 3) hits.push({ f: r.name, p: c.p, t: c.t, sc, i });
@@ -585,13 +587,13 @@ function regHl(t, words) {
   return t.split(new RegExp('(' + ws.join('|') + ')', 'g')).map((x, i) => i % 2 ? '<mark>' + esc(x) + '</mark>' : esc(x)).join('');
 }
 function botHtml(R) {
-  const regs = S.regs || [];
+  const regs = allRegs();
   if (!regs.length) return '아직 규정 파일이 없어요 😅 아래 <b>📂 규정 파일 넣기</b>에 예산 규정·지침 파일을 끌어놓거나 눌러서 넣어 주세요.';
   if (!R.hits.length) return '<b>넣어 둔 규정에서는 찾지 못했어요.</b> 다른 단어로 다시 물어보시거나 행정실에 확인해 주세요. 규정에 없는 내용은 지어내지 않아요.';
   return '이런 규정이 있어요 👇' + R.hits.map(x => '<div class="reg"><div class="regsrc">📄 ' + esc(x.f) + (x.p ? ' · ' + x.p + '쪽' : '') + '</div><div>' + regHl(x.t, R.words) + '</div></div>').join('') + '<div class="hint">※ 파일 속 비슷한 문장을 찾아 보여 드려요. 중요한 결정은 원문과 행정실 확인을 거치세요.</div>';
 }
 function vRegs() {
-  const regs = S.regs || [], n = regs.reduce((a, r) => a + r.chunks.length, 0), chat = ui.regChat || [];
+  const regs = allRegs(), n = regs.reduce((a, r) => a + r.chunks.length, 0), chat = ui.regChat || [];
   const av = '<img class="cav" src="ggumsong.png" alt="" onerror="this.hidden=true">';
   let h = '<div class="card chatcard"><h2>🔎 예산줍줍 <span class="tag">예산 규정만 봐 드려요</span></h2>';
   h += '<div class="chat" id="chatBox">' +
@@ -599,7 +601,7 @@ function vRegs() {
     chat.map(m => m.r === 'u' ? '<div class="cm me"><div class="cb">' + esc(m.t) + '</div></div>' : '<div class="cm bot">' + av + '<div class="cb">' + botHtml(m.res) + '</div></div>').join('') + '</div>';
   h += '<div class="row" style="margin:8px 0">' + ['예산요구서 제출 기한', '산출기초 작성', '집행잔액 반납', '회계연도', '학생 및 학부모 참여예산제'].map(x => '<button class="btn sm" data-act="regEx" data-q="' + x + '">' + x + '</button>').join('') + '</div>';
   h += '<form data-form="regAsk" class="chatin"><input name="q" id="regQ" placeholder="예: 예산요구서 언제까지 내요?" autocomplete="off"><button class="btn pri">보내기</button></form></div>';
-  h += '<div class="card"><h3>📚 규정 파일 (' + regs.length + '개 · ' + n + '조각)</h3>' + (regs.length ? '<div class="tw"><table><tr><th>파일</th><th class="num">조각</th><th></th></tr>' + regs.map(r => '<tr><td>' + esc(r.name) + '</td><td class="num">' + r.chunks.length + '</td><td><button class="btn sm del" data-act="regDel" data-id="' + r.id + '">삭제</button></td></tr>').join('') + '</table></div>' : '') +
+  h += '<div class="card"><h3>📚 규정 파일 (' + regs.length + '개 · ' + n + '조각)</h3>' + (regs.length ? '<div class="tw"><table><tr><th>파일</th><th class="num">조각</th><th></th></tr>' + regs.map(r => '<tr><td>' + esc(r.name) + '</td><td class="num">' + r.chunks.length + '</td><td>' + (r.def ? '<span class="tag">기본</span>' : '<button class="btn sm del" data-act="regDel" data-id="' + r.id + '">삭제</button>') + '</td></tr>').join('') + '</table></div>' : '') +
     '<label class="drop" id="regDrop" style="margin-top:10px"><b>📂 규정 파일 끌어놓기 / 눌러서 고르기</b><div class="sub">PDF · 한글(hwpx) · 워드 · txt · 여러 개 가능 — 이 컴퓨터 브라우저에만 저장돼요</div><input type="file" id="regIn" accept=".pdf,.hwpx,.hwp,.docx,.txt,.md" multiple hidden></label></div>';
   return h;
 }
@@ -1194,15 +1196,7 @@ function reqXlsx() {
   try { XLSX.writeFile(wb, '예산요구서_초안_' + y + '.xlsx', { cellStyles: true }); } catch (e) { toast('내려받기가 막혔어요. 크롬에서 열어 주세요'); }
 }
 render();
-/* 기본 탑재 규정: 처음 한 번만 regs-default.json 을 읽어 넣음(지우면 다시 안 넣음). 체험판은 제외 */
-(async () => {
-  if (DEMO || S.regsDefaultDone) return;
-  try {
-    const r = await fetch('regs-default.json', { cache: 'no-cache' }); if (!r.ok) return;
-    const d = await r.json(); S.regs = (S.regs || []).filter(x => x.name !== d.name).concat([{ id: uid(), name: d.name, chunks: d.chunks, def: true }]);
-    S.regsDefaultDone = true; save(); if (ui.tab === 'regs') render();
-  } catch (e) { }
-})();
+
 </script>
 </body>
 </html>
