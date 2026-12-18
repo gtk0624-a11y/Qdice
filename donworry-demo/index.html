@@ -571,7 +571,7 @@ function regWords(q) {
   return String(q || '').replace(/[?？!.,"'“”()\[\]]/g, ' ').split(/\s+/).map(w => w.replace(/(으로|에서|까지|부터|에게|이나|이라|라고|은|는|이|가|을|를|에|의|도|로|와|과|만)$/, '')).filter(w => w.length >= 2 && !REG_STOP.test(w));
 }
 const DEFREG = /*DEFREG*/null;
-function allRegs() { return (S.regs || []).filter(r => !r.def).concat(DEFREG ? [{ id: 'def', name: DEFREG.name, chunks: DEFREG.chunks, def: true }] : []); }
+function allRegs() { return (S.regs || []).filter(r => !r.def).concat(DEFREG && !S.hideDef ? [{ id: 'def', name: DEFREG.name, chunks: DEFREG.chunks, def: true }] : []); }
 function regSearch(q) {
   const words = regWords(q); if (!words.length) return { words, hits: [] };
   const hits = [];
@@ -601,8 +601,8 @@ function vRegs() {
     chat.map(m => m.r === 'u' ? '<div class="cm me"><div class="cb">' + esc(m.t) + '</div></div>' : '<div class="cm bot">' + av + '<div class="cb">' + botHtml(m.res) + '</div></div>').join('') + '</div>';
   h += '<div class="row" style="margin:8px 0">' + ['예산요구서 제출 기한', '산출기초 작성', '집행잔액 반납', '회계연도', '학생 및 학부모 참여예산제'].map(x => '<button class="btn sm" data-act="regEx" data-q="' + x + '">' + x + '</button>').join('') + '</div>';
   h += '<form data-form="regAsk" class="chatin"><input name="q" id="regQ" placeholder="예: 예산요구서 언제까지 내요?" autocomplete="off"><button class="btn pri">보내기</button></form></div>';
-  h += '<div class="card"><h3>📚 규정 파일 (' + regs.length + '개 · ' + n + '조각)</h3>' + (regs.length ? '<div class="tw"><table><tr><th>파일</th><th class="num">조각</th><th></th></tr>' + regs.map(r => '<tr><td>' + esc(r.name) + '</td><td class="num">' + r.chunks.length + '</td><td>' + (r.def ? '<span class="tag">기본</span>' : '<button class="btn sm del" data-act="regDel" data-id="' + r.id + '">삭제</button>') + '</td></tr>').join('') + '</table></div>' : '') +
-    '<label class="drop" id="regDrop" style="margin-top:10px"><b>📂 규정 파일 끌어놓기 / 눌러서 고르기</b><div class="sub">PDF · 한글(hwpx) · 워드 · txt · 여러 개 가능 — 이 컴퓨터 브라우저에만 저장돼요</div><input type="file" id="regIn" accept=".pdf,.hwpx,.hwp,.docx,.txt,.md" multiple hidden></label></div>';
+  h += '<div class="card"><h3>📚 규정 파일 (' + regs.length + '개 · ' + n + '조각)</h3>' + (regs.length ? '<div class="tw"><table><tr><th>파일</th><th class="num">조각</th><th></th></tr>' + regs.map(r => '<tr><td>' + esc(r.name) + '</td><td class="num">' + r.chunks.length + '</td><td>' + '<button class="btn sm del" data-act="regDel" data-id="' + r.id + '">삭제</button>' + '</td></tr>').join('') + '</table></div>' : '') +
+    (DEFREG && S.hideDef ? '<div class="row" style="margin-top:10px"><button class="btn sm" data-act="regRestore">↩︎ 기본 규정(2027 예산편성 연수자료) 다시 넣기</button></div>' : '') + '<label class="drop" id="regDrop" style="margin-top:10px"><b>📂 규정 파일 끌어놓기 / 눌러서 고르기</b><div class="sub">PDF · 한글(hwpx) · 워드 · txt · 여러 개 가능 — 이 컴퓨터 브라우저에만 저장돼요</div><input type="file" id="regIn" accept=".pdf,.hwpx,.hwp,.docx,.txt,.md" multiple hidden></label></div>';
   return h;
 }
 async function regLoad(files) {
@@ -1127,7 +1127,8 @@ function act(a, d) {
   else if (a === 'delTodo') { const ev = S.events.find(x => x.id === d.id); ev.todos.splice(+d.i, 1); save(); render(); }
   else if (a === 'sampleTxt') { $('pasteTxt').value = '학생인권 교육 운영 500,000원 12월 20일까지\n교권보호 연수 300,000원 2027-03-10\n곡선제 운영 800,000원\n- 인권규정 개정 협의회 20만원 1월 15일'; }
   else if (a === 'regEx') regAsk(d.q);
-  else if (a === 'regDel') { if (confirm('이 규정 파일을 지울까요?')) { S.regs = (S.regs || []).filter(r => r.id !== d.id); save(); render(); } }
+  else if (a === 'regRestore') { S.hideDef = false; save(); render(); }
+  else if (a === 'regDel') { if (confirm('이 규정 파일을 지울까요?')) { if (d.id === 'def') S.hideDef = true; S.regs = (S.regs || []).filter(r => r.id !== d.id); save(); render(); } }
   else if (a === 'spParse') { const v = $('spTxt').value; ui.spd = parseSpend(v); render(); $('spTxt').value = v; toast(ui.spd.length ? ui.spd.length + '건을 읽었어요' : '읽은 내용이 없어요'); }
   else if (a === 'spClear') { ui.spd = null; render(); }
   else if (a === 'spAdd') {
