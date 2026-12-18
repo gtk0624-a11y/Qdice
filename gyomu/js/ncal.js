@@ -16,8 +16,10 @@ function ncCard(e) {
   const ck = it ? `<button class="ncck ${e.done ? 'on' : ''}" data-act="tog" data-id="${it.id}" aria-pressed="${!!e.done}" aria-label="완료 표시"></button>` : '';
   const pin = `<button class="ncpin" data-act="ncPin" ${e.note ? `data-note="${e.note}"` : it ? `data-id="${it.id}"` : `data-t="${esc(e.t)}" data-d="${e.date}"`} title="포스트잇으로 붙이기" aria-label="포스트잇으로 붙이기">📌</button>`;
   const att = e.note ? `data-act="ncOpen" data-note="${e.note}"` : it ? `data-act="ncOpen" data-id="${it.id}"` : `data-act="ncOpen" data-d="${e.date}"`;
-  return `<div class="ncard ${e.done ? 'dn' : ''}" style="--kc:${NC_COL(e.kind)}" ${att} role="button" tabindex="0"><div class="nct"><b>${it && it.duet ? '<span class="ncduet" title="듀엣으로 알려줘">💬</span>' : ''}${esc(e.t || memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim() || '제목 없음')}</b>${pin}${ncDelBtn(e, 'ncpin ncx')}</div>${it ? `<div class="ncdn">${ck}<span>완료</span></div>` : ''}<div class="ncm"><i style="background:${NC_COL(e.kind)}">${esc(e.kind)}</i>${memo ? `<span>${esc(memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim())}</span>` : ''}${it && it.memo ? ncLinks(it.memo) : ''}</div></div>`;
+  return `<div class="ncard ${e.done ? 'dn' : ''}" style="--kc:${NC_COL(e.kind)}" title="${esc((e.t || '') + (e.kind ? ' · ' + e.kind : ''))}" ${att} role="button" tabindex="0"><div class="nct"><b>${it && it.duet ? '<span class="ncduet" title="듀엣으로 알려줘">💬</span>' : ''}${esc(e.t || memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim() || '제목 없음')}</b>${pin}${ncDelBtn(e, 'ncpin ncx')}</div>${it ? `<div class="ncdn">${ck}<span>완료</span></div>` : ''}<div class="ncm"><i style="background:${NC_COL(e.kind)}">${esc(e.kind)}</i>${memo ? `<span>${esc(memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim())}</span>` : ''}${it && it.memo ? ncLinks(it.memo) : ''}</div></div>`;
 }
+/* v246 노션식 월간: 칸마다 한 줄 칩 3개(폰은 색 막대 4개)만 보이고 나머지는 +N개 더보기(누르면 아래 그날 목록) */
+const ncK = () => (window.innerWidth < 560 ? 4 : 3);
 function ncMonth() {
   ncSeed();
   const [Y, M] = UI.cal.split('-').map(Number), first = new Date(Y, M - 1, 1), n = new Date(Y, M, 0).getDate(), ev = allEvents(), by = {};
@@ -29,7 +31,7 @@ function ncMonth() {
   const ws = typeof tfWs === 'function' ? tfWs() : 1, off = (first.getDay() - ws + 7) % 7;
   const cellH = (dt, om) => {
     const ds = ymd(dt), d = dt.getDate(), e = by[ds] || [], wd = dt.getDay(), mm = dt.getMonth() + 1;
-    return `<div class="ncc ${om ? 'om' : ''} ${ds === today() ? 'tdy' : ''} ${ds === UI.day ? 'sel' : ''} ${wd === 0 ? 'su' : wd === 6 ? 'sa' : ''}" data-act="calDay" data-d="${ds}"><div class="ncn"><span class="n">${om && d === 1 || om && dt.getTime() === lead0 ? mm + '/' : ''}${d}</span>${(S.dayMemo || {})[ds] ? '<span title="날짜 메모">📝</span>' : ''}${UI.ncclip ? `<button class="ncplus ncpaste" data-act="ncPaste" data-d="${ds}" title="복사한 일정 붙여넣기">📋</button>` : ''}<button class="ncplus" data-act="ncAdd" data-d="${ds}" aria-label="${mm}월 ${d}일에 추가">＋</button></div>${e.map(ncCard).join('')}${e.length > 3 ? `<span class="ncmore">+${e.length - 3}</span>` : ''}</div>`;
+    return `<div class="ncc ${om ? 'om' : ''} ${ds === today() ? 'tdy' : ''} ${ds === UI.day ? 'sel' : ''} ${wd === 0 ? 'su' : wd === 6 ? 'sa' : ''}" data-act="calDay" data-d="${ds}"><div class="ncn"><span class="n">${om && d === 1 || om && dt.getTime() === lead0 ? mm + '/' : ''}${d}</span>${(S.dayMemo || {})[ds] ? '<span title="날짜 메모">📝</span>' : ''}${UI.ncclip ? `<button class="ncplus ncpaste" data-act="ncPaste" data-d="${ds}" title="복사한 일정 붙여넣기">📋</button>` : ''}<button class="ncplus" data-act="ncAdd" data-d="${ds}" aria-label="${mm}월 ${d}일에 추가">＋</button></div>${e.slice(0, ncK()).map(ncCard).join('')}${e.length > ncK() ? `<span class="ncmore">+${e.length - ncK()}개 더보기</span>` : ''}</div>`;
   };
   const lead0 = off ? new Date(Y, M - 1, 1 - off).getTime() : 0;
   for (let i = off; i > 0; i--) cells += cellH(new Date(Y, M - 1, 1 - i), true);

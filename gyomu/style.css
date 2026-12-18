@@ -1658,3 +1658,15 @@ html[data-skin="clean"] .mast2 #tfclock>*:not(.ct):not(.cb){min-width:0;flex:0 1
 .gcsteps{margin:6px 0 10px 1.2em;padding:0;font-size:.92em;line-height:1.6}
 .gcsteps li{margin:2px 0}
 #gcState b{color:#b5452f}
+
+/* v246 노션 캘린더식 월간: 일정은 한 줄 칩(종류 색 막대), 칸 높이 고정, 넘치면 +N개 더보기 */
+html body .ncg .ncc,html[data-skin] body .ncg .ncc{height:auto!important;min-height:92px!important;overflow:hidden;gap:2px!important;padding:3px 4px!important;align-content:flex-start}
+html body .ncg .ncard,html[data-skin] body .ncg .ncard{display:flex!important;align-items:center;height:21px!important;flex:none;padding:0 6px!important;border:0!important;border-left:3px solid var(--kc,#999)!important;border-radius:4px!important;box-shadow:none!important;background:#f1f1ef!important;background:color-mix(in srgb,var(--kc,#999) 24%,#fff)!important;min-width:0;overflow:hidden}
+html body .ncg .ncard:hover,html[data-skin] body .ncg .ncard:hover{filter:brightness(.95);box-shadow:none!important}
+html body .ncg .ncard .nct,html[data-skin] body .ncg .ncard .nct{display:block;min-width:0;width:100%}
+html body .ncg .ncard .nct b,html[data-skin] body .ncg .ncard .nct b{display:block;font-size:12px!important;font-weight:500!important;line-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;overflow-wrap:normal;color:#37352f!important}
+html body .ncg .ncard .ncdn,.ncg .ncard .ncm,.ncg .ncard .ncpin,.ncg .ncard .ncx,.ncg .ncard .ncck,html[data-skin] body .ncg .ncard .ncdn,.ncg .ncard .ncm,.ncg .ncard .ncpin,.ncg .ncard .ncx,.ncg .ncard .ncck{display:none!important}
+html body .ncg .ncard.dn .nct b,html[data-skin] body .ncg .ncard.dn .nct b{text-decoration:line-through;opacity:.5}
+html body .ncg .ncmore,html[data-skin] body .ncg .ncmore{font-size:11px;color:#787774;padding:0 4px;line-height:16px;font-weight:600;white-space:nowrap;display:block!important}
+@media(max-width:760px){html body .ncg .ncc,html[data-skin] body .ncg .ncc{height:auto!important;min-height:70px!important;padding:2px!important}html body .ncg .ncard,html[data-skin] body .ncg .ncard{height:18px!important;padding:0 3px!important}html body .ncg .ncard .nct b,html[data-skin] body .ncg .ncard .nct b{font-size:10.5px!important;line-height:18px}html body .ncg .ncmore{font-size:10px}html body .ncg .ncplus,html[data-skin] body .ncg .ncplus,html body .ncg .ncc .ncplus,html[data-skin] body .ncg .ncc .ncplus{display:none!important}}
+@media(max-width:559px){html body .ncg .ncc,html[data-skin] body .ncg .ncc{height:auto!important;min-height:58px!important;gap:3px!important}html body .ncg .ncard,html[data-skin] body .ncg .ncard{height:6px!important;padding:0!important;border-left-width:0!important;border-radius:3px!important;background:var(--kc,#999)!important}html body .ncg .ncard .nct,html[data-skin] body .ncg .ncard .nct{display:none!important}html body .ncg .ncmore,html[data-skin] body .ncg .ncmore{display:none!important}}

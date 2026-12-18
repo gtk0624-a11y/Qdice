@@ -1668,6 +1668,18 @@ html[data-skin="clean"] .mast2 #tfclock>*:not(.ct):not(.cb){min-width:0;flex:0 1
 .gcsteps{margin:6px 0 10px 1.2em;padding:0;font-size:.92em;line-height:1.6}
 .gcsteps li{margin:2px 0}
 #gcState b{color:#b5452f}
+
+/* v246 노션 캘린더식 월간: 일정은 한 줄 칩(종류 색 막대), 칸 높이 고정, 넘치면 +N개 더보기 */
+html body .ncg .ncc,html[data-skin] body .ncg .ncc{height:auto!important;min-height:92px!important;overflow:hidden;gap:2px!important;padding:3px 4px!important;align-content:flex-start}
+html body .ncg .ncard,html[data-skin] body .ncg .ncard{display:flex!important;align-items:center;height:21px!important;flex:none;padding:0 6px!important;border:0!important;border-left:3px solid var(--kc,#999)!important;border-radius:4px!important;box-shadow:none!important;background:#f1f1ef!important;background:color-mix(in srgb,var(--kc,#999) 24%,#fff)!important;min-width:0;overflow:hidden}
+html body .ncg .ncard:hover,html[data-skin] body .ncg .ncard:hover{filter:brightness(.95);box-shadow:none!important}
+html body .ncg .ncard .nct,html[data-skin] body .ncg .ncard .nct{display:block;min-width:0;width:100%}
+html body .ncg .ncard .nct b,html[data-skin] body .ncg .ncard .nct b{display:block;font-size:12px!important;font-weight:500!important;line-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;overflow-wrap:normal;color:#37352f!important}
+html body .ncg .ncard .ncdn,.ncg .ncard .ncm,.ncg .ncard .ncpin,.ncg .ncard .ncx,.ncg .ncard .ncck,html[data-skin] body .ncg .ncard .ncdn,.ncg .ncard .ncm,.ncg .ncard .ncpin,.ncg .ncard .ncx,.ncg .ncard .ncck{display:none!important}
+html body .ncg .ncard.dn .nct b,html[data-skin] body .ncg .ncard.dn .nct b{text-decoration:line-through;opacity:.5}
+html body .ncg .ncmore,html[data-skin] body .ncg .ncmore{font-size:11px;color:#787774;padding:0 4px;line-height:16px;font-weight:600;white-space:nowrap;display:block!important}
+@media(max-width:760px){html body .ncg .ncc,html[data-skin] body .ncg .ncc{height:auto!important;min-height:70px!important;padding:2px!important}html body .ncg .ncard,html[data-skin] body .ncg .ncard{height:18px!important;padding:0 3px!important}html body .ncg .ncard .nct b,html[data-skin] body .ncg .ncard .nct b{font-size:10.5px!important;line-height:18px}html body .ncg .ncmore{font-size:10px}html body .ncg .ncplus,html[data-skin] body .ncg .ncplus,html body .ncg .ncc .ncplus,html[data-skin] body .ncg .ncc .ncplus{display:none!important}}
+@media(max-width:559px){html body .ncg .ncc,html[data-skin] body .ncg .ncc{height:auto!important;min-height:58px!important;gap:3px!important}html body .ncg .ncard,html[data-skin] body .ncg .ncard{height:6px!important;padding:0!important;border-left-width:0!important;border-radius:3px!important;background:var(--kc,#999)!important}html body .ncg .ncard .nct,html[data-skin] body .ncg .ncard .nct{display:none!important}html body .ncg .ncmore,html[data-skin] body .ncg .ncmore{display:none!important}}
 </style>
 </head>
 <body>
@@ -3077,7 +3089,11 @@ async function cloudPush() {
 async function cloudPull(t) {
   await cloudKeys(); const d = await cloudGet('');
   let s, l, m, a; try { s = await openObj(d.s); l = await openObj(d.l); m = await openObj(d.m); a = d.a ? await openObj(d.a) : []; } catch (e) { throw new Error('pass'); }
-  S = Object.assign(DEF(), s); S.updatedAt = d.t; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
+  S = Object.assign(DEF(), s); S.updatedAt = d.t; /* v253: 옛 연동은 통째로 바꾸므로 구글 캘린더 연결 정보가 빠지지 않게 이 기기 것을 지킨다 */
+  if (!(S.gcal && S.gcal.url && S.gcal.token) && !(+(S.gcalOffAt || 0) > +(S.gcalAt || 0))) {
+    try { const b = JSON.parse(localStorage.getItem('tf.gcalBak') || 'null'); if (b && b.url && b.token) { S.gcal = b; if (!S.gcalAt) S.gcalAt = Date.now(); } } catch (e) { }
+  }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
   LIB = l || []; await saveLib(); ARCH = a || []; await saveArch();
   MASCOT = m.mascot || ''; await idb.set('mascot', MASCOT); LOGO = m.logo || ''; await idb.set('logo', LOGO);
   if (typeof MYSTK !== 'undefined') { MYSTK = m.mystk || []; await saveMy(); }
@@ -5115,8 +5131,10 @@ function ncCard(e) {
   const ck = it ? `<button class="ncck ${e.done ? 'on' : ''}" data-act="tog" data-id="${it.id}" aria-pressed="${!!e.done}" aria-label="완료 표시"></button>` : '';
   const pin = `<button class="ncpin" data-act="ncPin" ${e.note ? `data-note="${e.note}"` : it ? `data-id="${it.id}"` : `data-t="${esc(e.t)}" data-d="${e.date}"`} title="포스트잇으로 붙이기" aria-label="포스트잇으로 붙이기">📌</button>`;
   const att = e.note ? `data-act="ncOpen" data-note="${e.note}"` : it ? `data-act="ncOpen" data-id="${it.id}"` : `data-act="ncOpen" data-d="${e.date}"`;
-  return `<div class="ncard ${e.done ? 'dn' : ''}" style="--kc:${NC_COL(e.kind)}" ${att} role="button" tabindex="0"><div class="nct"><b>${it && it.duet ? '<span class="ncduet" title="듀엣으로 알려줘">💬</span>' : ''}${esc(e.t || memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim() || '제목 없음')}</b>${pin}${ncDelBtn(e, 'ncpin ncx')}</div>${it ? `<div class="ncdn">${ck}<span>완료</span></div>` : ''}<div class="ncm"><i style="background:${NC_COL(e.kind)}">${esc(e.kind)}</i>${memo ? `<span>${esc(memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim())}</span>` : ''}${it && it.memo ? ncLinks(it.memo) : ''}</div></div>`;
+  return `<div class="ncard ${e.done ? 'dn' : ''}" style="--kc:${NC_COL(e.kind)}" title="${esc((e.t || '') + (e.kind ? ' · ' + e.kind : ''))}" ${att} role="button" tabindex="0"><div class="nct"><b>${it && it.duet ? '<span class="ncduet" title="듀엣으로 알려줘">💬</span>' : ''}${esc(e.t || memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim() || '제목 없음')}</b>${pin}${ncDelBtn(e, 'ncpin ncx')}</div>${it ? `<div class="ncdn">${ck}<span>완료</span></div>` : ''}<div class="ncm"><i style="background:${NC_COL(e.kind)}">${esc(e.kind)}</i>${memo ? `<span>${esc(memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim())}</span>` : ''}${it && it.memo ? ncLinks(it.memo) : ''}</div></div>`;
 }
+/* v246 노션식 월간: 칸마다 한 줄 칩 3개(폰은 색 막대 4개)만 보이고 나머지는 +N개 더보기(누르면 아래 그날 목록) */
+const ncK = () => (window.innerWidth < 560 ? 4 : 3);
 function ncMonth() {
   ncSeed();
   const [Y, M] = UI.cal.split('-').map(Number), first = new Date(Y, M - 1, 1), n = new Date(Y, M, 0).getDate(), ev = allEvents(), by = {};
@@ -5128,7 +5146,7 @@ function ncMonth() {
   const ws = typeof tfWs === 'function' ? tfWs() : 1, off = (first.getDay() - ws + 7) % 7;
   const cellH = (dt, om) => {
     const ds = ymd(dt), d = dt.getDate(), e = by[ds] || [], wd = dt.getDay(), mm = dt.getMonth() + 1;
-    return `<div class="ncc ${om ? 'om' : ''} ${ds === today() ? 'tdy' : ''} ${ds === UI.day ? 'sel' : ''} ${wd === 0 ? 'su' : wd === 6 ? 'sa' : ''}" data-act="calDay" data-d="${ds}"><div class="ncn"><span class="n">${om && d === 1 || om && dt.getTime() === lead0 ? mm + '/' : ''}${d}</span>${(S.dayMemo || {})[ds] ? '<span title="날짜 메모">📝</span>' : ''}${UI.ncclip ? `<button class="ncplus ncpaste" data-act="ncPaste" data-d="${ds}" title="복사한 일정 붙여넣기">📋</button>` : ''}<button class="ncplus" data-act="ncAdd" data-d="${ds}" aria-label="${mm}월 ${d}일에 추가">＋</button></div>${e.map(ncCard).join('')}${e.length > 3 ? `<span class="ncmore">+${e.length - 3}</span>` : ''}</div>`;
+    return `<div class="ncc ${om ? 'om' : ''} ${ds === today() ? 'tdy' : ''} ${ds === UI.day ? 'sel' : ''} ${wd === 0 ? 'su' : wd === 6 ? 'sa' : ''}" data-act="calDay" data-d="${ds}"><div class="ncn"><span class="n">${om && d === 1 || om && dt.getTime() === lead0 ? mm + '/' : ''}${d}</span>${(S.dayMemo || {})[ds] ? '<span title="날짜 메모">📝</span>' : ''}${UI.ncclip ? `<button class="ncplus ncpaste" data-act="ncPaste" data-d="${ds}" title="복사한 일정 붙여넣기">📋</button>` : ''}<button class="ncplus" data-act="ncAdd" data-d="${ds}" aria-label="${mm}월 ${d}일에 추가">＋</button></div>${e.slice(0, ncK()).map(ncCard).join('')}${e.length > ncK() ? `<span class="ncmore">+${e.length - ncK()}개 더보기</span>` : ''}</div>`;
   };
   const lead0 = off ? new Date(Y, M - 1, 1 - off).getTime() : 0;
   for (let i = off; i > 0; i--) cells += cellH(new Date(Y, M - 1, 1 - i), true);
@@ -6756,7 +6774,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v252', _cmFt = footer;
+const TF_VER = 'v255', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span> · <span class="mu" id="tfSyInfo">${window.TF_SYINFO ? TF_SYINFO() : ''}</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */
@@ -8203,11 +8221,31 @@ try {
   const dbUrl = () => (localStorage.getItem(K_DB) || '').replace(/\/+$/, ''), key = () => get(K_KEY, null), on = () => !!(dbUrl() && key());
   const b64 = u => { u = new Uint8Array(u); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), hex = u => [...new Uint8Array(u)].map(x => x.toString(16).padStart(2, '0')).join('');
+  /* v253: 「📅 구글 캘린더로 함께 저장」 연결 정보(S.gcal)가 기기 연동 때 사라지던 문제.
+     연동은 서버(다른 기기) 내용을 기준으로 삼기 때문에, 연결을 켠 기기(컴)와 아직 그 내용을 못 받은 기기(태블릿)가
+     엇갈리면 S.gcal 이 빠진 내용이 올라가고 그 뒤로는 어느 기기에서도 「아직 연결하지 않았습니다」가 되었습니다.
+     이제 ① 마지막으로 알던 연결 정보를 이 기기에 따로 남겨 두고(localStorage tf.gcalBak)
+          ② 연동으로 받은 내용에 연결 정보가 없으면 이 기기에 있던 것을 채워 넣고
+          ③ 연결을 끊은 시각(S.gcalOffAt)이 켠 시각(S.gcalAt)보다 나중이면 되살리지 않습니다(끈 상태가 다른 기기에도 퍼짐). */
+  const K_GBAK = 'tf.gcalBak';
+  const gcOk = g => !!(g && typeof g === 'object' && g.url && g.token);
+  const gcAt = v => +v || 0;
+  const gcBak = () => { try { const g = JSON.parse(localStorage.getItem(K_GBAK) || 'null'); return gcOk(g) ? g : null; } catch (e) { return null; } };
+  const gcKeep = g => { if (!gcOk(g)) return; try { localStorage.setItem(K_GBAK, JSON.stringify(g)); } catch (e) { } };
+  const gcLocal = () => gcOk(S.gcal) ? S.gcal : gcBak();
+  function gcHeal(o) { /* o = 연동으로 받은(또는 올릴) 내용. 연결 정보를 채우거나, 끈 상태를 지킵니다 */
+    if (!o || typeof o !== 'object') return;
+    const off = Math.max(gcAt(o.gcalOffAt), gcAt(S.gcalOffAt)), onat = Math.max(gcAt(o.gcalAt), gcAt(S.gcalAt));
+    if (off > onat) { if (gcOk(o.gcal)) delete o.gcal; if (!gcAt(o.gcalOffAt)) o.gcalOffAt = off; if (gcOk(S.gcal)) delete S.gcal; if (!gcAt(S.gcalOffAt)) S.gcalOffAt = off; return; }
+    if (gcOk(o.gcal)) { gcKeep(o.gcal); if (!gcAt(o.gcalAt)) o.gcalAt = onat || Date.now(); if (!gcAt(S.gcalAt)) S.gcalAt = o.gcalAt; return; }
+    const loc = gcLocal(); if (!loc) return;
+    o.gcal = JSON.parse(JSON.stringify(loc)); o.gcalAt = onat || Date.now(); S.gcalAt = o.gcalAt;
+  }
   async function derive(pw) { const m = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']), bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode('travail-fatal-sync-v1'), iterations: 200000, hash: 'SHA-256' }, m, 384)); return { id: hex(bits.slice(0, 16)), k: b64(bits.slice(16, 48)) }; }
   const aes = (k = key()) => crypto.subtle.importKey('raw', unb64(k.k), 'AES-GCM', false, ['encrypt', 'decrypt']);
   const url = (k = key()) => `${dbUrl()}/rooms/tfsync_${k.id}.json`;
   const hsh = () => { const t = payload().replace(/"updatedAt":\d+/, ''); let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return x; };
-  const payload = () => { const c = JSON.parse(JSON.stringify(S)); c.notes = (c.notes || []).filter(n => !n.lock); c.pages = (c.pages || []).filter(n => !n.lock); const ck = localStorage.getItem('tf.claudeKey') || '', cm = localStorage.getItem('tf.botModel') || ''; if (ck || cm) c.__sec = { k: ck, m: cm }; /* v209: 꿈송이 비서 열쇠·모델도 같은 암호로 함께 맞춤(암호화되어 올라가며 S에는 저장되지 않음) */ return JSON.stringify(c); };
+  const payload = () => { gcHeal(S); const c = JSON.parse(JSON.stringify(S)); c.notes = (c.notes || []).filter(n => !n.lock); c.pages = (c.pages || []).filter(n => !n.lock); const ck = localStorage.getItem('tf.claudeKey') || '', cm = localStorage.getItem('tf.botModel') || ''; if (ck || cm) c.__sec = { k: ck, m: cm }; /* v209: 꿈송이 비서 열쇠·모델도 같은 암호로 함께 맞춤(암호화되어 올라가며 S에는 저장되지 않음) */ return JSON.stringify(c); };
   /* v205: 삭제가 되살아나지 않게 — 마지막으로 맞춘 시점의 항목 id 목록(mk.ids)을 기준으로 3자 합치기 */
   const isO = x => x && typeof x === 'object' && !Array.isArray(x), SEP = '\u0001';
   function idMap(o) { const m = {}, ids = v => v.filter(i => isO(i) && i.id != null).map(i => String(i.id)); Object.keys(o || {}).forEach(k => { const v = o[k]; if (Array.isArray(v)) { const a = ids(v); if (a.length) m[k] = a; } else if (isO(v)) Object.keys(v).forEach(j => { if (Array.isArray(v[j])) { const a = ids(v[j]); if (a.length) m[k + SEP + j] = a; } }); }); return m; }
@@ -8239,14 +8277,15 @@ try {
   async function remote(k) { const r = await fetch(url(k), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '저장소가 쓰기를 막았습니다(보안 규칙 확인)' : '저장소 응답 오류 ' + r.status); return r.json(); }
   async function push(over) { if (!over) { const ru = await remoteU(); if (typeof ru === 'number' && ru !== mk().rseen) { const e = new Error('다른 기기에서 방금 바뀌어 다시 맞춥니다'); e.race = true; throw e; } } /* v212: 올리기 직전에 서버가 그새 바뀌었으면 덮어쓰지 않고 먼저 받아 합칩니다 */ const body = await seal(), r = await fetch(url(), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '저장소가 쓰기를 막았습니다(보안 규칙 확인)' : '올리기 실패 ' + r.status); setMk({ base: S.updatedAt || 0, rseen: body.u, h: hsh(), w: tfWeight(S), ids: nowIds(), pf: pfSig(S.profile) }); }
   async function applyRemote(r, k, merge) {
-    const o = await open(r, k), sec = o.__sec; delete o.__sec; const keep = (S.notes || []).filter(n => n.lock), keepP = (S.pages || []).filter(n => n.lock);
+    const o = await open(r, k), sec = o.__sec; delete o.__sec; const gBefore = gcOk(o.gcal) ? o.gcal.url + '|' + o.gcal.token : ''; const keep = (S.notes || []).filter(n => n.lock), keepP = (S.pages || []).filter(n => n.lock);
     { const lw = tfWeight(S), rw = tfWeight(o); if (lw >= 8 && rw < lw * 0.6 && !pureDel(o)) { const ch = await askLoss(lw, rw); if (ch === 'cancel') throw new Error('연동을 취소했습니다(이 기기 자료는 그대로입니다)'); if (ch === 'push') { await push(true); return; } merge = ch !== 'replace'; } }
     applying = true;
     try { if (typeof snapPush === 'function') snapPush(merge ? '연동 직전(이 기기 내용)' : '다른 기기 내용 불러오기 직전', JSON.stringify(snapPick())); if (typeof idb !== 'undefined') idb.set('prelink', { t: Date.now(), s: JSON.stringify(S) }).catch(() => { }); } catch (e) { }
     if (merge) { /* 처음 연결할 때는 이 기기에 있던 내용을 버리지 않고 합칩니다(같은 id는 연동된 쪽 기준) */
       { const lc = JSON.parse(payload()); delete lc.__sec; const rp0 = isO(o.profile) ? JSON.parse(JSON.stringify(o.profile)) : {}; twMerge(o, lc, mk().ids); pfKeep(o, lc, mk().pf, rp0); } /* 모든 항목을 id 기준으로 합집합: 연동본 기준 + 이 기기에만 있던 것 추가 */
     }
-    if (sec) { if (sec.k) localStorage.setItem('tf.claudeKey', sec.k); if (sec.m) localStorage.setItem('tf.botModel', sec.m); } Object.assign(S, o); S.notes = (o.notes || []).concat(keep); S.pages = (o.pages || []).concat(keepP); save(true); applying = false; setMk({ base: S.updatedAt || 0, rseen: r.u, h: hsh(), w: tfWeight(S), ids: nowIds(), pf: pfSig(S.profile) }); TF.render && TF.render(); toast('다른 기기의 최신 내용을 불러왔습니다.');
+    gcHeal(o); /* v253: 받은 내용에 구글 캘린더 연결 정보가 없어도 이 기기의 연결을 잃지 않게 */
+    if (sec) { if (sec.k) localStorage.setItem('tf.claudeKey', sec.k); if (sec.m) localStorage.setItem('tf.botModel', sec.m); } Object.assign(S, o); S.notes = (o.notes || []).concat(keep); S.pages = (o.pages || []).concat(keepP); if (gcOk(S.gcal)) gcKeep(S.gcal); save(true); applying = false; setMk({ base: S.updatedAt || 0, rseen: r.u, h: hsh(), w: tfWeight(S), ids: nowIds(), pf: pfSig(S.profile) }); { const gNow = gcOk(S.gcal) ? S.gcal.url + '|' + S.gcal.token : ''; if (gNow !== gBefore) { try { await push(true); } catch (e) { } } } /* v253: 이 기기에만 있던(또는 끈) 연결 정보를 연동본에도 바로 반영 */ TF.render && TF.render(); toast('다른 기기의 최신 내용을 불러왔습니다.');
   }
   async function bakRemote(r) { const d = today(); if (localStorage.getItem('tf.bakd') === d) return; localStorage.setItem('tf.bakd', d); try { await fetch(`${dbUrl()}/rooms/tfsync_${key().id}_bak${Math.floor(Date.now() / 864e5) % 7}.json`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r) }); } catch (e) { localStorage.removeItem('tf.bakd'); } }
   /* v218: 이 기기에 꿈송이 열쇠가 없으면 서버 자료에서 열쇠만 꺼내 옵니다(다른 내용은 건드리지 않음). 컴이 열쇠를 올려 두었다면 폰·태블릿이 스스로 받습니다 */
@@ -9408,18 +9447,72 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.tagNam
   Object.assign(A, { cqClear() { UI.cq = ''; const i = document.getElementById('cqin'); if (i) { i.value = ''; i.focus(); } const r = document.getElementById('cqres'), x = document.getElementById('cqx'); if (r) r.innerHTML = ''; if (x) x.hidden = true; } });
 })();
 
-/* gcal.js (v247) — 업무파탈 일정을 선생님 구글 캘린더(「업무파탈」 캘린더)에 뒤에서 함께 저장합니다.
+/* gcal.js (v247·v254) — 업무파탈 일정을 선생님 구글 캘린더(「업무파탈」 캘린더)에 뒤에서 함께 저장하고, 바깥에서 넣은 일정은 역방향으로 불러 옵니다.
    화면은 그대로이고, 눈에 보이는 것은 설정의 「📅 구글 캘린더로 함께 저장」 칸과 맨 아래 버전 줄의 짧은 상태뿐입니다.
    방식: 선생님 구글 계정에 붙여 넣은 앱스 스크립트(아래 GC_SCRIPT, 웹 앱으로 배포)에 바뀐 일정만 보냅니다.
-   - 한 방향(업무파탈 → 구글)입니다. 구글 캘린더에서 고친 내용은 업무파탈로 돌아오지 않고, 업무파탈에서 다시 고치면 덮어씁니다.
-   - 일정마다 「💬 듀엣으로 알려줘」를 켜면 구글 일정 제목 앞에 [듀엣], 설명에 "듀엣 알림"이 붙습니다(Claude 듀엣이 이 표시로 골라 알려 줌).
+   - v247(업무파탈 → 구글): 일정마다 「💬 듀엣으로 알려줘」를 켜면 구글 일정 제목 앞에 [듀엣], 설명에 "듀엣 알림"이 붙습니다(Claude 듀엣이 이 표시로 골라 알려 줌).
+   - v254(구글 → 업무파탈): 보내기가 끝나면 act 'pull' 로 그 캘린더의 일정을 읽어 옵니다(보내기와 같은 타이밍 — save 5초 뒤·3분마다·온라인 복귀·화면 복귀). 업무파탈이 보낸 것(스크립트 속성 'k:' 추적·설명 꼬리표)은 건너뛰고,
+     바깥에서 넣은 일정(예: 도디가 구글 캘린더에 넣은 일정)만 S.items 에 넣습니다(기본 gcalId·ghash 기록으로 중복 없음·바뀐 내용만 갱신).
+     들여 온 일정은 업무파탈 → 구글 방향으로 다시 올라가지 않습니다(gcalId 로 gcList() 에서 뺌). 이 기기에서 고친 것은 구글 내용이 바뀌기 전까지 유지되고, 지운 것은 다시 들여 오지 않습니다(S.gcalSeen·S.gcalDel).
    - 연결 정보(S.gcal = {url, token})는 수첩 자료라서 비밀번호 연동으로 폰·태블릿에도 따라가고, 어느 기기에서 고쳐도 올라갑니다.
+     v253: 연동이 서버 내용을 기준으로 삼다가 연결 정보가 빠진 채 맞춰지는 일이 있어, 이 기기에도 마지막 연결 정보를 따로 남기고
+     (localStorage tf.gcalBak) 연동으로 사라지면 되살립니다. 켠 시각(S.gcalAt)·끈 시각(S.gcalOffAt)으로 겨룹니다.
    - 기기마다 「마지막으로 보낸 상태」(localStorage tf.gcSnap)를 기억해 달라진 것만 보냅니다. 서버도 같은 내용이면 건너뜁니다. */
 (function () {
   if (window.TF_DEMO) return;
   const K_SNAP = 'tf.gcSnap', BATCH = 30, BACK = 45, AHEAD = 400;
   const st = { busy: false, err: '', at: 0, n: 0, again: false, fails: 0 };
   const cfg = () => (S.gcal && S.gcal.url && S.gcal.token) ? S.gcal : null;
+  /* v253: 연결 정보를 이 기기에도 따로 남기고(tf.gcalBak), 연동으로 빠졌으면 되살립니다(pwsync.js gcHeal 과 같은 규칙). */
+  const K_GBAK = 'tf.gcalBak';
+  const gcBakG = () => { try { const g = JSON.parse(localStorage.getItem(K_GBAK) || 'null'); return (g && g.url && g.token) ? g : null; } catch (e) { return null; } };
+  const gcSave = g => { if (g && g.url && g.token) { try { localStorage.setItem(K_GBAK, JSON.stringify(g)); } catch (e) { } } };
+  const gcHeal = () => {
+    const off = +(S.gcalOffAt || 0), on = +(S.gcalAt || 0);
+    if (cfg()) { gcSave(S.gcal); if (!on) S.gcalAt = Date.now(); return; }
+    if (off > on) { if (S.gcal) delete S.gcal; return; }
+    const b = gcBakG(); if (!b) return;
+    S.gcal = b; if (!on) S.gcalAt = Date.now(); try { save(); } catch (e) { } /* 이 기기에 남은 연결 정보로 연동본도 다시 채웁니다 */
+  };
+  try { gcHeal(); } catch (e) { }
+  /* v254: 구글 → 업무파탈 역방향 불러오기. gcList()의 같은 창(lo..hi)을 스크립트에 보내
+     「업무파탈」 캘린더에 바깥에서 넣은 일정(도디가 넣은 것 등 — 'k:' 추적 중도 아니고 꼬리표도 없는 것)을 받아 옵니다.
+     받은 일정은 S.items 에 id 'G'+해시 로 넣고(기기·시기가 달라도 같은 일정은 같은 id → 중복 없음·연동으로도 한 번만 들어감),
+     gcalId 로 구글 일정을 기억해 다음 pull 에서 고친 내용을 갱신합니다. 삭제는 하지 않습니다(일정이 있어도 두고 갱신만).
+     이미 업무파탈 → 구글 방향으로 나가고 있던 일정은 gcList() 가 gcalId 로 뺍니다(구글의 k: 속성과 겹쳐 다시 만들어지지 않게). */
+  const pHash = o => hs(JSON.stringify([o.t, o.d, o.e || '', o.m || '', o.tag || '']));
+  async function pull() {
+    if (!cfg() || window.TF_DEMO) return null;
+    const L = gcList(); if (!L) return null;
+    const r = await call({ act: 'pull', lo: L.lo, hi: addD(today(), AHEAD) });
+    const evs = r && r.evs ? r.evs : []; let added = 0, upd = 0, dirty = false;
+    const seen = Object.assign({}, S.gcalSeen || {}); /* gid → 업무파탈 항목 id(마지막으로 들여 온 것) */
+    S.items.forEach(i => { if (i.gcalId && !seen[i.gcalId]) seen[i.gcalId] = i.id; });
+    const del = Object.assign({}, S.gcalDel || {}); /* 사용자가 지운 일정 — 다시 들여 오지 않음 */
+    /* 지워진 것 먼저 무덤로(들여 오기 전에): 마지막에 들여 온 일정이 이제 없으면 사용자가 지운 것 */
+    Object.keys(seen).forEach(g => { if (!S.items.some(x => x.id === seen[g])) { if (g) del[g] = 1; delete seen[g]; dirty = true; } });
+    evs.forEach(o => {
+      /* 이중 안전: 설명 끝 꼬리표가 붙은 것은 서버 목록에 섞여 와도 업무파탈이 보낸 것이니 건너뜁니다 */
+      const lines = String(o.m || '').split('\n'); let lastL = '';
+      for (let pi = lines.length - 1; pi >= 0; pi--) { const ln = lines[pi].trim(); if (ln) { lastL = ln; break; } }
+      if (/—\s*업무파탈에서 보냄\s*$/.test(lastL)) return;
+      const ph = pHash(o);
+      const id = seen[o.gid], it = id ? S.items.find(x => x.id === id) : null;
+      if (it) { /* 이미 있으면: 구글 쪽 내용이 바뀐 때만 갱신(이 기기에서 고친 것은 그대로 둡니다) */
+        if (it.ghash !== ph) { it.title = o.t; it.date = o.d; if (o.e) it.end = o.e; else delete it.end; if (o.m) it.memo = o.m; else delete it.memo; it.tag = o.tag || '구글'; it.gcalId = o.gid; it.ghash = ph; upd++; dirty = true; }
+        return;
+      }
+      if (del[o.gid]) return; /* 지운 일정은 되살리지 않습니다 */
+      const nid = 'G' + hs(o.gid + '|' + o.d + '|' + o.t);
+      const old = S.items.find(x => x.id === nid);
+      const nv = { id: nid, title: o.t, date: o.d, cat: 'event', tag: o.tag || '구글', src: 'gcal', gcalId: o.gid, ghash: ph, done: false };
+      if (o.e) nv.end = o.e; if (o.m) nv.memo = o.m;
+      if (old) { Object.assign(old, nv); upd++; } else { S.items.push(nv); added++; }
+      seen[o.gid] = nid; dirty = true;
+    });
+    if (dirty) { S.gcalSeen = seen; S.gcalDel = del; try { save(true); } catch (e) { } }
+    return { added, upd, n: evs.length };
+  }
   const snap = () => { try { return JSON.parse(localStorage.getItem(K_SNAP) || '{}'); } catch (e) { return {}; } };
   const setSnap = o => { try { localStorage.setItem(K_SNAP, JSON.stringify(o)); } catch (e) { } };
   const hs = s => { let h = 5381; s = String(s); for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
@@ -9480,6 +9573,8 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.tagNam
         setSnap(cur);
       }
       st.n = Object.keys(cur).length; st.at = Date.now(); st.err = fail ? `${fail}개는 다음에 다시 보냅니다` : ''; st.fails = 0;
+      /* v254: 보내기가 끝난 뒤 바깥에서 넣은 일정을 읽어 옵니다(보내기가 실패해도 읽기는 해 봅니다). */
+      try { const pl = await pull(); if (pl && (pl.added || pl.upd)) st.pulled = `${pl.n}개 중 ${pl.added ? pl.added + '개 들여옴' : ''}${pl.upd ? (pl.added ? ' · ' : '') + pl.upd + '개 갱신' : ''}`; else st.pulled = ''; } catch (pe) { if (!st.err) st.err = '불러오기: ' + (pe.message || pe); }
       if (fail) setTimeout(() => run(), 60000);
     } catch (e) { st.err = e.message || String(e); st.fails++; setTimeout(() => run(), Math.min(600000, 30000 * st.fails)); }
     st.busy = false; paint();
@@ -9494,7 +9589,7 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.tagNam
     return `✅ 연결됨${st.at ? ` · 마지막 저장 ${hm(st.at)} · 일정 ${st.n}개` : ''}${st.err ? ` · <b>⚠ ${esc(st.err)}</b>` : ''}`;
   }
   let timer = 0; const soon = (ms) => { if (!cfg()) return; clearTimeout(timer); timer = setTimeout(() => run(), ms || 5000); };
-  window.tfGcRun = run; window.tfGcList = gcList; window.TF_GCINFO = info;
+  window.tfGcRun = run; window.tfGcList = gcList; window.TF_GCINFO = info; window.tfGcPull = pull;
 
   /* 저장할 때마다(이 기기에서 고친 것 + 다른 기기에서 받아 온 것) 5초 뒤 바뀐 것만 보냅니다 */
   { const _sv = save; save = function () { const r = _sv.apply(this, arguments); soon(5000); return r; }; }
@@ -9510,6 +9605,7 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.tagNam
   const SCRIPT_URL = 'https://script.new';
   { const _s = setView; setView = function () {
     const h = _s.apply(this, arguments), mark = '<h3 class="h3">📱 비밀번호로 폰·PC 연동</h3>'; if (h.indexOf(mark) < 0) return h;
+    const prev = !!(S.gcalAt || S.gcalOffAt); /* 예전에 연결 코드를 써 둔 적이 있는지(안내 문구용) */
     const on = !!cfg();
     const steps = `<ol class="gcsteps">
 <li>아래 <b>① 연결 코드 복사</b>를 누릅니다.</li>
@@ -9517,10 +9613,10 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.tagNam
 <li>오른쪽 위 <b>배포 → 새 배포</b> → 「유형 선택」 옆 톱니바퀴 → <b>웹 앱</b>. 다음 사용자 인증 정보로 실행: <b>나</b>, 액세스 권한이 있는 사용자: <b>모든 사용자</b> → <b>배포</b>.</li>
 <li><b>액세스 승인</b> → 내 계정 → 「Google에서 확인하지 않은 앱」이 뜨면 <b>고급 → (안전하지 않음)으로 이동 → 허용</b>. 선생님이 직접 붙여 넣은 코드라서 뜨는 안내입니다.</li>
 <li>마지막 화면의 <b>웹 앱 URL</b>(…/exec 로 끝남)을 복사해 <b>③ 연결하기</b>에 붙여 넣으면 끝입니다.</li></ol>`;
-    const sec = `<h3 class="h3">📅 구글 캘린더로 함께 저장</h3><p class="mu">업무파탈에 넣은 일정이 선생님 구글 캘린더의 「업무파탈」 캘린더에도 저장됩니다. 업무파탈 화면은 그대로이고, 폰 기본 달력과 Claude 듀엣 아침 브리핑에서도 보입니다. 한 방향(업무파탈 → 구글)이라 고칠 때는 업무파탈에서 고치세요.</p>
+    const sec = `<h3 class="h3">📅 구글 캘린더로 함께 저장</h3><p class="mu">업무파탈에 넣은 일정이 선생님 구글 캘린더의 「업무파탈」 캘린더에도 저장됩니다. 업무파탈 화면은 그대로이고, 폰 기본 달력과 Claude 듀엣 아침 브리핑에서도 보입니다. <b>v254부터 양방향</b>: 바깥에서 그 캘린더에 넣은 일정(예: 도디가 넣은 일정)도 보낼 때마다 「구글」 구분으로 업무파탈에 들어 옵니다. 들여 온 일정은 구글 쪽에서 고친 내용이 다시 들어오고, 업무파탈에서 고치거나 지운 것은 구글로 나가지 않습니다(지운 것은 다시 들여 오지 않습니다). 업무파탈에서 보낸 일정은 업무파탈에서 고치는 대로 구글에도 고쳐집니다.</p>
 <p id="gcState">${stateHtml()}</p>
-${on ? `<div class="tools"><button class="btn pri" data-act="gcNow">지금 보내기</button><button class="btn" data-act="gcFull">전부 다시 보내기</button><button class="btn sm" data-act="gcOff">연결 끊기</button></div>`
-    : `${steps}<div class="tools"><button class="btn" data-act="gcCopy">① 연결 코드 복사</button><a class="btn" href="${SCRIPT_URL}" target="_blank" rel="noopener">② 구글 앱스 스크립트 열기</a><button class="btn pri" data-act="gcOn">③ 연결하기</button></div>`}`;
+${on ? `<div class="tools"><button class="btn pri" data-act="gcNow">지금 맞추기(보내고 불러오기)</button><button class="btn" data-act="gcFull">전부 다시 보내기</button><button class="btn sm" data-act="gcOff">연결 끊기</button></div>${st.pulled ? `<p class="mu">마지막 맞춤: ${esc(st.pulled)}</p>` : ''}${prev ? `<p class="mu">⚠ 이미 연결 코드를 붙여 넣어 둔 기기라면: 위 코드를 다시 복사해 앱스 스크립트에 <b>덮어쓰기·저장</b>한 뒤 <b>배포 관리 → 연결 수정 → 버전: 새 버전</b>으로 올려 주세요. 이렇게 하면 지금까지 보낸 일정도 그대로이고, 역방향 불러오기(구글 → 업무파탈)가 함께 작동합니다.</p>` : ''}`
+    : `${steps}<div class="tools"><button class="btn" data-act="gcCopy">① 연결 코드 복사</button><a class="btn" href="${SCRIPT_URL}" target="_blank" rel="noopener">② 구글 앱스 스크립트 열기</a><button class="btn pri" data-act="gcOn">③ 연결하기</button></div>${prev ? `<p class="mu">⚠ 예전에 연결한 적이 있어도 같은 순서로 새 코드를 넣고 <b>새 배포</b>하면 됩니다. 지금 코드에는 역방향 불러오기가 들어 있어, 예전 배포를 그대로 쓰면 보내기는 되고 불러오기는 안 됩니다.</p>` : ''}`}`;
     return h.replace(mark, sec + mark);
   }; }
 
@@ -9531,20 +9627,22 @@ ${on ? `<div class="tools"><button class="btn pri" data-act="gcNow">지금 보�
         const u = String(o.u || '').trim();
         if (!/^https:\/\/script\.google\.com\/(a\/[\w.-]+\/)?macros\/s\/[\w-]+\/exec$/.test(u)) { toast('주소 모양이 다릅니다. 배포 마지막 화면의 「웹 앱 URL」(…/exec)을 붙여 넣어 주세요.'); return; }
         const tok = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
-        const prev = S.gcal; S.gcal = { url: u, token: tok };
-        try { const j = await call({ act: 'ping' }); S.gcal.cal = j.cal || '업무파탈'; setSnap({}); commit(); toast(`연결했습니다. 일정을 「${S.gcal.cal}」 캘린더로 보냅니다.`); run(); }
-        catch (e) { S.gcal = prev; toast('연결 실패: ' + e.message); }
+        const prev = S.gcal, prevAt = S.gcalAt, prevOff = S.gcalOffAt; S.gcal = { url: u, token: tok };
+        try { const j = await call({ act: 'ping' }); S.gcal.cal = j.cal || '업무파탈'; S.gcalAt = Date.now(); delete S.gcalOffAt; gcSave(S.gcal); setSnap({}); commit(); toast(`연결했습니다. 일정을 「${S.gcal.cal}」 캘린더로 보냅니다.`); run(); }
+        catch (e) { S.gcal = prev; S.gcalAt = prevAt; S.gcalOffAt = prevOff; toast('연결 실패: ' + e.message); }
       }, '연결하기');
     },
-    gcNow() { run().then(() => toast(st.err ? '⚠ ' + st.err : '구글 캘린더에 보냈습니다.')); },
+    gcNow() { run().then(() => toast(st.err ? '⚠ ' + st.err : (st.pulled ? '구글 캘린더와 맞췄습니다. ' + st.pulled : '구글 캘린더에 보냈습니다.'))); },
     gcFull() { sure('모든 일정을 구글 캘린더로 다시 보낼까요? (구글 쪽에서 지워진 일정도 다시 만들어집니다. 일정이 많으면 1~2분 걸립니다)', () => { toast('보내는 중입니다…'); run(true).then(() => toast(st.err ? '⚠ ' + st.err : '모두 다시 보냈습니다.')); }); },
-    gcOff() { sure('이 수첩의 구글 캘린더 연결을 끊을까요? (폰·태블릿도 함께 끊깁니다. 구글 캘린더에 이미 들어간 일정은 그대로 남습니다)', () => { delete S.gcal; setSnap({}); st.at = 0; st.err = ''; commit(); toast('연결을 끊었습니다.'); }); }
+    gcOff() { sure('이 수첩의 구글 캘린더 연결을 끊을까요? (폰·태블릿도 함께 끊깁니다. 구글 캘린더에 이미 들어간 일정은 그대로 남습니다)', () => { delete S.gcal; S.gcalOffAt = Date.now(); try { localStorage.removeItem(K_GBAK); } catch (e) { } setSnap({}); st.at = 0; st.err = ''; commit(); toast('연결을 끊었습니다.'); }); }
   });
 
-  /* 선생님 구글 계정에 붙여 넣는 코드(앱스 스크립트). 고치면 STRUCTURE.md의 v247 설명도 함께 고치세요. */
+  /* 선생님 구글 계정에 붙여 넣는 코드(앱스 스크립트). 고치면 STRUCTURE.md의 v247·v254 설명도 함께 고치세요. */
   const GC_SCRIPT = `/* 업무파탈 → 구글 캘린더 연결 코드  © 김정환 · M.A.D.T (Moral And Digital Teacher)
    선생님 구글 계정 안에서만 돌아갑니다. 고치지 말고 그대로 저장 → 배포(웹 앱, 실행: 나, 액세스: 모든 사용자)하세요.
-   처음 연결한 업무파탈의 열쇠만 받아들이고, 「업무파탈」 캘린더 안의 일정만 만들고·고치고·지웁니다. */
+   처음 연결한 업무파탈의 열쇠만 받아들이고, 「업무파탈」 캘린더 안의 일정만 만들고·고치고·지웁니다.
+   v254: act 'pull' — 「업무파탈」 캘린더에 바깥에서 새로 넣은 일정(도디가 넣은 것 등)을 목록으로 돌려 줍니다.
+   업무파탈이 보낸 일정(스크립트 속성 'k:'로 추적 중이거나 설명 끝에 '— 업무파탈에서 보냄' 꼬리표가 있는 것)은 제외합니다. */
 var CAL_NAME = '업무파탈';
 function doGet() { return out_({ ok: true, app: 'travail-fatal-gcal', v: 1 }); }
 function doPost(e) {
@@ -9558,6 +9656,7 @@ function doPost(e) {
     if (tok !== q.token) return out_({ ok: false, err: 'denied' });
     var cal = cal_(P);
     if (q.act === 'ping') return out_({ ok: true, cal: cal.getName() });
+    if (q.act === 'pull') return out_({ ok: true, evs: pull_(cal, P, q) });
     var done = [], fail = [], t0 = Date.now();
     (q.ops || []).forEach(function (o) {
       if (Date.now() - t0 > 200000) return;
@@ -9567,6 +9666,38 @@ function doPost(e) {
   } catch (err) { return out_({ ok: false, err: String(err) }); }
   finally { try { lock.releaseLock(); } catch (x) {} }
 }
+function pull_(cal, P, q) {
+  var lo = d_(q.lo), hi = d_(q.hi); hi.setDate(hi.getDate() + 1); /* lo..hi+1(배타) 안의 일정만 */
+  var evs = cal.getEvents(lo, hi), out = [], i, ev, id, d, de, t, m, p;
+  /* 업무파탈이 보낸 일정 id 목록: 스크립트 속성 'k:<키>' = '<구글 일정 id>|<해시>' 의 앞부분 */
+  var tracked = {}, props = P.getProperties(), pk;
+  for (pk in props) if (pk.indexOf('k:') === 0) tracked[props[pk].split('|')[0]] = 1;
+  for (i = 0; i < evs.length && i < 900; i++) {
+    ev = evs[i];
+    try { id = ev.getId(); } catch (x) { continue; }
+    if (!id) continue;
+    /* 업무파탈 → 구글 방향에서 온 일정은 제외: 스크립트 속성 'k:<키>' 로 추적 중이거나, 설명 끝 꼬리표가 있으면 */
+    if (tracked[id]) continue;
+    m = String(ev.getDescription() || ''), p = m.split('\n');
+    var lastL = '';
+    for (var pi = p.length - 1; pi >= 0; pi--) { var ln = p[pi].trim(); if (ln) { lastL = ln; break; } }
+    if (/^—\s*업무파탈에서 보냄\s*$/.test(lastL)) continue;
+    d = ev.getAllDayStartDate(), de = ev.getAllDayEndDate();
+    if (!d) { /* 종일이 아니면 날짜만 뽑아 종일로 넣습니다(시각은 버림) */
+      var st = ev.getStartTime(); d = new Date(st.getFullYear(), st.getMonth(), st.getDate());
+      var et = ev.getEndTime(); de = new Date(et.getFullYear(), et.getMonth(), et.getDate());
+    }
+    if (!d) continue; de = de || d;
+    var end = y_(de); if (end > y_(d)) end = y_(new Date(de.getTime() - 86400000)); /* 배타 종료일 보정 */
+    t = String(ev.getTitle() || '').slice(0, 200);
+    if (!t) continue;
+    p = m ? m.split('\n').slice(0, 60).join('\n').slice(0, 3000) : '';
+    var days = Math.round((de - d) / 86400000); if (days < 1) days = 1; if (days > 70) { days = 70; de = new Date(d.getTime() + 69 * 86400000); end = y_(de); }
+    out.push({ gid: id, t: t, d: y_(d), e: days > 1 ? end : '', m: p, tag: '구글' });
+  }
+  return out;
+}
+function y_(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function cal_(P) {
   var id = P.getProperty('CAL'), c = id ? CalendarApp.getCalendarById(id) : null;
   if (!c) { var L = CalendarApp.getOwnedCalendarsByName(CAL_NAME); c = L.length ? L[0] : CalendarApp.createCalendar(CAL_NAME); P.setProperty('CAL', c.getId()); }
