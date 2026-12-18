@@ -85,3 +85,4 @@
 - 기본 탑재 규정: dwb/regs-default.json(연수자료 73조각)을 빌드 때 donworry/에 복사. 앱 시작 시 한 번 fetch해 S.regs에 넣음(S.regsDefaultDone, 지우면 다시 안 넣음). 체험판 제외. 이 파일은 사이트에 공개되므로 학교 내부 자료 공개 범위 주의.
 - (수정) 기본 탑재 규정은 fetch가 아니라 빌드 때 index.html 안에 직접 박음(/*DEFREG*/ 자리 ← regs-default.json). 네트워크·캐시와 무관하게 항상 보임, 삭제 불가(목록에 「기본」 표시). 규정 추가 시 regs-default.json의 chunks에 파일 추가 후 build.py.
 - 기본 규정도 삭제 가능(S.hideDef=true), 삭제 후 「기본 규정 다시 넣기」 버튼(regRestore)으로 복구.
+- 예산줍줍 채팅방 화면(.room)·원문 쪽 보기(openPv)·인쇄(pvPrint, body.pp 인쇄 전용 CSS). 기본 규정은 쪽별 JPEG(regs-default.json pages)를 index.html에 내장, 사용자가 넣은 PDF는 IndexedDB(dwb_regs)에 원본 보관 후 pdf.js로 쪽 렌더링(백업 JSON에는 원본 PDF가 안 들어감). PDF 저장은 브라우저 인쇄창의 'PDF로 저장' 사용.
