@@ -1744,6 +1744,29 @@ html body .ag .nchb .nchx:hover{background:#fdeaea;border-color:#e3a3a3;color:#b
 .yssites{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .ystoday .mu{margin-top:4px}
 @media(max-width:600px){.yssum{grid-template-columns:repeat(2,1fr)}.yslist{grid-template-columns:1fr}}
+
+/* ===== v261 연수 관리 한눈에 보기 · 완료 진행도 ===== */
+.glp{border:1px solid var(--gl-line,#0002);border-radius:12px;background:#fff;padding:12px 14px;margin:8px 0 12px}
+.glhd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.glhd>div{flex:none}.glhd .glt.big{flex:1;min-width:160px}
+.glbig{font-size:32px;font-weight:800;line-height:1;color:#1f7a4d}.glbig small{font-size:16px}
+.glt{display:inline-block;height:8px;background:#0000000f;border-radius:99px;overflow:hidden;vertical-align:middle;width:100%}.glt.big{height:12px}.glt i{display:block;height:100%;background:#2f8f5b;border-radius:99px}
+.glcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 24px;margin-top:10px}
+.glh{font-size:12px;font-weight:700;color:#666;margin:6px 0 4px}
+.glb{display:grid;grid-template-columns:64px 1fr 74px;align-items:center;gap:8px;font-size:13px;margin:3px 0}.gln{text-align:right;white-space:nowrap}.gln small{color:#888}
+.glms{display:flex;gap:6px;flex-wrap:wrap}.glm{display:flex;flex-direction:column;align-items:center;font-size:12px;width:40px}.glm b{font-weight:600}.glm small{color:#888;font-size:11px}
+.glmt{width:14px;height:44px;background:#0000000f;border-radius:4px;display:flex;align-items:flex-end;overflow:hidden;margin-bottom:2px}.glmt i{display:block;width:100%;background:#2f8f5b}
+.glwrap{overflow-x:auto;border:1px solid #0002;border-radius:10px;background:#fff;margin:8px 0}
+.gltb{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
+.gltb th,.gltb td{border-bottom:1px solid #0000001a;padding:7px 8px;text-align:left;vertical-align:middle}
+.gltb thead th{background:#f6f6f3;font-size:12px;color:#555;position:sticky;top:0}
+.gltb tbody th{font-weight:700;min-width:150px}.gltb tbody th small{display:block;font-weight:400;color:#888;font-size:11px;line-height:1.3}
+.gltb td{white-space:nowrap}.glpc{min-width:110px}.glpc .glt{width:60px;margin-right:6px}.glpc small{color:#666;font-size:12px!important}
+.gm{display:inline-block;border:1px solid #0002;background:#fff;border-radius:6px;padding:2px 7px;font:inherit;font-size:12px;margin:1px 3px 1px 0;color:inherit;cursor:pointer}
+span.gm{cursor:default}.gm em{font-style:normal;color:#888;font-size:11px}
+.gm.set{background:#fff6d6;border-color:#e8c860}.gm.ok{background:#e3f5ea;border-color:#8fcfa8}.gm.late{background:#ffe5e1;border-color:#f0a59c}.gm.add{border-style:dashed;color:#999;background:transparent}
+.gllg .gm{cursor:default}
+.glmode{display:inline-flex;border:1px solid #0002;border-radius:9px;overflow:hidden}.glmode button{border:0;background:#fff;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:inherit}.glmode button.on{background:var(--ink);color:#fff}
+@media print{.glwrap{overflow:visible}.gltb{min-width:0}}
 </style>
 </head>
 <body>
@@ -6844,7 +6867,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v260', _cmFt = footer;
+const TF_VER = 'v261', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span> · <span class="mu" id="tfSyInfo">${window.TF_SYINFO ? TF_SYINFO() : ''}</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */
@@ -9976,7 +9999,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
         줄 = 연수 하나, 칩 = 대상·학기별 날짜. 칩 누르면 고치기(A.ypCell), [+ 날짜]는 대상만 고르면 학기는 날짜로 자동.
    탭 2) 내 필수연수: S.myreq = { base:'y'(1~12월)|'s'(3월~2월), items:[{id,name,cyc,need,law,logs:[{id,d,h,no,memo}]}] }
         cyc = 주기(년). need = 필요 시간(0이면 1회 이수로 완료). 기간은 '최근 cyc년'(올해 포함)으로 계산. */
-let YS_TAB = 'school', YS_F = 'all', YS_TABLE = false;
+let YS_TAB = 'school', YS_F = 'all', YS_TABLE = false, YS_MODE = localStorage.getItem('tf.ysMode') || 'card';
 const YS_T = [['t', '교사'], ['s', '학생'], ['p', '학부모'], ['x', '훈련·기타']];
 const ysTName = k => (YS_T.find(x => x[0] === k) || [, k])[1];
 const _ysOldView = ypView;
@@ -10013,6 +10036,30 @@ function ysStat(it) {
 }
 const ysPeriod = it => (+it.cyc || 1) === 1 ? ysYLab(ysNowY()) : `최근 ${it.cyc}년 (${ysYearOf(today()) - it.cyc + 1}~${ysNowY()})`;
 
+/* ---------- 한눈에 보기 · 완료 진행도 (업무파탈 yeonsu.js · 단독판 공통) ---------- */
+const GL_T = [['t', '교사'], ['s', '학생'], ['p', '학부모'], ['x', '훈련·기타']];
+function glCells(rows) { const o = []; rows.forEach(r => Object.keys(r.cells || {}).forEach(k => { const c = r.cells[k]; if (c) o.push({ r, k, c }); })); return o; }
+const glBar = (lab, a, b, cls) => `<div class="glb ${cls || ''}"><span class="gll">${lab}</span><span class="glt"><i style="width:${b ? Math.round(a / b * 100) : 0}%"></i></span><span class="gln">${a}/${b}${b ? ` <small>${Math.round(a / b * 100)}%</small>` : ''}</span></div>`;
+function glProg(rows) {
+  const C = glCells(rows), done = C.filter(x => x.c.ok).length, none = rows.filter(r => !Object.values(r.cells || {}).some(Boolean)).length, all = C.length + none, pct = all ? Math.round(done / all * 100) : 0;
+  const rowsDone = rows.filter(r => { const v = Object.values(r.cells || {}).filter(Boolean); return v.length && v.every(c => c.ok); }).length;
+  const byT = GL_T.map(([k, n]) => { const a = C.filter(x => x.k[1] === k); return a.length ? glBar(n, a.filter(x => x.c.ok).length, a.length) : ''; }).join('');
+  const byS = ['1', '2'].map(s => { const a = C.filter(x => x.k[0] === s); return a.length ? glBar(s + '학기', a.filter(x => x.c.ok).length, a.length) : ''; }).join('');
+  const mons = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2].map(m => { const a = C.filter(x => x.c.d && +x.c.d.slice(5, 7) === m); if (!a.length) return ''; const ok = a.filter(x => x.c.ok).length, p = Math.round(ok / a.length * 100); return `<div class="glm" title="${m}월 ${ok}/${a.length}"><span class="glmt"><i style="height:${p}%"></i></span><b>${m}월</b><small>${ok}/${a.length}</small></div>`; }).join('');
+  return `<div class="glp"><div class="glhd"><div><span class="glbig">${pct}<small>%</small></span> <b>완료 진행도</b><div class="mu">일정 ${C.length}건 중 ${done}건 실시${none ? ` · 아직 일정 없는 연수 ${none}개` : ''} · 연수 ${rows.length}개 중 ${rowsDone}개 모두 마침</div></div><span class="glt big"><i style="width:${pct}%"></i></span></div>
+  <div class="glcols"><div><div class="glh">대상별</div>${byT || '<span class="mu">일정 없음</span>'}</div><div><div class="glh">학기별</div>${byS || '<span class="mu">일정 없음</span>'}</div></div>${mons ? `<div class="glh">월별</div><div class="glms">${mons}</div>` : ''}</div>`;
+}
+/* edit = {cell:'액션이름', add:'액션이름'} 이면 눌러서 고침, 없으면 보기 전용 */
+function glTable(rows, edit) {
+  const C = glCells(rows), cols = GL_T.filter(t => t[0] !== 'x' || C.some(x => x.k[1] === 'x'));
+  const mark = (r, k) => { const c = r.cells[k]; if (!c) return ''; const over = c.d && !c.ok && dd(c.d) < 0, cls = c.ok ? 'ok' : over ? 'late' : c.d ? 'set' : '', tx = `<em>${k[0]}학기</em> ${c.ok ? '✔' : over ? '⚠' : '○'} ${c.d ? md(c.d) : '미정'}`; return edit ? `<button class="gm ${cls}" data-act="${edit.cell}" data-id="${r.id}" data-k="${k}" title="${esc(c.t || '')}">${tx}</button>` : `<span class="gm ${cls}" title="${esc(c.t || '')}">${tx}</span>`; };
+  const body = rows.map(r => {
+    const v = Object.values(r.cells || {}).filter(Boolean), ok = v.filter(c => c.ok).length;
+    return `<tr><th>${esc(r.name)}${r.rule ? `<small>${esc(r.rule)}</small>` : ''}</th>${cols.map(([t]) => { const ms = ['1', '2'].map(s => mark(r, s + t)).join(''); return `<td>${ms || (edit ? `<button class="gm add" data-act="${edit.add}" data-id="${r.id}" data-t="${t}" aria-label="${esc(r.name)} ${t} 날짜 넣기">＋</button>` : '<span class="mu">–</span>')}</td>`; }).join('')}<td class="glpc">${v.length ? `<span class="glt"><i style="width:${Math.round(ok / v.length * 100)}%"></i></span><small>${ok}/${v.length}</small>` : '<small class="mu">계획 없음</small>'}</td></tr>`;
+  }).join('');
+  return `<div class="glwrap"><table class="gltb"><thead><tr><th>연수</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}<th>진행</th></tr></thead><tbody>${body}</tbody></table></div><p class="mu gllg"><span class="gm ok">✔ 실시</span> <span class="gm set">○ 예정</span> <span class="gm late">⚠ 날짜 지남</span>${edit ? ' · 칸을 누르면 고치고, ＋를 누르면 날짜를 넣습니다.' : ''}</p>`;
+}
+
 /* ---------- 화면 ---------- */
 function ysTabs() {
   return `<div class="tabs ystabs"><button class="tab ${YS_TAB === 'school' ? 'on' : ''}" data-act="ysTab" data-t="school">🏫 학교 연수 운영</button><button class="tab ${YS_TAB === 'me' ? 'on' : ''}" data-act="ysTab" data-t="me">✅ 내 필수연수</button></div>`;
@@ -10048,10 +10095,10 @@ function ysSchoolView() {
     return `<div class="yscard"><div class="ysh">${typeof ypSig === 'function' ? ypSig(r) : ''}<b>${esc(r.name)}</b>${r.dept ? `<span class="ysdept">${esc(r.dept)}</span>` : ''}<span class="ysact"><button class="x" data-act="ysRow" data-id="${r.id}">수정</button><button class="x" data-act="ypRowDel" data-id="${r.id}" aria-label="${esc(r.name)} 삭제">✕</button></span></div>${r.rule ? `<div class="mu ysrule">${esc(r.rule)}</div>` : ''}<div class="yscs">${chips || (tF ? `<span class="mu">${ysTName(tF)} 대상 일정 없음</span>` : '')}<button class="ysc add" data-act="ysAdd" data-id="${r.id}"${tF ? ` data-t="${tF}"` : ''}>＋ 날짜</button></div></div>`;
   };
   return `${roll}<div class="yssum">${stat(soon.length, '예정')}${stat(done, '실시 완료', 'g')}${stat(late.length, '날짜 지남', late.length ? 'r' : '')}${stat(noDate, '날짜 미정', noDate ? 'o' : '')}</div>
-  ${per ? `<div class="ysper"><span class="mu">대상별 실시</span> ${per}</div>` : ''}
+  ${Y.rows.length ? glProg(Y.rows) : ''}
   ${soon.length ? `<div class="ysnext"><b>다가오는 연수</b>${soon.slice(0, 4).map(x => `<div><span class="ysdd">${ddText(dd(x.c.d))}</span> ${md(x.c.d)} ${esc(x.r.name)} <span class="mu">· ${ysTName(x.t)}</span> <button class="x" data-act="ysDone" data-id="${x.r.id}" data-k="${x.k}">실시 완료</button></div>`).join('')}</div>` : ''}
-  <div class="ysbar"><div class="yschips">${chip('all', '전체')}${YS_T.map(t => chip(t[0], t[1])).join('')}${chip('nod', '날짜 미정')}${late.length ? chip('late', '날짜 지남') : ''}${depts.map(d => chip('d:' + d, d)).join('')}</div><button class="btn sm pri" data-act="ysNew">+ 연수 추가</button></div>
-  ${rows.length ? `<div class="yslist">${rows.map(card).join('')}</div>` : Y.rows.length ? '<p class="mu">조건에 맞는 연수가 없습니다.</p>' : `<div class="ysempty"><p>아직 연수가 없습니다.</p><button class="btn pri" data-act="ypPre">📋 법정·필수 교육 목록으로 시작하기</button> <button class="btn" data-act="ysNew">+ 직접 추가</button></div>`}
+  <div class="ysbar"><div class="yschips">${chip('all', '전체')}${YS_T.map(t => chip(t[0], t[1])).join('')}${chip('nod', '날짜 미정')}${late.length ? chip('late', '날짜 지남') : ''}${depts.map(d => chip('d:' + d, d)).join('')}</div><span class="glmode" role="group" aria-label="보기 방식"><button class="${YS_MODE === 'card' ? 'on' : ''}" data-act="ysMode" data-v="card">🗂 카드</button><button class="${YS_MODE === 'glance' ? 'on' : ''}" data-act="ysMode" data-v="glance">📋 한눈에</button></span><button class="btn sm pri" data-act="ysNew">+ 연수 추가</button></div>
+  ${rows.length ? (YS_MODE === 'glance' ? glTable(rows, { cell: 'ypCell', add: 'ysAdd' }) : `<div class="yslist">${rows.map(card).join('')}</div>`) : Y.rows.length ? '<p class="mu">조건에 맞는 연수가 없습니다.</p>' : `<div class="ysempty"><p>아직 연수가 없습니다.</p><button class="btn pri" data-act="ypPre">📋 법정·필수 교육 목록으로 시작하기</button> <button class="btn" data-act="ysNew">+ 직접 추가</button></div>`}
   <details class="ysmore"><summary>가져오기 · 내려받기 · 표로 보기</summary><div class="tools"><button class="btn sm" data-act="ypPre">📋 법정·필수 교육 예시 넣기</button><button class="btn sm" data-act="ypPaste">📥 붙여넣어 가져오기</button><label class="btn sm file">📂 엑셀·CSV 가져오기<input type="file" id="ypFile" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden></label>${/곡선/.test(S.profile.school || '') ? '<button class="btn sm" data-act="ypMine">🏫 곡선중 2026 표 불러오기</button>' : ''}<button class="btn sm" data-act="ypCsv">⬇ 엑셀로 내려받기</button><button class="btn sm" data-act="ysTable">📊 표로 보기</button><a class="btn sm" href="../yeonsu/" target="_blank" rel="noopener">🌐 단독판(링크로 공유하는 연수판) 열기</a></div></details>
   <p class="mu">💡 날짜를 넣으면 캘린더에 나오고 14일 전부터 오늘 화면에 알려 줍니다. 참석자는 이름 없이 <b>인원수</b>만 적고, 증빙은 아래 [파일 올리기]에 넣으세요.</p>`;
 }
@@ -10080,6 +10127,7 @@ Object.assign(A, {
   ysTab(el) { YS_TAB = el.dataset.t; YS_TABLE = false; TF.render(); },
   ysF(el) { YS_F = YS_F === el.dataset.v && el.dataset.v !== 'all' ? 'all' : el.dataset.v; TF.render(); },
   ysTable() { YS_TABLE = !YS_TABLE; TF.render(); },
+  ysMode(el) { YS_MODE = el.dataset.v === 'glance' ? 'glance' : 'card'; localStorage.setItem('tf.ysMode', YS_MODE); TF.render(); },
   ysNew() {
     ask('연수 추가', [{ k: 'name', label: '연수 이름', req: 1, ph: '예: 인권교육, 학교폭력 예방교육' }, { k: 'rule', label: '기준·메모 (선택)', ph: '예: 학생 학기당 2시간, 학부모 연 2회' }, { k: 'dept', label: '주관 부서 (선택)', val: S.profile.dept || '', ph: '예: 학생인권부' }], o => {
       const r = { id: uid(), name: o.name.trim(), rule: (o.rule || '').trim(), dept: (o.dept || '').trim(), cells: {} }; ypD().rows.push(r); commit(); toast('추가했습니다. [＋ 날짜]로 대상별 일정을 넣으세요.');

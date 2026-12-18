@@ -1735,3 +1735,26 @@ html body .ag .nchb .nchx:hover{background:#fdeaea;border-color:#e3a3a3;color:#b
 .yssites{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .ystoday .mu{margin-top:4px}
 @media(max-width:600px){.yssum{grid-template-columns:repeat(2,1fr)}.yslist{grid-template-columns:1fr}}
+
+/* ===== v261 연수 관리 한눈에 보기 · 완료 진행도 ===== */
+.glp{border:1px solid var(--gl-line,#0002);border-radius:12px;background:#fff;padding:12px 14px;margin:8px 0 12px}
+.glhd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.glhd>div{flex:none}.glhd .glt.big{flex:1;min-width:160px}
+.glbig{font-size:32px;font-weight:800;line-height:1;color:#1f7a4d}.glbig small{font-size:16px}
+.glt{display:inline-block;height:8px;background:#0000000f;border-radius:99px;overflow:hidden;vertical-align:middle;width:100%}.glt.big{height:12px}.glt i{display:block;height:100%;background:#2f8f5b;border-radius:99px}
+.glcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 24px;margin-top:10px}
+.glh{font-size:12px;font-weight:700;color:#666;margin:6px 0 4px}
+.glb{display:grid;grid-template-columns:64px 1fr 74px;align-items:center;gap:8px;font-size:13px;margin:3px 0}.gln{text-align:right;white-space:nowrap}.gln small{color:#888}
+.glms{display:flex;gap:6px;flex-wrap:wrap}.glm{display:flex;flex-direction:column;align-items:center;font-size:12px;width:40px}.glm b{font-weight:600}.glm small{color:#888;font-size:11px}
+.glmt{width:14px;height:44px;background:#0000000f;border-radius:4px;display:flex;align-items:flex-end;overflow:hidden;margin-bottom:2px}.glmt i{display:block;width:100%;background:#2f8f5b}
+.glwrap{overflow-x:auto;border:1px solid #0002;border-radius:10px;background:#fff;margin:8px 0}
+.gltb{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
+.gltb th,.gltb td{border-bottom:1px solid #0000001a;padding:7px 8px;text-align:left;vertical-align:middle}
+.gltb thead th{background:#f6f6f3;font-size:12px;color:#555;position:sticky;top:0}
+.gltb tbody th{font-weight:700;min-width:150px}.gltb tbody th small{display:block;font-weight:400;color:#888;font-size:11px;line-height:1.3}
+.gltb td{white-space:nowrap}.glpc{min-width:110px}.glpc .glt{width:60px;margin-right:6px}.glpc small{color:#666;font-size:12px!important}
+.gm{display:inline-block;border:1px solid #0002;background:#fff;border-radius:6px;padding:2px 7px;font:inherit;font-size:12px;margin:1px 3px 1px 0;color:inherit;cursor:pointer}
+span.gm{cursor:default}.gm em{font-style:normal;color:#888;font-size:11px}
+.gm.set{background:#fff6d6;border-color:#e8c860}.gm.ok{background:#e3f5ea;border-color:#8fcfa8}.gm.late{background:#ffe5e1;border-color:#f0a59c}.gm.add{border-style:dashed;color:#999;background:transparent}
+.gllg .gm{cursor:default}
+.glmode{display:inline-flex;border:1px solid #0002;border-radius:9px;overflow:hidden}.glmode button{border:0;background:#fff;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:inherit}.glmode button.on{background:var(--ink);color:#fff}
+@media print{.glwrap{overflow:visible}.gltb{min-width:0}}
