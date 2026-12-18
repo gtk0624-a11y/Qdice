@@ -1670,3 +1670,19 @@ html body .ncg .ncard.dn .nct b,html[data-skin] body .ncg .ncard.dn .nct b{text-
 html body .ncg .ncmore,html[data-skin] body .ncg .ncmore{font-size:11px;color:#787774;padding:0 4px;line-height:16px;font-weight:600;white-space:nowrap;display:block!important}
 @media(max-width:760px){html body .ncg .ncc,html[data-skin] body .ncg .ncc{height:auto!important;min-height:70px!important;padding:2px!important}html body .ncg .ncard,html[data-skin] body .ncg .ncard{height:18px!important;padding:0 3px!important}html body .ncg .ncard .nct b,html[data-skin] body .ncg .ncard .nct b{font-size:10.5px!important;line-height:18px}html body .ncg .ncmore{font-size:10px}html body .ncg .ncplus,html[data-skin] body .ncg .ncplus,html body .ncg .ncc .ncplus,html[data-skin] body .ncg .ncc .ncplus{display:none!important}}
 @media(max-width:559px){html body .ncg .ncc,html[data-skin] body .ncg .ncc{height:auto!important;min-height:58px!important;gap:3px!important}html body .ncg .ncard,html[data-skin] body .ncg .ncard{height:6px!important;padding:0!important;border-left-width:0!important;border-radius:3px!important;background:var(--kc,#999)!important}html body .ncg .ncard .nct,html[data-skin] body .ncg .ncard .nct{display:none!important}html body .ncg .ncmore,html[data-skin] body .ncg .ncmore{display:none!important}}
+
+/* v257 월간 칩 hover 팝업: 전체 제목 + 완료/삭제 */
+html body .ncg .nchov,html[data-skin] body .ncg .nchov{display:none!important}
+@media(min-width:560px){
+html body .ncg .ncc,html[data-skin] body .ncg .ncc{overflow:visible!important}
+html body .ncg .ncard,html[data-skin] body .ncg .ncard{position:relative;overflow:visible!important}
+html body .ncg .ncard:hover,html[data-skin] body .ncg .ncard:hover,html body .ncg .ncard:focus-within{z-index:60}
+html body .ncg .ncard:hover .nchov,html[data-skin] body .ncg .ncard:hover .nchov,html body .ncg .ncard:focus-within .nchov{display:block!important;position:absolute;top:-4px;left:-4px;width:max-content;min-width:100%;max-width:280px;box-sizing:border-box;background:#fff;border:1px solid #e3e2de;border-left:3px solid var(--kc,#999);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:6px 8px 7px;z-index:60;white-space:normal}
+html body .ncg .ncc.sa .nchov,html body .ncg .ncc.su .nchov{left:auto;right:-4px}
+html body .ncg .nchov b{display:block;font-size:12.5px;font-weight:600;line-height:1.4;color:#37352f;word-break:keep-all;overflow-wrap:anywhere}
+html body .ncg .nchk{display:inline-block;margin-top:3px;font-size:10px;color:#fff;border-radius:3px;padding:0 5px;line-height:15px;font-style:normal}
+html body .ncg .nchb{display:flex;gap:6px;margin-top:6px}
+html body .ncg .nchb button{flex:1;font-size:11.5px;line-height:1;padding:6px 8px;border-radius:5px;border:1px solid #d9d8d4;background:#f7f7f5;color:#37352f;cursor:pointer;white-space:nowrap}
+html body .ncg .nchb .nchd:hover{background:#e6f4ea;border-color:#9ccfae}
+html body .ncg .nchb .nchx:hover{background:#fdeaea;border-color:#e3a3a3;color:#b5452f}
+}
