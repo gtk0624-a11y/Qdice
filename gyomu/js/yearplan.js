@@ -116,4 +116,4 @@ buildChunks = function () {
   Object.keys(Y.hist).forEach(y => (Y.hist[y] || []).forEach(r => { const parts = YP_COLS.map(c => { const v = (r.cells || {})[c[0]]; return v ? `${ypLab(c[0])} ${v.d || ''} ${v.t || ''}` : ''; }).filter(Boolean); if (parts.length) out.push({ type: 'training', src: `${y}학년도 교육·훈련표(지난해) · ${r.name}`, text: `${r.name} ${parts.join(' / ')}`, ref: '#/yp' }); }));
   return out;
 };
-if (typeof ORD_NAV !== 'undefined' && !ORD_NAV.some(x => x[0] === 'yp')) ORD_NAV.push(['yp', '연간 교육·훈련']);
+if (typeof ORD_NAV !== 'undefined' && !ORD_NAV.some(x => x[0] === 'yp')) ORD_NAV.push(['yp', '연수 관리']);
