@@ -6,8 +6,8 @@ function calAgenda(ev) {
   ev.filter(e => e.date.startsWith(pre) && !e.span).forEach(e => (by[e.date] = by[e.date] || []).push(e));
   const days = Object.keys(by).sort();
   const seenSpan = new Set(), spans = ev.filter(e => e.span && e.date.startsWith(pre) && !seenSpan.has(e.id) && seenSpan.add(e.id));
-  const rows = days.map(d => `<div class="ag"><b class="${d === today() ? 'tdy' : ''}">${md(d)} <small>${DOW[new Date(d + 'T00:00:00').getDay()]}</small></b><div>${by[d].map(e => `<span class="chp ${kcls(e.kind)} ${e.done ? 'dn' : ''}" data-act="calDay" data-d="${d}">${esc(e.t)}</span>`).join('')}</div></div>`).join('');
-  const sp = spans.map(e => `<span class="chp ${kcls(e.kind)}" data-act="calDay" data-d="${e.date}">${esc(e.t)}</span>`).join('');
+  const rows = days.map(d => `<div class="ag"><b class="${d === today() ? 'tdy' : ''}">${md(d)} <small>${DOW[new Date(d + 'T00:00:00').getDay()]}</small></b><div>${by[d].map(e => `<span class="chp ${kcls(e.kind)} ${e.done ? 'dn' : ''}" data-act="calDay" data-d="${d}">${esc(e.t)}${ncHov(e)}</span>`).join('')}</div></div>`).join('');
+  const sp = spans.map(e => `<span class="chp ${kcls(e.kind)}" data-act="calDay" data-d="${e.date}">${esc(e.t)}${ncHov(e)}</span>`).join('');
   return `<h3 class="h3">${M}월 업무·일정 한눈에</h3>${rows || sp ? rows + (sp ? `<div class="ag"><b>기간</b><div>${sp}</div></div>` : '') : '<p class="mu">이 달은 비어 있습니다. 메신저를 붙여넣거나 아래에서 추가하세요.</p>'}`;
 }
 /* 날짜에 마우스를 올리면 일정 창, 떼면 사라짐 */

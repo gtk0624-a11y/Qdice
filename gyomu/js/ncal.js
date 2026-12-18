@@ -11,13 +11,17 @@ function ncKindSel(i) {
 function ncUrls(t) { return (String(t || '').match(/(?:https?:\/\/|www\.)[^\s<>"'）)]+/g) || []).map(u => u.replace(/[.,;]+$/, '')); }
 function ncLinks(t) { const U = ncUrls(t); return U.length ? U.map(u => { const h = /^www\./.test(u) ? 'https://' + u : u; let lab = u; try { lab = new URL(h).hostname.replace(/^www\./, ''); } catch (e) { } return `<a class="nclk" href="${esc(h)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">🔗 ${esc(lab)}</a>`; }).join('') : ''; }
 function ncDelBtn(e, cls) { return `<button class="${cls}" data-act="ncDel" ${e.note ? `data-note="${e.note}"` : e.id ? `data-id="${e.id}"` : ''} data-k="${esc(e.date + '|' + e.t)}" data-kind="${esc(e.kind || '')}" title="캘린더에서 삭제" aria-label="삭제">🗑</button>`; }
+/* v257 마우스를 올리면 전체 제목 + 완료·삭제 버튼 팝업(월간 칩·'한눈에' 목록 공용) */
+function ncHov(e) {
+  const it = e.id ? S.items.find(x => x.id === e.id) : null, memo = it && it.memo ? String(it.memo).split('\n')[0] : '';
+  return `<div class="nchov"><b>${esc(e.t || memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim() || '제목 없음')}</b><span class="nchk" style="background:${NC_COL(e.kind)}">${esc(e.kind || '')}</span>${memo ? `<span class="nchm">${esc(memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim())}</span>` : ''}<div class="nchb">${it ? `<button class="nchd" data-act="tog" data-id="${it.id}">${e.done ? '↩ 완료 취소' : '✓ 완료'}</button>` : ''}${ncDelBtn(e, 'nchx').replace('🗑</button>', '🗑 삭제</button>')}</div></div>`;
+}
 function ncCard(e) {
   const it = e.id ? S.items.find(x => x.id === e.id) : null, memo = it && it.memo ? String(it.memo).split('\n')[0] : '';
   const ck = it ? `<button class="ncck ${e.done ? 'on' : ''}" data-act="tog" data-id="${it.id}" aria-pressed="${!!e.done}" aria-label="완료 표시"></button>` : '';
   const pin = `<button class="ncpin" data-act="ncPin" ${e.note ? `data-note="${e.note}"` : it ? `data-id="${it.id}"` : `data-t="${esc(e.t)}" data-d="${e.date}"`} title="포스트잇으로 붙이기" aria-label="포스트잇으로 붙이기">📌</button>`;
   const att = e.note ? `data-act="ncOpen" data-note="${e.note}"` : it ? `data-act="ncOpen" data-id="${it.id}"` : `data-act="ncOpen" data-d="${e.date}"`;
-  /* v257 마우스를 올리면 전체 제목 + 완료·삭제 버튼이 떠요(폰은 눌러서 열기) */
-  const hov = `<div class="nchov"><b>${esc(e.t || memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim() || '제목 없음')}</b><span class="nchk" style="background:${NC_COL(e.kind)}">${esc(e.kind || '')}</span><div class="nchb">${it ? `<button class="nchd" data-act="tog" data-id="${it.id}">${e.done ? '↩ 완료 취소' : '✓ 완료'}</button>` : ''}${ncDelBtn(e, 'nchx').replace('🗑</button>', '🗑 삭제</button>')}</div></div>`;
+  const hov = ncHov(e);
   return `<div class="ncard ${e.done ? 'dn' : ''}" style="--kc:${NC_COL(e.kind)}" title="${esc((e.t || '') + (e.kind ? ' · ' + e.kind : ''))}" ${att} role="button" tabindex="0"><div class="nct"><b>${it && it.duet ? '<span class="ncduet" title="듀엣으로 알려줘">💬</span>' : ''}${esc(e.t || memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim() || '제목 없음')}</b>${pin}${ncDelBtn(e, 'ncpin ncx')}</div>${it ? `<div class="ncdn">${ck}<span>완료</span></div>` : ''}<div class="ncm"><i style="background:${NC_COL(e.kind)}">${esc(e.kind)}</i>${memo ? `<span>${esc(memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim())}</span>` : ''}${it && it.memo ? ncLinks(it.memo) : ''}</div>${hov}</div>`;
 }
 /* v246 노션식 월간: 칸마다 한 줄 칩 3개(폰은 색 막대 4개)만 보이고 나머지는 +N개 더보기(누르면 아래 그날 목록) */

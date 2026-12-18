@@ -1686,3 +1686,18 @@ html body .ncg .nchb button{flex:1;font-size:11.5px;line-height:1;padding:6px 8p
 html body .ncg .nchb .nchd:hover{background:#e6f4ea;border-color:#9ccfae}
 html body .ncg .nchb .nchx:hover{background:#fdeaea;border-color:#e3a3a3;color:#b5452f}
 }
+
+/* v258 '업무·일정 한눈에' 칩 hover 팝업 */
+.ag .nchov{display:none!important}
+@media(min-width:560px){
+html body .ag .chp{position:relative}
+html body .ag .chp:hover,html body .ag .chp:focus-within{z-index:60}
+html body .ag .chp:hover .nchov,html body .ag .chp:focus-within .nchov{display:block!important;position:absolute;top:-4px;left:-4px;width:max-content;min-width:100%;max-width:300px;box-sizing:border-box;background:#fff;border:1px solid #e3e2de;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.2);padding:8px 10px;z-index:60;white-space:normal;text-align:left;text-decoration:none!important;font-weight:400;color:#37352f}
+html body .ag .nchov b{display:block;width:auto;font-size:13px;font-weight:600;line-height:1.4;color:#37352f;text-decoration:none!important;word-break:keep-all;overflow-wrap:anywhere}
+html body .ag .nchk{display:inline-block;margin-top:3px;font-size:10px;color:#37352f;border-radius:3px;padding:0 5px;line-height:15px}
+html body .ag .nchm{display:block;margin-top:3px;font-size:11.5px;color:#787774;text-decoration:none!important}
+html body .ag .nchb{display:flex;gap:6px;margin-top:7px}
+html body .ag .nchb button{flex:1;font-size:11.5px;line-height:1;padding:6px 8px;border-radius:5px;border:1px solid #d9d8d4;background:#f7f7f5;color:#37352f;cursor:pointer;white-space:nowrap;text-decoration:none!important}
+html body .ag .nchb .nchd:hover{background:#e6f4ea;border-color:#9ccfae}
+html body .ag .nchb .nchx:hover{background:#fdeaea;border-color:#e3a3a3;color:#b5452f}
+}
