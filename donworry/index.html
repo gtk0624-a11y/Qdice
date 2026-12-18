@@ -67,7 +67,7 @@ tr.total td{background:var(--cream);font-weight:900;border-bottom:0}
 td input.cell{width:100%;border-width:1.5px;padding:5px 8px;border-radius:8px}
 td input.cell.amt{text-align:right;min-width:90px}
 .tw{overflow-x:auto}
-table.wide{min-width:620px}table.ledger{min-width:680px}table.ledger td.fm{font-size:13px;color:#444;white-space:nowrap}table.ledger .sub{font-size:12px;color:#777;font-weight:400;margin-top:2px}table.ledger tr.lr{cursor:pointer}table.ledger tr.lr:hover td{background:#fff8dc}table.ledger tr.gr td{background:#fff0b3;font-weight:700;cursor:pointer}table.ledger tr.detail>td{background:#fffdf3;padding:14px}table.ledger td small{margin-left:6px;color:#555}table.ledger td .bar{display:inline-block;width:70px;vertical-align:middle}.grp{border:2px solid var(--ink,#2a2a35);border-radius:16px;padding:12px 14px;margin:12px 0;background:#fffdf3}.ghd{display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:6px}.grp>.nums{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}.gseg{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:8px 0 4px;border:1.5px solid #2a2a35}.gseg i{display:block;height:100%}.gleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-bottom:8px}.gleg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;border:1px solid #2a2a35}.kids{margin-top:10px;padding-left:12px;border-left:4px solid #ffd84d}table.tpl td{min-width:64px;vertical-align:middle}table.tpl td.num{white-space:nowrap}
+table.wide{min-width:620px}table.ledger{min-width:680px}.reg{border:2px solid #2a2a33;border-radius:12px;padding:12px;margin:10px 0;background:#fffdf3;line-height:1.7}.reg mark{background:#ffe27a;padding:0 2px;border-radius:3px}.regsrc{font-size:12px;font-weight:700;color:#666;margin-bottom:4px}table.ledger td.fm{font-size:13px;color:#444;white-space:nowrap}table.ledger .sub{font-size:12px;color:#777;font-weight:400;margin-top:2px}table.ledger tr.lr{cursor:pointer}table.ledger tr.lr:hover td{background:#fff8dc}table.ledger tr.gr td{background:#fff0b3;font-weight:700;cursor:pointer}table.ledger tr.detail>td{background:#fffdf3;padding:14px}table.ledger td small{margin-left:6px;color:#555}table.ledger td .bar{display:inline-block;width:70px;vertical-align:middle}.grp{border:2px solid var(--ink,#2a2a35);border-radius:16px;padding:12px 14px;margin:12px 0;background:#fffdf3}.ghd{display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:6px}.grp>.nums{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}.gseg{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:8px 0 4px;border:1.5px solid #2a2a35}.gseg i{display:block;height:100%}.gleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-bottom:8px}.gleg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;border:1px solid #2a2a35}.kids{margin-top:10px;padding-left:12px;border-left:4px solid #ffd84d}table.tpl td{min-width:64px;vertical-align:middle}table.tpl td.num{white-space:nowrap}
 table.wide td input.cell:not(.amt){min-width:140px}
 table.wide td input.cell.amt{min-width:110px}
 .item{border:3px solid var(--ink);border-radius:20px;margin-bottom:12px;background:#fff;overflow:hidden}
@@ -533,12 +533,71 @@ async function parseFile(file) { return classifyPlan(await extractDoc(file), fil
 function parsePasted(t) { return classifyPlan(textDoc(t), ''); }
 
 /* ---------- 화면 ---------- */
-const TABS = [['home', '🏠 홈'], ['ledger', '📒 예산 장부'], ['import', '📄 계획서 올리기'], ['events', '🗓️ 행사'], ['request', '📝 예산요구서'], ['settings', '⚙️ 설정·백업']];
+
+/* ===== 🔎 예산줍줍: 예산 규정 파일 검색 (AI 아님·원문 발췌만 보여 줌) ===== */
+async function regPages(file) {
+  const ext = (file.name.split('.').pop() || '').toLowerCase(), buf = await file.arrayBuffer();
+  if (ext === 'pdf') {
+    await loadScript(CDN.pdf); pdfjsLib.GlobalWorkerOptions.workerSrc = CDN.pdfw;
+    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise, out = [];
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const tc = await (await pdf.getPage(n)).getTextContent(), map = new Map();
+      tc.items.forEach(it => { if (!it.str || !it.str.trim()) return; const y = Math.round(it.transform[5] / 4); if (!map.has(y)) map.set(y, []); map.get(y).push(it); });
+      const lines = Array.from(map.keys()).sort((a, b) => b - a).map(y => map.get(y).sort((a, b) => a.transform[4] - b.transform[4]).map(i => i.str).join(' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+      out.push({ p: n, lines });
+    }
+    return out;
+  }
+  const d = await extractDoc(file); return [{ p: 0, lines: (d.lines || []).map(l => String(l).replace(/\s+/g, ' ').trim()).filter(Boolean) }];
+}
+function regChunks(pages) {
+  const out = [];
+  pages.forEach(pg => { let cur = '';
+    pg.lines.forEach(l => { if (cur && (cur.length + l.length > 320)) { out.push({ p: pg.p, t: cur }); cur = ''; } cur += (cur ? ' ' : '') + l; });
+    if (cur) out.push({ p: pg.p, t: cur }); });
+  return out;
+}
+const REG_STOP = /^(알려|알려줘|알려주세요|어떻게|무엇|뭐|뭔가요|인가요|있나요|있어|있는|하나요|해야|되나요|되는|돼|언제|어디|누가|얼마|몇|좀|그리고|또는|관련|대해|대한|에서|해줘|해주세요|할|하는|하면|됩니까|입니까|인지|기준|규정)$/;
+function regWords(q) {
+  return String(q || '').replace(/[?？!.,"'“”()\[\]]/g, ' ').split(/\s+/).map(w => w.replace(/(으로|에서|까지|부터|에게|이나|이라|라고|은|는|이|가|을|를|에|의|도|로|와|과|만)$/, '')).filter(w => w.length >= 2 && !REG_STOP.test(w));
+}
+function regSearch(q) {
+  const words = regWords(q); if (!words.length) return { words, hits: [] };
+  const hits = [];
+  (S.regs || []).forEach(r => r.chunks.forEach((c, i) => {
+    const ns = c.t.replace(/\s+/g, '');
+    let sc = 0; words.forEach(w => { if (ns.includes(w)) sc += 3 + Math.min(2, w.length / 3); else { let b = 0; for (let k = 0; k < w.length - 1; k++) if (ns.includes(w.slice(k, k + 2))) b++; sc += (b / Math.max(1, w.length - 1)) * 1.2; } });
+    if (sc >= 3) hits.push({ f: r.name, p: c.p, t: c.t, sc, i });
+  }));
+  hits.sort((a, b) => b.sc - a.sc); return { words, hits: hits.slice(0, 4) };
+}
+function regHl(t, words) {
+  const ws = words.filter(Boolean).map(w => [...w].map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*')); if (!ws.length) return esc(t);
+  return t.split(new RegExp('(' + ws.join('|') + ')', 'g')).map((x, i) => i % 2 ? '<mark>' + esc(x) + '</mark>' : esc(x)).join('');
+}
+function vRegs() {
+  const regs = S.regs || [], n = regs.reduce((a, r) => a + r.chunks.length, 0);
+  let h = '<div class="card"><h2>🔎 예산줍줍 <span class="tag">예산 규정만 찾아 드려요</span></h2><div class="hint">예산 규정·지침 파일을 넣어 두면, 질문과 가장 가까운 <b>규정 원문</b>을 쪽수와 함께 찾아 보여 줘요. AI가 지어낸 답이 아니라 파일 속 문장 그대로예요. 넣어 둔 규정에 없는 질문은 「찾지 못했어요」라고만 해요.</div>';
+  h += '<form data-form="regAsk"><div class="form"><label class="f" style="grid-column:1/-1">궁금한 점<input name="q" id="regQ" value="' + esc(ui.regQ || '') + '" placeholder="예: 예산요구서 언제까지 내요? / 산출기초는 어떻게 써요? / 잔액 반납 기준" autocomplete="off"></label><button class="btn pri">🔎 규정 찾기</button></div></form>';
+  h += '<div class="row" style="margin-top:8px">' + ['예산요구서 제출 기한', '산출기초 작성', '집행잔액 반납', '회계연도', '학생 및 학부모 참여예산제'].map(x => '<button class="btn sm" data-act="regEx" data-q="' + x + '">' + x + '</button>').join('') + '</div></div>';
+  if (ui.regRes) {
+    const R = ui.regRes;
+    h += '<div class="card"><h3>「' + esc(R.q) + '」 찾은 규정</h3>';
+    if (!regs.length) h += '<div class="warn">아직 넣어 둔 규정 파일이 없어요. 아래에서 규정 파일을 먼저 넣어 주세요.</div>';
+    else if (!R.hits.length) h += '<div class="warn">넣어 둔 규정에서 찾지 못했어요. 다른 단어로 물어보시거나, 담당 부서(행정실)에 확인해 주세요. 규정에 없는 내용은 답하지 않아요.</div>';
+    else h += R.hits.map(x => '<div class="reg"><div class="regsrc">📄 ' + esc(x.f) + (x.p ? ' · ' + x.p + '쪽' : '') + '</div><div>' + regHl(x.t, R.words) + '</div></div>').join('') + '<div class="hint">※ 비슷한 문장을 찾아 보여 드리는 거예요. 중요한 결정은 원문 파일과 행정실 확인을 거치세요.</div>';
+    h += '</div>';
+  }
+  h += '<div class="card"><h3>📚 넣어 둔 규정 (' + regs.length + '개 · ' + n + '조각)</h3>' + (regs.length ? '<div class="tw"><table><tr><th>파일</th><th class="num">조각</th><th></th></tr>' + regs.map(r => '<tr><td>' + esc(r.name) + '</td><td class="num">' + r.chunks.length + '</td><td><button class="btn sm del" data-act="regDel" data-id="' + r.id + '">삭제</button></td></tr>').join('') + '</table></div>' : '<div class="hint">아직 없어요.</div>') +
+    '<label class="drop" style="margin-top:10px"><b>📂 예산 규정 파일 넣기</b><div class="sub">PDF · 한글(hwpx) · 워드 · txt · 여러 개 가능 — 이 컴퓨터 브라우저에만 저장돼요</div><input type="file" id="regIn" accept=".pdf,.hwpx,.hwp,.docx,.txt,.md" multiple hidden></label></div>';
+  return h;
+}
+const TABS = [['home', '🏠 홈'], ['ledger', '📒 예산 장부'], ['import', '📄 계획서 올리기'], ['events', '🗓️ 행사'], ['request', '📝 예산요구서'], ['regs', '🔎 예산줍줍'], ['settings', '⚙️ 설정·백업']];
 function render() {
   $('tabs').innerHTML = TABS.map(([k, v]) => '<button data-act="tab" data-k="' + k + '"' + (ui.tab === k ? ' class="on"' : '') + '>' + v + '</button>').join('');
   $('ownerLine').textContent = (S.owner ? S.owner + ' · ' : '') + S.year + '학년도';
   $('demoBanner').hidden = !DEMO;
-  const fn = { home: vHome, ledger: vLedger, import: vImport, events: vEvents, request: vRequest, settings: vSettings }[ui.tab];
+  const fn = { home: vHome, ledger: vLedger, import: vImport, events: vEvents, request: vRequest, regs: vRegs, settings: vSettings }[ui.tab];
   $('view').innerHTML = fn();
   if (typeof qFull === 'function') qFull();
 }
@@ -966,6 +1025,7 @@ document.addEventListener('change', e => {
   if (t.id === 'fileReq') { if (t.files[0]) handleFile(t.files[0], 'req'); return; }
   if (t.id === 'tplAc') { const f = ui.tpl; const n = tplBuild(f.grid, f.src, f.name, +t.value); if (n) { ui.tpl = n; render(); } return; }
   if (t.id === 'qsel') { ui.quickItem = t.value; qFull(); return; }
+  if (t.id === 'regIn') { const fs = [...t.files]; t.value = ''; (async () => { for (const f of fs) { try { toast(f.name + ' 읽는 중…'); const ch = regChunks(await regPages(f)); if (!ch.length) { toast(f.name + ': 글자를 찾지 못했어요(스캔 파일은 안 돼요)'); continue; } S.regs = (S.regs || []).filter(r => r.name !== f.name).concat([{ id: uid(), name: f.name, chunks: ch }]); save(); toast(f.name + ' 넣었어요 (' + ch.length + '조각)'); } catch (er) { toast(f.name + ': ' + (er.message || '못 읽었어요')); } } render(); })(); return; }
   if (t.id === 'ldept') { ui.ldept = t.value; if (t.value !== '*') S.myDept = t.value; save(); render(); return; }
   if (t.dataset.dsel !== undefined) { ui.draftDept = t.value; if (t.value && t.value !== '*') S.myDept = t.value; ui.draft.forEach(d => { d.on = t.value !== '*' && d.dept === t.value; }); save(); render(); return; }
   if (t.dataset.all !== undefined) { ui.draft.forEach(d => { if (!ui.dv || ui.dv(d)) d.on = t.checked; }); render(); return; }
@@ -1005,6 +1065,7 @@ document.addEventListener('submit', e => {
   if ((kind === 'addItem' || kind === 'saveItem') && intIn(fd.alloc) === null) return toast('금액은 원 단위 정수로 입력해 주세요(소수점 불가)');
   if (kind === 'addItem') { S.items.push({ id: uid(), name: fd.name.trim(), group: (fd.group || '').trim(), sub: (fd.sub || '').trim(), cost: (fd.cost || '').trim(), formula: (fd.formula || '').trim(), dept: (fd.dept || '').trim(), alloc: intIn(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim(), spent: [] }); save(); toast('장부에 추가했어요'); render(); }
   else if (kind === 'saveItem') { const it = S.items.find(x => x.id === f.dataset.id); Object.assign(it, { name: fd.name.trim(), group: (fd.group || '').trim(), sub: (fd.sub || '').trim(), cost: (fd.cost || '').trim(), formula: (fd.formula || '').trim(), dept: (fd.dept || '').trim(), alloc: intIn(fd.alloc), deadline: fd.deadline || '', memo: (fd.memo || '').trim() }); ui.edit = null; save(); toast('저장했어요'); render(); }
+  else if (kind === 'regAsk') { ui.regQ = (fd.q || '').trim(); ui.regRes = ui.regQ ? Object.assign({ q: ui.regQ }, regSearch(ui.regQ)) : null; render(); }
   else if (kind === 'quickSpend') { const it = S.items.find(x => x.id === fd.itemId); if (!it) return toast('예산을 골라 주세요'); const am = intIn(fd.amount); if (am === null) return toast('금액은 원 단위 정수로 입력해 주세요(소수점 불가)'); if (!am) return toast('금액을 확인해 주세요'); it.spent.push({ id: uid(), date: fd.date || iso(today()), title: fd.title.trim(), amount: am, st: fd.st === 'plan' ? 'plan' : 'done' }); ui.quickItem = it.id; save(); const c = calc(it); toast(c.bal < 0 ? '⚠️ ' + itemLabel(it) + ' 예산을 ' + won(-c.bal) + '원 넘었어요' : '기록했어요 · ' + itemLabel(it) + ' 잔액 ' + won(c.bal) + '원'); render(); }
   else if (kind === 'addSpent') { const it = S.items.find(x => x.id === f.dataset.id); const am2 = intIn(fd.amount); if (am2 === null) return toast('금액은 원 단위 정수로 입력해 주세요(소수점 불가)'); it.spent.push({ id: uid(), date: fd.date || iso(today()), title: fd.title.trim(), amount: am2, st: fd.st === 'plan' ? 'plan' : 'done' }); save(); const c = calc(it); toast(c.bal < 0 ? '⚠️ 예산을 ' + won(-c.bal) + '원 넘었어요' : '기록했어요 · 잔액 ' + won(c.bal) + '원'); render(); }
   else if (kind === 'addEvent') { S.events.push({ id: uid(), name: fd.name.trim(), date: fd.date || '', itemId: fd.itemId || '', done: false, todos: [] }); save(); render(); }
@@ -1042,6 +1103,8 @@ function act(a, d) {
   else if (a === 'doneEvent') { const ev = S.events.find(x => x.id === d.id); ev.done = !ev.done; save(); render(); }
   else if (a === 'delTodo') { const ev = S.events.find(x => x.id === d.id); ev.todos.splice(+d.i, 1); save(); render(); }
   else if (a === 'sampleTxt') { $('pasteTxt').value = '학생인권 교육 운영 500,000원 12월 20일까지\n교권보호 연수 300,000원 2027-03-10\n곡선제 운영 800,000원\n- 인권규정 개정 협의회 20만원 1월 15일'; }
+  else if (a === 'regEx') { ui.regQ = d.q; ui.regRes = Object.assign({ q: d.q }, regSearch(d.q)); render(); }
+  else if (a === 'regDel') { if (confirm('이 규정 파일을 지울까요?')) { S.regs = (S.regs || []).filter(r => r.id !== d.id); ui.regRes = null; save(); render(); } }
   else if (a === 'spParse') { const v = $('spTxt').value; ui.spd = parseSpend(v); render(); $('spTxt').value = v; toast(ui.spd.length ? ui.spd.length + '건을 읽었어요' : '읽은 내용이 없어요'); }
   else if (a === 'spClear') { ui.spd = null; render(); }
   else if (a === 'spAdd') {
