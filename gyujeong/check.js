@@ -144,12 +144,14 @@ const K={doc:null,items:[],fields:[],match:[],busy:false,tab:'m',open:-1,filter:
    ===================================================================== */
 async function readAny(file){
   const nm=file.name||'';
-  if(/\.hwp$/i.test(nm)) throw new Error('hwp');
+  if(/\.hwp$/i.test(nm)){ await needHWP(); return window.HWP.lines(await file.arrayBuffer()); }
   if(/\.pdf$/i.test(nm)) return readPdfLines(file);
   if(/\.(hwpx|docx)$/i.test(nm)) return readZipDoc(file,/\.hwpx$/i.test(nm)?'hwpx':'docx');
   if(/\.(txt|csv)$/i.test(nm) || /^text\//.test(file.type)) return textLines(await file.text());
   throw new Error('type');
 }
+let hwpP=null;
+function needHWP(){ if(window.HWP) return Promise.resolve(); if(!hwpP) hwpP=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='hwp.js?v=1'; sc.onload=()=>res(); sc.onerror=()=>{ hwpP=null; rej(new Error('hwplib')); }; document.head.appendChild(sc); }); return hwpP; }
 function textLines(t){
   return String(t||'').replace(/\r/g,'').split('\n').map(s=>{
     let cells=s.includes('\t')? s.split('\t').map(x=>x.trim()) : null;
@@ -495,9 +497,9 @@ function renderIn(){
   const docsN=G.S.docs.length;
   const scopeSel='<select class="cksel" id="ckScope" aria-label="맞댈 규정"><option value="">켜 둔 규정 전체 ('+G.liveDocs().length+'개)</option>'+G.S.docs.map(d=>'<option value="'+esc(d.id)+'"'+(K.scope===d.id?' selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select>';
   if(!K.doc){
-    $('ckIn').innerHTML='<div class="ckdz" data-ck="pick" role="button" tabindex="0"><b>📄 점검할 서류를 끌어다 놓거나 눌러서 고르세요</b><small>PDF · 한글(.hwpx) · 워드(.docx) · 글(.txt)</small></div>'
+    $('ckIn').innerHTML='<div class="ckdz" data-ck="pick" role="button" tabindex="0"><b>📄 점검할 서류를 끌어다 놓거나 눌러서 고르세요</b><small>한글(.hwp·.hwpx) · PDF · 워드(.docx) · 글(.txt) — 끌어다 놓아도 돼요</small></div>'
      +'<details class="ckpaste"><summary>✍ 글로 붙여넣기 (한글 표를 복사해 붙여도 돼요)</summary><textarea id="ckPaste" placeholder="서류 내용을 붙여넣으세요"></textarea><div class="ckrow"><button class="b s" type="button" data-ck="paste">이 글 점검하기</button></div></details>'
-     +'<p class="ckhint">한글 <b>.hwp</b>는 브라우저가 못 읽어요 → 한글에서 <b>[다른 이름으로 저장] → .hwpx</b> 또는 <b>[PDF로 저장]</b> 후 넣어 주세요. 넣은 서류는 <b>저장하지 않고</b> 어디로도 보내지 않아요.</p>';
+     +'<p class="ckhint">한글 파일(.hwp·.hwpx)을 그대로 넣으면 돼요. 표 안 글자도 칸별로 읽어요. 넣은 서류는 <b>저장하지 않고</b> 어디로도 보내지 않아요.</p>';
     return;
   }
   const D=K.doc;
@@ -692,10 +694,16 @@ async function loadDoc(name,lines){
 async function addFile(f){
   if(!f) return; if(K.busy){ G.toast('지금 읽는 서류가 끝난 뒤에 넣어 주세요.'); return; }
   K.busy=true; $('ckBody').innerHTML='<p class="ckhint">「'+esc(f.name)+'」 읽는 중…</p>';
-  try{ const lines=await readAny(f); if(!lines.length) throw new Error('empty'); await loadDoc(f.name.replace(/\.(pdf|hwpx|docx|txt|csv)$/i,''),lines); }
+  try{ const lines=await readAny(f); if(!lines.length) throw new Error('empty'); await loadDoc(f.name.replace(/\.(pdf|hwpx|hwp|docx|txt|csv)$/i,''),lines); }
   catch(e){ const m=e&&e.message;
-    const msg= m==='hwp'? '한글 <b>.hwp</b> 파일은 브라우저가 읽을 수 없어요. 한글에서 <b>[파일] → [다른 이름으로 저장] → 파일 형식 .hwpx</b>로 저장하거나 <b>[PDF로 저장하기]</b> 후 넣어 주세요.'
-      : m==='type'? 'PDF · 한글(.hwpx) · 워드(.docx) · 글(.txt) 파일만 넣을 수 있어요.'
+    const hc=e&&e.code;
+    const msg= hc==='hwp-pw'? '<b>암호가 걸린 한글 파일</b>이라 읽을 수 없어요. 한글에서 열어 <b>[보안] → [문서 암호 변경/해제]</b>로 암호를 푼 뒤 저장해 넣어 주세요.'
+      : hc==='hwp-dist'? '<b>배포용으로 잠긴 한글 파일</b>이라 읽을 수 없어요(내용이 잠겨 있어요). 원본 파일을 받거나, 한글에서 열어 내용을 복사해 [✍ 글로 붙여넣기]로 넣어 주세요.'
+      : hc==='hwp-drm'? '<b>보안(DRM)이 걸린 한글 파일</b>이라 읽을 수 없어요. 보안을 푼 원본이나 PDF로 넣어 주세요.'
+      : hc==='hwp-old'? '<b>한글 97 이전(옛 형식)</b> 파일이에요. 한글에서 열어 <b>[다른 이름으로 저장]</b>으로 새 형식(.hwp 또는 .hwpx)으로 저장해 넣어 주세요.'
+      : hc==='hwp-bad'? '한글 파일을 읽지 못했어요: '+esc(e.message)+' 한글에서 열어 다시 저장하거나 .hwpx·PDF로 저장해 넣어 주세요.'
+      : m==='hwplib'? '한글 읽기 부품(hwp.js)을 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고침(F5) 해 주세요.'
+      : m==='type'? '한글(.hwp·.hwpx) · PDF · 워드(.docx) · 글(.txt) 파일만 넣을 수 있어요.'
       : m==='scan'? '글자를 읽을 수 없는 PDF예요(스캔한 그림 PDF). 원본 파일을 PDF나 .hwpx로 다시 저장해 넣어 주세요.'
       : m==='old'? '이 브라우저는 .hwpx를 풀 수 없어요. <b>최신 크롬</b>에서 열어 주세요.'
       : (/password/i.test(m||'')||(e&&e.name==='PasswordException'))? '암호가 걸린 PDF예요. 암호를 푼 파일을 넣어 주세요.'
@@ -789,7 +797,7 @@ async function importLists(f){
 function helpHTML(){
   return '<div class="ckhint" style="font-size:13px;color:#344054;line-height:1.65"><b style="color:#2e2870;font-size:14px">📝 서류 점검 사용법</b><ol style="padding-left:1.3em;margin:6px 0">'
    +'<li><b>규정집을 먼저 넣어요.</b> 처음 화면의 [📚 내 문서]에 전보 규정·다면평가 지침 같은 PDF를 넣어 둬요.</li>'
-   +'<li><b>점검할 서류를 넣어요.</b> PDF·.hwpx·.docx·.txt 또는 글 붙여넣기. 한글 .hwp는 .hwpx나 PDF로 저장해서 넣어요.</li>'
+   +'<li><b>점검할 서류를 넣어요.</b> 한글(.hwp·.hwpx)·PDF·.docx·.txt 파일을 끌어다 놓거나 고르고, 글 붙여넣기도 돼요. 암호·배포용 한글 파일은 읽지 못해요.</li>'
    +'<li><b>📘 조항 맞대기</b>: 항목을 누르면 관련 조항이 펼쳐져요. [다른 후보]·[다시 찾기]로 맞는 조항을 고르고 ✔/✖와 메모를 남겨요.</li>'
    +'<li><b>✅ 점검표</b>: 문서 종류별로 한 번 만들어 두면 서류를 넣을 때마다 바로 검사해요. 점검 항목마다 <b>규정 근거 조항</b>을 연결해야 저장돼요. 해마다 [복사해 새 학년도용 만들기]로 고쳐 써요.</li>'
    +'<li><b>나눠 쓰기</b>: 점검표는 [⋯ → 내보내기] 파일로 다른 선생님께 줄 수 있어요(서류 내용은 들어가지 않아요).</li></ol>'
@@ -821,6 +829,6 @@ function maskLines(){
 
 /* ===== 밖에서 쓰는 문 ===== */
 window.CK={open,close,isOpen:()=>!box.hidden,addFile,ai:CK_AI,
-  /* 시험용 */ _t:{render,startEdit,TEMPLATES,saveEditor,splitItems,extractFields,textLines,calc,findDates,FMTS,ruleProblem,runRule,loadDoc,K,maskText,unzip,readZipDoc,xmlLines,numOf,keywords}};
+  /* 시험용 */ _t:{readAny,render,startEdit,TEMPLATES,saveEditor,splitItems,extractFields,textLines,calc,findDates,FMTS,ruleProblem,runRule,loadDoc,K,maskText,unzip,readZipDoc,xmlLines,numOf,keywords}};
 loadLists();
 })();
