@@ -85,7 +85,8 @@ const CSS=`
 .ckln{display:flex;gap:6px;font-size:13px;line-height:1.5;padding:2px 4px;border-radius:5px}
 .ckln .no{flex:none;width:30px;text-align:right;color:#98a2b3;font-size:11.5px;padding-top:1px}
 .ckln .tx{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
-.ckln.bad{background:#fdecec}.ckln.flash{outline:2px solid #f59e0b}
+.ckln.bad{background:#fbd9d9;box-shadow:inset 3px 0 0 #f08a8a}
+#ckMore[hidden]{display:none}.ckln.flash{outline:2px solid #f59e0b}
 .ckln .pg{font-size:10.5px;padding:0 4px}
 .ckpg{font-size:11.5px;color:#7a6fd0;font-weight:700;margin:8px 0 2px}
 .ckf{display:inline;background:#ece9fb;border-radius:4px;padding:0 2px}
