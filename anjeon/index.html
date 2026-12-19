@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>안전줍줍 · 학교 안전업무</title>
+<meta name="description" content="대피·봉쇄훈련 인원보고, 위험 제보, 안전사고 첫 대응, 순찰·안전점검, CCTV·출입문 관리를 학교 링크 하나로">
+<meta name="theme-color" content="#16181c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f3f3f0;--card:#fff;--ink:#16181c;--mute:#646a73;--line:#e0e0da;--yel:#ffd200;--yel2:#fff4bf;--red:#d4282e;--red2:#fde3e3;--grn:#1d7a46;--grn2:#dff3e7;--blu:#2a59c9;--blu2:#e6ecfb;--r:12px}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}a{color:var(--blu)}
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:5px solid var(--yel)}
+.brand{display:flex;align-items:baseline;gap:8px;margin-right:auto;text-decoration:none;color:#fff}.brand b{font-size:17px;letter-spacing:-.02em}.brand span{font-size:13px;opacity:.75}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#ffffff1a;border:1px solid #ffffff38;border-radius:999px;padding:4px 11px;font-size:13px;color:#fff;cursor:pointer;text-decoration:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block}.dot.off{background:#f87171}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 14px 70px}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 0 14px;scrollbar-width:none}
+.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font-weight:700;color:var(--mute);cursor:pointer;position:relative}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.tabs .n{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px;margin-left:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 6px}.card h3{font-size:15px;margin:0 0 6px}
+.mu{color:var(--mute);font-size:13.5px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:700;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--ink)}.btn.pri{background:var(--yel);border-color:var(--yel);color:var(--ink)}.btn.dk{background:var(--ink);border-color:var(--ink);color:#fff}.btn.rd{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:8px}.btn.wide{width:100%;min-height:54px;font-size:17px;border-radius:12px}
+.btn:disabled{opacity:.45;cursor:default}
+.x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:13px;padding:2px 5px;text-decoration:underline;text-underline-offset:3px}.x:hover{color:var(--red)}
+input,select,textarea{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;min-height:42px;width:100%;font-size:16px}textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--blu);outline-offset:1px}
+label.f{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;cursor:pointer;text-align:left;display:block;width:100%;color:inherit;text-decoration:none}
+.tile b.big{display:block;font-size:30px;overflow-wrap:anywhere;line-height:1.1;font-weight:800}.tile .mu{display:block}
+.tile.al{border-color:var(--red);background:var(--red2)}.tile.al b.big{color:var(--red)}
+.hero{padding:24px 0 8px}.hero h1{font-size:clamp(26px,4.6vw,40px);line-height:1.2;letter-spacing:-.03em;margin:0 0 10px}.hero p{font-size:16px;color:#3d434b;max-width:62ch;margin:0 0 16px}
+.pick{display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left;font-size:15px;min-height:120px}.pick b{font-size:17px}
+.role{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.role button{min-height:96px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer;text-align:left;padding:14px;display:flex;flex-direction:column;gap:4px}
+.role button b{font-size:17px}.role button:hover{border-color:var(--ink)}.role button.y{background:var(--yel);border-color:var(--yel)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:#eceae3;white-space:nowrap}
+.tag.r{background:var(--red2);color:var(--red)}.tag.g{background:var(--grn2);color:var(--grn)}.tag.y{background:var(--yel2);color:#7a5b00}.tag.b{background:var(--blu2);color:var(--blu)}
+.list{display:flex;flex-direction:column}.it{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.it:last-child{border-bottom:0}
+.it .main{flex:1}.it .main b{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.fc{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:14px;font-weight:600;min-height:36px}.fc.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* 훈련 상황판 */
+.board{background:var(--ink);color:#f3f4f6;border-radius:16px;padding:16px}
+.board .hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.timer{font-size:clamp(36px,7vw,56px);font-weight:800;font-variant-numeric:tabular-nums;color:var(--yel);line-height:1}
+.sum{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:15px}.sum b{font-size:24px;color:var(--yel)}
+.cls{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin-top:12px}
+.cl{min-height:70px;border-radius:12px;border:2px solid #3b4048;background:#1f2329;color:#f3f4f6;font-size:15px;font-weight:800;line-height:1.2;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cl small{display:block;font-weight:500;font-size:12px;color:#aab0b9;margin-top:2px}
+.cl.ok{background:#1d7a46;border-color:#1d7a46}.cl.ok small{color:#d9f2e3}
+.cl.bad{background:var(--red);border-color:#ff8f92;animation:bl 1s infinite alternate}.cl.bad small{color:#fff}
+@keyframes bl{to{border-color:#fff}}
+@media(prefers-reduced-motion:reduce){.cl.bad{animation:none}}
+.board .btn{background:transparent;color:#fff;border-color:#4a505b}.board .btn.pri{background:var(--yel);color:var(--ink);border-color:var(--yel)}
+/* 폰 입력 */
+.num{display:flex;align-items:center;gap:8px}.num button{width:52px;height:52px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:24px;font-weight:800;cursor:pointer;flex:none}
+.num input{text-align:center;font-size:26px;font-weight:800;height:52px}
+.ck{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.ck .t{flex:1 1 170px}.ck .seg{margin-left:auto}.ck .t small{display:block;color:var(--mute);font-size:12.5px}
+.ck button.box{width:34px;height:34px;border-radius:9px;border:2px solid var(--ink);background:#fff;cursor:pointer;flex:none;font-weight:800;font-size:16px}
+.ck.on button.box{background:var(--ink);color:var(--yel)}.ck.on .t>span{color:var(--mute)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:0 1 auto;max-width:100%}.seg button{border:0;background:#fff;padding:0 10px;min-height:38px;cursor:pointer;font-weight:700;font-size:13px;border-right:1px solid var(--line)}.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:#fff}.seg button.on.r{background:var(--red)}.seg button.on.g{background:var(--grn)}
+.alert{background:var(--red2);border:1px solid #f4b5b7;color:#7d1418;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.note{background:var(--yel2);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
+.ph{max-width:100%;border-radius:10px;margin-top:6px;display:block;max-height:260px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}th{font-size:12.5px;color:var(--mute);font-weight:600}
+.tw{overflow-x:auto}
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,94vw);max-height:90vh;box-shadow:0 20px 60px #0004}dialog form{padding:18px;overflow:auto;max-height:90vh}dialog h3{margin:0 0 8px}
+dialog .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}dialog .btns button{min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;cursor:pointer}dialog .btns .pri{background:var(--yel);border-color:var(--yel)}
+dialog label{display:block;font-size:13px;color:var(--mute);margin-top:8px}dialog label input,dialog label select,dialog label textarea{margin-top:3px;color:var(--ink)}
+dialog .hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+#toast{visibility:hidden;position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;z-index:99;transition:transform .25s;max-width:92vw;text-align:center}#toast.on{visibility:visible;transform:translateX(-50%)}
+footer{text-align:center;color:var(--mute);font-size:12.5px;padding:20px}
+.qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.qr{border:2px solid var(--ink);border-radius:14px;padding:12px;text-align:center;background:#fff;break-inside:avoid}.qr .q{display:flex;justify-content:center;margin:6px 0}.qr .q img,.qr .q svg{width:160px;height:160px}.qr b{display:block;font-size:16px}.qr.big{grid-column:1/-1}.qr.big .q img,.qr.big .q svg{width:240px;height:240px}
+@media print{.top,.tabs,.noprint,footer,#toast{display:none!important}body{background:#fff}.card{border:0;padding:0}.wrap{padding:0}.qrs{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="#"><b>안전줍줍</b><span id="sch"></span></a><span id="conn"></span><span id="who"></span></header>
+<main class="wrap" id="app"><p class="mu">불러오는 중…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<footer>안전줍줍 · 학생인권부 안전업무 · 사고 기록과 CCTV 열람 사유는 교사 번호로 잠가 저장합니다</footer>
+<script>
+'use strict';
+/* =========================================================
+   안전줍줍 — 학생인권부 안전업무 (훈련·제보·사고·순찰·점검·CCTV·출입문)
+   저장: Firebase RTDB rooms/ANJEON/{학교코드}  (예시 DEMO = 이 기기 저장)
+   meta{school,pin,tpin,ppin,tkw,tchk,keep,live,cre}
+     pin  = sha(code:관리비밀번호)   tpin = sha(code:t:교사번호)   ppin = sha(code:p:순찰PIN)
+     tkw  = 관리 비밀번호 열쇠로 잠근 교사 번호(관리자가 기록을 열 때 씀)
+     tchk = 교사 번호 열쇠로 잠근 'anjeon-ok'
+   classes{id:{n,k,o}} zones{id:{n,pat,chk,o}} doors{id:{n,op,cl,o}}
+   drills{id:{t,mode,st,end,rep{classId:{p,a,why,miss,lock,inj,help,ts,by}}}}
+   reports{id:{no,ts,place,cat,txt,gr,img,st,ans,upd}}  imgs{id:dataURL}
+   acc{id:{ts,place,kind,st,steps{k:ts},enc,by}}   enc = {stu,story,act,hosp,parent,memo}
+   pat{id:{d,who,role,st,en,z{zoneId:{ts,ok,note}}}}
+   chk{YYYY-MM:{zoneId:{by,ts,it{k:0|1},note,fix}}}
+   cams{id:{no,fl,loc,kind,sign,yr,o,bad{s,d,by}}}  camchk{YYYY-MM-DD:{camId:{s,by,ts}}}
+   bells{id:{loc,pol,o}} bellchk{YYYY-MM:{id:{ok,by,ts}}}
+   reqs{id:{d,cams,span,sd,st,enc,by,ts}}  enc = {who,why,res}
+   blind{id:{loc,src,st,d,note}}
+   doorchk{YYYY-MM-DD:{doorId:{am,pm,note}}}
+   svs{in,over,ts}  ← S.V.S가 5분마다 써 줌
+   ========================================================= */
+const FB = {
+  apiKey: "AIzaSyAPJAMUITr6w0H63Ze1L1eViCsuq3zXlbE",
+  authDomain: "nation-game-cf684.firebaseapp.com",
+  databaseURL: "https://nation-game-cf684-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "nation-game-cf684",
+  storageBucket: "nation-game-cf684.firebasestorage.app",
+  messagingSenderId: "947361689624",
+  appId: "1:947361689624:web:9f09cd27fbd2334ae0136d"
+};
+const ROOT = 'rooms/ANJEON', DOW = '일월화수목금토';
+const DRILLS = [['지진 대피훈련', 'evac'], ['화재 대피훈련', 'evac'], ['민방위 훈련', 'evac'], ['무단침입 대응(봉쇄) 훈련', 'lock'], ['실제 상황 인원 확인', 'evac'], ['기타 훈련', 'evac']];
+const ABS = ['보건실', '결석·조퇴', '특별실·상담', '화장실', '기타'];
+const RCAT = ['미끄럼·바닥', '파손·날카로운 곳', '전기·화재 위험', '추락 위험(창문·난간)', 'CCTV 안 보이는 곳', '수상한 사람·출입', '기타'];
+const RST = [['new', '접수', 'r'], ['doing', '처리 중', 'y'], ['admin', '행정실 이관', 'b'], ['done', '처리 완료', 'g'], ['drop', '처리 안 함', '']];
+const AKIND = ['넘어짐·미끄러짐', '부딪힘', '체육활동 중 부상', '베임·찔림', '화상', '끼임', '추락', '알레르기·쓰러짐', '기타'];
+const ASTEP = [['calm', '학생 안정, 2차 사고 막기', '움직이지 않게 하고 주변 학생을 떨어뜨립니다'], ['nurse', '보건실 연락 · 보건교사 도착', '보건교사가 오기 전엔 지혈·냉찜질만'], ['119', '119 필요한지 판단', '의식 없음·호흡 이상·심한 출혈·머리·목 부상 의심·골절 의심이면 바로 119'], ['parent', '보호자 연락', '상태·이송 병원을 짧게 알리고 시각을 남깁니다'], ['report', '교감·학생인권부 보고', ''], ['hr', '담임 알림', ''], ['gongje', '학교안전공제 사고통지 안내', '행정실이 공제회에 통지 · 보호자에게 청구 절차 안내']];
+const CITEMS = [['floor', '바닥·계단 미끄럼·파손'], ['fall', '창문·난간·추락 위험'], ['elec', '콘센트·전선·전기'], ['fire', '소화기·비상구·대피로'], ['fix', '기구·가구 고정'], ['etc', '기타 위험']];
+const CAMS = [['ok', '정상', 'g'], ['off', '화면 안 나옴', 'r'], ['angle', '각도 틀어짐', 'r'], ['dirty', '흐림·가림', 'r']];
+const QST = [['in', '접수', 'r'], ['ok', '승인', 'y'], ['seen', '열람 완료', 'g'], ['given', '제공 완료', 'g'], ['no', '불가', '']];
+const BST = [['req', '설치 요청', 'r'], ['plan', '설치 예정', 'y'], ['done', '해결', 'g']];
+
+/* ---------- 작은 도구 ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rid = (n = 6, A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') => { let s = ''; for (const x of crypto.getRandomValues(new Uint8Array(n))) s += A[x % A.length]; return s; };
+const pid = () => Date.now().toString(36) + rid(4, 'abcdefghijkmnpqrstuvwxyz23456789');
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const ym = () => today().slice(0, 7);
+const hm = t => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const md = s => s ? `${+s.slice(5, 7)}/${+s.slice(8, 10)}` : '';
+const mdw = s => s ? `${md(s)}(${DOW[new Date(s + 'T00:00:00').getDay()]})` : '';
+const dt = t => t ? `${md(ymd(new Date(t)))} ${hm(t)}` : '';
+const dd = s => s ? Math.round((new Date(s + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5) : null;
+const mmss = s => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+const schoolYear = () => { const d = new Date(); return d.getMonth() >= 2 ? d.getFullYear() : d.getFullYear() - 1; };
+const inSY = (t, y) => { const d = new Date(t); const sy = d.getMonth() >= 2 ? d.getFullYear() : d.getFullYear() - 1; return sy === y; };
+const ent = o => Object.entries(o || {}).map(([id, v]) => Object.assign({}, v, { id }));
+const byO = (a, b) => (a.o || 0) - (b.o || 0) || String(a.n || a.no || a.loc || '').localeCompare(String(b.n || b.no || b.loc || ''), 'ko', { numeric: true });
+const stTag = (L, v) => { const x = L.find(s => s[0] === v) || L[0]; return `<span class="tag ${x[2]}">${x[1]}</span>`; };
+async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+const b64 = u => btoa(String.fromCharCode(...u)), ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(room, pass) { const e = new TextEncoder(); const base = await crypto.subtle.importKey('raw', e.encode(pass), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: e.encode('anjeon:' + room), iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+async function encW(key, o) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(o))); return b64(iv) + '.' + b64(new Uint8Array(ct)); }
+async function decW(key, s) { const [a, b] = String(s).split('.'); const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(a) }, key, ub64(b)); return JSON.parse(new TextDecoder().decode(pt)); }
+const DEC = new Map();
+async function enc(o) { if (!S.key) throw new Error('nokey'); const s = await encW(S.key, o); DEC.set(s, o); return s; }
+async function dec(s) { if (!s) return {}; if (DEC.has(s)) return DEC.get(s); if (!S.key) return null; try { const o = await decW(S.key, s); DEC.set(s, o); return o; } catch (e) { return null; } }
+let tT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 2800); }
+function fail(e) { const c = String((e && (e.code || e.message)) || ''); toast(/permission/i.test(c) ? '서버가 저장을 허락하지 않았습니다.' : /network|offline|unavailable/i.test(c) ? '인터넷 연결을 확인해 주세요.' : '저장하지 못했습니다. 다시 눌러 주세요.'); console.warn(e); }
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast('복사했습니다.'); } catch (e) { const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); toast('복사했습니다.'); } catch (_) { toast('복사하지 못했습니다.'); } x.remove(); } }
+function download(name, text) { const b = new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+const csvQ = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+const csv = rows => rows.map(r => r.map(csvQ).join(',')).join('\r\n');
+function ask(title, fields, ok, label, hint) {
+  const d = document.createElement('dialog');
+  const inp = f => {
+    const v = f.val ?? '';
+    if (f.type === 'select') return `<select name="${f.k}">${f.opts.map(o => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(ov)}" ${String(ov) === String(v) ? 'selected' : ''}>${esc(ol)}</option>`; }).join('')}</select>`;
+    if (f.type === 'textarea') return `<textarea name="${f.k}" placeholder="${esc(f.ph || '')}">${esc(v)}</textarea>`;
+    if (f.type === 'check') return `<input type="checkbox" name="${f.k}" value="1" ${v ? 'checked' : ''} style="width:auto;min-height:0;margin-right:6px">`;
+    return `<input name="${f.k}" type="${f.type || 'text'}" value="${esc(v)}" placeholder="${esc(f.ph || '')}" ${f.req ? 'required' : ''} ${f.type === 'password' ? 'autocomplete="new-password"' : ''}>`;
+  };
+  d.innerHTML = `<form method="dialog"><h3>${esc(title)}</h3>${hint ? `<p class="hint">${hint}</p>` : ''}${fields.map(f => f.type === 'check' ? `<label style="color:var(--ink)">${inp(f)}${esc(f.label)}</label>` : `<label>${esc(f.label)}${inp(f)}</label>`).join('')}<div class="btns"><button value="cancel" formnovalidate>취소</button><button value="ok" class="pri">${esc(label || '저장')}</button></div></form>`;
+  document.body.appendChild(d);
+  d.addEventListener('close', () => { if (d.returnValue === 'ok') { const o = {}; fields.forEach(f => { if (f.type === 'check') o[f.k] = false; }); new FormData(d.querySelector('form')).forEach((v, k) => o[k] = v === '1' && fields.find(f => f.k === k && f.type === 'check') ? true : v); ok(o); } d.remove(); });
+  d.showModal(); const f = d.querySelector('input,select,textarea'); if (f && !('ontouchstart' in window)) f.focus();
+}
+const sure = (msg, ok, hint) => ask(msg, [], ok, '확인', hint);
+
+/* ---------- 저장소 ---------- */
+let DB = null;
+async function initDB(demo) {
+  if (DB && DB.demo === demo) return;
+  if (demo) { DB = localDB(); return; }
+  const A = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const D = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js');
+  const app = A.initializeApp(FB, 'anjeon'); const db = D.getDatabase(app);
+  const clean = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
+  DB = { demo: false, get: p => D.get(D.ref(db, p)).then(s => s.val()), set: (p, v) => D.set(D.ref(db, p), clean(v)), update: (p, v) => D.update(D.ref(db, p), clean(v)), on: (p, cb) => D.onValue(D.ref(db, p), s => cb(s.val()), fail), conn: cb => D.onValue(D.ref(db, '.info/connected'), s => cb(!!s.val())), stamp: () => D.serverTimestamp() };
+}
+function localDB() {
+  const KEY = 'anjeon.demo.v1'; let root = {}; try { root = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { }
+  const L = [], seg = p => p.split('/').filter(Boolean), cl = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
+  const get = p => seg(p).reduce((o, k) => o == null ? undefined : o[k], root);
+  const setv = (p, v) => { const s = seg(p); let o = root; for (let i = 0; i < s.length - 1; i++) { if (o[s[i]] == null || typeof o[s[i]] !== 'object') o[s[i]] = {}; o = o[s[i]]; } const k = s[s.length - 1]; if (v == null) delete o[k]; else o[k] = cl(v); };
+  const fire = () => { try { localStorage.setItem(KEY, JSON.stringify(root)); } catch (e) { } L.forEach(([p, cb]) => cb(cl(get(p)))); };
+  addEventListener('storage', e => { if (e.key === KEY) { try { root = JSON.parse(e.newValue || '{}') || {}; } catch (_) { } L.forEach(([p, cb]) => cb(cl(get(p)))); } });
+  return { demo: true, get: async p => cl(get(p)), set: async (p, v) => { setv(p, v); fire(); }, update: async (p, o) => { for (const k in o) setv(p + '/' + k, o[k]); fire(); }, on: (p, cb) => { L.push([p, cb]); setTimeout(() => cb(cl(get(p)))); }, conn: cb => cb(true), stamp: () => Date.now() };
+}
+
+/* ---------- 상태 ---------- */
+const S = { code: null, demo: false, d: null, role: null, tab: null, key: null, sub: {}, f: {}, online: true, my: {} };
+const P = (...a) => [ROOT, S.code, ...a].filter(x => x !== '' && x != null).join('/');
+const put = (p, v) => DB.set(P(p), v).catch(fail);
+const upd = (p, v) => DB.update(P(p), v).catch(fail);
+const D = k => (S.d && S.d[k]) || {};
+const meta = () => D('meta');
+const ROLE_KEY = () => 'anjeon.role.' + S.code;
+const myName = () => localStorage.getItem('anjeon.name') || '';
+const isAdmin = () => S.role === 'admin', isT = () => S.role === 'admin' || S.role === 'teacher', isP = () => !!S.role && S.role !== 'student';
+
+/* =========================================================
+   첫 화면 · 학교판 만들기 · 들어가기
+   ========================================================= */
+const BASE = () => location.origin + location.pathname;
+const link = (q) => BASE() + '#s=' + S.code + (q ? '&' + q : '');
+function homeView() {
+  let last = []; try { last = JSON.parse(localStorage.getItem('anjeon.recent') || '[]'); } catch (e) { }
+  return `<section class="hero"><h1>훈련 인원보고, 위험 제보, 사고 첫 대응,<br>순찰·점검과 CCTV까지 학교 링크 하나로.</h1>
+  <p>학생인권부가 학교판을 하나 만들면 담임은 폰으로 반 인원을 보고하고, 학생은 QR로 위험한 곳을 알려 주고, 지킴이·학부모폴리스는 순찰과 CCTV 점검을 체크합니다. 모든 기록은 학생인권부 상황판 한 곳에 모입니다.</p></section>
+  <div class="grid">
+    <button class="card pick" data-act="newBoard"><b>우리 학교 안전판 만들기</b><span class="mu">학교 이름, 관리 비밀번호, 교사 번호, 순찰 PIN만 정하면 바로 시작합니다. 반·구역·출입문은 기본값이 들어가고 나중에 고칩니다.</span></button>
+    <a class="card pick" href="#s=DEMO" style="text-decoration:none;color:inherit"><b>예시 학교로 둘러보기</b><span class="mu">이 기기에만 저장되는 연습판입니다. 관리 비밀번호 0000 · 교사 번호 1111 · 순찰 PIN 2222</span></a>
+  </div>
+  <div class="card"><b>이미 만든 안전판 열기</b>
+    <div class="row" style="margin-top:8px"><input id="codeIn" placeholder="학교 코드 6자리" style="max-width:220px" autocapitalize="characters"><button class="btn dk" data-act="openCode">열기</button></div>
+    ${last.length ? `<div class="row" style="margin-top:10px"><span class="mu">최근에 연 안전판</span>${last.map(x => `<a class="btn sm" href="#s=${esc(x.c)}">${esc(x.n || x.c)}</a>`).join('')}</div>` : ''}</div>`;
+}
+function seedClasses(n1, n2, n3, k) { const o = {}; let i = 0;[n1, n2, n3].forEach((n, g) => { for (let c = 1; c <= (+n || 0); c++) o[pid() + i] = { n: `${g + 1}-${c}`, k: +k || 25, o: i++ }; }); return o; }
+function seedZones(classes) {
+  const o = {}; let i = 0;
+  ['본관 1층 화장실 주변', '본관 뒤편', '중앙 계단(각층)', '옥상 출입문', '운동장 구석', '체육관 주변', '급식실 앞'].forEach(n => o[pid() + i] = { n, pat: true, chk: false, o: i++ });
+  Object.values(classes).sort((a, b) => a.o - b.o).forEach(c => o[pid() + i] = { n: c.n + ' 교실', pat: false, chk: true, o: i++ });
+  ['과학실', '컴퓨터실', '음악실', '미술실', '체육관', '급식실', '도서실', '복도·계단'].forEach(n => o[pid() + i] = { n, pat: false, chk: true, o: i++ });
+  return o;
+}
+function seedDoors() { const o = {}; [['정문', '07:50', '17:00'], ['후문', '08:00', '16:30'], ['본관 중앙현관', '07:50', '17:00'], ['별관 출입구', '08:20', '16:40']].forEach(([n, op, cl], i) => o[pid() + i] = { n, op, cl, o: i }); return o; }
+async function makeBoard(o, code, demo) {
+  const k1 = await deriveKey(code, 'A:' + o.pw), k2 = await deriveKey(code, 'T:' + o.tno);
+  const classes = seedClasses(o.c1, o.c2, o.c3, o.k);
+  const d = { meta: { school: o.school.trim(), pin: await sha(code + ':' + o.pw), tpin: await sha(code + ':t:' + o.tno), ppin: await sha(code + ':p:' + o.ppin), tkw: await encW(k1, o.tno), tchk: await encW(k2, 'anjeon-ok'), keep: 30, cre: Date.now(), demo: !!demo }, classes, zones: seedZones(classes), doors: seedDoors() };
+  return d;
+}
+function newBoard() {
+  ask('우리 학교 안전판 만들기', [
+    { k: 'school', label: '학교 이름', ph: '예: 곡선중학교', req: true },
+    { k: 'pw', label: '관리 비밀번호 (학생인권부만, 4자 이상)', type: 'password', req: true },
+    { k: 'tno', label: '교사 번호 (선생님들께 알려 줄 번호, 4자 이상)', ph: '예: 3812', req: true },
+    { k: 'ppin', label: '순찰 PIN (지킴이·학부모폴리스용, 4자 이상)', ph: '예: 7070', req: true },
+    { k: 'c1', label: '1학년 반 수', type: 'number', val: 4 }, { k: 'c2', label: '2학년 반 수', type: 'number', val: 4 }, { k: 'c3', label: '3학년 반 수', type: 'number', val: 4 },
+    { k: 'k', label: '반 재적(대략, 나중에 반별로 고침)', type: 'number', val: 26 }
+  ], async o => {
+    if (!o.school.trim() || [o.pw, o.tno, o.ppin].some(x => String(x).length < 4)) { toast('학교 이름과 4자 이상 번호를 모두 넣어 주세요.'); return; }
+    if (new Set([o.pw, o.tno, o.ppin]).size < 3) { toast('세 번호는 서로 다르게 정해 주세요.'); return; }
+    try {
+      await initDB(false);
+      let code; for (let i = 0; i < 5; i++) { code = rid(6); if (!(await DB.get(`${ROOT}/${code}/meta`))) break; }
+      const d = await makeBoard(o, code);
+      await DB.set(`${ROOT}/${code}`, d);
+      sessionStorage.setItem('anjeon.role.' + code, JSON.stringify({ r: 'admin', t: o.tno }));
+      location.hash = 's=' + code; toast('안전판을 만들었습니다. 학교 코드 ' + code);
+    } catch (e) { fail(e); }
+  }, '만들기', '관리 비밀번호는 학생인권부만, 교사 번호는 모든 선생님, 순찰 PIN은 지킴이·학부모폴리스에게 알려 줍니다. 교사 번호는 사고 기록을 잠그는 열쇠라 잊지 않게 적어 두세요.');
+}
+function demoSeed() {
+  const cl = seedClasses(4, 4, 4, 26); const z = seedZones(cl); const now = Date.now(), t = today();
+  const zid = Object.keys(z), cid = Object.keys(cl);
+  const cams = {}; [['C-01', '정문', '정문 출입 차량·사람', '지능형'], ['C-02', '본관 1층', '중앙현관', '지능형'], ['C-03', '본관 1층', '급식실 앞 복도', '일반'], ['C-04', '본관 2층', '복도 동쪽', '일반'], ['C-05', '본관 3층', '중앙 계단', '일반'], ['C-06', '운동장', '운동장 남쪽', '일반'], ['C-07', '후문', '후문 출입', '지능형']].forEach((a, i) => cams['cam' + i] = { no: a[0], fl: a[1], loc: a[2], kind: a[3], sign: true, yr: 2023, o: i });
+  cams.cam4.bad = { s: 'angle', d: t, by: '지킴이' };
+  const bells = { b1: { loc: '1층 여자화장실', pol: true, o: 0 }, b2: { loc: '정문 지킴이실', pol: true, o: 1 }, b3: { loc: '체육관 입구', pol: false, o: 2 } };
+  return {
+    classes: cl, zones: z, doors: seedDoors(), cams, bells,
+    reports: {
+      r1: { no: 'A-0412', ts: now - 864e5, place: '중앙 계단(각층)', cat: '미끄럼·바닥', txt: '3층 계단 미끄럼 방지 테이프가 떨어졌어요', gr: '2', st: 'new' },
+      r2: { no: 'A-0388', ts: now - 3 * 864e5, place: '운동장 구석', cat: 'CCTV 안 보이는 곳', txt: '운동장 창고 뒤는 CCTV가 안 보여서 학생들이 모여요', gr: '', st: 'doing', ans: '순찰 구역에 넣었습니다' },
+      r3: { no: 'A-0301', ts: now - 9 * 864e5, place: '과학실', cat: '전기·화재 위험', txt: '콘센트가 깨져 있어요', gr: '3', st: 'done', ans: '행정실에서 교체했습니다' }
+    },
+    pat: { p1: { d: t, who: '지킴이 조○○', role: '지킴이', st: now - 4 * 36e5, en: now - 3.4 * 36e5, z: { [zid[0]]: { ts: now - 4 * 36e5, ok: true }, [zid[1]]: { ts: now - 3.9 * 36e5, ok: true }, [zid[2]]: { ts: now - 3.8 * 36e5, ok: false, note: '4층 계단참에 학생 여럿 모여 있어 담임께 연락' } } } },
+    blind: { bl1: { loc: '운동장 창고 뒤', src: '제보 A-0388', st: 'req', d: t } },
+    chk: { [ym()]: { [zid[7]]: { by: '1-1 담임', ts: now - 2 * 864e5, it: { floor: 0, fall: 0, elec: 0, fire: 0, fix: 0, etc: 0 } }, [zid[8]]: { by: '1-2 담임', ts: now - 2 * 864e5, it: { floor: 0, fall: 1, elec: 0, fire: 0, fix: 0, etc: 0 }, note: '창문 잠금 고리 고장', fix: 'admin' } } },
+    drills: { dr1: { t: '화재 대피훈련', mode: 'evac', st: now - 40 * 864e5, end: now - 40 * 864e5 + 290e3, rep: Object.fromEntries(cid.map((c, i) => [c, { p: 26 - (i % 4 === 0 ? 1 : 0), a: i % 4 === 0 ? 1 : 0, why: i % 4 === 0 ? '보건실' : '', ts: now - 40 * 864e5 + 90e3 + i * 15e3 }])) } }
+  };
+}
+
+/* ---------- 학교판 열기 ---------- */
+let unsub = null, tick = null;
+async function openBoard(code) {
+  S.code = code; S.demo = code === 'DEMO'; S.d = null; S.key = null; S.role = null;
+  try { await initDB(S.demo); } catch (e) { $('#app').innerHTML = `<div class="card"><b>서버에 연결하지 못했습니다.</b><p class="mu">인터넷 연결을 확인하고 새로고침해 주세요.</p></div>`; return; }
+  if (S.demo && !(await DB.get(`${ROOT}/DEMO/meta`))) { const d = await makeBoard({ school: '예시중학교', pw: '0000', tno: '1111', ppin: '2222', c1: 4, c2: 4, c3: 4, k: 26 }, 'DEMO', true); Object.assign(d, demoSeed(), { meta: d.meta }); await DB.set(`${ROOT}/DEMO`, d); }
+  DB.conn(v => { S.online = v; const c = $('#conn'); if (c) c.innerHTML = `<span class="chip" title="${v ? '연결됨' : '연결 끊김'}"><span class="dot ${v ? '' : 'off'}"></span>${v ? (S.demo ? '이 기기 저장' : '실시간') : '연결 끊김'}</span>`; });
+  let first = true;
+  DB.on(`${ROOT}/${code}`, async v => {
+    if (S.code !== code) return;
+    S.d = v || {};
+    if (first) { first = false; if (!v || !v.meta) { $('#app').innerHTML = `<div class="card"><b>학교 코드 ${esc(code)}를 찾지 못했습니다.</b><p class="mu">코드를 다시 확인해 주세요.</p><a class="btn" href="#">처음으로</a></div>`; return; } await restoreRole(); remember(); route(); }
+    render();
+  });
+}
+function remember() { try { let L = JSON.parse(localStorage.getItem('anjeon.recent') || '[]'); L = L.filter(x => x.c !== S.code); L.unshift({ c: S.code, n: meta().school }); localStorage.setItem('anjeon.recent', JSON.stringify(L.slice(0, 5))); } catch (e) { } }
+async function restoreRole() {
+  let o = null; try { o = JSON.parse(sessionStorage.getItem(ROLE_KEY()) || localStorage.getItem(ROLE_KEY()) || 'null'); } catch (e) { }
+  if (!o) return;
+  if (o.r === 'admin' || o.r === 'teacher') { try { const k = await deriveKey(S.code, 'T:' + o.t); if (await decW(k, meta().tchk) !== 'anjeon-ok') throw 0; S.key = k; S.role = o.r; } catch (e) { sessionStorage.removeItem(ROLE_KEY()); localStorage.removeItem(ROLE_KEY()); } }
+  else if (o.r === 'patrol') { if (o.h === meta().ppin) S.role = 'patrol'; else localStorage.removeItem(ROLE_KEY()); }
+  else if (o.r === 'student') S.role = 'student';
+}
+async function login(r, val) {
+  const m = meta();
+  try {
+    if (r === 'admin') {
+      if (await sha(S.code + ':' + val) !== m.pin) { toast('관리 비밀번호가 맞지 않습니다.'); return false; }
+      const tno = await decW(await deriveKey(S.code, 'A:' + val), m.tkw);
+      S.key = await deriveKey(S.code, 'T:' + tno); S.role = 'admin';
+      sessionStorage.setItem(ROLE_KEY(), JSON.stringify({ r: 'admin', t: tno })); return true;
+    }
+    if (r === 'teacher') {
+      if (await sha(S.code + ':t:' + val) !== m.tpin) { toast('교사 번호가 맞지 않습니다.'); return false; }
+      S.key = await deriveKey(S.code, 'T:' + val); S.role = 'teacher';
+      localStorage.setItem(ROLE_KEY(), JSON.stringify({ r: 'teacher', t: val })); return true;
+    }
+    if (r === 'patrol') {
+      const h = await sha(S.code + ':p:' + val); if (h !== m.ppin) { toast('순찰 PIN이 맞지 않습니다.'); return false; }
+      S.role = 'patrol'; localStorage.setItem(ROLE_KEY(), JSON.stringify({ r: 'patrol', h })); return true;
+    }
+  } catch (e) { toast('확인하지 못했습니다. 다시 시도해 주세요.'); return false; }
+}
+function logout() { history.replaceState(null, '', '#s=' + S.code); S.f = {}; S.my = {}; sessionStorage.removeItem(ROLE_KEY()); localStorage.removeItem(ROLE_KEY()); S.role = null; S.key = null; S.tab = null; DEC.clear(); render(); }
+function pickRole(r) {
+  if (r === 'student') { S.role = 'student'; S.tab = 'jebo'; render(); return; }
+  const L = { admin: ['학생인권부 들어가기', '관리 비밀번호'], teacher: ['교사로 들어가기', '교사 번호'], patrol: ['지킴이·학부모폴리스 들어가기', '순찰 PIN'] }[r];
+  const f = [{ k: 'v', label: L[1], type: 'password', req: true }];
+  if (r !== 'admin') f.push({ k: 'nm', label: r === 'patrol' ? '이름 또는 조 (순찰 기록에 남음)' : '이름 (기록에 남음, 선택)', val: myName(), ph: r === 'patrol' ? '예: 지킴이 조○○ / 폴리스 2조' : '예: 1-2 담임 김○○' });
+  ask(L[0], f, async o => { if (await login(r, o.v)) { if (o.nm != null) localStorage.setItem('anjeon.name', o.nm.trim()); S.tab = null; route(); render(); } }, '들어가기', S.demo ? '예시 학교: 관리 0000 · 교사 1111 · 순찰 2222' : '');
+}
+
+/* ---------- 화면 흐름 ---------- */
+const TABS = {
+  admin: [['home', '상황판'], ['drill', '훈련'], ['rep', '제보'], ['acc', '사고'], ['pat', '순찰'], ['chk', '안전점검'], ['cctv', 'CCTV'], ['door', '출입문'], ['year', '연간 결과'], ['set', '설정']],
+  teacher: [['drill', '훈련'], ['acc', '사고'], ['chk', '안전점검'], ['rep', '제보'], ['cctv', 'CCTV'], ['door', '출입문']],
+  patrol: [['pat', '순찰'], ['cctv', 'CCTV 점검'], ['door', '출입문'], ['rep', '제보']],
+  student: []
+};
+function hp() { return new URLSearchParams(location.hash.slice(1)); }
+function route() {
+  const q = hp();
+  if (q.get('v') === 'jebo' && !S.role) { S.role = 'student'; S.tab = 'jebo'; }
+  if (q.get('v') === 'jebo' && S.role) S.tab = S.role === 'student' ? 'jebo' : 'rep';
+  if (q.get('q')) { S.role = S.role || 'student'; S.tab = S.role === 'student' ? 'jebo' : 'rep'; S.f.look = q.get('q'); }
+  const z = q.get('z'); if (z && S.role && S.role !== 'student') { S.tab = 'pat'; zoneScan(z); }
+  if (S.role && !S.tab) S.tab = TABS[S.role][0] ? TABS[S.role][0][0] : 'jebo';
+  if (S.role === 'admin' && D('drills')[meta().live] && !D('drills')[meta().live].end && S.tab === 'home') S.tab = 'drill';
+}
+function badge(t) {
+  if (!isAdmin()) { if (t === 'drill' && liveDrill()) return 1; return 0; }
+  if (t === 'rep') return ent(D('reports')).filter(r => r.st === 'new').length;
+  if (t === 'acc') return ent(D('acc')).filter(a => a.st !== 'done').length;
+  if (t === 'drill') return liveDrill() ? 1 : 0;
+  if (t === 'cctv') return ent(D('cams')).filter(c => c.bad).length + ent(D('reqs')).filter(r => r.st === 'in').length;
+  return 0;
+}
+let pend = false;
+function render() {
+  const a = document.activeElement;
+  if (a && $('#app').contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !/checkbox|file|month/.test(a.type)) { pend = true; return; }
+  pend = false;
+  $('#sch').textContent = S.code ? (meta().school || '') : '';
+  const who = $('#who');
+  if (!S.code) { who.innerHTML = ''; $('#conn').innerHTML = ''; $('#app').innerHTML = homeView(); return; }
+  if (!S.d || !S.d.meta) return;
+  const RN = { admin: '학생인권부', teacher: '교사', patrol: '순찰', student: '학생' };
+  who.innerHTML = S.role ? `<button class="chip" data-act="logout" title="다른 역할로 들어가기">${RN[S.role]}${S.role === 'admin' || S.role === 'student' ? '' : myName() ? ' · ' + esc(myName()) : ''} ↺</button>` : '';
+  let h = '';
+  if (!S.role) h = roleView();
+  else {
+    const T = TABS[S.role];
+    if (T.length > 1) h += `<nav class="tabs noprint" role="tablist">${T.map(([k, n]) => { const b = badge(k); return `<button role="tab" aria-selected="${S.tab === k}" data-act="tab" data-v="${k}">${n}${b ? `<span class="n">${b}</span>` : ''}</button>`; }).join('')}</nav>`;
+    const V = { home: homeBoard, drill: drillView, rep: repView, jebo: jeboView, acc: accView, pat: patView, chk: chkView, cctv: cctvView, door: doorView, year: yearView, set: setView, qr: qrView }[S.tab] || homeBoard;
+    h += V();
+  }
+  $('#app').innerHTML = h;
+  afterRender();
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (pend) render(); }, 60));
+function afterRender() {
+  clearInterval(tick); const L = liveDrill();
+  if (L && $('#tm')) tick = setInterval(() => { const e = $('#tm'); if (e) e.textContent = mmss(Math.max(0, Math.floor((Date.now() - L.st) / 1000))); }, 1000);
+  if (S.tab === 'qr') drawQR();
+  document.querySelectorAll('[data-dec]').forEach(async el => { const o = await dec(el.dataset.dec); const f = el.dataset.f; el.textContent = o == null ? '(교사 번호로 들어와야 보입니다)' : f ? (o[f] || '') : ''; });
+}
+function roleView() {
+  const m = meta();
+  return `<section class="hero" style="padding-top:12px"><h1 style="font-size:clamp(24px,4vw,32px)">${esc(m.school)} 안전판</h1><p>누구로 들어가시나요? 한 번 들어가면 이 기기에서는 다음부터 바로 열립니다.</p></section>
+  <div class="role">
+    <button class="y" data-act="role" data-v="student"><b>학생 · 위험한 곳 알리기</b><span class="mu">이름 없이 제보하고 접수번호로 결과를 봅니다</span></button>
+    <button data-act="role" data-v="teacher"><b>선생님</b><span class="mu">훈련 인원보고 · 사고 첫 대응 · 안전점검</span></button>
+    <button data-act="role" data-v="patrol"><b>지킴이 · 학부모폴리스</b><span class="mu">순찰 · CCTV 점검 · 출입문 확인</span></button>
+    <button data-act="role" data-v="admin"><b>학생인권부</b><span class="mu">상황판 · 처리 · 설정</span></button>
+  </div>`;
+}
+
+/* =========================================================
+   상황판 (학생인권부)
+   ========================================================= */
+const liveDrill = () => { const id = meta().live, d = id && D('drills')[id]; return d && !d.end ? Object.assign({ id }, d) : null; };
+const classes = () => ent(D('classes')).sort(byO);
+const zones = f => ent(D('zones')).filter(z => !f || z[f]).sort(byO);
+const doors = () => ent(D('doors')).sort(byO);
+const cams = () => ent(D('cams')).sort(byO);
+function svsInfo() { const v = D('svs'); if (!v || !v.ts) return null; return Object.assign({ fresh: Date.now() - v.ts < 20 * 60e3 }, v); }
+function doorLate() { const now = hm(Date.now()), c = D('doorchk')[today()] || {}; return doors().filter(d => d.cl && now > d.cl && !(c[d.id] && c[d.id].pm)); }
+function homeBoard() {
+  const L = liveDrill(), R = ent(D('reports')), A = ent(D('acc')), Pt = ent(D('pat')).filter(p => p.d === today());
+  const pz = zones('chk'), mc = D('chk')[ym()] || {}, chkDone = pz.filter(z => mc[z.id]).length, chkBad = Object.values(mc).filter(c => c && Object.values(c.it || {}).some(Boolean) && c.fix !== 'done').length;
+  const C = cams(), cc = D('camchk')[today()] || {}, bad = C.filter(c => c.bad).length, qin = ent(D('reqs')).filter(r => r.st === 'in' || r.st === 'ok').length;
+  const pnote = Pt.reduce((n, p) => n + Object.values(p.z || {}).filter(z => z && !z.ok).length, 0);
+  const dl = doorLate(), sv = svsInfo();
+  const al = [];
+  if (L) al.push(`<b>${esc(L.t)}</b> 진행 중 · <a href="#" data-act="tab" data-v="drill">상황판 열기</a>`);
+  if (sv && sv.fresh && sv.over) al.push(`S.V.S 체류 시간 초과 방문자 <b>${sv.over}명</b>`);
+  if (dl.length) al.push(`잠금 시간이 지났는데 확인 안 된 출입문: ${dl.map(d => esc(d.n)).join(', ')}`);
+  A.filter(a => a.st !== 'done').forEach(a => al.push(`진행 중인 사고: ${dt(a.ts)} ${esc(a.place)} · ${esc(a.kind)} <a href="#" data-act="openAcc" data-id="${a.id}">열기</a>`));
+  const tile = (tab, n, lab, sub, alert) => `<button class="tile ${alert ? 'al' : ''}" data-act="tab" data-v="${tab}"><span class="mu">${lab}</span><b class="big">${n}</b><span class="mu">${sub}</span></button>`;
+  return `${al.length ? `<div class="alert">${al.map(x => `<div>• ${x}</div>`).join('')}</div>` : ''}
+  <div class="row" style="margin-bottom:10px"><h2 style="margin:0;font-size:20px">${mdw(today())} 학교 안전 상황</h2><span class="sp"></span>${L ? '' : `<button class="btn dk" data-act="drillStart">훈련 시작</button>`}<button class="btn rd" data-act="accNew">사고 발생</button></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))">
+    ${tile('rep', R.filter(r => r.st === 'new').length, '새 위험 제보', `처리 중 ${R.filter(r => r.st === 'doing' || r.st === 'admin').length}건`, R.some(r => r.st === 'new'))}
+    ${tile('acc', A.filter(a => a.st !== 'done').length, '진행 중인 사고', `올해 ${A.filter(a => inSY(a.ts, schoolYear())).length}건`, A.some(a => a.st !== 'done'))}
+    ${tile('pat', Pt.length, '오늘 순찰', pnote ? `특이사항 ${pnote}건` : '특이사항 없음', pnote > 0)}
+    ${tile('chk', `${chkDone}/${pz.length}`, `${+ym().slice(5)}월 안전점검`, chkBad ? `조치 필요 ${chkBad}곳` : '문제 없음', chkBad > 0)}
+    ${tile('cctv', `${C.filter(c => cc[c.id]).length}/${C.length}`, '오늘 CCTV 점검', bad ? `고장 ${bad}대` : C.length ? '고장 없음' : '카메라 대장 비어 있음', bad > 0)}
+    ${tile('cctv', qin, '영상 열람 요청', '처리 대기', false)}
+    ${tile('door', dl.length ? `${dl.length}곳` : '0', '출입문 잠금 미확인', dl.length ? '잠금 시간 지남' : `${doors().length}곳 관리`, dl.length > 0)}
+    ${tile('door', sv && sv.fresh ? sv.in : '–', '지금 교내 방문자', sv && sv.fresh ? `S.V.S ${hm(sv.ts)} 기준` : 'S.V.S 연결 전', sv && sv.fresh && sv.over > 0)}
+  </div>
+  <div class="card" style="margin-top:12px"><h3>바로가기</h3><div class="row"><button class="btn sm" data-act="copy" data-v="${esc(link('v=jebo'))}">학생 제보 링크 복사</button><button class="btn sm" data-act="copy" data-v="${esc(link())}">교직원 링크 복사</button><button class="btn sm" data-act="tab" data-v="qr">QR 인쇄</button></div></div>`;
+}
+
+/* =========================================================
+   훈련 인원보고
+   ========================================================= */
+function drillStart() {
+  ask('훈련 시작', [{ k: 't', label: '훈련 종류', type: 'select', opts: DRILLS.map(d => d[0]) }], o => {
+    const id = pid(), mode = (DRILLS.find(d => d[0] === o.t) || [, 'evac'])[1];
+    upd('', { [`drills/${id}`]: { t: o.t, mode, st: Date.now(), rep: {} }, 'meta/live': id }).then(() => { S.tab = 'drill'; render(); toast('훈련을 시작했습니다. 선생님들 화면에 보고 버튼이 열립니다.'); });
+  }, '시작', '시작하면 교사 화면에 바로 보고 화면이 뜹니다. 대피 훈련은 인원, 봉쇄 훈련은 문 잠금·교실 안 인원을 보고합니다.');
+}
+function drillStats(d) {
+  const C = classes(), R = d.rep || {}, rep = C.filter(c => R[c.id]);
+  const K = C.reduce((n, c) => n + (+c.k || 0), 0), Pn = rep.reduce((n, c) => n + (+R[c.id].p || 0), 0), An = rep.reduce((n, c) => n + (+R[c.id].a || 0), 0);
+  const warn = rep.filter(c => R[c.id].miss || R[c.id].help);
+  const last = rep.reduce((m, c) => Math.max(m, R[c.id].ts || 0), 0);
+  return { C, R, rep, K, Pn, An, warn, last, dur: Math.max(0, Math.floor(((d.end && last ? last : d.end || Date.now()) - d.st) / 1000)) };
+}
+function tileOf(c, r, mode) {
+  if (!r) return `<div class="cl">${esc(c.n)}<small>미보고</small></div>`;
+  if (mode === 'lock') return `<div class="cl ${r.help ? 'bad' : 'ok'}">${esc(c.n)}<small>${r.lock ? '잠금✓' : '잠금✗'} ${r.p}명${r.inj ? ` 부상${r.inj}` : ''}${r.help ? ' 도움 요청' : ''}</small></div>`;
+  return `<div class="cl ${r.miss ? 'bad' : 'ok'}">${esc(c.n)}<small>${r.miss ? '못 찾은 학생!' : `${r.p}/${c.k}`}</small></div>`;
+}
+function boardHTML(d, big) {
+  const s = drillStats(d), lock = d.mode === 'lock';
+  return `<div class="board"><div class="hd"><strong style="font-size:17px">${esc(d.t)} · ${d.end ? '종료' : '진행 중'}</strong><span class="timer" ${d.end ? '' : 'id="tm"'}>${mmss(s.dur)}</span></div>
+  <div class="sum"><span>보고한 반 <b>${s.rep.length}</b>/${s.C.length}</span><span>${lock ? '교실 안' : '대피'} 인원 <b>${s.Pn}</b>명</span>${lock ? `<span>부상 <b>${s.rep.reduce((n, c) => n + (+s.R[c.id].inj || 0), 0)}</b>명</span>` : `<span>부재 <b>${s.An}</b>명</span>`}${s.warn.length ? `<span style="color:#ff8f92">경보 <b style="color:#ff8f92">${s.warn.length}</b>반</span>` : ''}</div>
+  <div class="cls">${s.C.map(c => tileOf(c, s.R[c.id], d.mode)).join('')}</div>
+  ${big && s.warn.length ? `<div class="alert" style="margin-top:12px">${s.warn.map(c => `<div><b>${esc(c.n)}</b> ${lock ? '도움 요청' : '못 찾은 학생 있음'}${s.R[c.id].why ? ' · ' + esc(s.R[c.id].why) : ''} · ${hm(s.R[c.id].ts)}</div>`).join('')}</div>` : ''}
+  ${big && !lock && s.rep.some(c => s.R[c.id].why) ? `<p class="mu" style="color:#c3c8d0;margin:10px 0 0">부재 사유: ${s.rep.filter(c => s.R[c.id].why).map(c => `${esc(c.n)} ${esc(s.R[c.id].why)}`).join(' · ')}</p>` : ''}
+  </div>`;
+}
+function drillText(d) {
+  const s = drillStats(d), lock = d.mode === 'lock', day = ymd(new Date(d.st));
+  const why = s.rep.filter(c => s.R[c.id].why).map(c => `${c.n} ${s.R[c.id].why}`).join(', ');
+  return `[${d.t} 결과]\n1. 일시: ${day.replace(/-/g, '. ')}. ${hm(d.st)}~${d.end ? hm(d.end) : ''}\n2. ${lock ? '봉쇄 완료 보고까지' : '대피 완료 보고까지'} 걸린 시간: ${mmss(s.dur).replace(':', '분 ')}초\n3. 참여: ${s.C.length}학급 중 ${s.rep.length}학급 보고, 재적 ${s.K}명 중 ${lock ? '교실 안' : '대피'} ${s.Pn}명${lock ? `, 문 잠금 ${s.rep.filter(c => s.R[c.id].lock).length}학급` : `, 부재 ${s.An}명${why ? ` (${why})` : ''}`}\n4. 특이사항: ${s.warn.length ? s.warn.map(c => `${c.n} ${lock ? '도움 요청' : '학생 확인 지연'}`).join(', ') : '없음'}\n5. 미보고 학급: ${s.C.filter(c => !s.R[c.id]).map(c => c.n).join(', ') || '없음'}`;
+}
+function drillView() {
+  const L = liveDrill(), H = ent(D('drills')).filter(d => d.end).sort((a, b) => b.st - a.st);
+  let h = '';
+  if (L) {
+    if (isAdmin()) h += `${boardHTML(L, true)}<div class="row noprint" style="margin-top:10px"><button class="btn dk" data-act="drillEnd">훈련 마치기</button><button class="btn" data-act="copy" data-v="${esc(link())}">교사 링크 복사</button><span class="mu">담임이 보고하면 칸이 초록색으로 바뀝니다</span></div>`;
+    else h += reportForm(L) + `<div style="margin-top:14px">${boardHTML(L, false)}</div>`;
+  } else {
+    h += `<div class="card"><div class="row"><div class="sp"><h2>진행 중인 훈련이 없습니다</h2><p class="mu" style="margin:0">${isAdmin() ? '훈련을 시작하면 선생님들 화면에 보고 버튼이 열립니다.' : '학생인권부가 훈련을 시작하면 이 화면에 보고 버튼이 나옵니다. 화면을 열어 두면 저절로 바뀝니다.'}</p></div>${isAdmin() ? `<button class="btn dk" data-act="drillStart">훈련 시작</button>` : ''}</div></div>`;
+  }
+  if (S.sub.drill && D('drills')[S.sub.drill]) { const d = Object.assign({ id: S.sub.drill }, D('drills')[S.sub.drill]); h += `<div class="card" style="margin-top:12px"><div class="row"><h2 class="sp">${esc(d.t)} 결과 · ${mdw(ymd(new Date(d.st)))}</h2><button class="btn sm" data-act="sub" data-k="drill" data-v="">닫기</button></div>${boardHTML(d, true)}<pre style="white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:10px;font:inherit;font-size:14px">${esc(drillText(d))}</pre><div class="row"><button class="btn pri" data-act="copy" data-v="${esc(drillText(d))}">결과보고 문구 복사</button>${isAdmin() ? `<button class="x" data-act="drillDel" data-id="${d.id}">이 훈련 기록 지우기</button>` : ''}</div></div>`; }
+  if (H.length) h += `<div class="card" style="margin-top:12px"><h2>지난 훈련</h2><div class="list">${H.map(d => { const s = drillStats(d); return `<div class="it"><div class="main"><b>${esc(d.t)}</b><span class="mu">${mdw(ymd(new Date(d.st)))} ${hm(d.st)} · ${mmss(s.dur)} · ${s.rep.length}/${s.C.length}학급 보고${s.warn.length ? ' · 경보 ' + s.warn.length : ''}</span></div><button class="btn sm" data-act="sub" data-k="drill" data-v="${d.id}">결과 보기</button></div>`; }).join('')}</div></div>`;
+  return h;
+}
+function myCls() { return localStorage.getItem('anjeon.cls.' + S.code) || ''; }
+function reportForm(L) {
+  const C = classes(), cid = myCls(), c = C.find(x => x.id === cid), lock = L.mode === 'lock';
+  if (!c) return `<div class="card"><h2>${esc(L.t)}</h2><p>우리 반을 골라 주세요. 다음부터는 자동으로 선택됩니다.</p><div class="cls" style="grid-template-columns:repeat(auto-fill,minmax(72px,1fr))">${C.map(x => `<button class="btn" data-act="myCls" data-v="${x.id}">${esc(x.n)}</button>`).join('')}</div><p class="mu">담임이 아니면 맡은 반이나 특별실 인솔 반을 고르세요.</p></div>`;
+  const r = (L.rep || {})[cid], f = S.my.f && S.my.f.d === L.id && S.my.f.c === cid ? S.my.f : (S.my.f = { d: L.id, c: cid, k: +c.k || 0, p: r ? +r.p : +c.k || 0, why: r ? (r.why || '').split(', ').filter(Boolean) : [], miss: r ? !!r.miss : false, lock: r ? !!r.lock : true, inj: r ? +r.inj || 0 : 0, help: r ? !!r.help : false });
+  const nb = (k, v, lab) => `<label class="f">${lab}</label><div class="num"><button data-act="fn" data-k="${k}" data-v="-1" aria-label="${lab} 줄이기">−</button><input id="f_${k}" inputmode="numeric" value="${v}" data-fin="${k}"><button data-act="fn" data-k="${k}" data-v="1" aria-label="${lab} 늘리기">+</button></div>`;
+  return `<div class="card"><div class="row"><h2 class="sp">${esc(L.t)} · <span style="background:var(--yel);padding:0 6px;border-radius:6px">${esc(c.n)}</span></h2><button class="x" data-act="myCls" data-v="">반 바꾸기</button></div>
+  ${r ? `<div class="note">${hm(r.ts)}에 보고했습니다. 숫자가 바뀌면 고쳐서 다시 보고하세요.</div>` : ''}
+  ${lock ? `<div class="ck ${f.lock ? 'on' : ''}"><button class="box" data-act="ft" data-k="lock" aria-label="문 잠금">${f.lock ? '✓' : ''}</button><div class="t"><span>교실 문 잠금 · 불 끄고 창에서 떨어지기</span></div></div>${nb('p', f.p, `교실 안 인원 (재적 ${f.k})`)}${nb('inj', f.inj, '다친 학생')}
+  <button class="btn wide ${f.help ? 'rd' : ''}" style="margin-top:10px" data-act="ft" data-k="help">${f.help ? '도움 요청 중 (다시 누르면 취소)' : '도움이 필요해요'}</button>`
+      : `${nb('p', f.p, `대피 인원 (재적 ${f.k})`)}<p class="mu" style="margin:6px 0">부재 <b id="f_a">${Math.max(0, f.k - f.p)}</b>명 · 사유를 눌러 주세요</p><div class="chips">${ABS.map(a => `<button class="fc ${f.why.includes(a) ? 'on' : ''}" data-act="fwhy" data-v="${a}">${a}</button>`).join('')}</div>
+  <button class="btn wide ${f.miss ? 'rd' : ''}" style="margin-top:10px" data-act="ft" data-k="miss">${f.miss ? '못 찾은 학생 있음 (다시 누르면 취소)' : '못 찾은 학생이 있어요'}</button>`}
+  <button class="btn wide pri" style="margin-top:10px" data-act="drillRep">${r ? '다시 보고하기' : '인원 보고하기'}</button></div>`;
+}
+function drillRep() {
+  const L = liveDrill(), f = S.my.f; if (!L || !f) return;
+  const v = { p: Math.max(0, +f.p || 0), ts: Date.now(), by: myName() || null };
+  if (L.mode === 'lock') Object.assign(v, { lock: !!f.lock, inj: +f.inj || 0, help: !!f.help });
+  else Object.assign(v, { a: Math.max(0, f.k - v.p), why: f.why.join(', '), miss: !!f.miss });
+  put(`drills/${L.id}/rep/${f.c}`, v).then(() => toast('보고했습니다.'));
+}
+
+/* =========================================================
+   위험 제보
+   ========================================================= */
+function myReps() { try { return JSON.parse(localStorage.getItem('anjeon.my.' + S.code) || '[]'); } catch (e) { return []; } }
+function jeboForm() {
+  const f = S.my.j || (S.my.j = { place: '', cat: '', txt: '', gr: '', img: '' });
+  const Z = zones().map(z => z.n);
+  return `<div class="card"><h2>어디가 위험한가요?</h2><p class="mu" style="margin:0 0 6px">이름은 받지 않습니다. 사진이 있으면 더 빨리 고칠 수 있어요.</p>
+  <label class="f" for="j_place">장소</label><input id="j_place" list="j_pl" value="${esc(f.place)}" data-jin="place" placeholder="예: 본관 3층 계단"><datalist id="j_pl">${Z.map(z => `<option value="${esc(z)}">`).join('')}</datalist>
+  <label class="f">무엇이 위험한가요</label><div class="chips">${RCAT.map(c => `<button class="fc ${f.cat === c ? 'on' : ''}" data-act="jcat" data-v="${c}">${c}</button>`).join('')}</div>
+  <label class="f" for="j_txt">자세히</label><textarea id="j_txt" data-jin="txt" placeholder="예: 미끄럼 방지 테이프가 떨어져서 미끄러워요">${esc(f.txt)}</textarea>
+  <label class="f" for="j_img">사진 (선택)</label><input id="j_img" type="file" accept="image/*" capture="environment" data-act="jimg">${f.img ? `<img class="ph" src="${f.img}" alt="첨부한 사진"><button class="x" data-act="jimgx">사진 빼기</button>` : ''}
+  <label class="f">학년 (선택)</label><div class="chips">${['', '1', '2', '3'].map(g => `<button class="fc ${f.gr === g ? 'on' : ''}" data-act="jgr" data-v="${g}">${g ? g + '학년' : '말 안 함'}</button>`).join('')}</div>
+  <div class="note">친구에게 괴롭힘·폭력을 당하고 있다면 담임선생님이나 학생인권부에 바로 말하거나 117로 신고하세요. 이 제보함은 위험한 장소·시설을 고치는 곳입니다.</div>
+  <button class="btn wide pri" data-act="jsend">제보 보내기</button></div>`;
+}
+function lookCard(no) {
+  if (!no) return '';
+  const r = ent(D('reports')).find(x => x.no === no.toUpperCase().trim());
+  if (!r) return `<div class="card"><b>${esc(no)}</b><p class="mu" style="margin:0">이 번호의 제보를 찾지 못했습니다.</p></div>`;
+  return `<div class="card"><div class="row"><b class="sp">${esc(r.no)} · ${esc(r.place)}</b>${stTag(RST, r.st)}</div><p style="margin:6px 0">${esc(r.txt)}</p>${r.ans ? `<div class="note"><b>학생인권부 답변</b><br>${esc(r.ans)}</div>` : `<p class="mu" style="margin:0">아직 답변이 없습니다. 확인 후 처리합니다.</p>`}</div>`;
+}
+function jeboView() {
+  const mine = myReps();
+  if (S.my.sent) return `<div class="card" style="text-align:center"><h2>제보가 접수되었습니다</h2><p style="font-size:34px;font-weight:800;margin:6px 0">${esc(S.my.sent)}</p><p class="mu">이 번호로 처리 결과를 볼 수 있어요. 이 기기에서는 아래 「내 제보」에 저장됩니다.</p><button class="btn pri" data-act="jnew">다른 곳 제보하기</button></div>${lookCard(S.my.sent)}`;
+  return `${jeboForm()}<div class="card"><h3>처리 결과 보기</h3><div class="row"><input id="lookIn" placeholder="접수번호 (예: A-0412)" value="${esc(S.f.look || '')}" style="max-width:220px" autocapitalize="characters"><button class="btn dk" data-act="look">보기</button></div>${mine.length ? `<div class="row" style="margin-top:8px"><span class="mu">내 제보</span>${mine.map(m => `<button class="btn sm" data-act="lookNo" data-v="${esc(m.no)}">${esc(m.no)}</button>`).join('')}</div>` : ''}</div>${lookCard(S.f.look)}`;
+}
+async function shrink(file) {
+  const url = URL.createObjectURL(file); const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+  const M = 720, r = Math.min(1, M / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); return c.toDataURL('image/jpeg', 0.6);
+}
+async function jsend() {
+  const f = S.my.j; if (!f) return;
+  if (!f.place.trim() || !(f.txt.trim() || f.cat)) { toast('장소와 위험한 내용을 적어 주세요.'); return; }
+  const last = +localStorage.getItem('anjeon.lastRep') || 0; if (Date.now() - last < 45e3) { toast('조금 뒤에 다시 보내 주세요.'); return; }
+  const used = new Set(ent(D('reports')).map(r => r.no)); let no; do { no = 'A-' + String(1000 + Math.floor(Math.random() * 9000)); } while (used.has(no));
+  const id = pid();
+  try {
+    await DB.set(P(`reports/${id}`), { no, ts: Date.now(), place: f.place.trim().slice(0, 80), cat: f.cat || '기타', txt: f.txt.trim().slice(0, 600), gr: f.gr || '', st: 'new', img: f.img ? 1 : 0, by: S.role === 'student' ? null : (myName() || '교직원') });
+    if (f.img) await DB.set(`${ROOT}_IMG/${S.code}/${id}`, f.img);
+    localStorage.setItem('anjeon.lastRep', Date.now()); const m = myReps(); m.unshift({ no, id }); localStorage.setItem('anjeon.my.' + S.code, JSON.stringify(m.slice(0, 10)));
+    S.my.j = null; S.my.sent = no; render();
+  } catch (e) { fail(e); }
+}
+function repView() {
+  if (!isAdmin()) { if (S.my.sent) return jeboView(); return `${jeboForm()}${myReps().length ? `<div class="card"><h3>내가 보낸 제보</h3>${myReps().map(m => lookCard(m.no)).join('')}</div>` : ''}`; }
+  const fl = S.f.rep || 'open';
+  const R = ent(D('reports')).sort((a, b) => b.ts - a.ts).filter(r => fl === 'all' ? true : fl === 'open' ? ['new', 'doing', 'admin'].includes(r.st) : r.st === fl);
+  const ch = (v, l) => `<button class="fc ${fl === v ? 'on' : ''}" data-act="flt" data-k="rep" data-v="${v}">${l}</button>`;
+  return `<div class="row"><h2 class="sp" style="margin:0">위험 제보</h2><button class="btn sm" data-act="repCsv">내려받기(CSV)</button><button class="btn sm" data-act="copy" data-v="${esc(link('v=jebo'))}">학생 제보 링크 복사</button></div>
+  <div class="chips">${ch('open', '처리할 것')}${RST.map(s => ch(s[0], s[1])).join('')}${ch('all', '전체')}</div>
+  ${R.length ? R.map(r => `<div class="card"><div class="row"><b>${esc(r.no)}</b><span class="mu">${dt(r.ts)}${r.gr ? ` · ${r.gr}학년` : ''}${r.by ? ` · ${esc(r.by)}` : ''}</span><span class="sp"></span>${stTag(RST, r.st)}</div>
+    <p style="margin:6px 0"><span class="tag">${esc(r.cat)}</span> <b>${esc(r.place)}</b><br>${esc(r.txt)}</p>
+    ${r.img ? `<div id="img_${r.id}">${S.img && S.img[r.id] ? `<img class="ph" src="${S.img[r.id]}" alt="제보 사진">` : `<button class="btn sm" data-act="repImg" data-id="${r.id}">사진 보기</button>`}</div>` : ''}
+    ${r.ans ? `<div class="note">답변: ${esc(r.ans)}</div>` : ''}
+    <div class="row" style="margin-top:6px"><div class="seg">${RST.map(s => `<button class="${r.st === s[0] ? 'on' : ''}" data-act="repSt" data-id="${r.id}" data-v="${s[0]}">${s[1]}</button>`).join('')}</div><button class="btn sm" data-act="repAns" data-id="${r.id}">답변 쓰기</button>${r.cat === 'CCTV 안 보이는 곳' && !ent(D('blind')).some(b => b.src === '제보 ' + r.no) ? `<button class="btn sm" data-act="repBlind" data-id="${r.id}">사각지대 목록에 넣기</button>` : ''}<button class="x" data-act="repDel" data-id="${r.id}">지우기</button></div></div>`).join('') : `<div class="card mu">해당하는 제보가 없습니다.</div>`}`;
+}
+
+/* =========================================================
+   안전사고 첫 대응 · 기록
+   ========================================================= */
+function accNew() {
+  ask('사고 발생 · 첫 대응 시작', [{ k: 'place', label: '장소', ph: '예: 체육관', req: true }, { k: 'kind', label: '사고 유형', type: 'select', opts: AKIND }], o => {
+    const id = pid(); put(`acc/${id}`, { ts: Date.now(), place: o.place.trim(), kind: o.kind, st: 'open', steps: {}, by: myName() || (isAdmin() ? '학생인권부' : '교사') }).then(() => { S.tab = 'acc'; S.sub.acc = id; render(); });
+  }, '시작', '먼저 학생 곁을 지키세요. 순서표가 열리면 한 일만 눌러 시각을 남깁니다.');
+}
+function accView() {
+  const A = ent(D('acc')).sort((a, b) => (a.st === 'done') - (b.st === 'done') || b.ts - a.ts);
+  const cur = S.sub.acc && D('acc')[S.sub.acc] ? Object.assign({ id: S.sub.acc }, D('acc')[S.sub.acc]) : null;
+  if (cur) return accDetail(cur);
+  return `<button class="btn wide rd" data-act="accNew">사고 발생 · 첫 대응 시작</button>
+  <div class="note" style="margin-top:10px"><b>바로 119</b> 의식이 없거나 이상할 때 · 숨쉬기 힘들 때 · 피가 멈추지 않을 때 · 머리·목·허리를 다친 것 같을 때 · 뼈가 부러진 것 같을 때</div>
+  <div class="card"><h2>사고 기록</h2>${A.length ? `<div class="list">${A.map(a => `<div class="it"><div class="main"><b>${esc(a.place)} · ${esc(a.kind)}</b><span class="mu">${dt(a.ts)} · ${esc(a.by || '')} · 학생 <span data-dec="${esc(a.enc || '')}" data-f="stu"></span></span></div>${a.st === 'done' ? '<span class="tag g">종결</span>' : '<span class="tag r">진행 중</span>'}<button class="btn sm" data-act="openAcc" data-id="${a.id}">열기</button></div>`).join('')}</div>` : '<p class="mu">아직 기록이 없습니다.</p>'}</div>`;
+}
+function accDetail(a) {
+  const st = a.steps || {};
+  return `<div class="row"><button class="btn sm" data-act="sub" data-k="acc" data-v="">← 목록</button><span class="sp"></span>${a.st === 'done' ? '<span class="tag g">종결</span>' : '<span class="tag r">진행 중</span>'}</div>
+  <div class="card" style="margin-top:8px"><h2>${esc(a.place)} · ${esc(a.kind)}</h2><p class="mu" style="margin:0">${dt(a.ts)} 시작 · ${esc(a.by || '')}</p>
+  <div class="note"><b>바로 119</b> 의식 이상 · 호흡 곤란 · 심한 출혈 · 머리·목·허리 부상 의심 · 골절 의심</div>
+  ${ASTEP.map(([k, n, h]) => `<div class="ck ${st[k] ? 'on' : ''}"><button class="box" data-act="accStep" data-id="${a.id}" data-k="${k}" aria-label="${n}">${st[k] ? '✓' : ''}</button><div class="t"><span>${n}</span><small>${st[k] ? hm(st[k]) + ' 완료' : h}</small></div></div>`).join('')}</div>
+  <div class="card"><div class="row"><h2 class="sp">기록 (잠금 저장)</h2><button class="btn sm" data-act="accEdit" data-id="${a.id}">기록 쓰기·고치기</button></div>
+  <table><tbody>${[['stu', '학생'], ['story', '경위'], ['act', '조치'], ['hosp', '병원 이송'], ['parent', '보호자 연락'], ['memo', '후속·메모']].map(([k, n]) => `<tr><th style="width:90px">${n}</th><td data-dec="${esc(a.enc || '')}" data-f="${k}"></td></tr>`).join('')}</tbody></table>
+  <div class="row" style="margin-top:10px"><button class="btn pri" data-act="accCopy" data-id="${a.id}" data-v="rep">사고 보고 문구 복사</button><button class="btn" data-act="accCopy" data-id="${a.id}" data-v="case">업무파탈 사안 대장용 한 줄</button><button class="btn" data-act="accCopy" data-id="${a.id}" data-v="gj">공제 통지용 메모</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn sm" data-act="accClose" data-id="${a.id}">${a.st === 'done' ? '다시 열기' : '종결하기'}</button>${isAdmin() ? `<button class="x" data-act="accDel" data-id="${a.id}">이 기록 지우기</button>` : ''}</div>
+  <p class="mu">학생 이름·경위는 교사 번호로 잠가 저장합니다. 교사 번호를 아는 교직원만 볼 수 있습니다.</p></div>`;
+}
+async function accText(a, kind) {
+  const e = (await dec(a.enc)) || {}, st = a.steps || {}, T = k => st[k] ? hm(st[k]) : '–';
+  if (kind === 'case') return `${md(ymd(new Date(a.ts)))} 안전사고 · ${a.place} · ${a.kind}${e.stu ? ' · ' + e.stu : ''} · ${a.st === 'done' ? '종결' : '진행 중'}`;
+  if (kind === 'gj') return `[학교안전공제 사고통지 메모]\n사고 일시: ${ymd(new Date(a.ts))} ${hm(a.ts)}\n장소: ${a.place}\n사고 유형: ${a.kind}\n피해 학생: ${e.stu || ''}\n사고 경위: ${e.story || ''}\n응급조치: ${e.act || ''}\n병원 이송: ${e.hosp || '없음'}\n보호자 연락: ${T('parent')} ${e.parent || ''}\n※ 공제회 통지는 행정실, 보호자 청구 안내는 담임·학생인권부`;
+  return `[안전사고 발생 보고]\n1. 일시: ${ymd(new Date(a.ts)).replace(/-/g, '. ')}. ${hm(a.ts)}\n2. 장소: ${a.place}\n3. 학생: ${e.stu || ''}\n4. 사고 유형: ${a.kind}\n5. 경위: ${e.story || ''}\n6. 조치: 보건실 ${T('nurse')} / 119 판단 ${T('119')} / 보호자 연락 ${T('parent')} / 관리자 보고 ${T('report')}${e.act ? '\n   ' + e.act : ''}\n7. 병원 이송: ${e.hosp || '없음'}\n8. 후속 조치: ${e.memo || ''}${st.gongje ? ' (학교안전공제 사고통지 안내 ' + T('gongje') + ')' : ''}`;
+}
+async function accEdit(id) {
+  const a = D('acc')[id]; if (!a) return; const e = (await dec(a.enc)) || {};
+  if (a.enc && !S.key) { toast('교사 번호로 들어와야 고칠 수 있습니다.'); return; }
+  ask('사고 기록', [{ k: 'stu', label: '학생 (학년·반·이름)', val: e.stu }, { k: 'story', label: '경위', type: 'textarea', val: e.story }, { k: 'act', label: '조치', type: 'textarea', val: e.act }, { k: 'hosp', label: '병원 이송 (병원 이름·이송 방법)', val: e.hosp }, { k: 'parent', label: '보호자 연락 내용', val: e.parent }, { k: 'memo', label: '후속·메모', type: 'textarea', val: e.memo }], async o => {
+    try { await put(`acc/${id}/enc`, await enc(o)); toast('잠가서 저장했습니다.'); } catch (err) { fail(err); }
+  });
+}
+
+/* =========================================================
+   순찰
+   ========================================================= */
+const PKEY = () => 'anjeon.pat.' + S.code;
+function curPat() { const id = localStorage.getItem(PKEY()); const p = id && D('pat')[id]; return p && !p.en ? Object.assign({ id }, p) : null; }
+function patStart(then) {
+  ask('순찰 시작', [{ k: 'who', label: '이름 또는 조', val: myName(), req: true }, { k: 'role', label: '구분', type: 'select', opts: ['지킴이', '학부모폴리스', '학교보안관', '교사'] }], o => {
+    const id = pid(); localStorage.setItem('anjeon.name', o.who.trim());
+    put(`pat/${id}`, { d: today(), who: o.who.trim(), role: o.role, st: Date.now(), z: {} }).then(() => { localStorage.setItem(PKEY(), id); if (then) then(); render(); });
+  }, '시작');
+}
+function zoneScan(zid) {
+  const z = D('zones')[zid]; if (!z) return;
+  const go = () => { const p = curPat(); if (!p) return; put(`pat/${p.id}/z/${zid}`, { ts: Date.now(), ok: true }).then(() => toast(`${z.n} 확인했습니다. 이상이 있으면 「특이사항」을 누르세요.`)); };
+  history.replaceState(null, '', '#s=' + S.code);
+  if (curPat()) go(); else patStart(go);
+}
+function patView() {
+  const p = curPat(), Z = zones('pat');
+  let h = '';
+  if (p) {
+    const done = Z.filter(z => p.z && p.z[z.id]).length;
+    h += `<div class="card"><div class="row"><h2 class="sp">순찰 중 · ${esc(p.who)}</h2><span class="mu">${hm(p.st)} 시작 · ${done}/${Z.length}곳</span></div>
+    <p class="mu" style="margin:0 0 4px">구역에 붙은 QR을 찍거나 아래에서 눌러 주세요.</p>
+    ${Z.map(z => { const r = p.z && p.z[z.id]; return `<div class="ck ${r ? 'on' : ''}"><div class="t"><span>${esc(z.n)}</span><small>${r ? hm(r.ts) + (r.ok ? ' 이상 없음' : ' 특이사항: ' + esc(r.note || '')) : '아직'}</small></div><div class="seg"><button class="${r && r.ok ? 'on g' : ''}" data-act="patZ" data-id="${z.id}" data-v="ok">이상 없음</button><button class="${r && !r.ok ? 'on r' : ''}" data-act="patZ" data-id="${z.id}" data-v="note">특이사항</button></div></div>`; }).join('')}
+    <button class="btn wide pri" style="margin-top:10px" data-act="patEnd">순찰 마치기</button></div>`;
+  } else h += `<button class="btn wide pri" data-act="patStart">순찰 시작</button>`;
+  const mon = S.f.pm || ym();
+  const L = ent(D('pat')).filter(x => x.d && x.d.slice(0, 7) === mon).sort((a, b) => b.st - a.st);
+  const mine = isAdmin() ? L : L.filter(x => x.who === myName());
+  h += `<div class="card" style="margin-top:12px"><div class="row"><h2 class="sp">${isAdmin() ? '순찰 일지' : '내 순찰 기록'}</h2><input type="month" value="${mon}" data-act="pm" style="max-width:170px">${isAdmin() ? `<button class="btn sm" data-act="patCsv">활동일지 내려받기</button>` : ''}</div>
+  ${mine.length ? `<div class="list">${mine.map(x => { const zz = Object.entries(x.z || {}); const notes = zz.filter(([, v]) => v && !v.ok); return `<div class="it"><div class="main"><b>${mdw(x.d)} ${hm(x.st)}${x.en ? '~' + hm(x.en) : ' (진행 중)'} · ${esc(x.who)} <span class="tag">${esc(x.role)}</span></b><span class="mu">${zz.length}곳 확인${notes.length ? '' : ' · 이상 없음'}</span>${notes.map(([k, v]) => `<div class="mu" style="color:var(--red)">${esc((D('zones')[k] || {}).n || '')}: ${esc(v.note || '')}</div>`).join('')}</div>${isAdmin() ? `<button class="x" data-act="patDel" data-id="${x.id}">지우기</button>` : ''}</div>`; }).join('')}</div>` : '<p class="mu">이 달 기록이 없습니다.</p>'}</div>`;
+  if (isAdmin()) {
+    const cnt = {}; L.forEach(x => { const k = x.who + '|' + x.role; (cnt[k] = cnt[k] || new Set()).add(x.d); });
+    h += `<div class="card"><h2>사람별 활동 일수 (${+mon.slice(5)}월)</h2><p class="mu" style="margin:0 0 6px">지킴이 봉사활동 기록대장은 담당 교사가 작성합니다. 이 숫자를 근거로 옮겨 적으세요.</p>${Object.keys(cnt).length ? `<table><thead><tr><th>이름</th><th>구분</th><th>활동 일수</th><th>날짜</th></tr></thead><tbody>${Object.entries(cnt).map(([k, s]) => { const [w, r] = k.split('|'); return `<tr><td>${esc(w)}</td><td>${esc(r)}</td><td><b>${s.size}</b>일</td><td class="mu">${[...s].sort().map(md).join(', ')}</td></tr>`; }).join('')}</tbody></table>` : '<p class="mu">없음</p>'}</div>`;
+  }
+  return h;
+}
+
+/* =========================================================
+   매월 안전점검 (안전점검의 날)
+   ========================================================= */
+function chkView() {
+  const mon = S.f.cm || ym(), Z = zones('chk'), M = D('chk')[mon] || {};
+  const cz = S.sub.chk && D('zones')[S.sub.chk] ? Object.assign({ id: S.sub.chk }, D('zones')[S.sub.chk]) : null;
+  if (cz) {
+    const r = M[cz.id] || {}, f = S.my.c && S.my.c.z === cz.id && S.my.c.m === mon ? S.my.c : (S.my.c = { z: cz.id, m: mon, it: Object.assign({}, r.it || {}), note: r.note || '' });
+    return `<div class="row"><button class="btn sm" data-act="sub" data-k="chk" data-v="">← 구역 목록</button></div><div class="card" style="margin-top:8px"><h2>${esc(cz.n)} · ${+mon.slice(5)}월 점검</h2>${r.ts ? `<p class="mu" style="margin:0">${dt(r.ts)} ${esc(r.by || '')} 점검함</p>` : ''}
+    ${CITEMS.map(([k, n]) => `<div class="ck"><div class="t"><span>${n}</span></div><div class="seg"><button class="${!f.it[k] ? 'on g' : ''}" data-act="cIt" data-k="${k}" data-v="0">이상 없음</button><button class="${f.it[k] ? 'on r' : ''}" data-act="cIt" data-k="${k}" data-v="1">문제</button></div></div>`).join('')}
+    <label class="f" for="c_note">문제 내용 (문제가 있으면 적어 주세요)</label><textarea id="c_note" data-cin="note">${esc(f.note)}</textarea>
+    <button class="btn wide pri" style="margin-top:10px" data-act="cSave">점검 저장</button></div>`;
+  }
+  const done = Z.filter(z => M[z.id]).length, bad = Z.filter(z => M[z.id] && Object.values(M[z.id].it || {}).some(Boolean));
+  const d4 = mon + '-04';
+  return `<div class="card"><div class="row"><h2 class="sp">${+mon.slice(5)}월 안전점검 <span class="mu" style="font-weight:400">${done}/${Z.length}곳</span></h2><input type="month" value="${mon}" data-act="cm" style="max-width:170px"></div><p class="mu" style="margin:0">매월 4일은 안전점검의 날입니다${dd(d4) >= 0 && dd(d4) <= 7 ? ` (${ddT(dd(d4))})` : ''}. 맡은 구역을 눌러 점검하세요.</p>
+  <div class="cls" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${Z.map(z => { const r = M[z.id], b = r && Object.values(r.it || {}).some(Boolean); return `<button class="btn" style="min-height:58px;flex-direction:column;${r ? (b ? 'background:var(--red2);border-color:var(--red)' : 'background:var(--grn2);border-color:var(--grn)') : ''}" data-act="sub" data-k="chk" data-v="${z.id}">${esc(z.n)}<span class="mu" style="font-size:12px;font-weight:500">${r ? (b ? '문제 있음' : '이상 없음') : '미점검'}</span></button>`; }).join('')}</div></div>
+  ${bad.length ? `<div class="card"><h2>조치할 곳</h2><div class="list">${bad.map(z => { const r = M[z.id]; return `<div class="it"><div class="main"><b>${esc(z.n)}</b><span class="mu">${CITEMS.filter(([k]) => r.it[k]).map(x => x[1]).join(', ')} · ${esc(r.note || '')} · ${esc(r.by || '')}</span></div>${isAdmin() ? `<div class="seg"><button class="${r.fix !== 'done' ? 'on r' : ''}" data-act="cFix" data-id="${z.id}" data-v="admin">행정실 이관</button><button class="${r.fix === 'done' ? 'on g' : ''}" data-act="cFix" data-id="${z.id}" data-v="done">조치 완료</button></div>` : (r.fix === 'done' ? '<span class="tag g">조치 완료</span>' : '<span class="tag b">행정실 이관</span>')}</div>`; }).join('')}</div>${isAdmin() ? `<button class="btn sm" style="margin-top:8px" data-act="cCopy">행정실 전달 문구 복사</button>` : ''}</div>` : ''}`;
+}
+const ddT = n => n === 0 ? '오늘' : 'D-' + n;
+
+/* =========================================================
+   CCTV 관리판
+   ========================================================= */
+function cctvView() {
+  const T = isAdmin() ? [['chk', '오늘 점검'], ['list', '카메라 대장'], ['req', '열람 요청'], ['blind', '사각지대'], ['bell', '비상벨']] : isT() ? [['chk', '오늘 점검'], ['req', '열람 요청'], ['list', '카메라 대장'], ['blind', '사각지대']] : [['chk', '오늘 점검'], ['bell', '비상벨']];
+  const t = T.some(x => x[0] === S.f.cc) ? S.f.cc : T[0][0];
+  return `<div class="chips">${T.map(([k, n]) => `<button class="fc ${t === k ? 'on' : ''}" data-act="flt" data-k="cc" data-v="${k}">${n}</button>`).join('')}</div>` + ({ chk: camChk, list: camList, req: reqView, blind: blindView, bell: bellView }[t])();
+}
+function camChk() {
+  const C = cams(), day = today(), M = D('camchk')[day] || {};
+  if (!C.length) return `<div class="card"><p>카메라 대장이 비어 있습니다.</p>${isAdmin() ? '<button class="btn dk" data-act="flt" data-k="cc" data-v="list">카메라 대장 채우기</button>' : '<p class="mu">학생인권부가 카메라 목록을 넣으면 점검할 수 있습니다.</p>'}</div>`;
+  const fl = [...new Set(C.map(c => c.fl || '기타'))];
+  const left = C.filter(c => !M[c.id]).length;
+  return `<div class="card"><div class="row"><h2 class="sp">${mdw(day)} CCTV 작동 점검 <span class="mu" style="font-weight:400">${C.length - left}/${C.length}대</span></h2>${left ? `<button class="btn sm" data-act="camAllOk">남은 ${left}대 모두 정상</button>` : ''}</div><p class="mu" style="margin:0">모니터를 보며 카메라마다 눌러 주세요. 문제가 생긴 카메라는 학생인권부·행정실에 바로 표시됩니다.</p></div>
+  ${fl.map(f => `<div class="card"><h3>${esc(f)}</h3>${C.filter(c => (c.fl || '기타') === f).map(c => { const r = M[c.id]; return `<div class="ck"><div class="t"><span><b>${esc(c.no)}</b> ${esc(c.loc || '')}</span><small>${r ? `${hm(r.ts)} ${esc(r.by || '')}` : c.bad ? `고장 표시됨: ${(CAMS.find(x => x[0] === c.bad.s) || [, ''])[1]} (${md(c.bad.d)})` : ''}</small></div><div class="seg">${CAMS.map(([k, n, cl]) => `<button class="${r && r.s === k ? 'on ' + cl : ''}" data-act="camS" data-id="${c.id}" data-v="${k}">${n}</button>`).join('')}</div></div>`; }).join('')}</div>`).join('')}`;
+}
+function camList() {
+  const C = cams(), bad = C.filter(c => c.bad);
+  return `${bad.length ? `<div class="alert"><b>고장 ${bad.length}대</b>${bad.map(c => `<div>• ${esc(c.no)} ${esc(c.loc || '')} · ${(CAMS.find(x => x[0] === c.bad.s) || [, ''])[1]} · ${md(c.bad.d)} ${esc(c.bad.by || '')} ${isAdmin() ? `<button class="x" data-act="camFix" data-id="${c.id}">수리 완료</button>` : ''}</div>`).join('')}</div>` : ''}
+  <div class="card"><div class="row"><h2 class="sp">카메라 대장 <span class="mu" style="font-weight:400">${C.length}대 · 지능형 ${C.filter(c => c.kind === '지능형').length}대</span></h2>${isAdmin() ? `<button class="btn sm" data-act="camAdd">한 대 넣기</button><button class="btn sm" data-act="camBulk">여러 대 붙여넣기</button>` : ''}<button class="btn sm" data-act="camCsv">대장 내려받기</button></div>
+  ${C.length ? `<div class="tw"><table><thead><tr><th>번호</th><th>위치</th><th>촬영 장소</th><th>종류</th><th>안내판</th><th>설치</th><th></th></tr></thead><tbody>${C.map(c => `<tr><td><b>${esc(c.no)}</b></td><td>${esc(c.fl || '')}</td><td>${esc(c.loc || '')}</td><td>${c.kind === '지능형' ? '<span class="tag b">지능형</span>' : '일반'}</td><td>${c.sign ? '있음' : '<span class="tag r">없음</span>'}</td><td>${esc(c.yr || '')}</td><td>${c.bad ? '<span class="tag r">고장</span>' : ''}${isAdmin() ? ` <button class="x" data-act="camEdit" data-id="${c.id}">고치기</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mu">「여러 대 붙여넣기」로 엑셀에서 복사한 목록을 한 번에 넣을 수 있습니다.</p>'}
+  <p class="mu" style="margin:8px 0 0">영상 보기·녹화는 하지 않습니다. 이 대장은 공공기관 영상정보처리기기 현황 등록 때 행정실에 CSV로 넘기면 됩니다.</p></div>`;
+}
+function camForm(c, ok) { ask(c.id ? 'CCTV 고치기' : 'CCTV 넣기', [{ k: 'no', label: '번호', val: c.no, req: true }, { k: 'fl', label: '위치(건물·층)', val: c.fl, ph: '예: 본관 1층' }, { k: 'loc', label: '촬영 장소', val: c.loc, ph: '예: 중앙현관' }, { k: 'kind', label: '종류', type: 'select', opts: ['일반', '지능형'], val: c.kind || '일반' }, { k: 'sign', label: '안내판 있음', type: 'check', val: c.sign !== false }, { k: 'yr', label: '설치 연도', type: 'number', val: c.yr || '' }], ok); }
+function reqView() {
+  const R = ent(D('reqs')).sort((a, b) => (a.st === 'in' ? 0 : 1) - (b.st === 'in' ? 0 : 1) || (b.ts || 0) - (a.ts || 0)), keep = +meta().keep || 30;
+  return `<div class="card"><div class="row"><h2 class="sp">영상 열람·제공 요청 대장</h2><button class="btn sm dk" data-act="reqAdd">요청 기록하기</button>${isAdmin() ? `<button class="btn sm" data-act="reqCsv">내려받기</button>` : ''}</div>
+  <p class="mu" style="margin:0">학폭·사고·분실 때 영상을 보거나 넘겨 달라는 요청을 남깁니다. 영상 보관 기간(${keep}일)이 지나기 전에 처리하세요. 요청자·사유는 잠가 저장합니다.</p></div>
+  ${R.length ? R.map(r => { const left = r.sd ? keep + dd(r.sd) : null; return `<div class="card"><div class="row"><b>${esc(r.cams || '')}</b><span class="mu">${r.sd ? mdw(r.sd) : ''} ${esc(r.span || '')}</span><span class="sp"></span>${left != null && ['in', 'ok'].includes(r.st) ? `<span class="tag ${left <= 5 ? 'r' : 'y'}">보관 ${left < 0 ? '기간 지남' : 'D-' + left}</span>` : ''}${stTag(QST, r.st)}</div>
+    <table style="margin-top:6px"><tbody><tr><th style="width:80px">요청자</th><td data-dec="${esc(r.enc || '')}" data-f="who"></td></tr><tr><th>사유</th><td data-dec="${esc(r.enc || '')}" data-f="why"></td></tr><tr><th>결과</th><td data-dec="${esc(r.enc || '')}" data-f="res"></td></tr></tbody></table>
+    <p class="mu" style="margin:4px 0">${md(r.d)} 접수 · ${esc(r.by || '')}</p>
+    ${isAdmin() ? `<div class="row"><div class="seg">${QST.map(s => `<button class="${r.st === s[0] ? 'on' : ''}" data-act="reqSt" data-id="${r.id}" data-v="${s[0]}">${s[1]}</button>`).join('')}</div><button class="btn sm" data-act="reqEdit" data-id="${r.id}">고치기·결과</button><button class="x" data-act="reqDel" data-id="${r.id}">지우기</button></div>` : ''}</div>`; }).join('') : '<div class="card mu">요청 기록이 없습니다.</div>'}`;
+}
+async function reqForm(id) {
+  const r = id ? D('reqs')[id] : {}; const e = id ? ((await dec(r.enc)) || {}) : {};
+  ask(id ? '열람 요청 고치기' : '영상 열람·제공 요청 기록', [{ k: 'cams', label: '카메라 번호', val: r.cams, ph: '예: C-02, C-05', req: true }, { k: 'sd', label: '영상 날짜', type: 'date', val: r.sd || today() }, { k: 'span', label: '시간대', val: r.span, ph: '예: 12:10~12:40' }, { k: 'who', label: '요청자 (보호자·경찰·교사 등)', val: e.who }, { k: 'why', label: '사유', type: 'textarea', val: e.why }, ...(id ? [{ k: 'res', label: '결과 (열람자·제공 방식 등)', type: 'textarea', val: e.res }] : [])], async o => {
+    try { const v = { cams: o.cams.trim(), sd: o.sd, span: o.span.trim(), enc: await enc({ who: o.who, why: o.why, res: o.res || e.res || '' }) }; if (id) await upd(`reqs/${id}`, v); else await put(`reqs/${pid()}`, Object.assign(v, { d: today(), st: 'in', ts: Date.now(), by: myName() || (isAdmin() ? '학생인권부' : '교사') })); toast('저장했습니다.'); } catch (err) { fail(err); }
+  });
+}
+function blindView() {
+  const B = ent(D('blind')).sort((a, b) => (a.st === 'done') - (b.st === 'done') || String(b.d).localeCompare(String(a.d)));
+  const fromRep = ent(D('reports')).filter(r => r.cat === 'CCTV 안 보이는 곳' && !B.some(b => b.src === '제보 ' + r.no));
+  return `<div class="card"><div class="row"><h2 class="sp">CCTV 사각지대 <span class="mu" style="font-weight:400">${B.filter(b => b.st !== 'done').length}곳</span></h2>${isT() ? `<button class="btn sm dk" data-act="blindAdd">사각지대 넣기</button>` : ''}<button class="btn sm" data-act="blindCopy">설치 요청 문구 복사</button></div>
+  <p class="mu" style="margin:0">학생 제보와 순찰 특이사항에서 나온 곳을 모아 두면 CCTV 추가 설치 요구 근거가 됩니다.</p>
+  ${fromRep.length && isAdmin() ? `<div class="note">아직 목록에 없는 학생 제보 ${fromRep.length}건: ${fromRep.map(r => `<button class="btn sm" data-act="repBlind" data-id="${r.id}">${esc(r.no)} ${esc(r.place)}</button>`).join(' ')}</div>` : ''}
+  ${B.length ? `<div class="list">${B.map(b => `<div class="it"><div class="main"><b>${esc(b.loc)}</b><span class="mu">${md(b.d)} · ${esc(b.src || '')}${b.note ? ' · ' + esc(b.note) : ''}</span></div>${isAdmin() ? `<div class="seg">${BST.map(s => `<button class="${b.st === s[0] ? 'on' : ''}" data-act="blindSt" data-id="${b.id}" data-v="${s[0]}">${s[1]}</button>`).join('')}</div><button class="x" data-act="blindDel" data-id="${b.id}">지우기</button>` : stTag(BST, b.st)}</div>`).join('')}</div>` : '<p class="mu">아직 없습니다.</p>'}</div>`;
+}
+function bellView() {
+  const B = ent(D('bells')).sort(byO), mon = ym(), M = D('bellchk')[mon] || {};
+  return `<div class="card"><div class="row"><h2 class="sp">비상벨 <span class="mu" style="font-weight:400">${+mon.slice(5)}월 점검 ${B.filter(b => M[b.id]).length}/${B.length}</span></h2>${isAdmin() ? `<button class="btn sm" data-act="bellAdd">비상벨 넣기</button>` : ''}</div>
+  ${B.length ? B.map(b => { const r = M[b.id]; return `<div class="ck"><div class="t"><span><b>${esc(b.loc)}</b> ${b.pol ? '<span class="tag b">경찰 연계</span>' : ''}</span><small>${r ? `${md(ymd(new Date(r.ts)))} ${esc(r.by || '')} · ${r.ok ? '정상' : '고장'}` : '이번 달 미점검'}</small></div><div class="seg"><button class="${r && r.ok ? 'on g' : ''}" data-act="bellS" data-id="${b.id}" data-v="1">정상</button><button class="${r && !r.ok ? 'on r' : ''}" data-act="bellS" data-id="${b.id}" data-v="0">고장</button></div>${isAdmin() ? `<button class="x" data-act="bellDel" data-id="${b.id}">지우기</button>` : ''}</div>`; }).join('') : '<p class="mu">비상벨 위치를 넣어 주세요.</p>'}</div>`;
+}
+
+/* =========================================================
+   출입문 · S.V.S
+   ========================================================= */
+function doorView() {
+  const Dr = doors(), day = today(), M = D('doorchk')[day] || {}, sv = svsInfo(), now = hm(Date.now());
+  return `<div class="card"><div class="row"><h2 class="sp">지금 교내 방문자</h2>${meta().svsUrl && isAdmin() ? `<a class="btn sm" href="${esc(meta().svsUrl)}" target="_blank" rel="noopener">S.V.S 관리자 화면</a>` : ''}</div>
+  ${sv && sv.fresh ? `<div class="g3"><div class="tile"><span class="mu">방문 중</span><b class="big">${sv.in}</b></div><div class="tile ${sv.over ? 'al' : ''}"><span class="mu">체류 시간 초과</span><b class="big">${sv.over}</b></div><div class="tile"><span class="mu">오늘 방문</span><b class="big">${sv.today ?? '–'}</b></div></div><p class="mu" style="margin:6px 0 0">S.V.S에서 ${hm(sv.ts)}에 받은 숫자입니다(5분마다 갱신). 방문자 이름은 S.V.S에만 있습니다.</p>` : `<p class="mu" style="margin:0">${sv ? `S.V.S 숫자가 ${dt(sv.ts)} 이후 들어오지 않았습니다.` : 'S.V.S와 아직 연결되지 않았습니다.'} ${isAdmin() ? '설정 → S.V.S 연결에서 방법을 확인하세요.' : ''}</p>`}</div>
+  <div class="card"><div class="row"><h2 class="sp">${mdw(day)} 출입문 확인</h2>${isAdmin() ? `<button class="btn sm" data-act="tab" data-v="set">출입문 고치기</button>` : ''}</div>
+  ${Dr.map(d => { const r = M[d.id] || {}, late = d.cl && now > d.cl && !r.pm; return `<div class="ck"><div class="t"><span><b>${esc(d.n)}</b> <span class="mu">${esc(d.op || '')}~${esc(d.cl || '')}</span>${late ? ' <span class="tag r">잠금 미확인</span>' : ''}</span><small>${r.am ? `아침 ${hm(r.am.ts)} ${esc(r.am.by || '')}` : '아침 미확인'} · ${r.pm ? `잠금 ${hm(r.pm.ts)} ${esc(r.pm.by || '')}` : '잠금 미확인'}${r.note ? ' · ' + esc(r.note) : ''}</small></div><div class="seg"><button class="${r.am ? 'on g' : ''}" data-act="doorS" data-id="${d.id}" data-v="am">아침 확인</button><button class="${r.pm ? 'on g' : ''}" data-act="doorS" data-id="${d.id}" data-v="pm">잠금 확인</button><button data-act="doorN" data-id="${d.id}">메모</button></div></div>`; }).join('') || '<p class="mu">출입문이 없습니다. 설정에서 넣어 주세요.</p>'}</div>`;
+}
+
+/* =========================================================
+   연간 결과
+   ========================================================= */
+function yearData(y) {
+  const f = a => a.filter(x => inSY(x.ts || x.st || 0, y));
+  const Dr = f(ent(D('drills')).filter(d => d.end)).sort((a, b) => a.st - b.st), R = f(ent(D('reports'))), A = f(ent(D('acc'))), Pt = f(ent(D('pat')));
+  const camBad = Object.entries(D('camchk')).filter(([d]) => inSY(new Date(d + 'T12:00:00').getTime(), y)).reduce((n, [, v]) => n + Object.values(v || {}).filter(x => x && x.s !== 'ok').length, 0);
+  const Q = f(ent(D('reqs'))), months = Object.keys(D('chk')).filter(m => inSY(new Date(m + '-15').getTime(), y)).sort();
+  return { Dr, R, A, Pt, camBad, Q, months };
+}
+function yearText(y) {
+  const d = yearData(y), cnt = (L, k) => Object.entries(L.reduce((o, x) => (o[x[k]] = (o[x[k]] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]).map(([a, b]) => `${a} ${b}`).join(', ');
+  return `[${y}학년도 학교 안전업무 결과]\n1. 훈련: ${d.Dr.length}회${d.Dr.length ? ' (' + d.Dr.map(x => `${md(ymd(new Date(x.st)))} ${x.t} ${mmss(drillStats(x).dur)}`).join(', ') + ')' : ''}\n2. 위험 제보: ${d.R.length}건 접수, ${d.R.filter(r => r.st === 'done').length}건 처리 완료${d.R.length ? ' (' + cnt(d.R, 'cat') + ')' : ''}\n3. 안전사고: ${d.A.length}건${d.A.length ? ' (유형: ' + cnt(d.A, 'kind') + ' / 장소: ' + cnt(d.A, 'place') + ')' : ''}\n4. 순찰: ${d.Pt.length}회 (${cnt(d.Pt, 'role') || '없음'}), 특이사항 ${d.Pt.reduce((n, p) => n + Object.values(p.z || {}).filter(z => z && !z.ok).length, 0)}건\n5. 월별 안전점검: ${d.months.length}개월 실시\n6. CCTV: 고장·이상 발견 ${d.camBad}건, 영상 열람·제공 요청 ${d.Q.length}건, 사각지대 ${ent(D('blind')).length}곳(해결 ${ent(D('blind')).filter(b => b.st === 'done').length})`;
+}
+function yearView() {
+  const y = +(S.f.y || schoolYear()), t = yearText(y);
+  return `<div class="card"><div class="row"><h2 class="sp">연간 결과</h2><select data-act="yy" style="max-width:150px">${[0, 1, 2].map(i => schoolYear() - i).map(v => `<option ${v === y ? 'selected' : ''} value="${v}">${v}학년도</option>`).join('')}</select></div>
+  <pre style="white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:10px;font:inherit">${esc(t)}</pre><button class="btn pri" data-act="copy" data-v="${esc(t)}">결과 보고 문구 복사</button></div>`;
+}
+
+/* =========================================================
+   설정 · QR
+   ========================================================= */
+function setView() {
+  const m = meta(), C = classes(), Z = zones(), Dr = doors();
+  return `<div class="card"><h2>학교 · 링크</h2><div class="row"><b>${esc(m.school)}</b><span class="tag">학교 코드 ${esc(S.code)}</span><button class="btn sm" data-act="setSchool">이름 고치기</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn sm" data-act="copy" data-v="${esc(link())}">교직원 링크 복사</button><button class="btn sm" data-act="copy" data-v="${esc(link('v=jebo'))}">학생 제보 링크 복사</button><button class="btn sm dk" data-act="tab" data-v="qr">QR 인쇄</button></div></div>
+  <div class="card"><h2>번호 바꾸기</h2><p class="mu" style="margin:0 0 6px">교사 번호를 바꾸면 잠가 둔 기록을 새 번호로 다시 잠급니다. 선생님들께 새 번호를 알려 주세요.</p><div class="row"><button class="btn sm" data-act="pwA">관리 비밀번호</button><button class="btn sm" data-act="pwT">교사 번호</button><button class="btn sm" data-act="pwP">순찰 PIN</button></div></div>
+  <div class="card"><div class="row"><h2 class="sp">반·재적 <span class="mu" style="font-weight:400">${C.length}학급 ${C.reduce((n, c) => n + (+c.k || 0), 0)}명</span></h2><button class="btn sm" data-act="setCls">고치기</button></div><p class="mu" style="margin:0">${C.map(c => `${esc(c.n)} ${c.k}`).join(' · ')}</p></div>
+  <div class="card"><div class="row"><h2 class="sp">구역</h2><button class="btn sm" data-act="setZone">고치기</button></div><p class="mu" style="margin:0"><b>순찰</b> ${Z.filter(z => z.pat).map(z => esc(z.n)).join(' · ') || '없음'}<br><b>안전점검</b> ${Z.filter(z => z.chk).map(z => esc(z.n)).join(' · ') || '없음'}</p></div>
+  <div class="card"><div class="row"><h2 class="sp">출입문</h2><button class="btn sm" data-act="setDoor">고치기</button></div><p class="mu" style="margin:0">${Dr.map(d => `${esc(d.n)} ${esc(d.op || '')}~${esc(d.cl || '')}`).join(' · ') || '없음'}</p></div>
+  <div class="card"><div class="row"><h2 class="sp">CCTV 영상 보관 기간</h2><button class="btn sm" data-act="setKeep">${+m.keep || 30}일 · 고치기</button></div><p class="mu" style="margin:0">학교 녹화기에 실제로 남는 날짜 수입니다. 열람 요청 대장에서 남은 날을 계산할 때 씁니다.</p></div>
+  <div class="card"><h2>S.V.S 연결 (방문자 수)</h2><p class="mu" style="margin:0 0 6px">S.V.S 시트의 「설정」 탭에 <b>안전줍줍코드</b> 항목을 만들고 값으로 <b>${esc(S.code)}</b>를 넣으면, S.V.S가 5분마다 교내 방문자 수를 이 판으로 보냅니다(S.V.S 코드에 연결 함수가 들어가 있어야 합니다).</p>
+  <div class="row"><button class="btn sm" data-act="setSvs">S.V.S 관리자 화면 주소 넣기</button>${m.svsUrl ? '<span class="tag g">주소 있음</span>' : ''}${svsInfo() ? `<span class="tag ${svsInfo().fresh ? 'g' : 'y'}">마지막 수신 ${dt(svsInfo().ts)}</span>` : '<span class="tag">아직 수신 없음</span>'}</div></div>`;
+}
+function linesEdit(title, text, hint, ok) { ask(title, [{ k: 't', label: '한 줄에 하나', type: 'textarea', val: text }], o => ok(o.t.split('\n').map(s => s.trim()).filter(Boolean)), '저장', hint); }
+let QRL = null;
+function qrLib() { return QRL || (QRL = new Promise((ok, no) => { if (window.qrcode) return ok(window.qrcode); const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'; s.onload = () => ok(window.qrcode); s.onerror = no; document.head.appendChild(s); })); }
+function qrView() {
+  const Z = zones('pat');
+  return `<div class="row noprint" style="margin-bottom:10px"><button class="btn sm" data-act="tab" data-v="set">← 설정</button><span class="sp"></span><button class="btn dk" data-act="print">인쇄</button></div>
+  <div class="qrs">
+    <div class="qr big"><b>위험한 곳을 알려 주세요</b><div class="q" data-qr="${esc(link('v=jebo'))}"></div><span class="mu">${esc(meta().school)} 안전 제보함 · 이름 없이 제보하고 접수번호로 결과를 봅니다</span></div>
+    <div class="qr"><b>교직원 안전판</b><div class="q" data-qr="${esc(link())}"></div><span class="mu">훈련 인원보고 · 사고 첫 대응 · 점검</span></div>
+    ${Z.map(z => `<div class="qr"><b>순찰 · ${esc(z.n)}</b><div class="q" data-qr="${esc(link('z=' + z.id))}"></div><span class="mu">지킴이·학부모폴리스가 찍으면 순찰 체크</span></div>`).join('')}
+  </div>`;
+}
+async function drawQR() {
+  try { const q = await qrLib(); document.querySelectorAll('[data-qr]').forEach(el => { const c = q(0, 'M'); c.addData(el.dataset.qr); c.make(); el.innerHTML = c.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }); }
+  catch (e) { document.querySelectorAll('[data-qr]').forEach(el => el.innerHTML = `<span class="mu" style="font-size:11px;word-break:break-all">${esc(el.dataset.qr)}</span>`); }
+}
+
+/* =========================================================
+   버튼 · 입력 처리
+   ========================================================= */
+const sessT = () => { try { return JSON.parse(sessionStorage.getItem(ROLE_KEY()) || '{}').t; } catch (e) { return null; } };
+async function changeTno(o) {
+  if (String(o.tno).length < 4) { toast('4자 이상으로 정해 주세요.'); return; }
+  if (await sha(S.code + ':' + o.pw) !== meta().pin) { toast('관리 비밀번호가 맞지 않습니다.'); return; }
+  try {
+    const nk = await deriveKey(S.code, 'T:' + o.tno), up = {};
+    for (const [col, L] of [['acc', ent(D('acc'))], ['reqs', ent(D('reqs'))]]) for (const x of L) if (x.enc) { const v = await dec(x.enc); if (v) up[`${col}/${x.id}/enc`] = await encW(nk, v); }
+    Object.assign(up, { 'meta/tpin': await sha(S.code + ':t:' + o.tno), 'meta/tchk': await encW(nk, 'anjeon-ok'), 'meta/tkw': await encW(await deriveKey(S.code, 'A:' + o.pw), o.tno) });
+    await DB.update(P(), up); S.key = nk; DEC.clear(); sessionStorage.setItem(ROLE_KEY(), JSON.stringify({ r: 'admin', t: o.tno })); toast('교사 번호를 바꾸고 기록을 다시 잠갔습니다.');
+  } catch (e) { fail(e); }
+}
+const H = {
+  newBoard, openCode: () => { const c = ($('#codeIn').value || '').trim().toUpperCase(); if (c) location.hash = 's=' + c; },
+  role: (e, v) => pickRole(v), logout: () => sure('다른 역할로 들어갈까요?', logout, '이 기기에 저장된 로그인을 지웁니다.'),
+  tab: (e, v) => { S.tab = v; S.sub = {}; S.my.sent = null; render(); scrollTo(0, 0); }, copy: (e, v) => copy(v), print: () => print(),
+  sub: (e, v, el) => { S.sub[el.dataset.k] = v; render(); }, flt: (e, v, el) => { S.f[el.dataset.k] = v; render(); },
+  drillStart, drillEnd: () => sure('훈련을 마칠까요?', () => { const L = liveDrill(); if (!L) return; upd('', { [`drills/${L.id}/end`]: Date.now(), 'meta/live': null }).then(() => { S.sub.drill = L.id; render(); }); }, '보고하지 않은 반은 미보고로 남습니다. 결과보고 문구가 바로 나옵니다.'),
+  drillDel: (e, v, el) => sure('이 훈련 기록을 지울까요?', () => { put(`drills/${el.dataset.id}`, null); S.sub.drill = ''; }),
+  myCls: (e, v) => { if (v) localStorage.setItem('anjeon.cls.' + S.code, v); else localStorage.removeItem('anjeon.cls.' + S.code); S.my.f = null; render(); },
+  fn: (e, v, el) => { const f = S.my.f, k = el.dataset.k; f[k] = Math.max(0, (+f[k] || 0) + (+v)); if (k === 'p' && f.p > f.k + 5) f.p = f.k + 5; render(); },
+  ft: (e, v, el) => { const k = el.dataset.k; S.my.f[k] = !S.my.f[k]; render(); if (k === 'help' || k === 'miss') { drillRep(); if (S.my.f[k]) toast('학생인권부 상황판에 빨간색으로 바로 알렸습니다.'); } },
+  fwhy: (e, v) => { const w = S.my.f.why, i = w.indexOf(v); if (i >= 0) w.splice(i, 1); else w.push(v); render(); },
+  drillRep,
+  jcat: (e, v) => { S.my.j.cat = S.my.j.cat === v ? '' : v; render(); }, jgr: (e, v) => { S.my.j.gr = v; render(); },
+  jimgx: () => { S.my.j.img = ''; render(); }, jsend, jnew: () => { S.my.sent = null; render(); },
+  look: () => { S.f.look = ($('#lookIn').value || '').trim().toUpperCase(); render(); }, lookNo: (e, v) => { S.f.look = v; render(); },
+  repSt: (e, v, el) => upd(`reports/${el.dataset.id}`, { st: v, upd: Date.now() }),
+  repAns: (e, v, el) => { const r = D('reports')[el.dataset.id]; ask(`${r.no} 답변`, [{ k: 'a', label: '학생에게 보일 답변', type: 'textarea', val: r.ans || '' }], o => upd(`reports/${el.dataset.id}`, { ans: o.a.trim(), upd: Date.now(), st: r.st === 'new' ? 'doing' : r.st }), '저장', '접수번호로 결과를 보는 학생에게 그대로 보입니다.'); },
+  repBlind: (e, v, el) => { const r = D('reports')[el.dataset.id]; put(`blind/${pid()}`, { loc: r.place, src: '제보 ' + r.no, st: 'req', d: today(), note: r.txt.slice(0, 60) }).then(() => toast('사각지대 목록에 넣었습니다.')); },
+  repDel: (e, v, el) => sure('이 제보를 지울까요?', () => { put(`reports/${el.dataset.id}`, null); DB.set(`${ROOT}_IMG/${S.code}/${el.dataset.id}`, null).catch(() => { }); }),
+  repImg: async (e, v, el) => { const id = el.dataset.id; try { const u = await DB.get(`${ROOT}_IMG/${S.code}/${id}`); if (!u || !/^data:image\//.test(u)) { toast('사진을 찾지 못했습니다.'); return; } (S.img = S.img || {})[id] = u; render(); } catch (err) { fail(err); } },
+  repCsv: () => download(`위험제보_${today()}.csv`, csv([['접수번호', '일시', '장소', '분류', '내용', '학년', '상태', '답변'], ...ent(D('reports')).sort((a, b) => a.ts - b.ts).map(r => [r.no, dt(r.ts), r.place, r.cat, r.txt, r.gr, (RST.find(s => s[0] === r.st) || [, ''])[1], r.ans || ''])])),
+  accNew, openAcc: (e, v, el) => { S.tab = 'acc'; S.sub.acc = el.dataset.id; render(); },
+  accStep: (e, v, el) => { const a = D('acc')[el.dataset.id], k = el.dataset.k; put(`acc/${el.dataset.id}/steps/${k}`, a.steps && a.steps[k] ? null : Date.now()); },
+  accEdit: (e, v, el) => accEdit(el.dataset.id), accCopy: async (e, v, el) => copy(await accText(D('acc')[el.dataset.id], v)),
+  accClose: (e, v, el) => { const a = D('acc')[el.dataset.id]; upd(`acc/${el.dataset.id}`, { st: a.st === 'done' ? 'open' : 'done' }); },
+  accDel: (e, v, el) => sure('이 사고 기록을 지울까요?', () => { put(`acc/${el.dataset.id}`, null); S.sub.acc = ''; }, '지우면 되살릴 수 없습니다.'),
+  patStart: () => patStart(), patEnd: () => { const p = curPat(); if (!p) return; upd(`pat/${p.id}`, { en: Date.now() }).then(() => { localStorage.removeItem(PKEY()); toast('순찰을 마쳤습니다. 수고하셨습니다.'); }); },
+  patZ: (e, v, el) => { const p = curPat(), id = el.dataset.id; if (!p) return; if (v === 'ok') put(`pat/${p.id}/z/${id}`, { ts: Date.now(), ok: true }); else { const r = (p.z || {})[id] || {}; ask('특이사항 · ' + ((D('zones')[id] || {}).n || ''), [{ k: 'n', label: '무엇을 봤나요? 어떻게 했나요?', type: 'textarea', val: r.note || '', ph: '예: 학생 여럿 모여 있어 학생인권부에 연락함' }], o => put(`pat/${p.id}/z/${id}`, { ts: Date.now(), ok: false, note: o.n.trim() }), '저장', '흡연·폭력 등 급한 일은 먼저 학생인권부에 전화하세요.'); } },
+  patDel: (e, v, el) => sure('이 순찰 기록을 지울까요?', () => put(`pat/${el.dataset.id}`, null)),
+  patCsv: () => { const mon = S.f.pm || ym(), Z = D('zones'); download(`순찰일지_${mon}.csv`, csv([['날짜', '시작', '끝', '이름', '구분', '확인 구역 수', '특이사항'], ...ent(D('pat')).filter(x => x.d && x.d.startsWith(mon)).sort((a, b) => a.st - b.st).map(x => [x.d, hm(x.st), x.en ? hm(x.en) : '', x.who, x.role, Object.keys(x.z || {}).length, Object.entries(x.z || {}).filter(([, z]) => z && !z.ok).map(([k, z]) => `${(Z[k] || {}).n || ''}: ${z.note || ''}`).join(' / ')])])); },
+  cIt: (e, v, el) => { S.my.c.it[el.dataset.k] = +v; render(); },
+  cSave: () => { const c = S.my.c, bad = Object.values(c.it).some(Boolean); const prev = (D('chk')[c.m] || {})[c.z] || {}; put(`chk/${c.m}/${c.z}`, { by: myName() || (isAdmin() ? '학생인권부' : '교사'), ts: Date.now(), it: Object.fromEntries(CITEMS.map(([k]) => [k, c.it[k] ? 1 : 0])), note: c.note.trim(), fix: bad ? (prev.fix || 'admin') : null }).then(() => { toast(bad ? '저장했습니다. 학생인권부·행정실 조치 목록에 올라갑니다.' : '이상 없음으로 저장했습니다.'); S.sub.chk = ''; S.my.c = null; render(); }); },
+  cFix: (e, v, el) => put(`chk/${S.f.cm || ym()}/${el.dataset.id}/fix`, v),
+  cCopy: () => { const mon = S.f.cm || ym(), M = D('chk')[mon] || {}; const L = zones('chk').filter(z => M[z.id] && Object.values(M[z.id].it || {}).some(Boolean) && M[z.id].fix !== 'done'); copy(`[${+mon.slice(5)}월 안전점검 결과 조치 요청]\n` + L.map((z, i) => `${i + 1}. ${z.n}: ${CITEMS.filter(([k]) => M[z.id].it[k]).map(x => x[1]).join(', ')}${M[z.id].note ? ' - ' + M[z.id].note : ''}`).join('\n')); },
+  camAllOk: () => { const day = today(), M = D('camchk')[day] || {}, up = {}; cams().filter(c => !M[c.id]).forEach(c => { up[`camchk/${day}/${c.id}`] = { s: 'ok', by: myName() || null, ts: Date.now() }; if (c.bad) up[`cams/${c.id}/bad`] = null; }); upd('', up); },
+  camS: (e, v, el) => { const id = el.dataset.id, day = today(), up = { [`camchk/${day}/${id}`]: { s: v, by: myName() || null, ts: Date.now() }, [`cams/${id}/bad`]: v === 'ok' ? null : { s: v, d: day, by: myName() || null } }; upd('', up); },
+  camFix: (e, v, el) => put(`cams/${el.dataset.id}/bad`, null),
+  camAdd: () => camForm({}, o => put(`cams/${pid()}`, { no: o.no.trim(), fl: o.fl.trim(), loc: o.loc.trim(), kind: o.kind, sign: !!o.sign, yr: o.yr ? +o.yr : null, o: cams().length })),
+  camEdit: (e, v, el) => { const id = el.dataset.id, c = Object.assign({ id }, D('cams')[id]); camForm(c, o => { if (!o.no.trim()) { sure(`${c.no}을(를) 대장에서 지울까요?`, () => put(`cams/${id}`, null)); return; } upd(`cams/${id}`, { no: o.no.trim(), fl: o.fl.trim(), loc: o.loc.trim(), kind: o.kind, sign: !!o.sign, yr: o.yr ? +o.yr : null }); }); },
+  camBulk: () => linesEdit('CCTV 여러 대 넣기', '', '한 줄에 한 대: 번호, 위치, 촬영 장소, 종류(일반/지능형), 설치 연도. 엑셀에서 복사해 붙여 넣어도 됩니다(탭 구분 가능). 같은 번호는 덮어씁니다.', L => { const ex = Object.fromEntries(cams().map(c => [c.no, c.id])), up = {}; let n = cams().length; L.forEach(s => { const a = s.split(/\t|,/).map(x => x.trim()); if (!a[0]) return; const id = ex[a[0]] || pid() + n; up[`cams/${id}`] = { no: a[0], fl: a[1] || '', loc: a[2] || '', kind: /지능/.test(a[3] || '') ? '지능형' : '일반', sign: true, yr: +a[4] || null, o: n++ }; }); upd('', up).then(() => toast(L.length + '대를 넣었습니다.')); }),
+  camCsv: () => download(`CCTV대장_${today()}.csv`, csv([['번호', '위치', '촬영 장소', '종류', '안내판', '설치 연도', '상태'], ...cams().map(c => [c.no, c.fl, c.loc, c.kind, c.sign ? '있음' : '없음', c.yr || '', c.bad ? '고장' : '정상']), [], ['비상벨 위치', '경찰 연계'], ...ent(D('bells')).sort(byO).map(b => [b.loc, b.pol ? '예' : '아니오'])])),
+  reqAdd: () => reqForm(null), reqEdit: (e, v, el) => reqForm(el.dataset.id), reqSt: (e, v, el) => upd(`reqs/${el.dataset.id}`, { st: v }),
+  reqDel: (e, v, el) => sure('이 요청 기록을 지울까요?', () => put(`reqs/${el.dataset.id}`, null)),
+  reqCsv: async () => { const R = ent(D('reqs')).sort((a, b) => (a.ts || 0) - (b.ts || 0)), rows = []; for (const r of R) { const e = (await dec(r.enc)) || {}; rows.push([r.d, r.cams, r.sd, r.span, e.who || '', e.why || '', (QST.find(s => s[0] === r.st) || [, ''])[1], e.res || '', r.by || '']); } download(`영상열람요청대장_${today()}.csv`, csv([['접수일', '카메라', '영상 날짜', '시간대', '요청자', '사유', '상태', '결과', '기록자'], ...rows])); },
+  blindAdd: () => ask('사각지대 넣기', [{ k: 'loc', label: '장소', req: true }, { k: 'src', label: '어디서 알게 됐나요', type: 'select', opts: ['순찰', '교사', '학생 제보', '점검'] }, { k: 'note', label: '메모', type: 'textarea' }], o => put(`blind/${pid()}`, { loc: o.loc.trim(), src: o.src, note: o.note.trim(), st: 'req', d: today() })),
+  blindSt: (e, v, el) => put(`blind/${el.dataset.id}/st`, v), blindDel: (e, v, el) => sure('지울까요?', () => put(`blind/${el.dataset.id}`, null)),
+  blindCopy: () => { const B = ent(D('blind')).filter(b => b.st !== 'done'); copy(`[CCTV 사각지대 설치 요청]\n` + B.map((b, i) => `${i + 1}. ${b.loc} (${b.src || ''}${b.note ? ', ' + b.note : ''})`).join('\n')); },
+  bellAdd: () => ask('비상벨 넣기', [{ k: 'loc', label: '위치', req: true }, { k: 'pol', label: '경찰 연계(누르면 경찰에 바로 신고)', type: 'check' }], o => put(`bells/${pid()}`, { loc: o.loc.trim(), pol: !!o.pol, o: ent(D('bells')).length })),
+  bellS: (e, v, el) => put(`bellchk/${ym()}/${el.dataset.id}`, { ok: v === '1', by: myName() || null, ts: Date.now() }),
+  bellDel: (e, v, el) => sure('지울까요?', () => put(`bells/${el.dataset.id}`, null)),
+  doorS: (e, v, el) => { const r = ((D('doorchk')[today()] || {})[el.dataset.id] || {})[v]; put(`doorchk/${today()}/${el.dataset.id}/${v}`, r ? null : { by: myName() || null, ts: Date.now() }); },
+  doorN: (e, v, el) => { const r = (D('doorchk')[today()] || {})[el.dataset.id] || {}; ask('출입문 메모', [{ k: 'n', label: '메모', val: r.note || '', ph: '예: 후문 잠금장치 뻑뻑함' }], o => put(`doorchk/${today()}/${el.dataset.id}/note`, o.n.trim() || null)); },
+  setSchool: () => ask('학교 이름', [{ k: 's', label: '학교 이름', val: meta().school, req: true }], o => put('meta/school', o.s.trim())),
+  setKeep: () => ask('CCTV 영상 보관 기간', [{ k: 'k', label: '일 수', type: 'number', val: meta().keep || 30 }], o => put('meta/keep', Math.max(1, +o.k || 30))),
+  setSvs: () => ask('S.V.S 관리자 화면 주소', [{ k: 'u', label: '주소 (https://script.google.com/...)', val: meta().svsUrl || '' }], o => { const u = o.u.trim(); if (u && !/^https:\/\/script\.google\.com\//.test(u)) { toast('script.google.com 주소만 넣을 수 있습니다.'); return; } put('meta/svsUrl', u || null); }),
+  pwA: () => ask('관리 비밀번호 바꾸기', [{ k: 'n', label: '새 관리 비밀번호 (4자 이상)', type: 'password', req: true }], async o => { const t = sessT(); if (!t || String(o.n).length < 4) { toast('다시 들어온 뒤 4자 이상으로 정해 주세요.'); return; } await upd('meta', { pin: await sha(S.code + ':' + o.n), tkw: await encW(await deriveKey(S.code, 'A:' + o.n), t) }); toast('관리 비밀번호를 바꿨습니다.'); }),
+  pwT: () => ask('교사 번호 바꾸기', [{ k: 'tno', label: '새 교사 번호 (4자 이상)', req: true }, { k: 'pw', label: '관리 비밀번호 확인', type: 'password', req: true }], changeTno, '바꾸기', '사고 기록·열람 요청을 새 번호로 다시 잠급니다. 선생님들은 새 번호로 다시 들어와야 합니다.'),
+  pwP: () => ask('순찰 PIN 바꾸기', [{ k: 'n', label: '새 순찰 PIN (4자 이상)', req: true }], async o => { if (String(o.n).length < 4) { toast('4자 이상으로 정해 주세요.'); return; } await put('meta/ppin', await sha(S.code + ':p:' + o.n)); toast('순찰 PIN을 바꿨습니다. 지킴이·폴리스께 알려 주세요.'); }),
+  setCls: () => linesEdit('반·재적', classes().map(c => `${c.n} ${c.k}`).join('\n'), '한 줄에 한 반: 「1-1 26」처럼 반 이름과 재적. 특수학급도 넣을 수 있습니다.', L => { const old = Object.fromEntries(classes().map(c => [c.n, c.id])), o = {}; L.forEach((s, i) => { const m = s.match(/^(.*?)[\s,]+(\d+)\s*$/); const n = (m ? m[1] : s).trim(), k = m ? +m[2] : 25; o[old[n] || pid() + i] = { n, k, o: i }; }); put('classes', o); }),
+  setZone: () => linesEdit('구역', zones().map(z => `${z.n} | ${[z.pat ? '순찰' : '', z.chk ? '점검' : ''].filter(Boolean).join(',')}`).join('\n'), '한 줄에 한 구역: 「본관 뒤편 | 순찰」, 「과학실 | 점검」, 둘 다면 「체육관 | 순찰,점검」. 순찰 구역마다 QR이 만들어집니다.', L => { const old = Object.fromEntries(zones().map(z => [z.n, z.id])), o = {}; L.forEach((s, i) => { const [n, f = ''] = s.split('|').map(x => x.trim()); if (!n) return; o[old[n] || pid() + i] = { n, pat: /순찰/.test(f), chk: /점검/.test(f) || !/순찰/.test(f), o: i }; }); put('zones', o); }),
+  setDoor: () => linesEdit('출입문', doors().map(d => `${d.n} ${d.op || ''} ${d.cl || ''}`.trim()).join('\n'), '한 줄에 한 곳: 「후문 08:00 16:30」처럼 이름, 여는 시각, 잠그는 시각.', L => { const old = Object.fromEntries(doors().map(d => [d.n, d.id])), o = {}; L.forEach((s, i) => { const t = s.match(/\d{1,2}:\d{2}/g) || []; const n = s.replace(/\d{1,2}:\d{2}/g, '').trim(); if (!n) return; o[old[n] || pid() + i] = { n, op: t[0] ? t[0].padStart(5, '0') : '', cl: t[1] ? t[1].padStart(5, '0') : '', o: i }; }); put('doors', o); })
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'INPUT' || el.tagName === 'SELECT') return;
+  const f = H[el.dataset.act]; if (!f) return; e.preventDefault(); f(e, el.dataset.v, el);
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.fin && S.my.f) { S.my.f[t.dataset.fin] = Math.max(0, parseInt(t.value, 10) || 0); const a = $('#f_a'); if (a) a.textContent = Math.max(0, S.my.f.k - S.my.f.p); }
+  if (t.dataset.jin && S.my.j) S.my.j[t.dataset.jin] = t.value;
+  if (t.dataset.cin && S.my.c) S.my.c[t.dataset.cin] = t.value;
+});
+document.addEventListener('change', async e => {
+  const t = e.target, a = t.dataset.act;
+  if (a === 'jimg' && t.files && t.files[0]) { try { S.my.j.img = await shrink(t.files[0]); if (document.activeElement) document.activeElement.blur(); render(); } catch (err) { toast('사진을 읽지 못했습니다.'); } }
+  if (a === 'pm') { S.f.pm = t.value || ym(); t.blur(); render(); }
+  if (a === 'cm') { S.f.cm = t.value || ym(); S.sub.chk = ''; t.blur(); render(); }
+  if (a === 'yy') { S.f.y = t.value; t.blur(); render(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'codeIn') H.openCode(); if (e.key === 'Enter' && e.target.id === 'lookIn') H.look(); });
+
+/* ---------- 시작 ---------- */
+function boot() {
+  const q = hp(), code = (q.get('s') || '').toUpperCase();
+  if (!code) { if (unsub) unsub = null; S.code = null; S.d = null; S.role = null; render(); return; }
+  if (code !== S.code) { S.tab = null; S.sub = {}; S.f = {}; S.my = {}; openBoard(code); return; }
+  route(); render();
+}
+addEventListener('hashchange', boot);
+boot();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+</script>
+</body>
+</html>
