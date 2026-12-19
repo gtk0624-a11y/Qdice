@@ -236,9 +236,10 @@ function splitItems(lines){
   const items=[]; let cur=null;
   const push=(i)=>{ cur={n:items.length+1,lines:[i],t:lines[i].s}; items.push(cur); };
   const anyHead=lines.some(l=>!l.cells && RE_HEAD.test(l.s));
+  const isField=s=>{ const m=s.match(/^(?:[□■○●◦▶►◆◇※\-·]\s*)?([^:：]{1,18})[:：]/); return !!(m && /[가-힣]/.test(m[1]) && !/\d$/.test(m[1].trim())); };
   lines.forEach((l,i)=>{
     if(l.cells){ push(i); cur=null; return; }
-    if(!cur || RE_HEAD.test(l.s) || (!anyHead && cur.t.length>160) || cur.t.length>420){ push(i); return; }
+    if(!cur || RE_HEAD.test(l.s) || isField(l.s) || (!anyHead && cur.t.length>160) || cur.t.length>420){ push(i); return; }
     cur.lines.push(i); cur.t+='\n'+l.s;
   });
   return items;
@@ -598,7 +599,7 @@ function renderEditor(){
     h+='<div class="ckpick"><b style="font-size:12.5px">채워야 할 칸을 고르세요 → [칸 채움] 항목이 생겨요</b><div class="cklabel">'+labs.map(l=>'<label><input type="checkbox" value="'+esc(l)+'"> '+esc(l)+'</label>').join('')+'</div><div class="ckrow"><button class="b s" type="button" data-ck="fromDocOk">고른 칸 더하기</button><button class="b g s" type="button" data-ck="fromDocNo">닫기</button></div></div>'; }
   h+='<details class="ckok" style="color:var(--sub)"><summary>계산식 쓰는 법</summary><div class="ckhint">· 칸은 대괄호로: <code>[가산점1]+[가산점2]</code><br>· 날짜 칸 사이: <code>연수([발령일],[기준일])</code> 만 연수, <code>개월(…)</code> 만 개월 수, <code>일수(…)</code> 날짜 차이(시작일 포함이면 +1)<br>· <code>오늘()</code>, <code>반올림(x,1)</code> 소수 첫째 자리, <code>버림(x,0)</code><br>· 결과 칸에 「4년 3개월」이라 적혀 있으면 51(개월)로 읽어요 → 이때는 개월()을 쓰세요.<br>· 허용 오차: 소수점 계산이면 0.01처럼 넣어요.</div></details>';
   if(!E.isNew) h+='<div class="ckrow" style="margin-top:14px"><button class="b r s" type="button" data-ck="delL">이 점검표 지우기</button></div>';
-  B.innerHTML=h;
+  const y=B.scrollTop; B.innerHTML=h; B.scrollTop=y;
 }
 function ruleEditHTML(r,i){
   const prob=ruleProblem(r);
@@ -755,7 +756,7 @@ box.addEventListener('click',async e=>{
   else if(a==='fromDocNo'){ K.fromDoc=false; renderEditor(); }
   else if(a==='fromDocOk'){ const v=Array.from(document.querySelectorAll('#ckBody .cklabel input:checked')).map(x=>x.value); v.forEach(l=>K.editing.rules.push({id:newId(),type:'need',label:l})); K.fromDoc=false; renderEditor(); if(v.length) G.toast('[칸 채움] '+v.length+'개를 더했어요. 각각 근거 조항을 연결해 주세요.'); }
   else if(a==='saveE') saveEditor();
-  else if(a==='dropBad'){ const before=K.editing.rules.length; K.editing.rules=K.editing.rules.filter(r=>!ruleProblem(r)); K.pick=null; G.toast((before-K.editing.rules.length)+'개를 뺐어요.'); saveEditor(); }
+  else if(a==='dropBad'){ const before=K.editing.rules.length; K.editing.rules=K.editing.rules.filter(r=>!ruleProblem(r)); K.pick=null; G.toast((before-K.editing.rules.length)+'개를 뺐어요.'); renderEditor(); saveEditor(); }
   else if(a==='cancelE'){ K.saveTried=false; K.editing=null; K.pick=null; K.fromDoc=false; render(); }
   else if(a==='delL'){ if(t.dataset.sure!=='1'){ t.dataset.sure='1'; t.textContent='정말 지우기'; setTimeout(()=>{ if(t.isConnected){ t.dataset.sure=''; t.textContent='이 점검표 지우기'; } },3000); return; } K.lists=K.lists.filter(l=>l.id!==K.editing.id); K.cur=K.lists[0]?K.lists[0].id:''; K.editing=null; saveLists(); render(); G.toast('점검표를 지웠어요.'); }
 });
