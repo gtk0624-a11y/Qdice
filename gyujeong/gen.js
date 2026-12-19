@@ -101,7 +101,7 @@ function fromSentence(s,ctx,push){
       if(n.max!=null&&prevR.max==null){ prevR.max=n.max; if(n.maxe) prevR.maxe=1; prevR._end=n.end; return; }
       if(n.min!=null&&prevR.min==null){ prevR.min=n.min; if(n.mine) prevR.mine=1; prevR._end=n.end; return; } }
     const pre=s.slice(0,n.i).replace(/^(?:다만|단)[,\s]*/,''); const qual={};
-    if(/(로부터|부터|이후|후|전|뒤|사후|사전|지난|경과)\s*$/.test(pre) && /^(일|주|개월|월|년|시간)$/.test(n.unit) && n.max!=null){ const base=nounTail(pre.replace(/(로부터|으로부터|부터|이후|후|전|뒤|사후|사전|지난|경과)\s*$/,''),2); add({type:'calc',label:'',expr:'',hint:'기한: '+(base?base+'로부터 ':'')+n.raw.trim()+' — 두 날짜 칸을 일수(…)로 비교',conf:1}); return; }
+    if(/(로부터|부터|이후|후|전|뒤|사후|사전|지난|경과)\s*$/.test(pre) && /^(일|주|개월|월|년|시간)$/.test(n.unit) && n.max!=null){ const tail=pre.trim().split(/\s+/).slice(-2).join(' ').replace(/^[,.\s]+/,''); add({type:'calc',label:'',expr:'',hint:'기한: '+tail+' '+n.raw.trim()+' — 두 날짜 칸을 일수(…)로 비교',conf:1}); return; }
     let label=nounTail(pre.split(/[,;]|다만|경우(?:에는|에)?|때(?:에는)?|으로서|로서/).pop().split(/[:：]/).pop(),3,qual);
     if(!label){ const cm=pre.match(/([^,;:：]{2,30})[:：]/); if(cm) label=nounTail(cm[1],3); }
     label=label || ctx.rowLabel || ctx.title;

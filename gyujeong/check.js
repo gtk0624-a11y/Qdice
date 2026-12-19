@@ -104,6 +104,9 @@ const CSS=`
 .ckstep span{padding:1px 7px;border-radius:999px;background:#f2f4f7}
 .ckstep span.ok{background:#e3f6ec;color:#1f7a4d;font-weight:700}
 .ckstep span.now{background:#ece9fb;color:#2e2870;font-weight:700}
+.ckgf{display:flex;flex-wrap:wrap;gap:4px}
+.ckgf button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px;font:inherit;font-size:12px;color:#475467;cursor:pointer}
+.ckgf button.on{background:#ece9fb;border-color:#b9b0ef;color:#2e2870;font-weight:700}
 .cgl{margin-top:6px}
 .cg{border:1px solid var(--line);border-radius:9px;padding:5px 8px;margin-top:5px;background:#fff;font-size:13px}
 .cg.on{border-color:#b9b0ef;background:#faf9ff}
@@ -615,7 +618,7 @@ function tplButtons(){ return '<div class="cktpl"><button type="button" data-ck=
 
 /* ----- 🪄 규정에서 점검표 뽑기 (뽑는 규칙은 gen.js) ----- */
 let genP=null;
-function needGEN(){ if(window.CKGEN) return Promise.resolve(); if(!genP) genP=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='gen.js?v=1'; sc.onload=()=>res(); sc.onerror=()=>{ genP=null; rej(new Error('genlib')); }; document.head.appendChild(sc); }); return genP; }
+function needGEN(){ if(window.CKGEN) return Promise.resolve(); if(!genP) genP=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='gen.js?v=2'; sc.onload=()=>res(); sc.onerror=()=>{ genP=null; rej(new Error('genlib')); }; document.head.appendChild(sc); }); return genP; }
 function genBtn(){ return '<button type="button" class="ckgen" data-ck="gen">🪄 규정에서 점검표 뽑기<small>넣어 둔 규정에서 숫자 기준·필수 서류·꼭 적을 칸을 조항 번호와 함께 찾아 후보로 보여 줘요</small></button>'; }
 function stepHTML(){ const a=G.S.docs.length>0, b=K.lists.length>0, c=!!K.doc, d=!!(K.doc&&curList());
   const sp=(ok,now,t)=>'<span class="'+(ok?'ok':now?'now':'')+'">'+(ok?'✓ ':'')+t+'</span>';
@@ -632,7 +635,7 @@ function renderGen(){
   const C0=E.cands, on=C0.filter(o=>o.on).length, n=t=>C0.filter(o=>o.type===t).length, merged=C0.reduce((a,o)=>a+o.also.length,0);
   if(!C0.length){ B.innerHTML=h+'<p class="ckhint" style="color:#b42318">조각 '+E.nChunks+'개를 읽었지만 점검 항목이 될 문장을 찾지 못했어요. 낱말을 바꾸거나 비우고 다시 뽑아 보세요. (스캔한 PDF는 글자가 없어 읽지 못해요)</p>'; return; }
   h+='<p class="ckhint" style="margin:4px 0">조각 '+E.nChunks+'개에서 후보 <b>'+C0.length+'개</b>'+(merged?' (같은 기준 '+merged+'곳은 하나로 합침)':'')+'. 확실한 것만 미리 체크해 뒀어요.</p>'
-   +'<div class="ckf">'+[['all','전체 '+C0.length],['on','체크 '+on]].concat(Object.keys(GT).filter(t=>n(t)).map(t=>[t,GT[t]+' '+n(t)])).map(([k,l])=>'<button type="button" class="'+(E.f===k?'on':'')+'" data-ck="genF" data-f="'+k+'">'+l+'</button>').join('')+'</div>';
+   +'<div class="ckgf">'+[['all','전체 '+C0.length],['on','체크 '+on]].concat(Object.keys(GT).filter(t=>n(t)).map(t=>[t,GT[t]+' '+n(t)])).map(([k,l])=>'<button type="button" class="'+(E.f===k?'on':'')+'" data-ck="genF" data-f="'+k+'">'+l+'</button>').join('')+'</div>';
   const list=C0.map((o,i)=>[o,i]).filter(([o])=>E.f==='all'||(E.f==='on'?o.on:o.type===E.f));
   h+='<div class="cgl">'+list.map(([o,i])=>{
     const bd=[];
