@@ -211,6 +211,7 @@ ol.steps li{margin:3px 0}
   <div class="ttl" id="ttlBox" title="눌러서 제목·부제 바꾸기" role="button" tabindex="0"><b id="tMain">도디쌤의 규정줍줍</b><span id="tSub">규정·길라잡이·각종 계획서에서 근거를 찾아 드립니다.</span></div>
   <button class="hb" id="btnIdx" type="button" title="색인(목차·가나다)" aria-label="색인">📑</button>
   <button class="hb" id="btnSaved" type="button" title="저장함" aria-label="저장함">⭐<i id="savCnt" hidden>0</i></button>
+  <button class="hb" id="btnCheck" type="button" title="서류 점검 (규정에 맞대어 틀린 곳 찾기)" aria-label="서류 점검">📝</button>
   <button class="hb" id="btnDocs" type="button" title="문서 넣기·관리" aria-label="문서 넣기·관리">📚<i id="docCnt">0</i></button>
   <button class="hb" id="btnSet" type="button" title="설정" aria-label="설정">⚙</button>
 </header>
@@ -685,7 +686,7 @@ return {itemsToLines,splitSheet,buildPages,chunkPages,compact,parseSyn,queryGrou
 /* ===== 화면 동작 ===== */
 (function(){
 'use strict';
-const APP_VER='v1.9.2';
+const APP_VER='v2.0';
 const PACK_ID='dodi-gyujeong';
 
 /* ===== [자주 고칠 곳 ①] 기본 동의어 사전: 한 줄에 한 묶음 ===== */
@@ -910,6 +911,7 @@ function ask(q){
   q=String(q||'').trim(); if(!q) return;
   me(q);
   if(/^(사용법|도움말|도움|help|\?|어떻게 써|어떻게 써\?|사용 방법)$/i.test(q.replace(/\s+/g,' '))){ bot('<b>📖 사용법</b>'+guideHTML()+mineHTML()+mustHTML()); return; }
+  if(/^(서류\s*점검|문서\s*점검|서류\s*검사|오류\s*찾기)$/.test(q.trim()) && window.CK){ bot('📝 <b>서류 점검</b> 창을 열었어요.'); CK.open(); return; }
   if(!S.docs.length){ bot('아직 넣은 문서가 없습니다. 먼저 규정집이나 길라잡이 PDF를 넣어 주세요.<div class="row"><button class="b" type="button" data-act="pick">📄 PDF 넣기</button></div>'); return; }
   if(!liveDocs().length){ bot('문서가 모두 <b>꺼져</b> 있습니다. [📚 내 문서]에서 찾을 문서를 켜 주세요.<div class="row"><button class="b g s" type="button" data-act="docs">내 문서 열기</button></div>'); return; }
   const r=Engine.search(q,S.corpus,S.synGroups);
@@ -1296,6 +1298,7 @@ function guideHTML(){
    +'<li><details><summary><b>PDF를 넣어요</b></summary><div class=\"gd\">이 창에 <b>끌어다 놓거나</b> 아래 [📄 PDF 넣기]를 눌러요. 여러 개를 한 번에 넣어도 돼요. 처음 한 번만 하면 됩니다.</div></details></li>'
    +(inst?'<li><details><summary><b>화면 맨 아래 작업표시줄에 꽂아 둬요</b></summary><div class=\"gd\">입력창 바로 위의 <b>[📌 작업표시줄에 꽂아 두기]</b>를 누르면 방법이 나와요. 끝나면 <b>화면 맨 아래 작업표시줄</b>에 꿈송이가 생겨요. 한글·나이스를 쓰다가도 그 꿈송이만 누르면 바로 꺼내 볼 수 있어요.</div></details></li>':'')
    +'<li><details><summary><b>궁금한 것을 물어봐요</b></summary><div class=\"gd\">예) "출석정지는 며칠까지야?", "위원회 위원은 몇 명?", "재심의 신청 기간"<br>문서에 적힌 원문을 <b>쪽수와 함께</b> 찾아 드려요.<br><b>[📄 원문 PDF]</b>를 누르면 원본 PDF가 <b>그 쪽으로 펼쳐지고</b> 찾은 낱말에 노란 형광펜이 칠해져요.<br>펼쳐진 창의 <b>🖨 인쇄</b>로 <b>찾은 부분만</b>, <b>그 쪽만</b>, <b>장 전체</b> 중 골라 인쇄할 수 있어요. 형광펜도 같이 인쇄돼요.</div></details></li>'
+   +'<li><details><summary><b>📝 서류 점검 (새 기능)</b></summary><div class=\"gd\">위쪽 <b>📝</b>를 누르고 내신서·다면평가 서류 같은 문서(PDF·.hwpx·.docx·붙여넣기)를 넣으면 ① 항목마다 <b>관련 조항을 옆에</b> 띄우고 ② 문서 종류별 <b>점검표</b>로 빈칸·날짜·계산·첨부 오류를 표시해요. 점검 항목은 <b>규정 근거 조항</b>을 연결해야 저장돼요. 넣은 서류는 저장하지 않아요.</div></details></li>'
    +'<li><details><summary><b>모아 보고 다시 찾기</b></summary><div class=\"gd\"><b>📑 색인</b>: 넣은 문서의 목차와 가나다순 찾아보기<br><b>⭐ 저장함</b>: 결과의 [⭐ 저장]으로 모은 조항과 메모, 최근 검색</div></details></li>'
    +'</ol><div class="w">화면이 길어지면 입력창 왼쪽 <b>↺</b>를 누르세요. 대화만 지워지고 넣어 둔 문서는 그대로예요.</div>';
 }
@@ -1397,16 +1400,20 @@ $('idxDoc').addEventListener('change',()=>renderIdx());
 $('btnPin').addEventListener('click',()=>{ if(S.installEvt) doInstall(); else bot(pinHelp()); });
 function showPin(){ const b=$('btnPin'); b.hidden = DEMO || standalone() || isKakao; if(isMobile) b.innerHTML='📲 폰·태블릿 <b>홈 화면</b>에 추가하기 <span>›</span>'; }
 $('dz').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('file').click(); } });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(!$('pv').hidden) closeViewer(); else closePanels(); } if(!$('pv').hidden){ if(e.key==='PageDown'||e.key==='ArrowRight'&&e.altKey){ e.preventDefault(); goPage(PV.cur+1); } if(e.key==='PageUp'||e.key==='ArrowLeft'&&e.altKey){ e.preventDefault(); goPage(PV.cur-1); } } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(!$('pv').hidden) closeViewer(); else if(window.CK && CK.isOpen()) CK.close(); else closePanels(); } if(!$('pv').hidden){ if(e.key==='PageDown'||e.key==='ArrowRight'&&e.altKey){ e.preventDefault(); goPage(PV.cur+1); } if(e.key==='PageUp'||e.key==='ArrowLeft'&&e.altKey){ e.preventDefault(); goPage(PV.cur-1); } } });
 let dragN=0;
 const hasFiles=e=>e.dataTransfer && Array.from(e.dataTransfer.types||[]).includes('Files');
 window.addEventListener('dragenter',e=>{ if(!hasFiles(e)) return; e.preventDefault(); dragN++; $('drop').classList.add('on'); });
 window.addEventListener('dragover',e=>{ if(hasFiles(e)) e.preventDefault(); });
 window.addEventListener('dragleave',e=>{ if(!hasFiles(e)) return; dragN=Math.max(0,dragN-1); if(!dragN) $('drop').classList.remove('on'); });
-window.addEventListener('drop',e=>{ if(!hasFiles(e)) return; e.preventDefault(); dragN=0; $('drop').classList.remove('on'); addFiles(e.dataTransfer.files); });
+window.addEventListener('drop',e=>{ if(!hasFiles(e)) return; e.preventDefault(); dragN=0; $('drop').classList.remove('on'); if(window.CK && CK.isOpen()){ CK.addFile(e.dataTransfer.files[0]); return; } addFiles(e.dataTransfer.files); });
 
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); S.installEvt=e; renderInstall(); const b=$('helloInst'); if(b) b.dataset.act='install'; });
 window.addEventListener('appinstalled',()=>{ S.installEvt=null; renderInstall(); $('btnPin').hidden=true; bot('<b>설치되었습니다.</b> <b>화면 맨 아래 작업표시줄</b>에 생긴 꿈송이 아이콘을 <b>마우스 오른쪽 단추</b>로 누르고 <b>[작업 표시줄에 고정]</b>을 눌러 두세요. 다음부터는 그 아이콘만 누르면 됩니다.'); });
+
+/* ===== 서류 점검(check.js)에 넘겨주는 것 ===== */
+window.GJ={S,DB,esc,toast,reflow,openViewer,liveDocs,needPDF,copyText,closePanels};
+$('btnCheck').addEventListener('click',()=>{ if(window.CK) CK.open(); else toast('서류 점검 부품을 불러오지 못했어요. 새로 고침(F5) 해 주세요.'); });
 
 /* ===== 시작 ===== */
 (async function init(){
@@ -1438,8 +1445,9 @@ window.addEventListener('appinstalled',()=>{ S.installEvt=null; renderInstall();
   if(!isMobile) $('q').focus();
 })();
 
-window.GJ={S,ask,addFiles}; // 점검용
+Object.assign(window.GJ,{ask,addFiles}); // 점검용(시험) + 서류 점검이 함께 씀
 })();
 </script>
+<script src="check.js?v=20"></script>
 </body>
 </html>
