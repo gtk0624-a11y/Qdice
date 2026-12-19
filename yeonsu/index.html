@@ -64,6 +64,27 @@ dialog .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}dialog
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1d2420;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:99;max-width:90vw}#toast.on{opacity:1;transform:translateX(-50%)}
 footer{text-align:center;color:var(--mute);font-size:12px;padding:20px}
 @media(max-width:600px){.sum{grid-template-columns:repeat(2,1fr)}.list{grid-template-columns:1fr}}
+.glp{border:1px solid var(--gl-line,#0002);border-radius:12px;background:#fff;padding:12px 14px;margin:8px 0 12px}
+.glhd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.glhd>div{flex:none}.glhd .glt.big{flex:1;min-width:160px}
+.glbig{font-size:32px;font-weight:800;line-height:1;color:#1f7a4d}.glbig small{font-size:16px}
+.glt{display:inline-block;height:8px;background:#0000000f;border-radius:99px;overflow:hidden;vertical-align:middle;width:100%}.glt.big{height:12px}.glt i{display:block;height:100%;background:#2f8f5b;border-radius:99px}
+.glcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 24px;margin-top:10px}
+.glh{font-size:12px;font-weight:700;color:#666;margin:6px 0 4px}
+.glb{display:grid;grid-template-columns:64px 1fr 74px;align-items:center;gap:8px;font-size:13px;margin:3px 0}.gln{text-align:right;white-space:nowrap}.gln small{color:#888}
+.glms{display:flex;gap:6px;flex-wrap:wrap}.glm{display:flex;flex-direction:column;align-items:center;font-size:12px;width:40px}.glm b{font-weight:600}.glm small{color:#888;font-size:11px}
+.glmt{width:14px;height:44px;background:#0000000f;border-radius:4px;display:flex;align-items:flex-end;overflow:hidden;margin-bottom:2px}.glmt i{display:block;width:100%;background:#2f8f5b}
+.glwrap{overflow-x:auto;border:1px solid #0002;border-radius:10px;background:#fff;margin:8px 0}
+.gltb{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
+.gltb th,.gltb td{border-bottom:1px solid #0000001a;padding:7px 8px;text-align:left;vertical-align:middle}
+.gltb thead th{background:#f6f6f3;font-size:12px;color:#555;position:sticky;top:0}
+.gltb tbody th{font-weight:700;min-width:150px}.gltb tbody th small{display:block;font-weight:400;color:#888;font-size:11px;line-height:1.3}
+.gltb td{white-space:nowrap}.glpc{min-width:110px}.glpc .glt{width:60px;margin-right:6px}.glpc small{color:#666;font-size:12px!important}
+.gm{display:inline-block;border:1px solid #0002;background:#fff;border-radius:6px;padding:2px 7px;font:inherit;font-size:12px;margin:1px 3px 1px 0;color:inherit;cursor:pointer}
+span.gm{cursor:default}.gm em{font-style:normal;color:#888;font-size:11px}
+.gm.set{background:#fff6d6;border-color:#e8c860}.gm.ok{background:#e3f5ea;border-color:#8fcfa8}.gm.late{background:#ffe5e1;border-color:#f0a59c}.gm.add{border-style:dashed;color:#999;background:transparent}
+.gllg .gm{cursor:default}
+.glmode{display:inline-flex;border:1px solid #0002;border-radius:9px;overflow:hidden}.glmode button{border:0;background:#fff;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:inherit}.glmode button.on{background:#214e3f;color:#fff}
+@media print{.glwrap{overflow:visible}.gltb{min-width:0}}
 @media print{.top,.tabs,.noprint,footer{display:none!important}body{background:#fff}.ev{break-inside:avoid}}
 </style>
 </head>
@@ -167,7 +188,7 @@ function localDB() {
 }
 
 /* ---------- 상태 ---------- */
-const S = { page: 'home', code: null, demo: false, d: null, admin: false, view: 'board', f: 'all', online: true, unsub: null };
+const S = { page: 'home', code: null, demo: false, d: null, admin: false, view: 'board', mode: localStorage.getItem('yeonsu.mode') || 'card', f: 'all', online: true, unsub: null };
 const P = (...a) => [ROOT, S.code, ...a].filter(x => x !== '' && x != null).join('/');
 const put = (p, v) => DB.set(P(p), v).catch(fail);
 const rows = () => Object.entries((S.d && S.d.rows) || {}).map(([id, r]) => Object.assign({ cells: {} }, r, { id })).sort((a, b) => (a.ord || 0) - (b.ord || 0) || String(a.name).localeCompare(b.name, 'ko'));
@@ -202,12 +223,35 @@ function boardTop() {
   const m = meta();
   return `<div class="row noprint" style="margin-bottom:6px"><h2 style="margin:0;font-size:20px">${esc(m.school || '')} 연수판</h2>${m.dept ? `<span class="dept">${esc(m.dept)}</span>` : ''}<span class="mu">${m.year || schoolYear()}학년도</span><span class="sp"></span>
   ${S.admin ? `<button class="btn sm" data-act="share">🔗 안내 링크 복사</button><button class="btn sm" data-act="logout">편집 마치기</button>` : `<button class="btn sm" data-act="login">🔑 관리(편집)</button>`}</div>
-  <div class="tabs noprint" role="tablist"><button role="tab" aria-selected="${S.view === 'board'}" data-act="view" data-v="board">📅 연수 안내</button>${S.admin ? `<button role="tab" aria-selected="${S.view === 'manage'}" data-act="view" data-v="manage">🛠 연수 관리</button>` : ''}</div>`;
+  <div class="tabs noprint" role="tablist"><button role="tab" aria-selected="${S.view === 'board'}" data-act="view" data-v="board">📅 연수 안내</button><button role="tab" aria-selected="${S.view === 'glance'}" data-act="view" data-v="glance">📋 한눈에 보기</button>${S.admin ? `<button role="tab" aria-selected="${S.view === 'manage'}" data-act="view" data-v="manage">🛠 연수 관리</button>` : ''}</div>`;
 }
 function fchips(withExtra) {
   const L = cellsAll().filter(x => x.c.d), late = L.some(x => !x.c.ok && dd(x.c.d) < 0);
   const ch = (v, l) => `<button class="fc ${S.f === v ? 'on' : ''}" data-act="f" data-v="${v}">${l}</button>`;
   return `<div class="chips noprint">${ch('all', '전체')}${TS.map(t => ch(t[0], t[1])).join('')}${withExtra ? ch('nod', '날짜 미정') + (late ? ch('late', '날짜 지남') : '') : ''}</div>`;
+}
+/* ---------- 한눈에 보기 · 완료 진행도 (업무파탈 yeonsu.js · 단독판 공통) ---------- */
+const GL_T = [['t', '교사'], ['s', '학생'], ['p', '학부모'], ['x', '훈련·기타']];
+function glCells(rows) { const o = []; rows.forEach(r => Object.keys(r.cells || {}).forEach(k => { const c = r.cells[k]; if (c) o.push({ r, k, c }); })); return o; }
+const glBar = (lab, a, b, cls) => `<div class="glb ${cls || ''}"><span class="gll">${lab}</span><span class="glt"><i style="width:${b ? Math.round(a / b * 100) : 0}%"></i></span><span class="gln">${a}/${b}${b ? ` <small>${Math.round(a / b * 100)}%</small>` : ''}</span></div>`;
+function glProg(rows) {
+  const C = glCells(rows), done = C.filter(x => x.c.ok).length, none = rows.filter(r => !Object.values(r.cells || {}).some(Boolean)).length, all = C.length + none, pct = all ? Math.round(done / all * 100) : 0;
+  const rowsDone = rows.filter(r => { const v = Object.values(r.cells || {}).filter(Boolean); return v.length && v.every(c => c.ok); }).length;
+  const byT = GL_T.map(([k, n]) => { const a = C.filter(x => x.k[1] === k); return a.length ? glBar(n, a.filter(x => x.c.ok).length, a.length) : ''; }).join('');
+  const byS = ['1', '2'].map(s => { const a = C.filter(x => x.k[0] === s); return a.length ? glBar(s + '학기', a.filter(x => x.c.ok).length, a.length) : ''; }).join('');
+  const mons = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2].map(m => { const a = C.filter(x => x.c.d && +x.c.d.slice(5, 7) === m); if (!a.length) return ''; const ok = a.filter(x => x.c.ok).length, p = Math.round(ok / a.length * 100); return `<div class="glm" title="${m}월 ${ok}/${a.length}"><span class="glmt"><i style="height:${p}%"></i></span><b>${m}월</b><small>${ok}/${a.length}</small></div>`; }).join('');
+  return `<div class="glp"><div class="glhd"><div><span class="glbig">${pct}<small>%</small></span> <b>완료 진행도</b><div class="mu">일정 ${C.length}건 중 ${done}건 실시${none ? ` · 아직 일정 없는 연수 ${none}개` : ''} · 연수 ${rows.length}개 중 ${rowsDone}개 모두 마침</div></div><span class="glt big"><i style="width:${pct}%"></i></span></div>
+  <div class="glcols"><div><div class="glh">대상별</div>${byT || '<span class="mu">일정 없음</span>'}</div><div><div class="glh">학기별</div>${byS || '<span class="mu">일정 없음</span>'}</div></div>${mons ? `<div class="glh">월별</div><div class="glms">${mons}</div>` : ''}</div>`;
+}
+/* edit = {cell:'액션이름', add:'액션이름'} 이면 눌러서 고침, 없으면 보기 전용 */
+function glTable(rows, edit) {
+  const C = glCells(rows), cols = GL_T.filter(t => t[0] !== 'x' || C.some(x => x.k[1] === 'x'));
+  const mark = (r, k) => { const c = r.cells[k]; if (!c) return ''; const over = c.d && !c.ok && dd(c.d) < 0, cls = c.ok ? 'ok' : over ? 'late' : c.d ? 'set' : '', tx = `<em>${k[0]}학기</em> ${c.ok ? '✔' : over ? '⚠' : '○'} ${c.d ? md(c.d) : '미정'}`; return edit ? `<button class="gm ${cls}" data-act="${edit.cell}" data-id="${r.id}" data-k="${k}" title="${esc(c.t || '')}">${tx}</button>` : `<span class="gm ${cls}" title="${esc(c.t || '')}">${tx}</span>`; };
+  const body = rows.map(r => {
+    const v = Object.values(r.cells || {}).filter(Boolean), ok = v.filter(c => c.ok).length;
+    return `<tr><th>${esc(r.name)}${r.rule ? `<small>${esc(r.rule)}</small>` : ''}</th>${cols.map(([t]) => { const ms = ['1', '2'].map(s => mark(r, s + t)).join(''); return `<td>${ms || (edit ? `<button class="gm add" data-act="${edit.add}" data-id="${r.id}" data-t="${t}" aria-label="${esc(r.name)} ${t} 날짜 넣기">＋</button>` : '<span class="mu">–</span>')}</td>`; }).join('')}<td class="glpc">${v.length ? `<span class="glt"><i style="width:${Math.round(ok / v.length * 100)}%"></i></span><small>${ok}/${v.length}</small>` : '<small class="mu">계획 없음</small>'}</td></tr>`;
+  }).join('');
+  return `<div class="glwrap"><table class="gltb"><thead><tr><th>연수</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}<th>진행</th></tr></thead><tbody>${body}</tbody></table></div><p class="mu gllg"><span class="gm ok">✔ 실시</span> <span class="gm set">○ 예정</span> <span class="gm late">⚠ 날짜 지남</span>${edit ? ' · 칸을 누르면 고치고, ＋를 누르면 날짜를 넣습니다.' : ''}</p>`;
 }
 /* 안내판(누구나): 월별 시간순 */
 function boardView() {
@@ -236,18 +280,22 @@ function manageView() {
   };
   return `${(m.year || sy) !== sy ? `<div class="banner">📅 지금 보이는 건 <b>${m.year}학년도</b> 연수입니다. <button class="btn sm pri" data-act="roll">${sy}학년도로 넘기기</button> <span class="mu">연수 목록은 그대로, 날짜만 비웁니다.</span></div>` : ''}
   <div class="sum">${st(soon.length, '예정')}${st(done, '실시 완료', 'g')}${st(late.length, '날짜 지남', late.length ? 'r' : '')}${st(noDate, '날짜 미정', noDate ? 'o' : '')}</div>
-  ${per ? `<div class="row" style="margin-bottom:8px"><span class="mu">대상별 실시</span>${per}</div>` : ''}
+  ${R.length ? glProg(R) : ''}
   ${soon.length ? `<div class="next"><b>다가오는 연수</b>${soon.slice(0, 4).map(x => `<div><span class="dd">${ddT(dd(x.c.d))}</span> ${mdw(x.c.d)} ${esc(x.r.name)} <span class="mu">· ${tN(x.t)}</span> <button class="x" data-act="done" data-id="${x.r.id}" data-k="${x.k}">실시 완료</button></div>`).join('')}</div>` : ''}
-  <div class="row">${fchips(true)}<span class="sp"></span><button class="btn pri sm" data-act="rowAdd">+ 연수 추가</button></div>
-  ${list.length ? `<div class="list">${list.map(card).join('')}</div>` : R.length ? '<p class="mu">조건에 맞는 연수가 없습니다.</p>' : `<div class="card" style="text-align:center;margin-top:10px"><p>아직 연수가 없습니다.</p><button class="btn pri" data-act="pre">📋 법정·필수 교육 목록으로 시작하기</button> <button class="btn" data-act="rowAdd">+ 직접 추가</button></div>`}
+  <div class="row">${fchips(true)}<span class="sp"></span><span class="glmode" role="group" aria-label="보기 방식"><button class="${S.mode === 'card' ? 'on' : ''}" data-act="mode" data-v="card">🗂 카드</button><button class="${S.mode === 'glance' ? 'on' : ''}" data-act="mode" data-v="glance">📋 한눈에</button></span><button class="btn pri sm" data-act="rowAdd">+ 연수 추가</button></div>
+  ${list.length ? (S.mode === 'glance' ? glTable(list, { cell: 'cell', add: 'addDate' }) : `<div class="list">${list.map(card).join('')}</div>`) : R.length ? '<p class="mu">조건에 맞는 연수가 없습니다.</p>' : `<div class="card" style="text-align:center;margin-top:10px"><p>아직 연수가 없습니다.</p><button class="btn pri" data-act="pre">📋 법정·필수 교육 목록으로 시작하기</button> <button class="btn" data-act="rowAdd">+ 직접 추가</button></div>`}
   <details class="card" style="margin-top:16px"><summary><b>가져오기 · 내려받기 · 설정</b></summary><div class="row" style="margin-top:10px">
     <button class="btn sm" data-act="pre">📋 법정·필수 교육 예시 넣기</button><button class="btn sm" data-act="paste">📥 표 붙여넣어 가져오기</button><button class="btn sm" data-act="csv">⬇ 엑셀로 내려받기 (업무파탈 가져오기 호환)</button><button class="btn sm" data-act="metaEdit">⚙ 학교·부서·비밀번호</button></div>
     <p class="mu">업무파탈에서 쓰시려면 [엑셀로 내려받기] 파일을 업무파탈 「연수 관리 → 가져오기 → 엑셀·CSV 가져오기」에 넣으면 그대로 들어갑니다.</p></details>`;
 }
+function glanceView() {
+  const R = rows(); if (!R.length) return '<p class="mu">아직 연수가 없습니다.</p>';
+  return glProg(R) + glTable(R, S.admin ? { cell: 'cell', add: 'addDate' } : null) + '<div class="row noprint"><button class="btn sm" data-act="print">🖨 인쇄</button></div>';
+}
 function boardPage() {
   if (!S.d) return '<p class="mu">불러오는 중…</p>';
   if (!S.d.meta) return `<div class="card"><h2>연수판을 찾지 못했습니다</h2><p class="mu">코드 「${esc(S.code)}」로 된 연수판이 없습니다. 주소를 다시 확인해 주세요.</p><a class="btn" href="#">처음으로</a></div>`;
-  return boardTop() + (S.view === 'manage' && S.admin ? manageView() : boardView());
+  return boardTop() + (S.view === 'manage' && S.admin ? manageView() : S.view === 'glance' ? glanceView() : boardView());
 }
 
 /* =========================================================
@@ -350,6 +398,7 @@ const A = {
   },
   logout() { sessionStorage.removeItem('yeonsu.adm.' + S.code); S.admin = false; S.view = 'board'; render(); },
   view(el) { S.view = el.dataset.v; render(); },
+  mode(el) { S.mode = el.dataset.v === 'glance' ? 'glance' : 'card'; localStorage.setItem('yeonsu.mode', S.mode); render(); },
   f(el) { S.f = S.f === el.dataset.v && el.dataset.v !== 'all' ? 'all' : el.dataset.v; render(); },
   share() { const u = location.href.split('#')[0] + '#s=' + S.code; ask('안내 링크', [{ k: 'u', label: '이 주소를 메신저로 보내면 누구나 연수 일정을 봅니다 (편집은 비밀번호가 있어야 함)', val: u }], () => copy(u), '복사'); },
   print() { window.print(); },
