@@ -97,6 +97,30 @@ const CSS=`
 .ced .row1 input.ci{flex:1 1 110px}
 .ced .row1 input.sm{flex:0 1 62px}
 .ced .gbox{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ckgen{display:block;width:100%;text-align:left;border:1.5px solid #b9b0ef;background:linear-gradient(135deg,#f1eeff,#e9f8f1);border-radius:12px;padding:9px 11px;margin-top:8px;color:#2e2870;font-size:14px;font-weight:700}
+.ckgen small{display:block;font-weight:400;color:var(--sub);font-size:12px;margin-top:2px}
+.ckgen:hover{filter:brightness(.98)}
+.ckstep{display:flex;flex-wrap:wrap;gap:3px;align-items:center;font-size:11.5px;color:#98a2b3;margin:0 0 6px}
+.ckstep span{padding:1px 7px;border-radius:999px;background:#f2f4f7}
+.ckstep span.ok{background:#e3f6ec;color:#1f7a4d;font-weight:700}
+.ckstep span.now{background:#ece9fb;color:#2e2870;font-weight:700}
+.cgl{margin-top:6px}
+.cg{border:1px solid var(--line);border-radius:9px;padding:5px 8px;margin-top:5px;background:#fff;font-size:13px}
+.cg.on{border-color:#b9b0ef;background:#faf9ff}
+.cg label{display:flex;gap:6px;align-items:flex-start;cursor:pointer;line-height:1.45}
+.cg label input{margin-top:3px;flex:none}
+.cg .ty{flex:none;font-size:11px;border-radius:6px;padding:1px 5px;background:#eef0f3;color:#475467;margin-top:1px}
+.cg .ty.range{background:#fff1e6;color:#9a4a00}.cg .ty.need{background:#e6f4ff;color:#175cd3}.cg .ty.word{background:#e3f6ec;color:#1f7a4d}.cg .ty.ban{background:#fdecec;color:#b42318}.cg .ty.calc{background:#f3eefe;color:#5b3fc4}
+.cg .cv{color:#9a4a00;font-weight:700}
+.cg .ref{margin-left:auto;flex:none;font-size:11.5px;color:#7a6fd0;white-space:nowrap}
+.cg .q{font-size:12px;color:#667085;margin:2px 0 0 22px;line-height:1.45}
+.cg .bd{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 0 22px}
+.cg .bd span,.cg .bd a{font-size:11px;border-radius:6px;padding:0 6px;background:#f2f4f7;color:#475467;text-decoration:none}
+.cg .bd .w{background:#fff4d6;color:#8a5a00}.cg .bd .r{background:#fdecec;color:#b42318}
+.cg .exs{margin:3px 0 0 22px;font-size:12px;background:#fffbeb;border-radius:7px;padding:4px 7px;color:#7a5200}
+.ckgbar{position:sticky;bottom:-10px;background:var(--bg);padding:8px 0 4px;margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.ckgbar input{flex:1 1 140px;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}
+.gr .ex{display:block;color:#8a5a00;font-size:11.5px}
 .ckdrop{background:#fdecec;color:#b42318;border-radius:9px;padding:6px 9px;font-size:12.5px;margin:4px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ced .row1 .no{flex:none;font-size:11.5px;color:#7a6fd0;font-weight:700}
 .ced input.ci,.ced select.ci{border:1.5px solid var(--line);border-radius:7px;padding:4px 7px;font:inherit;font-size:13px;min-width:0}
@@ -136,7 +160,7 @@ document.body.appendChild(box);
 
 /* ===== 상태 (서류는 여기 메모리에만 있음) ===== */
 const K={doc:null,items:[],fields:[],match:[],busy:false,tab:'m',open:-1,filter:'all',scope:'',corpus:null,
-  lists:[],cur:'',res:null,editing:null,pick:null,pickQ:'',showMask:false,runId:0};
+  lists:[],cur:'',res:null,editing:null,gen:null,pick:null,pickQ:'',showMask:false,runId:0};
 
 /* =====================================================================
    1. 파일 읽기 : PDF · 한글(.hwpx) · 워드(.docx) · 글(.txt) · 붙여넣기
@@ -344,6 +368,7 @@ const FMTS={
 function p2(n){ return (n<10?'0':'')+n; }
 function findDates(s){ const out=[]; DATE_RE.lastIndex=0; let m; while((m=DATE_RE.exec(s))){ let y=m[1].replace("'",''); if(y.length===2) y='20'+y; const Y=+y,M=+m[3],D=+m[5]; const valid=M>=1&&M<=12&&D>=1&&D<=new Date(Y,M,0).getDate(); out.push({raw:m[0].trim(),Y,M,D,valid}); } return out; }
 function dateOf(v){ const d=findDates(String(v||''))[0]; return d&&d.valid? d : null; }
+function numU(v,unit){ v=String(v||''); if(unit==='년'||unit==='개월'){ const y=v.match(/(\d+(?:\.\d+)?)\s*년/), mo=v.match(/(\d+)\s*개월/); if((y||mo) && !isDateStr(v)){ const Y=y?+y[1]:0, M=mo?+mo[1]:0; return unit==='년'? Y+M/12 : Y*12+M; } } return numOf(v); }
 function numOf(v){ v=String(v||''); const y=v.match(/(\d+)\s*년/), mo=v.match(/(\d+)\s*개월/);
   if(y&&mo && !isDateStr(v)) return (+y[1])*12+(+mo[1]); if(y && !isDateStr(v) && !mo) return +y[1]; if(mo && !y) return +mo[1];
   const n=v.replace(/,/g,'').match(/-?\d+(?:\.\d+)?/); return n? +n[0] : null; }
@@ -387,10 +412,11 @@ function ruleName(r){
   if(r.type==='word') return '꼭 있어야 할 말: '+(r.words||'');
   if(r.type==='ban') return '있으면 안 되는 말: '+(r.words||'');
   if(r.type==='date') return (L||'서류 전체')+' 날짜 형식 '+(FMTS[r.fmt]||FMTS.dsp).label;
-  if(r.type==='range') return L+' 범위 '+(r.min!==''&&r.min!=null?r.min:'')+'~'+(r.max!==''&&r.max!=null?r.max:'');
+  if(r.type==='range') return L+' '+rangeTxt(r);
   if(r.type==='calc') return L+' = '+(r.expr||'');
   return '';
 }
+function rangeTxt(r){ const u=r.unit||'', has=v=>v!==''&&v!=null; const a=has(r.min)?r.min+u+(r.mine?' 초과':' 이상'):'', b=has(r.max)?r.max+u+(r.maxe?' 미만':' 이하'):''; return [a,b].filter(Boolean).join(' ~ ')||'범위'; }
 function hasGround(r){ return !!(r.g && r.g.doc && String(r.g.doc).trim() && ((r.g.t&&String(r.g.t).trim())||(r.g.pg&&String(r.g.pg).trim()))); }
 function ruleProblem(r){
   if(!hasGround(r)) return '근거 조항 연결 필요';
@@ -432,10 +458,10 @@ function runRule(r){
   }
   if(r.type==='range'){
     const f=findField(r.label); if(!f){ out.state='warn'; out.msg='「'+r.label+'」 칸을 찾지 못했어요.'; return out; }
-    out.lines=[f.line]; const v=numOf(f.value);
+    out.lines=[f.line]; const v=numU(f.value,r.unit);
     if(v==null){ out.state='bad'; out.msg='「'+f.label+'」 칸에 숫자가 없어요. ('+lineRef(f.line)+')'; return out; }
     const lo=r.min===''||r.min==null?null:+r.min, hi=r.max===''||r.max==null?null:+r.max;
-    if((lo!=null&&v<lo)||(hi!=null&&v>hi)){ out.state='bad'; out.msg='「'+f.label+'」 = '+v+' — 범위 '+(lo!=null?lo:'')+'~'+(hi!=null?hi:'')+'를 벗어나요. ('+lineRef(f.line)+')'; }
+    if((lo!=null&&(r.mine?v<=lo:v<lo))||(hi!=null&&(r.maxe?v>=hi:v>hi))){ out.state='bad'; out.msg='「'+f.label+'」 = '+fmtN(v)+(r.unit||'')+' — 기준('+rangeTxt(r)+')을 벗어나요. ('+lineRef(f.line)+')'; }
     else out.msg='「'+f.label+'」 = '+v;
     return out;
   }
@@ -510,7 +536,7 @@ function render(){ renderIn(); setBadge(); if(K.tab==='m') renderMatchList(); el
 
 function introCards(){
   return '<div class="ckintro"><div class="a"><span class="hd">📘 ① 조항 맞대기</span>서류를 항목별로 나누고, 항목마다 넣어 둔 규정집의 <b>관련 조항을 옆에</b> 띄워요. 맞는지는 선생님이 ✔/✖로 판단해요.</div>'
-   +'<div class="b2"><span class="hd">✅ ② 점검표</span>문서 종류별 점검 항목(빈칸·날짜·계산·첨부)으로 <b>어긋난 곳을 표시</b>해요. 항목마다 <b>규정 근거</b>를 꼭 연결해요.</div></div>';
+   +'<div class="b2"><span class="hd">✅ ② 점검표</span><b>🪄 규정에서 점검표를 뽑고</b>(숫자 기준·필수 서류·기재 사항) 체크만 하면, 서류의 <b>어긋난 곳을 근거 조항과 함께</b> 표시해요.</div></div>';
 }
 function renderMatchList(soft){
   const B=$('ckBody');
@@ -552,14 +578,15 @@ function hlText(t,R){ if(!R) return esc(t); R.lastIndex=0; let o='',last=0,m; wh
 function listOptions(){ return K.lists.map(l=>'<option value="'+esc(l.id)+'"'+(l.id===K.cur?' selected':'')+'>'+esc(l.name)+(l.year?' · '+esc(l.year)+'학년도':'')+' ('+l.rules.length+')</option>').join(''); }
 function renderRules(){
   const B=$('ckBody');
+  if(K.gen){ renderGen(); return; }
   if(K.editing){ renderEditor(); return; }
   if(!K.lists.length){
-    B.innerHTML=(K.doc?'':introCards())+'<h3 style="margin-top:10px">✅ 점검표 만들기</h3><p class="ckhint">문서 종류마다 점검표를 하나씩 만들어요. 틀을 고르면 점검 항목 모양만 들어가고, <b>칸 이름·기준·규정 근거는 선생님이 채워요.</b> (기준 수치는 미리 넣지 않았어요)</p>'+tplButtons()
+    B.innerHTML=(K.doc?'':introCards())+stepHTML()+'<h3 style="margin-top:6px">✅ 점검표 만들기</h3><p class="ckhint">문서 종류마다 점검표를 하나씩 만들어요. <b>규정에서 뽑기</b>를 누르면 넣어 둔 규정의 숫자 기준·필수 서류·기재 사항을 조항 번호와 함께 찾아 줘요. 체크만 하면 점검표가 돼요.</p>'+genBtn()+'<p class="ckhint" style="margin-top:10px">또는 빈 틀에서 직접 만들기 (칸 이름·기준·근거는 직접)</p>'+tplButtons()
       +'<div class="ckrow"><button class="b g s" type="button" data-ck="importL">⬆ 받은 점검표 가져오기</button></div>';
     return;
   }
   const L=curList();
-  let h='<div class="cktool"><select class="cksel" id="ckList" aria-label="점검표 고르기">'+listOptions()+'</select><span class="sp"></span>'
+  let h=stepHTML()+'<div class="cktool"><select class="cksel" id="ckList" aria-label="점검표 고르기">'+listOptions()+'</select><span class="sp"></span>'
    +'<button class="b g s" type="button" data-ck="edit">✏ 고치기</button><button class="b g s" type="button" data-ck="newL">＋ 새로</button><button class="b g s" type="button" data-ck="more">⋯</button></div>'
    +'<div id="ckMore" hidden class="ckrow" style="margin-top:0;margin-bottom:6px"><button class="b g s" type="button" data-ck="copyYear">📅 복사해 새 학년도용 만들기</button><button class="b g s" type="button" data-ck="exportL">⬇ 이 점검표 내보내기</button><button class="b g s" type="button" data-ck="exportAll">⬇ 모두 내보내기</button><button class="b g s" type="button" data-ck="importL">⬆ 가져오기</button></div>';
   if(L && L.year && +L.year<thisYear()) h+='<p class="ckhint" style="color:#8a5a00;margin-top:0">⚠ '+esc(L.year)+'학년도 기준 점검표예요. 올해 규정이 바뀌었으면 [⋯ → 복사해 새 학년도용 만들기]로 고쳐 쓰세요.</p>';
@@ -576,15 +603,73 @@ function renderRules(){
   if(R.length) h+='<div class="ckrow"><button class="b g s" type="button" data-ck="copyR">📋 결과 복사</button><button class="b g s" type="button" data-ck="printR">🖨 결과 인쇄</button></div>';
   B.innerHTML=h; setBadge();
 }
-function groundHTML(g,open){ if(!g) return ''; return '<div class="gr">📘 근거: 「'+esc(g.doc)+'」 '+esc(g.pg||'')+' '+esc(g.t||'')+(g.x?' <a href="#" data-ck="gx" style="font-size:11.5px">조항 보기</a>':'')+'</div>'+(g.x?'<div class="gx" '+(open?'':'hidden')+'>'+esc(g.x)+'</div>':''); }
+function groundHTML(g,open,ex){ if(!g) return ''; return '<div class="gr">📘 근거: 「'+esc(g.doc)+'」 '+esc(g.pg||'')+' '+esc(g.t||'')+(g.x?' <a href="#" data-ck="gx" style="font-size:11.5px">조항 보기</a>':'')+(ex?'<span class="ex">⚠ 단서: '+esc(ex)+'</span>':'')+'</div>'+(g.x?'<div class="gx" '+(open?'':'hidden')+'>'+esc(g.x)+'</div>':''); }
 function resHTML(x){
   const icon={bad:'❌',warn:'⚠',ok:'✅',skip:'⏸'}[x.state];
   return '<div class="ckr '+x.state+'" data-ri="'+x.i+'"><div class="rt">'+icon+' '+esc(x.r.name||ruleName(x.r))+' <span style="font-weight:400;color:var(--sub);font-size:11.5px">· '+TYPES[x.r.type]+'</span></div>'
-    +'<div class="rd">'+(x.html||esc(x.msg))+'</div>'+groundHTML(x.r.g)
+    +'<div class="rd">'+(x.html||esc(x.msg))+'</div>'+groundHTML(x.r.g,false,x.r.ex)
     +(x.lines&&x.lines.length&&x.state!=='ok'?'<div class="ckbtn"><button class="b g s" type="button" data-ck="goLine" data-l="'+x.lines[0]+'">서류에서 보기</button></div>':'')+'</div>';
 }
 function rulesPreview(L){ return '<div class="ckhint" style="margin-top:8px"><b>'+esc(L.name)+'</b> 점검 항목 '+L.rules.length+'개</div>'+L.rules.map((r,i)=>'<div class="ckr'+(hasGround(r)?'':' skip')+'"><div class="rt">'+(i+1)+'. '+esc(r.name||ruleName(r))+' <span style="font-weight:400;color:var(--sub);font-size:11.5px">· '+TYPES[r.type]+'</span></div>'+groundHTML(r.g)+'</div>').join(''); }
 function tplButtons(){ return '<div class="cktpl"><button type="button" data-ck="tpl" data-k="transfer">🏫 전보 내신서 틀<small>빈 틀 · 근거·기준은 직접</small></button><button type="button" data-ck="tpl" data-k="peer">📊 다면평가 실적 서류 틀<small>빈 틀 · 근거·기준은 직접</small></button><button type="button" data-ck="tpl" data-k="blank">📝 빈 점검표<small>가정통신문·계획서 등 아무 서류</small></button></div>'; }
+
+/* ----- 🪄 규정에서 점검표 뽑기 (뽑는 규칙은 gen.js) ----- */
+let genP=null;
+function needGEN(){ if(window.CKGEN) return Promise.resolve(); if(!genP) genP=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='gen.js?v=1'; sc.onload=()=>res(); sc.onerror=()=>{ genP=null; rej(new Error('genlib')); }; document.head.appendChild(sc); }); return genP; }
+function genBtn(){ return '<button type="button" class="ckgen" data-ck="gen">🪄 규정에서 점검표 뽑기<small>넣어 둔 규정에서 숫자 기준·필수 서류·꼭 적을 칸을 조항 번호와 함께 찾아 후보로 보여 줘요</small></button>'; }
+function stepHTML(){ const a=G.S.docs.length>0, b=K.lists.length>0, c=!!K.doc, d=!!(K.doc&&curList());
+  const sp=(ok,now,t)=>'<span class="'+(ok?'ok':now?'now':'')+'">'+(ok?'✓ ':'')+t+'</span>';
+  return '<div class="ckstep">'+sp(a,!a,'① 규정 넣기')+'›'+sp(b,a&&!b,'② 점검표')+'›'+sp(c,a&&b&&!c,'③ 서류 넣기')+'›'+sp(d,false,'④ 결과')+'</div>'; }
+const GT={range:'숫자 범위',need:'칸 채움',word:'첨부 서류',ban:'금지 낱말',calc:'계산'};
+function candVal(o){ if(o.type==='range') return CKGEN.rangeText(o); if(o.type==='word'||o.type==='ban') return '「'+o.words+'」'; if(o.type==='calc') return o.expr? '= '+o.expr : ''; return '빈칸 안 됨'; }
+function renderGen(){
+  const B=$('ckBody'), E=K.gen;
+  let h='<div class="cktool"><b style="color:#2e2870">🪄 규정에서 점검표 뽑기</b><span class="sp"></span><button class="b g s" type="button" data-ck="genX">닫기</button></div>';
+  if(!G.S.docs.length){ B.innerHTML=h+'<p class="ckhint">먼저 규정집(PDF·한글)을 넣어야 해요. 넣어 둔 규정에서 점검 항목을 뽑아요.</p><div class="ckrow"><button class="b s" type="button" data-ck="goDocs">📚 규정집 넣으러 가기</button></div>'; return; }
+  h+='<div class="ckrow" style="margin-top:0"><select class="cksel" id="ckGDocSel" aria-label="뽑을 규정"><option value="">켜 둔 규정 전체 ('+G.liveDocs().length+'개)</option>'+G.S.docs.map(d=>'<option value="'+esc(d.id)+'"'+(E.doc===d.id?' selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></div>'
+   +'<div class="ckq"><input id="ckGKw" value="'+esc(E.kw||'')+'" placeholder="어느 부분만? 예: 전보, 다면평가, 가산점 (비우면 전체)"><button class="b s" type="button" data-ck="genGo">🔎 뽑기</button></div>';
+  if(!E.cands){ h+='<p class="ckhint">숫자 기준(이상·이하·이내·만점·최대), 꼭 낼 서류(제출·첨부), 꼭 적을 칸(기재·기입), 쓰면 안 되는 말, 합산·평균 계산을 조·항·호·목 번호와 함께 찾아요. 표(가산점표·배점표)도 줄마다 읽어요. AI 없이 규칙으로 찾으니 <b>후보</b>로 보고 골라 주세요.</p>'; B.innerHTML=h; return; }
+  const C0=E.cands, on=C0.filter(o=>o.on).length, n=t=>C0.filter(o=>o.type===t).length, merged=C0.reduce((a,o)=>a+o.also.length,0);
+  if(!C0.length){ B.innerHTML=h+'<p class="ckhint" style="color:#b42318">조각 '+E.nChunks+'개를 읽었지만 점검 항목이 될 문장을 찾지 못했어요. 낱말을 바꾸거나 비우고 다시 뽑아 보세요. (스캔한 PDF는 글자가 없어 읽지 못해요)</p>'; return; }
+  h+='<p class="ckhint" style="margin:4px 0">조각 '+E.nChunks+'개에서 후보 <b>'+C0.length+'개</b>'+(merged?' (같은 기준 '+merged+'곳은 하나로 합침)':'')+'. 확실한 것만 미리 체크해 뒀어요.</p>'
+   +'<div class="ckf">'+[['all','전체 '+C0.length],['on','체크 '+on]].concat(Object.keys(GT).filter(t=>n(t)).map(t=>[t,GT[t]+' '+n(t)])).map(([k,l])=>'<button type="button" class="'+(E.f===k?'on':'')+'" data-ck="genF" data-f="'+k+'">'+l+'</button>').join('')+'</div>';
+  const list=C0.map((o,i)=>[o,i]).filter(([o])=>E.f==='all'||(E.f==='on'?o.on:o.type===E.f));
+  h+='<div class="cgl">'+list.map(([o,i])=>{
+    const bd=[];
+    if(o.ex.length) bd.push('<a href="#" class="w" data-ck="genEx" data-gi="'+i+'">⚠ 단서 '+o.ex.length+'</a>');
+    if(o.also.length) bd.push('<span title="'+esc(o.also.join(', '))+'">같은 기준 '+(o.also.length+1)+'곳</span>');
+    if(o.conflict.length) bd.push('<span class="r" title="'+esc(o.conflict.join(' / '))+'">다른 기준도 있음: '+esc(o.conflict[0])+'</span>');
+    if(o.inv) bd.push('<span class="w">제외 조건을 허용 범위로 바꿈</span>');
+    if(o.fromEx) bd.push('<span class="w">단서에서 나온 기준</span>');
+    if(o.cond) bd.push('<span class="w">해당자만 내는 서류</span>');
+    if(o.neg) bd.push('<span class="r">반대 뜻일 수 있음</span>');
+    if(o.chk) bd.push('<span class="w">서류에 그대로 나오는 낱말인지 확인</span>');
+    if(o.missing) bd.push('<span class="r">'+o.missing+' 직접 채우기</span>');
+    if(o.type==='calc' && o.hint && !o.expr) bd.push('<span>'+esc(o.hint)+'</span>');
+    return '<div class="cg'+(o.on?' on':'')+'"><label><input type="checkbox" data-gi="'+i+'"'+(o.on?' checked':'')+'><span class="ty '+o.type+'">'+GT[o.type]+'</span><span><b>'+esc(o.label||(o.type==='word'||o.type==='ban'?'':'(칸 이름 없음)'))+'</b> <span class="cv">'+esc(candVal(o))+'</span></span><span class="ref">'+esc(o.g.t)+'</span></label>'
+      +'<div class="q">“'+esc(o.g.q.length>110?o.g.q.slice(0,110)+'…':o.g.q)+'”</div>'+(bd.length?'<div class="bd">'+bd.join('')+'</div>':'')
+      +(E.openEx===i?'<div class="exs">'+o.ex.map(esc).join('<br>')+'</div>':'')+'</div>'; }).join('')+'</div>';
+  h+='<div class="ckgbar"><input id="ckGName" maxlength="30" value="'+esc(E.name||'')+'" placeholder="점검표 이름 (예: 전보 내신서)"><button class="b s" type="button" data-ck="genMake">☑ '+on+'개로 점검표 만들기</button></div>';
+  const y=B.scrollTop; B.innerHTML=h; B.scrollTop=y;
+}
+async function genRun(){
+  const E=K.gen; const sel=$('ckGDocSel'), kw=$('ckGKw'); if(sel) E.doc=sel.value; if(kw) E.kw=kw.value.trim();
+  try{ await needGEN(); }catch(e){ G.toast('뽑기 부품을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+  const docs=E.doc? G.S.docs.filter(d=>d.id===E.doc) : G.liveDocs();
+  const want=E.kw? E.kw.split(/[,\s]+/).filter(Boolean).map(C) : [];
+  const chunks=[]; docs.forEach(d=>(d.chunks||[]).forEach(c=>{ if(!c||typeof c.x!=='string') return; if(want.length){ const all=C((c.up||'')+' '+c.t+' '+c.x); if(!want.some(w=>all.includes(w))) return; } chunks.push({doc:d,c}); }));
+  E.nChunks=chunks.length; E.cands=CKGEN.extract(chunks); E.f='all'; E.openEx=-1;
+  if(!E.name) E.name= E.kw? E.kw.split(/[,\s]+/)[0]+' 점검표' : (docs.length===1? docs[0].name.replace(/\.(pdf|hwpx?|docx)$/i,'').slice(0,24) : '');
+  renderGen();
+}
+function genMake(){
+  const E=K.gen; const nm=$('ckGName'); if(nm) E.name=nm.value.trim();
+  const pick=E.cands.filter(o=>o.on); if(!pick.length){ G.toast('체크한 후보가 없어요.'); return; }
+  const rules=pick.map(o=>{ const r={type:o.type,g:Object.assign({},o.g)}; ['label','min','max','unit','words','expr'].forEach(k=>{ if(o[k]!=null && o[k]!=='') r[k]=String(o[k]); }); if(o.mine) r.mine='1'; if(o.maxe) r.maxe='1'; if(o.hint) r.xh=o.hint; if(o.ex.length) r.ex=o.ex.join(' / ').slice(0,400); return r; });
+  K.gen=null; startEdit({name:E.name,year:String(thisYear()),rules},true);
+  if(E.name && !rules.some(ruleProblem)){ saveEditor(); G.toast('점검표를 저장했어요. 서류를 넣으면 바로 검사해요. [✏ 고치기]로 언제든 고칠 수 있어요.'); }
+  else { K.saveTried=rules.some(ruleProblem); renderEditor(); G.toast(E.name?'빨간 칸(칸 이름·계산식)을 채운 뒤 [저장]을 누르세요.':'점검표 이름을 적고 [저장]을 누르세요.'); }
+}
 
 /* ----- 점검표 편집 ----- */
 function startEdit(L,isNew){ K.saveTried=false; K.editing={isNew:!!isNew,id:L.id||newId(),name:L.name||'',year:L.year||String(thisYear()),rules:JSON.parse(JSON.stringify(L.rules||[])).map(r=>Object.assign({id:newId()},r))}; K.pick=null; K.tab='r'; render(); }
@@ -611,11 +696,13 @@ function ruleEditHTML(r,i){
   if(r.type==='need') h+=inp('label',r.hint||'칸 이름 (예: 성명)');
   if(r.type==='word'||r.type==='ban') h+=inp('words',r.type==='word'?(r.hint||'낱말 (쉼표로 여럿 · 하나라도 있으면 통과)'):'낱말 (쉼표로 여럿)');
   if(r.type==='date') h+='<select class="ci" data-e="fmt" aria-label="날짜 형식">'+Object.keys(FMTS).map(k=>'<option value="'+k+'"'+((r.fmt||'dsp')===k?' selected':'')+'>'+FMTS[k].label+'</option>').join('')+'</select>'+inp('label','칸 (비우면 서류 전체)');
-  if(r.type==='range') h+=inp('label',r.hint||'칸 이름 (예: 점수)')+inp('min','최소','sm',' inputmode="decimal"')+inp('max','최대','sm',' inputmode="decimal"');
+  if(r.type==='range') h+=inp('label',r.hint||'칸 이름 (예: 점수)')+inp('min',r.mine?'초과':'최소','sm',' inputmode="decimal" title="'+(r.mine?'이 값 초과':'이 값 이상')+'"')+inp('max',r.maxe?'미만':'최대','sm',' inputmode="decimal" title="'+(r.maxe?'이 값 미만':'이 값 이하')+'"')+inp('unit','단위','sm');
   if(r.type==='calc') h+=inp('label',r.hint||'결과 칸 (예: 합계)')+'<span>=</span>'+inp('expr',r.xh||'식 (예: [항목1]+[항목2])')+inp('tol','오차','sm',' inputmode="decimal"');
   h+='<button class="b g s" type="button" data-ck="upR" title="위로" aria-label="위로">▲</button><button class="b r s" type="button" data-ck="delR" aria-label="지우기">🗑</button></div>';
   if(hasGround(r)) h+='<div class="gbox">📘 <b>「'+esc(r.g.doc)+'」 '+esc(r.g.pg||'')+'</b> '+esc(r.g.t||'')+'<span style="flex:1"></span><button class="b g s" type="button" data-ck="pickG">바꾸기</button><button class="b g s" type="button" data-ck="clrG">빼기</button></div>';
   else h+='<div class="gbox no">📘 근거 조항 없음 — 있어야 저장돼요<span style="flex:1"></span><button class="b s" type="button" data-ck="pickG">규정에서 근거 찾기</button></div>';
+  if(r.ex) h+='<div class="ckhint" style="color:#8a5a00;margin-top:3px">⚠ 단서: '+esc(r.ex)+'</div>';
+  if(r.xh && r.type==='calc' && !r.expr) h+='<div class="ckhint" style="margin-top:3px">'+esc(r.xh)+'</div>';
   if(K.pick===i) h+=pickHTML(r);
   if(prob && hasGround(r)) h+='<div class="ckhint" style="color:#b42318">'+esc(prob)+'</div>';
   return h+'</div>';
@@ -641,7 +728,7 @@ function saveEditor(){
   if(!/^\d{4}$/.test(E.year)){ G.toast('학년도를 네 자리로 적어 주세요. (예: '+thisYear()+')'); return; }
   const probs=E.rules.map((r,i)=>[i,ruleProblem(r)]).filter(x=>x[1]);
   if(probs.length){ K.saveTried=true; G.toast((probs[0][0]+1)+'번 항목: '+probs[0][1]+' — 모두 채워야 저장돼요.'); const el=document.querySelector('#ckBody .ced[data-ri="'+probs[0][0]+'"]'); if(el) el.scrollIntoView({block:'center'}); renderEditor(); return; }
-  const clean=E.rules.map(r=>{ const o={type:r.type,name:String(r.name||'').trim(),g:r.g}; ['label','words','fmt','min','max','expr','tol'].forEach(k=>{ if(r[k]!=null && String(r[k]).trim()!=='') o[k]=String(r[k]).trim(); }); return o; });
+  const clean=E.rules.map(r=>{ const o={type:r.type,name:String(r.name||'').trim(),g:r.g}; ['label','words','fmt','min','max','expr','tol','unit','mine','maxe','ex'].forEach(k=>{ if(r[k]!=null && String(r[k]).trim()!=='') o[k]=String(r[k]).trim(); }); return o; });
   const L={id:E.id,name:E.name,year:E.year,rules:clean,at:Date.now()};
   const ix=K.lists.findIndex(l=>l.id===E.id); if(ix>=0) K.lists[ix]=L; else K.lists.push(L);
   K.cur=L.id; K.editing=null; K.pick=null; K.fromDoc=false; K.saveTried=false; saveLists(); render(); G.toast('점검표를 저장했어요.');
@@ -747,7 +834,7 @@ box.addEventListener('click',async e=>{
   else if(a==='copyD') G.copyText((K.showMask?maskLines():K.doc.lines).map(l=>l.s).join('\n'));
   else if(a==='more'){ $('ckMore').hidden=!$('ckMore').hidden; }
   else if(a==='edit'){ const L=curList(); if(L) startEdit(L,false); }
-  else if(a==='newL'){ $('ckBody').innerHTML='<div class="cktool"><b style="color:#2e2870">＋ 새 점검표</b><span class="sp"></span><button class="b g s" type="button" data-ck="tab" data-t="r">취소</button></div><p class="ckhint">문서 종류에 맞는 틀을 고르세요. 틀에는 점검 항목 모양만 있고 <b>칸 이름·기준 수치·규정 근거는 비어 있어요.</b></p>'+tplButtons(); }
+  else if(a==='newL'){ $('ckBody').innerHTML='<div class="cktool"><b style="color:#2e2870">＋ 새 점검표</b><span class="sp"></span><button class="b g s" type="button" data-ck="tab" data-t="r">취소</button></div>'+genBtn()+'<p class="ckhint" style="margin-top:10px">또는 빈 틀에서 직접 만들기 — 틀에는 점검 항목 모양만 있고 <b>칸 이름·기준 수치·규정 근거는 비어 있어요.</b></p>'+tplButtons(); }
   else if(a==='tpl'){ const T=TEMPLATES[t.dataset.k]; startEdit({name:T.name,rules:T.rules},true); }
   else if(a==='copyYear'){ const L=curList(); if(!L) return; const ny=String(Math.max(+L.year||thisYear(),thisYear()-1)+1); startEdit({name:L.name,year:ny,rules:L.rules},true); G.toast(ny+'학년도용으로 복사했어요. 바뀐 기준과 근거를 고친 뒤 저장하세요.'); }
   else if(a==='exportL'||a==='exportAll'){ const ls=a==='exportAll'?K.lists:[curList()].filter(Boolean); if(!ls.length) return; const pack={app:'dodi-gyujeong-check',v:1,made:new Date().toISOString().slice(0,10),lists:ls.map(l=>({name:l.name,year:l.year,rules:l.rules}))};
@@ -764,6 +851,13 @@ box.addEventListener('click',async e=>{
   else if(a==='fromDoc'){ K.fromDoc=true; renderEditor(); }
   else if(a==='fromDocNo'){ K.fromDoc=false; renderEditor(); }
   else if(a==='fromDocOk'){ const v=Array.from(document.querySelectorAll('#ckBody .cklabel input:checked')).map(x=>x.value); v.forEach(l=>K.editing.rules.push({id:newId(),type:'need',label:l})); K.fromDoc=false; renderEditor(); if(v.length) G.toast('[칸 채움] '+v.length+'개를 더했어요. 각각 근거 조항을 연결해 주세요.'); }
+  else if(a==='gen'){ K.editing=null; K.gen={doc:(K.gen&&K.gen.doc)||'',kw:'',cands:null,f:'all',name:''}; K.tab='r'; render(); }
+  else if(a==='genX'){ K.gen=null; render(); }
+  else if(a==='genGo'){ genRun(); }
+  else if(a==='genF'){ K.gen.f=t.dataset.f; renderGen(); }
+  else if(a==='genEx'){ e.preventDefault(); const gi=+t.dataset.gi; K.gen.openEx= K.gen.openEx===gi? -1 : gi; renderGen(); }
+  else if(a==='genMake'){ genMake(); }
+  else if(a==='goDocs'){ close(); const b=document.getElementById('btnDocs'); if(b) b.click(); }
   else if(a==='saveE') saveEditor();
   else if(a==='dropBad'){ const before=K.editing.rules.length; K.editing.rules=K.editing.rules.filter(r=>!ruleProblem(r)); K.pick=null; G.toast((before-K.editing.rules.length)+'개를 뺐어요.'); renderEditor(); saveEditor(); }
   else if(a==='cancelE'){ K.saveTried=false; K.editing=null; K.pick=null; K.fromDoc=false; render(); }
@@ -777,16 +871,18 @@ box.addEventListener('change',async e=>{
   else if(t.id==='ckList'){ K.cur=t.value; saveLists(); renderRules(); }
   else if(t.dataset && t.dataset.ck==='mask'){ K.showMask=t.checked; renderDoc(); }
   else if(t.dataset && t.dataset.e==='type'){ readEditor(); renderEditor(); }
+  else if(t.dataset && t.dataset.gi!=null && K.gen && K.gen.cands && t.type==='checkbox'){ const o=K.gen.cands[+t.dataset.gi]; if(o){ o.on=t.checked; const nm=$('ckGName'); if(nm) K.gen.name=nm.value; renderGen(); } }
+  else if(t.id==='ckGDocSel' && K.gen){ K.gen.doc=t.value; }
 });
 box.addEventListener('input',e=>{ const t=e.target; if(t.dataset && t.dataset.ck==='memo'){ const i=+t.closest('.cki').dataset.i; K.match[i].memo=t.value; } });
-box.addEventListener('keydown',e=>{ if(e.key==='Enter'){ if(e.target.id==='ckQ'){ e.preventDefault(); box.querySelector('[data-ck="requery"]').click(); } if(e.target.id==='ckPQ'){ e.preventDefault(); readEditor(); renderEditor(); } } });
+box.addEventListener('keydown',e=>{ if(e.key==='Enter'){ if(e.target.id==='ckQ'){ e.preventDefault(); box.querySelector('[data-ck="requery"]').click(); } if(e.target.id==='ckPQ'){ e.preventDefault(); readEditor(); renderEditor(); } if(e.target.id==='ckGKw'){ e.preventDefault(); genRun(); } } });
 box.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ') && e.target.classList && e.target.classList.contains('ckdz')){ e.preventDefault(); $('ckFile').click(); } });
 
 async function importLists(f){
   try{ const p=JSON.parse(await f.text()); if(!p||p.app!=='dodi-gyujeong-check'||!Array.isArray(p.lists)) throw 0;
     let n=0, cut=0;
     p.lists.forEach(l=>{ if(!l||typeof l.name!=='string'||!Array.isArray(l.rules)) return;
-      const rules=l.rules.filter(r=>r&&TYPES[r.type]).map(r=>{ const o={type:r.type}; ['name','label','words','fmt','min','max','expr','tol'].forEach(k=>{ if(r[k]!=null) o[k]=String(r[k]).slice(0,300); }); if(r.g&&typeof r.g==='object') o.g={doc:String(r.g.doc||'').slice(0,120),pg:String(r.g.pg||'').slice(0,40),t:String(r.g.t||'').slice(0,200),up:String(r.g.up||'').slice(0,200),x:String(r.g.x||'').slice(0,1200),manual:r.g.manual?1:undefined}; if(o.fmt&&!FMTS[o.fmt]) o.fmt='dsp'; return o; });
+      const rules=l.rules.filter(r=>r&&TYPES[r.type]).map(r=>{ const o={type:r.type}; ['name','label','words','fmt','min','max','expr','tol','unit','mine','maxe','ex'].forEach(k=>{ if(r[k]!=null) o[k]=String(r[k]).slice(0,400); }); if(r.g&&typeof r.g==='object') o.g={doc:String(r.g.doc||'').slice(0,120),pg:String(r.g.pg||'').slice(0,40),t:String(r.g.t||'').slice(0,200),up:String(r.g.up||'').slice(0,200),x:String(r.g.x||'').slice(0,1200),q:r.g.q?String(r.g.q).slice(0,240):undefined,manual:r.g.manual?1:undefined}; if(o.fmt&&!FMTS[o.fmt]) o.fmt='dsp'; return o; });
       const ok=rules.filter(r=>!ruleProblem(r)); cut+=rules.length-ok.length;
       let name=l.name.slice(0,30); const year=String(l.year||'').replace(/\D/g,'').slice(0,4);
       if(K.lists.some(x=>x.name===name&&x.year===year)) name=name.slice(0,25)+' (받음)';
@@ -799,6 +895,7 @@ function helpHTML(){
    +'<li><b>규정집을 먼저 넣어요.</b> 처음 화면의 [📚 내 문서]에 전보 규정·다면평가 지침 같은 PDF를 넣어 둬요.</li>'
    +'<li><b>점검할 서류를 넣어요.</b> 한글(.hwp·.hwpx)·PDF·.docx·.txt 파일을 끌어다 놓거나 고르고, 글 붙여넣기도 돼요. 암호·배포용 한글 파일은 읽지 못해요.</li>'
    +'<li><b>📘 조항 맞대기</b>: 항목을 누르면 관련 조항이 펼쳐져요. [다른 후보]·[다시 찾기]로 맞는 조항을 고르고 ✔/✖와 메모를 남겨요.</li>'
+   +'<li><b>🪄 규정에서 점검표 뽑기</b>: [✅ 점검표] 탭에서 누르면 넣어 둔 규정의 숫자 기준(이상·이하·만점), 꼭 낼 서류, 꼭 적을 칸, 금지 낱말, 합산 계산을 조·항·호·목 번호와 함께 후보로 보여 줘요. 표(배점표·가산점표)도 줄마다 읽고, 같은 기준은 하나로 합치고, "다만·제외" 단서는 그 항목에 붙여요. 확실한 것만 미리 체크돼 있으니 고르고 [점검표 만들기]를 누르세요.</li>'
    +'<li><b>✅ 점검표</b>: 문서 종류별로 한 번 만들어 두면 서류를 넣을 때마다 바로 검사해요. 점검 항목마다 <b>규정 근거 조항</b>을 연결해야 저장돼요. 해마다 [복사해 새 학년도용 만들기]로 고쳐 써요.</li>'
    +'<li><b>나눠 쓰기</b>: 점검표는 [⋯ → 내보내기] 파일로 다른 선생님께 줄 수 있어요(서류 내용은 들어가지 않아요).</li></ol>'
    +'<b style="color:#b42318">꼭 알아 두세요</b><ul style="padding-left:1.2em;margin:4px 0"><li>AI가 아니라 <b>규칙과 낱말</b>로 찾아요. 최종 판단은 <b>규정 원문</b>을 보고 선생님이 해요.</li><li>넣은 서류는 저장하지 않아요. 창을 닫거나 [✕]를 누르면 사라져요.</li><li>공용 PC에서는 개인정보가 든 서류를 넣지 마세요.</li></ul>'
@@ -829,6 +926,6 @@ function maskLines(){
 
 /* ===== 밖에서 쓰는 문 ===== */
 window.CK={open,close,isOpen:()=>!box.hidden,addFile,ai:CK_AI,
-  /* 시험용 */ _t:{readAny,render,startEdit,TEMPLATES,saveEditor,splitItems,extractFields,textLines,calc,findDates,FMTS,ruleProblem,runRule,loadDoc,K,maskText,unzip,readZipDoc,xmlLines,numOf,keywords}};
+  /* 시험용 */ _t:{readAny,genRun,genMake,renderGen,rangeTxt,numU,render,startEdit,TEMPLATES,saveEditor,splitItems,extractFields,textLines,calc,findDates,FMTS,ruleProblem,runRule,loadDoc,K,maskText,unzip,readZipDoc,xmlLines,numOf,keywords}};
 loadLists();
 })();
