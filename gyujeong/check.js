@@ -928,7 +928,7 @@ function maskLines(){
 }
 
 /* ===== 밖에서 쓰는 문 ===== */
-window.CK={open,close,isOpen:()=>!box.hidden,addFile,ai:CK_AI,
+window.CK={open,close,isOpen:()=>!box.hidden,addFile,readLines:readAny,ai:CK_AI,
   /* 시험용 */ _t:{readAny,genRun,genMake,renderGen,rangeTxt,numU,render,startEdit,TEMPLATES,saveEditor,splitItems,extractFields,textLines,calc,findDates,FMTS,ruleProblem,runRule,loadDoc,K,maskText,unzip,readZipDoc,xmlLines,numOf,keywords}};
 loadLists();
 })();

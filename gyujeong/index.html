@@ -234,7 +234,7 @@ ol.steps li{margin:3px 0}
       <div class="dz" id="dz" data-act="pick" role="button" tabindex="0"><b>📄 PDF를 여기에 끌어다 놓거나 눌러서 고르세요</b><small>여러 개를 한 번에 넣어도 됩니다 · 이 컴퓨터에만 저장됩니다</small></div>
       <div id="prog"></div>
       <div id="docList"></div>
-      <p class="hint">· 한글(.hwp) 파일은 한글에서 <b>[파일] → [PDF로 저장하기]</b> 후 넣어 주세요.<br>· 스캔한 그림 PDF(글자를 드래그해 복사할 수 없는 것)는 찾을 수 없습니다.<br>· <b style="color:var(--red)">학생 이름·개인정보가 든 문서는 넣지 마세요.</b></p>
+      <p class="hint">· 한글(.hwp·.hwpx) 파일도 넣을 수 있어요. 다만 [📄 원문 PDF] 보기는 PDF로 넣었을 때만 돼요.<br>· 스캔한 그림 PDF(글자를 드래그해 복사할 수 없는 것)는 찾을 수 없습니다.<br>· <b style="color:var(--red)">학생 이름·개인정보가 든 문서는 넣지 마세요.</b></p>
     </div>
   </div>
 </div>
@@ -332,7 +332,7 @@ ol.steps li{margin:3px 0}
   <div id="pvBody"></div>
 </div>
 <div id="drop">📄 여기에 놓으면 문서를 넣습니다</div>
-<input type="file" id="file" accept=".pdf,application/pdf" multiple hidden>
+<input type="file" id="file" accept=".pdf,application/pdf,.hwp,.hwpx" multiple hidden>
 <input type="file" id="filePack" accept=".json,application/json" hidden>
 <div id="toast" role="status"></div>
 
@@ -1128,6 +1128,14 @@ function needPDF(){
   return pdfP;
 }
 function setProg(html){ $('prog').innerHTML=html; }
+/* 한글(.hwp·.hwpx) 규정집: 서류 점검(check.js)의 읽기 부품을 빌려 줄 단위로 읽고, 40줄씩 '쪽'으로 묶어 조항을 자름 (원문 보기는 PDF만) */
+async function readHWPReg(file){
+  const L=await window.CK.readLines(file);
+  const lines=L.map(l=>l.cells? l.cells.map(c=>String(c||'').trim()||'-').join('  ') : String(l.s||'').trim()).filter(Boolean);
+  const pages=[]; for(let i=0;i<lines.length;i+=40) pages.push({label:'한글 '+(pages.length+1)+'묶음',printed:false,sheet:pages.length+1,lines:lines.slice(i,i+40)});
+  const chars=lines.reduce((a,s)=>a+s.length,0);
+  return {sheets:Math.max(1,pages.length),pages:Math.max(1,pages.length),chars:Math.max(chars,12),chunks:chars?Engine.chunkPages(pages):[]};
+}
 async function readPDF(file,onPage){
   await needPDF();
   const buf=await file.arrayBuffer();
@@ -1151,14 +1159,15 @@ async function addFiles(files){
   let fi=0;
   for(const f of files){
     fi++; const nth=files.length>1?'('+fi+'/'+files.length+') ':'';
-    const name=f.name.replace(/\.pdf$/i,'');
+    const name=f.name.replace(/\.(pdf|hwpx?)$/i,'');
     if(/\.json$/i.test(f.name)){ await importPack(f); continue; }
-    if(/\.(hwp|hwpx)$/i.test(f.name)){ bot('「'+esc(f.name)+'」은 한글 파일입니다. 한글에서 <b>[파일] → [PDF로 저장하기]</b>를 한 뒤 그 PDF를 넣어 주세요.'); continue; }
-    if(!/\.pdf$/i.test(f.name)){ bot('「'+esc(f.name)+'」은 넣을 수 없습니다. <b>PDF 파일</b>만 넣을 수 있습니다.'); continue; }
+    const isH=/\.(hwp|hwpx)$/i.test(f.name);
+    if(isH && !(window.CK&&window.CK.readLines)){ bot('「'+esc(f.name)+'」은 한글 파일입니다. 한글에서 <b>[파일] → [PDF로 저장하기]</b>를 한 뒤 그 PDF를 넣어 주세요.'); continue; }
+    if(!isH && !/\.pdf$/i.test(f.name)){ bot('「'+esc(f.name)+'」은 넣을 수 없습니다. <b>PDF나 한글(.hwp·.hwpx) 파일</b>만 넣을 수 있습니다.'); continue; }
     setProg('<div class="prog">'+nth+'「'+esc(name)+'」 읽을 준비 중…<div class="bar"><i id="barI"></i></div></div>');
     try{
       const t0=Date.now();
-      const r=await readPDF(f,(p,n)=>{ setProg('<div class="prog">'+nth+'「'+esc(name)+'」 <b>'+n+'장 중 '+p+'장</b> 읽는 중…<div class="bar"><i style="width:'+Math.round(p/n*100)+'%"></i></div></div>'); });
+      const r=isH? await readHWPReg(f) : await readPDF(f,(p,n)=>{ setProg('<div class="prog">'+nth+'「'+esc(name)+'」 <b>'+n+'장 중 '+p+'장</b> 읽는 중…<div class="bar"><i style="width:'+Math.round(p/n*100)+'%"></i></div></div>'); });
       if(r.chars<12*r.sheets){ bot('「'+esc(f.name)+'」은 <b>글자를 읽을 수 없는 PDF</b>입니다. 스캔한 그림 PDF로 보입니다.<br>PDF를 열어 글자가 마우스로 드래그되는지 확인해 주세요. 드래그되지 않으면 원본 한글 파일을 PDF로 다시 저장해 넣어야 합니다.'); continue; }
       const fp=fpOf(r.chunks); const twin=dupOf(fp,name);
       if(twin){ bot('「'+esc(f.name)+'」은 이미 넣은 <b>「'+esc(twin.name)+'」</b>와 내용이 똑같아서 <b>넣지 않았어요.</b><div class="w">같은 문서가 두 번 들어가면 검색 결과에 같은 조항이 겹쳐 나와요. 이름만 바꾸고 싶으면 「'+esc(twin.name)+'」을 지우고 다시 넣어 주세요.</div>'); continue; }
@@ -1166,7 +1175,7 @@ async function addFiles(files){
       const same=old && fpDoc(old)===fp;
       const doc={fp,id:old?old.id:('d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name,addedAt:Date.now(),sheets:r.sheets,pages:r.pages,chars:r.chars,chunks:r.chunks,on:true};
       if(old) S.docs[S.docs.indexOf(old)]=doc; else S.docs.push(doc);
-      try{ await DB.putPdf(doc.id,new Blob([f],{type:'application/pdf'})); doc.hasPdf=true; }catch(e){ doc.hasPdf=false; }
+      if(isH) doc.hasPdf=false; else try{ await DB.putPdf(doc.id,new Blob([f],{type:'application/pdf'})); doc.hasPdf=true; }catch(e){ doc.hasPdf=false; }
       await saveDoc(doc); rebuild(); renderDocs();
       const jo=doc.chunks.filter(c=>/^제\s?\d+\s?조/.test(c.t)).length;
       if(same){ bot('「'+esc(name)+'」은 이미 똑같은 문서가 있어서 <b>새로 넣지 않고</b> 원본 PDF만 다시 저장했어요.'+(doc.hasPdf?' 이제 [📄 원문 PDF]가 열려요.':'')); continue; }
@@ -1175,6 +1184,7 @@ async function addFiles(files){
         +(S.saveOk&&DB.db?'':'<div class="w"><b>이 브라우저에서는 저장이 되지 않아</b> 창을 닫으면 문서가 사라집니다.</div>'));
       if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
     }catch(e){
+      if(isH){ const c=e&&e.code; bot('「'+esc(f.name)+'」을(를) 읽지 못했습니다. '+({'hwp-pw':'<b>암호가 걸린 한글 파일</b>입니다.','hwp-dist':'<b>배포용으로 잠긴 한글 파일</b>입니다.','hwp-drm':'<b>보안(DRM)이 걸린 한글 파일</b>입니다.','hwp-old':'<b>한글 97 이전 형식</b>입니다.'}[c]||'깨졌거나 한글 파일이 아닐 수 있습니다.')+' 한글에서 다른 이름으로 저장(.hwpx 또는 PDF)한 뒤 넣어 주세요.'); continue; }
       const pw=e && (e.name==='PasswordException'||/password/i.test(e.message||''));
       const lib=e && e.message==='lib';
       bot('「'+esc(f.name)+'」을(를) 읽지 못했습니다. '+(pw?'<b>암호가 걸린 PDF</b>입니다. 암호를 푼 PDF를 넣어 주세요.':lib?'PDF 읽는 부품(lib 폴더)을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로 고침(F5) 해 주세요.':'파일이 깨졌거나 PDF가 아닐 수 있습니다.'));
@@ -1294,7 +1304,7 @@ function mustHTML(){
 function guideHTML(){
   const inst=!standalone() && !isMobile && !isKakao;
   return '<div class="hint" style="margin-top:6px">▸ 단계를 누르면 자세한 설명이 펼쳐져요.</div><ol class="guide tg">'
-   +'<li><details><summary><b>내 업무 규정을 PDF로 준비해요</b></summary><div class=\"gd\">선생님 업무에 맞는 규정집·길라잡이·지침이면 무엇이든 됩니다. (학교 규정, 학폭·교권·안전 길라잡이, 교육청 지침 등)<br>· 한글(.hwp) 파일은 한글에서 <b>[파일] → [PDF로 저장하기]</b><br>· 이미 PDF면 그대로 쓰면 돼요<br>· 스캔한 그림 PDF(글자를 드래그해 복사할 수 없는 것)는 찾을 수 없어요</div></details></li>'
+   +'<li><details><summary><b>내 업무 규정을 PDF로 준비해요</b></summary><div class=\"gd\">선생님 업무에 맞는 규정집·길라잡이·지침이면 무엇이든 됩니다. (학교 규정, 학폭·교권·안전 길라잡이, 교육청 지침 등)<br>· 한글(.hwp·.hwpx)도 바로 넣을 수 있어요 (원문 PDF 보기가 필요하면 PDF로 저장해 넣기)<br>· 이미 PDF면 그대로 쓰면 돼요<br>· 스캔한 그림 PDF(글자를 드래그해 복사할 수 없는 것)는 찾을 수 없어요</div></details></li>'
    +'<li><details><summary><b>PDF를 넣어요</b></summary><div class=\"gd\">이 창에 <b>끌어다 놓거나</b> 아래 [📄 PDF 넣기]를 눌러요. 여러 개를 한 번에 넣어도 돼요. 처음 한 번만 하면 됩니다.</div></details></li>'
    +(inst?'<li><details><summary><b>화면 맨 아래 작업표시줄에 꽂아 둬요</b></summary><div class=\"gd\">입력창 바로 위의 <b>[📌 작업표시줄에 꽂아 두기]</b>를 누르면 방법이 나와요. 끝나면 <b>화면 맨 아래 작업표시줄</b>에 꿈송이가 생겨요. 한글·나이스를 쓰다가도 그 꿈송이만 누르면 바로 꺼내 볼 수 있어요.</div></details></li>':'')
    +'<li><details><summary><b>궁금한 것을 물어봐요</b></summary><div class=\"gd\">예) "출석정지는 며칠까지야?", "위원회 위원은 몇 명?", "재심의 신청 기간"<br>문서에 적힌 원문을 <b>쪽수와 함께</b> 찾아 드려요.<br><b>[📄 원문 PDF]</b>를 누르면 원본 PDF가 <b>그 쪽으로 펼쳐지고</b> 찾은 낱말에 노란 형광펜이 칠해져요.<br>펼쳐진 창의 <b>🖨 인쇄</b>로 <b>찾은 부분만</b>, <b>그 쪽만</b>, <b>장 전체</b> 중 골라 인쇄할 수 있어요. 형광펜도 같이 인쇄돼요.</div></details></li>'
@@ -1448,6 +1458,6 @@ $('btnCheck').addEventListener('click',()=>{ if(window.CK) CK.open(); else toast
 Object.assign(window.GJ,{ask,addFiles}); // 점검용(시험) + 서류 점검이 함께 씀
 })();
 </script>
-<script src="check.js?v=26"></script>
+<script src="check.js?v=27"></script>
 </body>
 </html>
