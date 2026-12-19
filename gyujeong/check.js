@@ -91,7 +91,12 @@ const CSS=`
 .ckf{display:inline;background:#ece9fb;border-radius:4px;padding:0 2px}
 .ced{border:1px solid #ddd8f7;background:#fff;border-radius:10px;padding:7px 8px;margin-top:6px}
 .ced.need{border-color:#f5b8b8;background:#fffafa}
-.ced .row1{display:flex;gap:5px;align-items:center}
+.ced .row1{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.ced .row1 select.ci[data-e="type"]{flex:0 0 112px}
+.ced .row1 input.ci{flex:1 1 110px}
+.ced .row1 input.sm{flex:0 1 62px}
+.ced .gbox{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ckdrop{background:#fdecec;color:#b42318;border-radius:9px;padding:6px 9px;font-size:12.5px;margin:4px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ced .row1 .no{flex:none;font-size:11.5px;color:#7a6fd0;font-weight:700}
 .ced input.ci,.ced select.ci{border:1.5px solid var(--line);border-radius:7px;padding:4px 7px;font:inherit;font-size:13px;min-width:0}
 .ced .grid{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
@@ -109,7 +114,7 @@ const CSS=`
 .cktpl button:hover{background:#ece9fb}
 .ckintro{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:4px}
 .ckintro div{border-radius:10px;padding:8px 9px;font-size:12.5px;line-height:1.5;color:#344054}
-.ckintro b{display:block;font-size:13.5px;margin-bottom:2px;color:#2e2870}
+.ckintro .hd{display:block;font-size:13.5px;margin-bottom:2px;color:#2e2870;font-weight:800}
 .ckintro .a{background:#eef4ff}.ckintro .b2{background:#f3f1fd}
 @media (max-width:420px){ .ckintro,.cktpl{grid-template-columns:1fr} }
 .cklabel{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
@@ -500,8 +505,8 @@ function renderIn(){
 function render(){ renderIn(); setBadge(); if(K.tab==='m') renderMatchList(); else if(K.tab==='r') renderRules(); else renderDoc(); }
 
 function introCards(){
-  return '<div class="ckintro"><div class="a"><b>📘 ① 조항 맞대기</b>서류를 항목별로 나누고, 항목마다 넣어 둔 규정집의 <b>관련 조항을 옆에</b> 띄워요. 맞는지는 선생님이 ✔/✖로 판단해요.</div>'
-   +'<div class="b2"><b>✅ ② 점검표</b>문서 종류별 점검 항목(빈칸·날짜·계산·첨부)으로 <b>어긋난 곳을 표시</b>해요. 항목마다 <b>규정 근거</b>를 꼭 연결해요.</div></div>';
+  return '<div class="ckintro"><div class="a"><span class="hd">📘 ① 조항 맞대기</span>서류를 항목별로 나누고, 항목마다 넣어 둔 규정집의 <b>관련 조항을 옆에</b> 띄워요. 맞는지는 선생님이 ✔/✖로 판단해요.</div>'
+   +'<div class="b2"><span class="hd">✅ ② 점검표</span>문서 종류별 점검 항목(빈칸·날짜·계산·첨부)으로 <b>어긋난 곳을 표시</b>해요. 항목마다 <b>규정 근거</b>를 꼭 연결해요.</div></div>';
 }
 function renderMatchList(soft){
   const B=$('ckBody');
@@ -578,12 +583,14 @@ function rulesPreview(L){ return '<div class="ckhint" style="margin-top:8px"><b>
 function tplButtons(){ return '<div class="cktpl"><button type="button" data-ck="tpl" data-k="transfer">🏫 전보 내신서 틀<small>빈 틀 · 근거·기준은 직접</small></button><button type="button" data-ck="tpl" data-k="peer">📊 다면평가 실적 서류 틀<small>빈 틀 · 근거·기준은 직접</small></button><button type="button" data-ck="tpl" data-k="blank">📝 빈 점검표<small>가정통신문·계획서 등 아무 서류</small></button></div>'; }
 
 /* ----- 점검표 편집 ----- */
-function startEdit(L,isNew){ K.editing={isNew:!!isNew,id:L.id||newId(),name:L.name||'',year:L.year||String(thisYear()),rules:JSON.parse(JSON.stringify(L.rules||[])).map(r=>Object.assign({id:newId()},r))}; K.pick=null; K.tab='r'; render(); }
+function startEdit(L,isNew){ K.saveTried=false; K.editing={isNew:!!isNew,id:L.id||newId(),name:L.name||'',year:L.year||String(thisYear()),rules:JSON.parse(JSON.stringify(L.rules||[])).map(r=>Object.assign({id:newId()},r))}; K.pick=null; K.tab='r'; render(); }
 function renderEditor(){
   const E=K.editing, B=$('ckBody');
   let h='<div class="cktool"><b style="color:#2e2870">✏ 점검표 '+(E.isNew?'만들기':'고치기')+'</b><span class="sp"></span><button class="b g s" type="button" data-ck="cancelE">취소</button><button class="b s" type="button" data-ck="saveE">저장</button></div>'
    +'<div class="ckrow" style="margin-top:0"><input class="tin" id="ckEName" style="flex:2 1 160px;margin:0" maxlength="30" placeholder="문서 종류 (예: 다면평가 실적 서류)" value="'+esc(E.name)+'"><input class="tin" id="ckEYear" style="flex:1 1 70px;margin:0" maxlength="4" inputmode="numeric" placeholder="학년도" value="'+esc(E.year)+'"><span class="lb">학년도</span></div>'
    +'<p class="ckhint">점검 항목마다 <b>📘 근거 조항</b>을 꼭 연결해야 저장돼요. 칸 이름은 서류에 적힌 그대로(띄어쓰기는 상관없음) 써 주세요.</p>';
+  const nBad=E.rules.filter(r=>ruleProblem(r)).length;
+  if(K.saveTried && nBad) h+='<div class="ckdrop">덜 채운 항목 '+nBad+'개(빨간 칸)가 있어 저장하지 못했어요.<span style="flex:1"></span><button class="b r s" type="button" data-ck="dropBad">그 항목 빼고 저장</button></div>';
   E.rules.forEach((r,i)=>{ h+=ruleEditHTML(r,i); });
   h+='<div class="ckrow"><select class="cksel" id="ckAddT">'+Object.keys(TYPES).map(k=>'<option value="'+k+'">'+TYPES[k]+'</option>').join('')+'</select><button class="b s" type="button" data-ck="addR">＋ 점검 항목 더하기</button>'
    +(K.doc&&K.fields.length?'<button class="b g s" type="button" data-ck="fromDoc">📋 넣은 서류의 칸으로 만들기</button>':'')+'</div>';
@@ -595,17 +602,16 @@ function renderEditor(){
 }
 function ruleEditHTML(r,i){
   const prob=ruleProblem(r);
-  let h='<div class="ced'+(prob?' need':'')+'" data-ri="'+i+'"><div class="row1"><span class="no">'+(i+1)+'</span><select class="ci" data-e="type">'+Object.keys(TYPES).map(k=>'<option value="'+k+'"'+(r.type===k?' selected':'')+'>'+TYPES[k]+'</option>').join('')+'</select>'
-   +'<input class="ci" data-e="name" style="flex:1" placeholder="항목 이름(비우면 자동)" value="'+esc(r.name||'')+'"><button class="b g s" type="button" data-ck="upR" title="위로">▲</button><button class="b r s" type="button" data-ck="delR" aria-label="지우기">🗑</button></div><div class="grid">';
-  const inp=(k,ph,extra)=>'<input class="ci" data-e="'+k+'" placeholder="'+esc(ph)+'" value="'+esc(r[k]==null?'':r[k])+'"'+(extra||'')+'>';
+  const inp=(k,ph,cls,extra)=>'<input class="ci'+(cls?' '+cls:'')+'" data-e="'+k+'" placeholder="'+esc(ph)+'" value="'+esc(r[k]==null?'':r[k])+'"'+(extra||'')+'>';
+  let h='<div class="ced'+(prob?' need':'')+'" data-ri="'+i+'"><div class="row1"><span class="no">'+(i+1)+'</span><select class="ci" data-e="type" aria-label="점검 종류">'+Object.keys(TYPES).map(k=>'<option value="'+k+'"'+(r.type===k?' selected':'')+'>'+TYPES[k]+'</option>').join('')+'</select>';
   if(r.type==='need') h+=inp('label',r.hint||'칸 이름 (예: 성명)');
-  if(r.type==='word'||r.type==='ban') h+=inp('words',r.type==='word'?(r.hint||'낱말 (여럿이면 쉼표 · 하나라도 있으면 통과)'):'낱말 (쉼표로 여럿)');
-  if(r.type==='date') h+='<select class="ci" data-e="fmt">'+Object.keys(FMTS).map(k=>'<option value="'+k+'"'+((r.fmt||'dsp')===k?' selected':'')+'>'+FMTS[k].label+'</option>').join('')+'</select>'+inp('label','칸 이름 (비우면 서류 전체 날짜)');
-  if(r.type==='range') h+=inp('label',r.hint||'칸 이름 (예: 점수)')+inp('min','최소',' style="flex:0 1 70px" inputmode="decimal"')+inp('max','최대',' style="flex:0 1 70px" inputmode="decimal"');
-  if(r.type==='calc') h+=inp('label',r.hint||'결과 칸 이름 (예: 합계)')+'<span style="align-self:center">=</span>'+inp('expr',r.xh||'식 (예: [항목1]+[항목2])')+inp('tol','오차',' style="flex:0 1 56px" inputmode="decimal"');
-  h+='</div>';
-  if(hasGround(r)) h+='<div class="gbox">📘 근거: <b>「'+esc(r.g.doc)+'」 '+esc(r.g.pg||'')+'</b> '+esc(r.g.t||'')+' <button class="b g s" type="button" data-ck="pickG">바꾸기</button> <button class="b g s" type="button" data-ck="clrG">빼기</button></div>';
-  else h+='<div class="gbox no">📘 근거 조항이 없어요 — 근거가 있어야 저장돼요. <button class="b s" type="button" data-ck="pickG">규정에서 근거 찾기</button></div>';
+  if(r.type==='word'||r.type==='ban') h+=inp('words',r.type==='word'?(r.hint||'낱말 (쉼표로 여럿 · 하나라도 있으면 통과)'):'낱말 (쉼표로 여럿)');
+  if(r.type==='date') h+='<select class="ci" data-e="fmt" aria-label="날짜 형식">'+Object.keys(FMTS).map(k=>'<option value="'+k+'"'+((r.fmt||'dsp')===k?' selected':'')+'>'+FMTS[k].label+'</option>').join('')+'</select>'+inp('label','칸 (비우면 서류 전체)');
+  if(r.type==='range') h+=inp('label',r.hint||'칸 이름 (예: 점수)')+inp('min','최소','sm',' inputmode="decimal"')+inp('max','최대','sm',' inputmode="decimal"');
+  if(r.type==='calc') h+=inp('label',r.hint||'결과 칸 (예: 합계)')+'<span>=</span>'+inp('expr',r.xh||'식 (예: [항목1]+[항목2])')+inp('tol','오차','sm',' inputmode="decimal"');
+  h+='<button class="b g s" type="button" data-ck="upR" title="위로" aria-label="위로">▲</button><button class="b r s" type="button" data-ck="delR" aria-label="지우기">🗑</button></div>';
+  if(hasGround(r)) h+='<div class="gbox">📘 <b>「'+esc(r.g.doc)+'」 '+esc(r.g.pg||'')+'</b> '+esc(r.g.t||'')+'<span style="flex:1"></span><button class="b g s" type="button" data-ck="pickG">바꾸기</button><button class="b g s" type="button" data-ck="clrG">빼기</button></div>';
+  else h+='<div class="gbox no">📘 근거 조항 없음 — 있어야 저장돼요<span style="flex:1"></span><button class="b s" type="button" data-ck="pickG">규정에서 근거 찾기</button></div>';
   if(K.pick===i) h+=pickHTML(r);
   if(prob && hasGround(r)) h+='<div class="ckhint" style="color:#b42318">'+esc(prob)+'</div>';
   return h+'</div>';
@@ -630,11 +636,11 @@ function saveEditor(){
   if(!E.name){ G.toast('문서 종류(이름)를 적어 주세요.'); $('ckEName')&&$('ckEName').focus(); return; }
   if(!/^\d{4}$/.test(E.year)){ G.toast('학년도를 네 자리로 적어 주세요. (예: '+thisYear()+')'); return; }
   const probs=E.rules.map((r,i)=>[i,ruleProblem(r)]).filter(x=>x[1]);
-  if(probs.length){ G.toast((probs[0][0]+1)+'번 항목: '+probs[0][1]+' — 모두 채워야 저장돼요.'); const el=document.querySelector('#ckBody .ced[data-ri="'+probs[0][0]+'"]'); if(el) el.scrollIntoView({block:'center'}); renderEditor(); return; }
+  if(probs.length){ K.saveTried=true; G.toast((probs[0][0]+1)+'번 항목: '+probs[0][1]+' — 모두 채워야 저장돼요.'); const el=document.querySelector('#ckBody .ced[data-ri="'+probs[0][0]+'"]'); if(el) el.scrollIntoView({block:'center'}); renderEditor(); return; }
   const clean=E.rules.map(r=>{ const o={type:r.type,name:String(r.name||'').trim(),g:r.g}; ['label','words','fmt','min','max','expr','tol'].forEach(k=>{ if(r[k]!=null && String(r[k]).trim()!=='') o[k]=String(r[k]).trim(); }); return o; });
   const L={id:E.id,name:E.name,year:E.year,rules:clean,at:Date.now()};
   const ix=K.lists.findIndex(l=>l.id===E.id); if(ix>=0) K.lists[ix]=L; else K.lists.push(L);
-  K.cur=L.id; K.editing=null; K.pick=null; K.fromDoc=false; saveLists(); render(); G.toast('점검표를 저장했어요.');
+  K.cur=L.id; K.editing=null; K.pick=null; K.fromDoc=false; K.saveTried=false; saveLists(); render(); G.toast('점검표를 저장했어요.');
 }
 
 /* ----- 서류 글 보기 ----- */
@@ -749,7 +755,8 @@ box.addEventListener('click',async e=>{
   else if(a==='fromDocNo'){ K.fromDoc=false; renderEditor(); }
   else if(a==='fromDocOk'){ const v=Array.from(document.querySelectorAll('#ckBody .cklabel input:checked')).map(x=>x.value); v.forEach(l=>K.editing.rules.push({id:newId(),type:'need',label:l})); K.fromDoc=false; renderEditor(); if(v.length) G.toast('[칸 채움] '+v.length+'개를 더했어요. 각각 근거 조항을 연결해 주세요.'); }
   else if(a==='saveE') saveEditor();
-  else if(a==='cancelE'){ K.editing=null; K.pick=null; K.fromDoc=false; render(); }
+  else if(a==='dropBad'){ const before=K.editing.rules.length; K.editing.rules=K.editing.rules.filter(r=>!ruleProblem(r)); K.pick=null; G.toast((before-K.editing.rules.length)+'개를 뺐어요.'); saveEditor(); }
+  else if(a==='cancelE'){ K.saveTried=false; K.editing=null; K.pick=null; K.fromDoc=false; render(); }
   else if(a==='delL'){ if(t.dataset.sure!=='1'){ t.dataset.sure='1'; t.textContent='정말 지우기'; setTimeout(()=>{ if(t.isConnected){ t.dataset.sure=''; t.textContent='이 점검표 지우기'; } },3000); return; } K.lists=K.lists.filter(l=>l.id!==K.editing.id); K.cur=K.lists[0]?K.lists[0].id:''; K.editing=null; saveLists(); render(); G.toast('점검표를 지웠어요.'); }
 });
 box.addEventListener('change',async e=>{
