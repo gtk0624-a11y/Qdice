@@ -73,6 +73,7 @@ th{background:var(--soft);font-size:13px;color:var(--mu);font-weight:700;white-s
 tr:last-child td{border-bottom:0}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 td.c,th.c{text-align:center}
+.memtbl .m-role{width:120px}.memtbl .m-kind{width:110px}.m-only{display:none}.mconf{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 tr.done td{color:var(--mu)}
 tr.done td .tt{text-decoration:line-through}
 tr.late td:first-child{box-shadow:inset 4px 0 0 var(--ac2)}
@@ -129,6 +130,18 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin
  .hide-m{display:none}
  table{font-size:13.5px}
  th,td{padding:7px 7px}
+ td input[type=text]{min-width:88px}
+ .memtbl thead{display:none}
+ .memtbl,.memtbl tbody{display:block}
+ .memtbl tr{display:grid;grid-template-columns:1fr 1fr 58px 62px;grid-template-areas:"name name conf conf" "role kind link del" "pos pos pos pos";gap:6px 8px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}
+ .memtbl tr:last-child{border-bottom:0}
+ .memtbl td{display:block;padding:0;border:0;width:auto!important;min-width:0}
+ .memtbl .m-name{grid-area:name}.memtbl .m-conf{grid-area:conf;text-align:left}.memtbl .m-role{grid-area:role}.memtbl .m-kind{grid-area:kind}.memtbl .m-link{grid-area:link}.memtbl .m-del{grid-area:del}
+ .memtbl .m-name input{font-size:16px;font-weight:700;min-width:0}
+ .memtbl select{min-width:0}
+ .memtbl td.m-pos{display:block;grid-area:pos}
+ .memtbl .m-link,.memtbl .m-del{text-align:center}
+ .memtbl .m-only{display:inline;font-size:13px;color:var(--mu)}
 }
 @media print{
  body{background:#fff}
