@@ -245,6 +245,8 @@ img.ggs{width:22px;height:22px;object-fit:contain;vertical-align:-5px;margin-rig
 @media(max-width:760px){.rqform.rqtop{grid-template-columns:repeat(3,1fr)}}
 #newVer{position:sticky;top:0;z-index:30;background:var(--yel);color:var(--txt);font-weight:800;text-align:center;padding:8px 12px;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 #newVer button{margin-left:6px}
+#connBad{position:sticky;top:0;z-index:31;background:#b3261e;color:#fff;font-weight:800;text-align:center;padding:10px 12px;font-size:15px;line-height:2}
+#connBad input{width:260px;max-width:80vw;margin:0 4px}
 #newVer kbd{display:inline-block;background:#fff;border:1px solid #c9b23c;border-bottom-width:3px;border-radius:5px;padding:0 6px;font:700 13px/1.6 inherit;margin:0 1px}
 </style>
 </head>
@@ -1459,7 +1461,7 @@ function renderSet(){
     +'<h3>내 금지어 ('+S.banned.length+'개) — 들어 있으면 경고</h3><div class="chips">'+(S.banned.map((w,i)=>'<span>'+esc(w)+'<b data-bandel="'+i+'">×</b></span>').join('')||'<span class="hint">없음</span>')+'</div><div class="row"><input type="text" id="banWord" placeholder="예: 최고의, 천재"><button class="b g" id="banAdd">추가</button></div></div>';
   h+='<div class="box"><h2>담당자 시트 연결 — 입력 현황 + 수정 요청(생기부 메신저)</h2><div class="hint" style="margin-bottom:6px">학교 선생님 모두가 <b>같은 웹앱 주소와 암호</b>를 넣어야 수정 요청이 오갑니다. <b>교사 이름</b>은 받는 사람을 찾는 기준이니 정확히(띄어쓰기 없이) 적어 주세요.</div><div class="row"><label>교사 이름 <input type="text" id="stTeacher" value="'+esc(st.teacher)+'" placeholder="예: 김정환"></label><label>학년도 <input class="num" type="number" id="stYear" value="'+esc(st.year)+'" style="width:80px"></label></div>'
     +'<div class="row"><label style="flex:1">웹앱 주소 <input class="wide" type="url" id="stUrl" value="'+esc(st.sheetUrl)+'" placeholder="https://script.google.com/macros/s/.../exec"></label></div>'
-    +'<div class="row"><label>암호 <input type="text" id="stKey" value="'+esc(st.sheetKey)+'" placeholder="스크립트에 적은 암호"></label><label style="flex:1">현황판 시트 주소(보기용) <input class="wide" type="url" id="stView" value="'+esc(st.sheetView)+'" placeholder="https://docs.google.com/spreadsheets/..."></label></div>'
+    +'<div class="row"><label>암호 <input type="text" id="stKey" value="'+esc(st.sheetKey)+'" placeholder="스크립트에 적은 암호" autocomplete="off"'+(st.sheetKey?' readonly style="background:#f1f3f2"':'')+'></label>'+(st.sheetKey?'<button class="b g s" id="stKeyEdit">암호 고치기</button>':'')+'<label style="flex:1">현황판 시트 주소(보기용) <input class="wide" type="url" id="stView" value="'+esc(st.sheetView)+'" placeholder="https://docs.google.com/spreadsheets/..."></label></div>'
     +'<div class="row"><label><input type="checkbox" id="stAuto"'+(st.autoSend?' checked':'')+'> 내용이 바뀌면 2분 뒤 자동으로 현황 전송</label> <label><input type="checkbox" id="stSisu"'+(st.showSisu?' checked':'')+'> 시수 탭 보이기 (학사일정·수업일수 계산용, 보통은 안 써도 됩니다)</label> <label><input type="checkbox" id="stWelcome"'+(st.welcomeOff?'':' checked')+'> 처음 쓰는 순서 안내 보이기</label></div>'
     +'<div class="row"><label><input type="checkbox" id="stAsk"'+(st.askDone?' checked':'')+'> 수정 요청이 있는 칸에서 "나이스용 복사"를 누르면 반영 완료를 적을지 묻기</label></div>'
     +'<div class="row" style="border:1px dashed var(--line);border-radius:8px;padding:8px 10px"><b>🔐 담당자 모드</b> <span class="hint">생기부 담당자만 — 전체 현황·담당자 확인·독촉·학교 디데이 보내기·점검 차수 고치기</span><br>'+(st.admin? '<b style="color:var(--grn,#1a8f55)">✔ 켜져 있음</b> <button class="b g s" id="stAdminOff">끄기</button><div class="row" style="margin-top:6px">사이트 부제 <input id="subIn" type="text" maxlength="30" value="'+esc((S.subtitle||'').trim()||SUB_DEFAULT)+'" style="width:260px"> <button class="b s" id="subSave">모든 선생님께 적용</button><span class="hint">원제 「도디쌤의 생기발랄」은 그대로, 옆의 작은 글씨만 바뀝니다. 비우면 기본값.</span></div><div style="margin-top:8px"><b>점검 차수</b> <span class="hint">한 줄에 하나씩. [모든 선생님께 적용]을 누르면 선생님들의 요청 보내기 화면에 똑같이 나옵니다. 앞에 "1차"처럼 쓰면 비고에 [1차]가 붙습니다.</span><textarea id="rdText2" rows="6" style="width:100%;margin-top:4px">'+esc(roundList().join('\n'))+'</textarea><div class="row"><button class="b s" id="rdSave2">모든 선생님께 적용</button><button class="b g s" id="rdReset">점검표 기본 순서로 되돌리기</button></div></div>' : '<input type="password" id="stAdminPw" placeholder="담당자 암호" autocomplete="off" style="width:140px"> <button class="b s" id="stAdminOn">켜기</button> <span class="hint">암호를 모르면 켤 수 없습니다.</span>')+'</div>'
@@ -1650,19 +1652,26 @@ function clsLabel(x){ const a=clsArr(x); if(!a.length) return '전체 학급'; c
 function dutyLabel(d){ return esc(d.field)+' · '+(d.sub? esc(d.sub) : '<b class="neg">전부</b>')+(d.field&&!isHrField(d)? ' · <span style="color:var(--navy2)">'+esc(clsLabel(d.cls))+'</span>' : ''); }
 // 동아리는 부원이 여러 반에 흩어져 있고 부원 명단을 안 넣은 선생님도 많으므로, 반·명단과 상관없이 '동아리 이름'만 맞으면 담당 선생님께 갑니다.
 // (분야 이름이 창체동아리/스포츠동아리/동아리활동으로 달라도 동아리 이름이 같으면 같은 담당)
+// 같은 동아리를 여러 선생님이 학년·반으로 나눠 맡은 경우(예: 배드민턴 1학년/3학년): 그 반을 맡은 분이 따로 있으면 true
+function clubSharedBy(r, self){ return (S.reqDuties||[]).some(o=>o.teacher!==self && o.field && o.sub && normArea(o.field)===normArea(r.field) && areaSame(o.sub,r.sub) && clsHit(o,r)); }
+function clubsOf(r){ if(!r.g) return []; return (S.schoolClubs||[]).filter(x=>+x[1]===+r.g && +x[2]===+r.c && +x[3]===+r.n).map(x=>String(x[0]).trim()); }
 function isClubF(f){ return /동아리/.test(String(f||'')); }
 function dutyHit(d,r){ if(!d.field) return false;
   const club=isClubF(d.field)&&isClubF(r.field);
   if(club && normArea(d.field)!==normArea(r.field)) return !!d.sub && !!r.sub && normArea(d.sub)===normArea(r.sub);  // 분야가 다르면(창체↔스포츠) 이름이 똑같을 때만
   if(normArea(d.field)!==normArea(r.field)) return false;
-  if(club) return !d.sub || !r.sub || areaSame(d.sub,r.sub);
+  if(club){ if(!d.sub) return true; if(r.sub) return areaSame(d.sub,r.sub) && (clsHit(d,r) || !clubSharedBy(r, d.teacher||me()));
+    // 동아리 이름 없이 온 요청: 동아리 담당 전원에게 뿌리지 않고, 시트 동아리 명단에서 그 학생의 동아리를 찾아 그 담당에게만
+    return clubsOf(r).some(c=>areaSame(d.sub,c)); }
   return (!d.sub || !r.sub || areaSame(d.sub,r.sub)) && clsHit(d,r); }
 function myDuties(){ return S.settings.duties||[]; }
 // 담임이 받는 분야: 이름에 '담임'이 있거나, 자율·진로·행특·출결·독서·수상인데 따로 맡은 선생님(내 담당)이 없으면 담임에게
 const HR_RE=/담임|자율|진로|행동|종합|출결|독서|수상/;
 function isHrField(r){ const f=r.field||''; if(/담임/.test(f)) return true; if(!HR_RE.test(f)) return false; if(!r.g) return true;
   return !((S.reqDuties||[]).some(d=>d.field&&dutyHit(d,r)) || myDuties().some(d=>dutyHit(d,r))); }
-function rqToMe(r){ return (isHrField(r) && rqHome(r)) || myDuties().some(d=>dutyHit(d,r)); }
+function rqToMe(r){ return (isHrField(r) && rqHome(r)) || myDuties().some(d=>dutyHit(d,r)) || myClubKid(r); }
+// 동아리 이름 없이 온 요청이라도 내 부원 명단에 있는 학생이면 나에게
+function myClubKid(r){ if(!isClubF(r.field) || r.sub || !r.g) return false; const id=rqSid(r); return (S.groups||[]).some(g=>{ const it=S.items.find(i=>i.key===g.item); return it && /동아리/.test(it.name) && (g.members||[]).includes(id) && myDuties().some(d=>normArea(d.field)===normArea(r.field) && d.sub && areaSame(d.sub,g.name)); }); }
 function rqHome(r){ const h=S.settings.homeroom; return !!h && r.g>0 && (r.g+'-'+r.c)===h; }
 function rqFromMe(r){ return !!me() && r.from===me(); }
 function responsible(r){ if(isHrField(r)){ const t=homeTeacher(r); return t? [t] : []; } return Array.from(new Set((S.reqDuties||[]).filter(d=>dutyHit(d,r)).map(d=>d.teacher))); }
@@ -1716,17 +1725,23 @@ async function fetchReqs(silent){
     const res=await fetch(rqUrl({action:'list'}));
     const txt=await res.text(); let d;
     try{ d=JSON.parse(txt); }catch(e){ throw new Error('old'); }
-    if(!d.ok){ RQ.err=d.msg||'오류'; if(!silent) toast('수정 요청을 불러오지 못했습니다: '+RQ.err); return; }
+    if(!d.ok){ RQ.err=d.msg||'오류';
+      // 저장된 암호가 바뀌어 있으면, 마지막으로 연결에 성공한 암호로 스스로 되돌림
+      if(connBad() && st0.goodKey && st0.goodUrl===st0.sheetUrl && st0.goodKey!==st0.sheetKey){ st0.sheetKey=st0.goodKey; RQ.err=''; save(); setTimeout(()=>fetchReqs(silent),50); return; } if(!silent) toast('수정 요청을 불러오지 못했습니다: '+RQ.err); return; }
     if(!Array.isArray(d.rows) || !d.meta){ throw new Error('old'); }
-    RQ.err=''; S.reqWho=Array.isArray(d.who)? d.who : []; S.reqDuties=Array.isArray(d.duties)? d.duties : []; S.reqSeenT=Array.isArray(d.seen)? d.seen : []; if(d.link && /^https:\/\/docs\.google\.com\//.test(d.link)) S.reqSheetLink=d.link; if(Array.isArray(d.rounds)) S.reqRounds=d.rounds; if(Array.isArray(d.sched)) S.schoolSched=d.sched; if(typeof d.subtitle==='string'){ S.subtitle=d.subtitle; applySubtitle(); } if(st0.admin && d.adminOk!==true){ st0.admin=false; st0.adminKey=''; S.adminOk=false; toast('담당자 모드는 담당자 암호가 있어야 켜집니다. 설정에서 다시 켜고 암호를 넣어 주세요.'); bgRender(); } else if(st0.admin && d.adminOk) S.adminOk=true; S.reqMeta=d.meta||{fields:[],subs:{}}; S.reqSheetName=d.sheet||'';
+    RQ.err=''; st0.goodKey=st0.sheetKey; st0.goodUrl=st0.sheetUrl; S.reqWho=Array.isArray(d.who)? d.who : []; S.reqDuties=Array.isArray(d.duties)? d.duties : []; S.reqSeenT=Array.isArray(d.seen)? d.seen : []; if(d.link && /^https:\/\/docs\.google\.com\//.test(d.link)) S.reqSheetLink=d.link; if(Array.isArray(d.rounds)) S.reqRounds=d.rounds; if(Array.isArray(d.sched)) S.schoolSched=d.sched; if(typeof d.subtitle==='string'){ S.subtitle=d.subtitle; applySubtitle(); } if(st0.admin && d.adminOk!==true){ st0.admin=false; st0.adminKey=''; S.adminOk=false; toast('담당자 모드는 담당자 암호가 있어야 켜집니다. 설정에서 다시 켜고 암호를 넣어 주세요.'); bgRender(); } else if(st0.admin && d.adminOk) S.adminOk=true; S.reqMeta=d.meta||{fields:[],subs:{}}; S.reqSheetName=d.sheet||'';
     mergeServer(d.rows);
     S.settings.lastReqFetch=Date.now(); save();
     if(!silent) toast('새로 불러왔습니다. 고칠 것 '+inbox().length+'건, 확인할 것 '+waitConfirm().length+'건');
   }catch(e){
     RQ.err= e.message==='old'? '담당자 시트 코드가 예전 버전입니다. 새 코드(현황판_AppsScript.gs)를 붙이고 "새 버전"으로 다시 배포해 주세요.' : '연결하지 못했습니다. 인터넷, 웹앱 주소, 배포 설정("액세스: 모든 사용자")을 확인해 주세요.';
     if(!silent) toast(RQ.err);
-  }finally{ RQ.busy=false; refreshReqUI(); }
+  }finally{ RQ.busy=false; refreshReqUI(); connBanner(); }
 }
+function connBad(){ return /암호가 맞지/.test(RQ.err||''); }
+function connBanner(){ let d=document.getElementById('connBad'); if(!connBad()){ if(d) d.remove(); return; } if(d) return;
+  d=document.createElement('div'); d.id='connBad'; d.innerHTML='⚠ 학교 연결이 끊겨 있어 수정 요청을 주고받지 못합니다. 담당자에게 받은 <u>학교 전용 링크</u>를 여기에 붙여넣어 주세요. <input id="connLink" type="text" autocomplete="off" placeholder="링크 붙여넣기 (Ctrl+V)"> <button class="b s" id="connGo">다시 연결</button> <span style="font-weight:600">써 둔 내용은 그대로 남습니다.</span>'; document.body.prepend(d);
+  document.getElementById('connGo').onclick=()=>{ const v=document.getElementById('connLink').value.trim(), i=v.indexOf('#link='); if(i<0){ toast('학교 전용 링크가 아닙니다. 주소에 #link= 이 들어 있는 전체 링크를 붙여넣어 주세요.'); return; } applyLink(v.slice(i)); }; }
 function mergeServer(rows){
   const old=new Map(S.reqs.map(r=>[r.id,r])); const now=Date.now(), first=!S.reqInit; const news=[], fixed=[];
   const next=rows.map(normRow); const seenIds=new Set(next.map(r=>r.id));
@@ -1753,6 +1768,7 @@ function notifyReqs(news,fixed){
     setTimeout(()=>reqToast(msg), news.length?5200:0); blinkTitle((rqHr(r)?'담당자 확인 ':'반영 완료 ')+fixed.length+'건'); fixed.slice(0,3).forEach(x=>pop('생기부 '+(rqHr(x)?'담임 확인':'반영 완료'), rqWho(x)+' · '+x.area+(rqHr(x)?' — 담당자 확인 차례':' — 담임 확인 차례'))); $('#rchip').classList.add('flash'); }
 }
 async function rqAct(r, action, body, status){
+  if(connBad()){ toast('학교 연결이 끊겨 있습니다. 화면 맨 위 빨간 칸에 학교 전용 링크를 붙여넣어 주세요.'); return false; }
   const prev=r.status; r.status=status; r.pend={action,status,prev,at:Date.now(),body:Object.assign({action,id:r.id},body)}; r.failed=false;
   S.reqSeen[r.id]=r.status+'|'+r.text.length+'|'+r.memo.length; save(); refreshReqUI();
   try{ await rqPost(r.pend.body); }catch(e){ r.failed=true; refreshReqUI(); toast('보내지 못했습니다. 인터넷 연결을 확인한 뒤 "다시 보내기"를 눌러 주세요.'); return false; }
@@ -1777,6 +1793,12 @@ async function hrOk(id){ const r=S.reqs.find(x=>x.id===id); if(!r) return;
   if(!confirm('나이스에서 반영된 것을 보셨습니까?\n'+rqWho(r)+' · '+r.area+'\n[확인] → 점검 시트 "담임 반영 확인"에 오늘 날짜')) return;
   if(await rqAct(r,'hrok',{},'담임 확인')){ logAdd('담임 확인', r, {neis:'나이스 반영 확인 (담임 체크)'}); toast('담임 확인을 적었습니다. 담당자에게 알림이 갑니다.'); } }
 async function adminOk(id, quiet){ const r=S.reqs.find(x=>x.id===id); if(!r) return; if(await rqAct(r,'adminok',{},'확인')){ logAdd('담당자 확인', r, {}); if(!quiet) toast('담당자 확인을 적었습니다. 이 줄은 끝났습니다.'); } }
+// 잘못 보낸 요청 회수: 시트에는 '오류 아님' 표시로 남겨 받은 선생님 화면에서 사라지게 함(시트 코드는 그대로)
+async function recallReq(id){ const r=S.reqs.find(x=>x.id===id); if(!r||!rqFromMe(r)||!rqOpen(r)) return;
+  if(r.pend){ toast('아직 보내는 중입니다. 잠시 뒤에 다시 눌러 주세요.'); return; }
+  if(!confirm('이 요청을 회수할까요?\n\n'+rqWho(r)+' · '+r.area+'\n'+r.text.slice(0,60)+'\n\n받은 선생님의 "내가 고칠 것"에서 사라집니다. 점검 시트에는 "회수"로 기록이 남습니다.')) return;
+  const memo='오류 아님 - 보낸 사람이 회수'; const old=r.memo; r.memo+=(r.memo?' / ':'')+memo+'('+me()+')';
+  if(await rqAct(r,'done',{memo, nochange:true},'확인')){ logAdd('요청 회수', r, {memo}); toast('요청을 회수했습니다. 받은 선생님 화면에서는 1~2분 안에 사라집니다.'); } else if(connBad()) r.memo=old; }
 async function reopenReq(id){ const r=S.reqs.find(x=>x.id===id); if(!r) return;
   const t=prompt('다시 고칠 내용을 적어 주세요. (담당교사에게 재요청)',''); if(!t||!t.trim()) return;
   r.memo+=(r.memo?' / ':'')+'[재요청] '+t.trim(); if(await rqAct(r,'reopen',{text:t.trim()},'재요청')){ logAdd('재요청', r, {memo:t.trim()}); toast('재요청을 보냈습니다.'); } }
@@ -1803,8 +1825,11 @@ function messengerNote(rows){
 }
 async function sendReqs(items){
   if(!sheetReady(false)) return;
+  if(connBad()){ toast('학교 연결이 끊겨 있어 보낼 수 없습니다. 화면 맨 위 빨간 칸에 학교 전용 링크를 붙여넣어 주세요.'); return; }
   const ok=items.filter(x=>x.text && x.field && (x.hak||x.name));
   if(!ok.length){ toast('학생(학번 또는 "전체"), 분야, 오류 내용을 넣어 주세요.'); return; }
+  const noClub=ok.filter(x=>isClubF(x.field) && !String(x.sub||'').trim());
+  if(noClub.length){ toast('동아리 요청은 동아리 이름을 꼭 골라 주세요. (이름이 없으면 담당 선생님께 가지 않거나 엉뚱한 분께 갑니다)'); return; }
   const rows=ok.map(x=>normRow({id:newRid(), date:'오늘', hak:x.hak||'', name:x.name||'', field:x.field, sub:x.sub||'', text:x.text, after:x.after||'', memo:x.memo||'', from:me()}));
   const body={action:'request', items:rows.map(r=>({id:r.id,hak:r.hak,name:r.name,field:r.field,sub:r.sub,text:r.text,after:r.after,memo:r.memo}))};
   const at=Date.now(); rows.forEach(r=>{ r.pend={action:'request',status:'요청',at,body}; S.reqSeen[r.id]=r.status+'|'+r.text.length+'|'+r.memo.length; S.reqs.push(r); });
@@ -1879,7 +1904,7 @@ function saveDuty(){ dutyBoxSave(); if(S.schoolClubs){ const mk=autoClubs(); if(
 // 브라우저 탭 제목에 숫자 표시 + 다른 탭을 보고 있을 때 새 알림이 오면 깜박임
 const BASE_TITLE='도디쌤의 생기발랄';
 // 새 버전 알림: 사이트가 고쳐져 올라오면 화면 위에 띠를 띄움(브라우저가 예전 화면을 기억하는 문제 해결)
-const BUILD_V='20261217-111236';
+const BUILD_V='20261222-161214';
 async function checkNewVersion(){ if(!/^https?:/.test(location.protocol)) return; try{ const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const j=await r.json();
   // 새 판이 나왔는데 이 탭을 안 보고 있으면 저장 후 조용히 새 판으로 (옛 판 탭이 남아 덮어쓰지 않게)
   if(j && j.v && j.v!==BUILD_V && document.hidden){ (FROZEN? Promise.resolve() : flushReal()).then(()=>location.reload()); return; }
@@ -1905,7 +1930,7 @@ function renderReq(){
   if(!st.sheetUrl||!st.teacher){ $('#main').innerHTML='<div class="box"><h2>수정 요청 (생기부 메신저)</h2><div class="steps">학교 점검 시트로 <b>요청 → 담당교사 반영 → 담임 확인 → 담당자 확인</b>이 이 화면에서 오갑니다.<br>담당자에게 받은 <b>학교 전용 링크</b>로 열거나, <b>설정·백업 → 담당자 시트 연결</b>에 교사 이름·웹앱 주소·암호를 넣어 주세요.</div><button class="b" data-go="set">설정·백업으로 가기</button></div>'; return; }
   const perm=('Notification' in window)? Notification.permission : 'none';
   const th='<tr><th>점검일</th><th>학생</th><th>분야 · 상세</th><th class="l">오류 내용 → 변경 후</th><th class="l">비고</th><th>상태</th><th></th></tr>';
-  const row=(r,btn)=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(rqWho(r))+'</td><td>'+esc(r.field)+(r.sub?'<br><span class="hint">'+esc(r.sub)+'</span>':'')+'</td><td class="l" style="white-space:pre-wrap">'+rqTxt(r)+'</td><td class="l hint" style="white-space:pre-wrap">'+esc(r.memo)+(r.trail?'<details><summary style="cursor:pointer;color:var(--navy2)">반영 기록</summary><div style="white-space:pre-wrap;font-size:12px">'+esc(r.trail)+'</div></details>':'')+'</td><td>'+stTag(r)+pendNote(r)+(r.skipDone?'<br><b class="neg" style="font-size:12px">담당교사 반영 체크 없음</b>':'')+'</td><td style="white-space:nowrap">'+(btn?btn(r):'')+'</td></tr>';
+  const row=(r,btn)=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(rqWho(r))+'</td><td>'+esc(r.field)+(r.sub?'<br><span class="hint">'+esc(r.sub)+'</span>':'')+'</td><td class="l" style="white-space:pre-wrap">'+rqTxt(r)+'</td><td class="l hint" style="white-space:pre-wrap">'+(r.from?'<b style="color:var(--navy2)">요청자 '+esc(r.from)+'</b><br>':'')+esc(r.memo)+(r.trail?'<details><summary style="cursor:pointer;color:var(--navy2)">반영 기록</summary><div style="white-space:pre-wrap;font-size:12px">'+esc(r.trail)+'</div></details>':'')+'</td><td>'+stTag(r)+pendNote(r)+(r.skipDone?'<br><b class="neg" style="font-size:12px">담당교사 반영 체크 없음</b>':'')+'</td><td style="white-space:nowrap">'+(btn?btn(r):'')+'</td></tr>';
   const tbl=(list,btn)=>'<div style="overflow-x:auto"><table>'+th+list.map(r=>row(r,btn)).join('')+'</table></div>';
   let h='<div class="box"><div class="row"><button class="b" id="rqFetch">새로 고침</button>'+(perm!=='granted'?'<button class="b g s" id="rqNoti">알림 켜기 (요청·반영·확인 때 팝업)</button>':'<span class="tag">알림 켜짐</span>')
     +(/^https:\/\//.test(st.sheetView||S.reqSheetLink)?'<a class="b s" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(st.sheetView||S.reqSheetLink)+'">📊 점검 시트 바로 열기</a>':'')
@@ -1947,7 +1972,7 @@ function renderReq(){
   SEC.send=h; h='';
   // ④ 내가 보낸 요청
   const mine=S.reqs.filter(rqFromMe);
-  if(mine.length) h+='<div class="box"><details open><summary><b>📤 내가 보낸 요청 '+mine.length+'건</b> (미반영 '+mine.filter(rqOpen).length+' · 반영 '+mine.filter(rqDone).length+' · 담임 확인 '+mine.filter(rqHr).length+' · 끝 '+mine.filter(rqClosed).length+')</summary>'+tbl(mine,r=>rqDone(r)&&!r.g?'<button class="b r s" data-rqre="'+esc(r.id)+'">재요청</button>':'')+'</details></div>';
+  if(mine.length) h+='<div class="box"><details open><summary><b>📤 내가 보낸 요청 '+mine.length+'건</b> (미반영 '+mine.filter(rqOpen).length+' · 반영 '+mine.filter(rqDone).length+' · 담임 확인 '+mine.filter(rqHr).length+' · 끝 '+mine.filter(rqClosed).length+')</summary>'+tbl(mine,r=>rqOpen(r)?'<span class="hint">받는 분: '+esc(responsible(r).join(', ')||'없음')+'</span><br><button class="b g s" data-rqrecall="'+esc(r.id)+'">↩ 회수</button>':rqDone(r)&&!r.g?'<button class="b r s" data-rqre="'+esc(r.id)+'">재요청</button>':'')+'</details></div>';
   SEC.sent=h; h='';
   // ⑥ 수정 기록
   const myLog=S.log.filter(l=>l.by===me());
@@ -2057,15 +2082,16 @@ function importClub(name){ const c=schoolClubList().find(x=>x.name===name); if(!
 function autoClubs(){ const made=[]; const mine=myDuties().filter(d=>/동아리/.test(d.field) && d.sub);
   schoolClubList().forEach(c=>{ if(!mine.some(d=>clubKey(d.sub)===clubKey(c.name))) return; if((S.groups||[]).some(g=>clubKey(g.name)===clubKey(c.name))) return; if(importClub(c.name)) made.push(c.name); });
   return made; }
-function applyLinkFromUrl(){
-  const m=location.hash.match(/#link=([^~]*)~(.*)$/); if(!m) return;
-  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+function applyLinkFromUrl(){ const h=location.hash; if(!/#link=/.test(h)) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} applyLink(h); }
+function applyLink(hash){
+  const m=hash.match(/#link=([^~]*)~(\S*)/); if(!m){ toast('학교 전용 링크가 올바르지 않습니다. 담당자에게 다시 받아 주세요.'); return; }
   const url=decodeURIComponent(m[1]), key=decodeURIComponent(m[2]);
   if(!/^https:\/\/script\.google\.com\//.test(url)){ toast('학교 전용 링크가 올바르지 않습니다. 담당자에게 다시 받아 주세요.'); return; }
-  const changed=switchSheet(url,key);
+  const keyChanged=key!==S.settings.sheetKey; const changed=switchSheet(url,key);
+  if(keyChanged && !changed && S.settings.teacher){ RQ.err=''; sendStats(true); fetchReqs(true); }
   fetchRoster(false); if(window.gbLoadSchool) setTimeout(window.gbLoadSchool,1500);
   setTimeout(()=>{ if(!S.settings.teacher){ go('set'); const el=$('#stTeacher'); if(el){ el.focus(); el.scrollIntoView&&el.scrollIntoView({block:'center'}); } toast('담당자 시트에 연결했습니다. 이 칸에 선생님 이름만 적어 주세요.'); }
-    else toast(changed? '새 담당자 시트로 연결했습니다. (이전 시트의 수정 요청 기록은 비웠습니다)' : '담당자 시트에 이미 연결되어 있습니다.'); },300);
+    else toast(changed? '새 담당자 시트로 연결했습니다. (이전 시트의 수정 요청 기록은 비웠습니다)' : keyChanged? '학교에 다시 연결했습니다.' : '담당자 시트에 이미 연결되어 있습니다.'); },300);
 }
 
 // ───────── 11. 이벤트 ─────────
@@ -2259,11 +2285,13 @@ M.addEventListener('click',async e=>{
     const b=$('#dAdd'); if(b){ b.textContent='✔ 이 반으로 고치기'; if(b.scrollIntoView) b.scrollIntoView({block:'center'}); }
     toast(d.field+(d.sub?' · '+d.sub:'')+' — 맡은 반을 체크하고 [✔ 이 반으로 고치기]를 누르세요.'); return; }
   if(t.dataset.ddel!==undefined){ const ds=myDuties().slice(); ds.splice(+t.dataset.ddel,1); S.settings.duties=ds; saveDuty(); UI.dutyOpen=true; render(); return; }
+  if(t.dataset.rqrecall){ recallReq(t.dataset.rqrecall); return; }
   if(t.dataset.rqre){ reopenReq(t.dataset.rqre); return; }
   if(t.dataset.rqgo){ const r=S.reqs.find(x=>x.id===t.dataset.rqgo); const it=r&&matchItem(r.area); const s=r&&S.students.find(x=>sid(x)===rqSid(r));
     if(!s){ toast('내 명단에 없는 학생입니다. 나이스에서 고친 뒤 [수정 완료]를 눌러 주세요.'); return; }
     if(!it){ toast('"'+r.area+'" 영역을 내 영역에서 찾지 못했습니다. 학생별 입력 화면으로 갑니다.'); UI.q=s.name; UI.sid=sid(s); $('#gsearch').value=s.name; go('search'); return; }
     UI.cls=clsOf(s); UI.item=it.key; UI.filter='req'; go('write'); const c=$('.card[data-sid="'+sid(s)+'"][data-ik="'+it.key+'"]'); if(c){ c.scrollIntoView&&c.scrollIntoView({block:'center'}); $('.ta',c).focus(); } return; }
+  if(t.id==='stKeyEdit'){ const k=$('#stKey'); k.readOnly=false; k.style.background=''; k.focus(); return; }
   if(t.id==='rqFetch'){ fetchReqs(false); return; }
   if(t.id==='rqNoti'){ if(!('Notification' in window)){ toast('이 브라우저는 알림을 지원하지 않습니다.'); return; } Notification.requestPermission().then(p=>{ toast(p==='granted'?'알림을 켰습니다. 요청·수정 완료 때 팝업이 뜹니다.':'알림이 차단되어 있습니다. 주소창 왼쪽 자물쇠에서 알림을 허용해 주세요.'); renderReq(); }); return; }
   if(t.id==='rqSend'){ const g=+$('#rqG').value, c=+$('#rqC').value, n=+$('#rqN').value, nm=$('#rqName').value.trim();
