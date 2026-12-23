@@ -55,7 +55,7 @@ async function seal(pk, obj) {
 async function unseal(box, s) { return JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(s.iv) }, await aes(await prvOf(box), await pubOf(s)), un64(s.d)))); }
 
 /* ── 날짜·금액은 번역기에 맡기지 않고 나라별 표기로 직접 씁니다 ── */
-function fmtD(d, loc) { const [y, m, dd] = d.split('-').map(Number); try { return new Intl.DateTimeFormat(loc, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date(y, m - 1, dd)); } catch (e) { return d; } }
+function fmtD(d, loc) { const [y, m, dd] = d.split('-').map(Number); try { return new Intl.DateTimeFormat(loc === 'th-TH' ? 'th-TH-u-ca-gregory' : loc, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date(y, m - 1, dd)); } catch (e) { return d; } }
 function keyText(k, tr, loc) {
   if (k.k === 'when') return fmtD(k.d, loc) + (k.d2 ? ' ~ ' + fmtD(k.d2, loc) : '') + (k.t ? `, ${k.t}${k.t2 ? ' ~ ' + k.t2 : ''}` : '');
   if (k.k === 'due') return fmtD(k.d, loc) + (k.t ? ', ' + k.t : '');
@@ -198,7 +198,7 @@ function demoPub() {
 async function teacher() {
   let box = LS.get('modu.box', null);
   const st = LS.get('modu.set', { langs: ['ez', 'vi', 'zh', 'en', 'ru'], eng: '', key: '', cls: {}, sc: '' }), keepSet = () => LS.set('modu.set', st);
-  let docs = LS.get('modu.docs', {}), V = 'home', D = null, tab = '', prog = null, back = {}, timer = 0, late = [];
+  let docs = LS.get('modu.docs', {}), V = 'home', D = null, tab = '', prog = null, back = {}, timer = 0;
   const hash = /^#t=([a-z0-9]+)\.([\w-]+)\.([\w-]+)\.([\w-]+)$/.exec(location.hash);
   if (hash) {
     const nb = { id: hash[1], x: hash[2], y: hash[3], d: hash[4] }; history.replaceState(null, '', location.pathname);
@@ -242,22 +242,53 @@ async function teacher() {
   const TRS = {};
   const maker = (a, b, on) => TRS[a + b] || (TRS[a + b] = Translator.create({ sourceLanguage: a, targetLanguage: b, monitor(m) { m.addEventListener('downloadprogress', e => on && on(e.loaded)); } }).catch(e => { delete TRS[a + b]; throw e; }));
 
+  /* 크롬 번역기용: 이름표·날짜·금액은 직접 쓰고, 나머지는 한 문장씩 맡깁니다 */
+  function fixed(l, v) {
+    const t = term(l, v) || school(l, v); if (t) return t;
+    if (/^[\d,]+\s*원$/.test(v)) return v.replace(/\s*원$/, '') + ' KRW';
+    const yk = D.keys.find(k => k.d), d = READ.dates(v, yk ? +yk.d.slice(0, 4) : 0), tm = READ.times(v.replace(/20\d\d/g, '')); if (!d.length || d.length > 2 || tm.length > 2) return '';
+    let r = v; for (let i = d.length - 1; i >= 0; i--) r = r.slice(0, d[i].i) + r.slice(d[i].e);
+    if (r.replace(/(오전|오후)?\s*\d{1,2}\s*(:\s*\d{2}|시(\s*\d{1,2}\s*분|\s*반)?)/g, '').replace(/[\s~∼～\-–,.()]/g, '')) return '';
+    return keyText({ k: 'when', d: d[0].d, d2: (d[1] || {}).d, t: tm[0], t2: tm[1] }, 0, locOf(l));
+  }
+  async function mt(t, l, s) {
+    const f = fixed(l, s); if (f) return f;
+    const m = /^([^:：]{1,12}?)\s*[:：]\s*(.+)$/.exec(s), lab = m && term(l, m[1]);
+    if (lab) return lab + (/^(zh|zht|ja)$/.test(l) ? '：' : ': ') + (hasKo(m[2]) || /\d/.test(m[2]) ? await mt(t, l, m[2]) : m[2]);
+    if (!hasKo(s)) return s; if (school(l, s)) return school(l, s);
+    const out = []; for (const p of READ.pre(D.sc ? s.split(D.sc).join('우리 학교') : s).match(/.+?(?:(?:다|요|까|오)[.?!]+(?=\s|$)|$)/g) || [s]) { const q = p.trim(); if (q) out.push(fixed(l, q) || post(l, (await t.translate(q)).trim())); }
+    return out.join(/^(zh|zht|ja)$/.test(l) ? '' : ' ');
+  }
+
+  /* 크롬은 새 번역기를 「누를 때마다 하나씩」만 받게 해 줍니다.
+     그래서 내용 확인 화면에서 무엇을 누르든 그 김에 다음 언어를 하나씩 미리 받아 둡니다. */
+  const got = {}, load = {};
+  function fetchLang(l) {
+    const c = LANGS[l][3]; if (load[l] !== undefined && !got[l] && TRS['ko' + c]) return TRS['ko' + c];
+    load[l] = 0; const bar = () => { const b = $(`[data-get="${l}"]`); if (b) { b.textContent = `${LANGS[l][0]} 받는 중 ${Math.round(load[l] * 100)}%`; b.disabled = true; } };
+    const p = maker('ko', c, v => { load[l] = v; bar(); }); bar();
+    p.then(() => { got[l] = 1; }, () => { delete load[l]; }); return p;
+  }
+  const pend = () => D && eng() === 'chrome' ? D.langs.filter(l => LANGS[l][3] && !got[l]) : [];
+  async function chromeLang(l, t, tick) { for (const s of missing(l)) { try { put(l, s, await mt(t, l, s)); } catch (x) { } if (tick) tick(); } }
+  async function getLang(l) {
+    let t; try { t = await fetchLang(l); } catch (e) { toast(e.name === 'NotAllowedError' ? '한 번 더 눌러 주세요' : '번역기를 받지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); if (V === 'check') draw(); return; }
+    const d = D, b = $(`[data-get="${l}"]`); if (b) b.textContent = LANGS[l][0] + '로 옮기는 중'; if (!d) return;
+    await chromeLang(l, t); if (D !== d) return; keep(); if (tab === 'paste' && D.langs.every(x => x === l || !LANGS[x][3] || missing(x).length)) tab = l;
+    if (V !== 'check') return; if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') toast(LANGS[l][0] + ' 번역이 끝났습니다'); else draw();
+  }
+
   async function translate(only) {
-    if (prog && !prog.stop) return;
-    const e = eng(), ls = (only || D.langs).filter(l => missing(l).length); late = [];
+    if (prog) return;
+    const e = eng(), ls = (only || D.langs).filter(l => missing(l).length);
     if (D.langs.includes('ez') && e !== 'ai') { missing('ez').forEach(s => put('ez', s, READ.easy(s))); }
     const todo = ls.filter(l => missing(l).length);
-    const dl = {}; const show = (t, p) => { prog = { t, p }; const b = $('#prog'); if (b) { b.querySelector('b').textContent = t; b.querySelector('i').style.width = Math.round(p * 100) + '%'; } };
-    if (e === 'chrome') {
-      /* 단추를 누른 순간에 한꺼번에 불러야 내려받기가 허락됩니다 */
-      const can = todo.filter(l => LANGS[l][3]), mk = can.map(l => maker('ko', LANGS[l][3], v => { dl[l] = v; if (v < 1) show(`${LANGS[l][0]} 번역기 준비 중 (처음 한 번만)`, .02 + v * .1); }).then(t => [l, t], () => [l, null]));
-      show('번역기 준비 중 (처음 쓰는 언어는 몇 분 걸릴 수 있습니다)', .02); go('work');
+    const show = (t, p) => { prog = { t, p }; const b = $('#prog'); if (b) { b.querySelector('b').textContent = t; b.querySelector('i').style.width = Math.round(p * 100) + '%'; } };
+    if (e === 'chrome' && todo.some(l => LANGS[l][3])) {
+      const can = todo.filter(l => LANGS[l][3]), mk = can.map(l => fetchLang(l).then(t => [l, t], () => [l, null]));
+      show('번역기 준비 중 (처음 한 번만)', .02); go('work');
       let done = 0; const total = can.reduce((n, l) => n + missing(l).length, 0) || 1;
-      for (const p of mk) {
-        const [l, t] = await p; if (!t) { late.push(l); continue; }
-        for (const s of missing(l)) { try { put(l, s, (await t.translate(READ.easy(s))).trim()); } catch (x) { } done++; show(`${LANGS[l][0]}로 옮기는 중`, .12 + .88 * done / total); }
-        keep();
-      }
+      for (const p of mk) { const [l, t] = await p; if (t) { await chromeLang(l, t, () => show(`${LANGS[l][0]}로 옮기는 중`, ++done / total)); keep(); } }
     } else if (e === 'ai' && todo.length) {
       show('번역하는 중', .05); go('work'); let done = 0, bad = '';
       const one = async l => {
@@ -269,7 +300,7 @@ async function teacher() {
       await Promise.all([work(), work()]); if (bad) toast(bad);
     }
     if (D.langs.includes('ez')) missing('ez').forEach(s => put('ez', s, READ.easy(s)));
-    prog = null; keep(); tab = D.langs.find(l => missing(l).length && !LANGS[l][3]) && e !== 'ai' ? 'paste' : (D.langs.find(l => l !== 'ez' && !missing(l).length) || D.langs[0]);
+    prog = null; keep(); tab = D.langs.find(l => l !== 'ez' && !missing(l).length) || D.langs.find(l => !missing(l).length) || 'paste';
     if (e === 'paste' && todo.some(l => missing(l).length)) tab = 'paste';
     go('check');
   }
@@ -333,13 +364,14 @@ async function teacher() {
   }
   const work = () => head('번역하는 중', D.ti) + `<section class="card" id="prog"><b>${esc(prog ? prog.t : '')}</b><div class="bar"><i style="width:${prog ? prog.p * 100 : 2}%"></i></div><p class="mu sm">이 창을 닫지 말고 기다려 주세요. 한 번 번역한 글은 저장되어 다시 번역하지 않습니다.</p></section>`;
   function check() {
-    const todo = D.langs.filter(l => missing(l).length), dl = late.filter(l => missing(l).length), ss = srcs(), W = D.langs.reduce((n, l) => n + (missing(l).length ? 0 : warns(l).length), 0), ready = D.langs.filter(l => !missing(l).length);
-    if (tab === 'paste' && !todo.length) tab = ready[0];
+    const todo = D.langs.filter(l => missing(l).length), dl = eng() === 'chrome' ? todo.filter(l => LANGS[l][3]) : [], hand = todo.filter(l => !dl.includes(l)), ss = srcs(), W = D.langs.reduce((n, l) => n + (missing(l).length ? 0 : warns(l).length), 0), ready = D.langs.filter(l => !missing(l).length);
+    if (tab === 'paste' && !hand.length) tab = ready.find(l => l !== 'ez') || ready[0] || '';
     const rows = () => { const ws = warns(tab); return [...ss].sort((a, b) => ws.includes(b) - ws.includes(a)).map(s => { const w = ws.includes(s) ? warn(tab, s) : '', i = ss.indexOf(s); return `<div class="cmp ${w ? 'w' : ''}"><div class="src">${esc(s)}</div><textarea data-g rows="1" data-t="${i}" lang="${locOf(tab)}" aria-label="번역">${esc((D.tr[tab] || {})[s] || '')}</textarea>${w ? `<div class="wr row">${esc(w)} <button class="btn s" data-okw="${i}">괜찮아요</button></div>` : ''}<div class="bk" data-bk="${ss.filter(x => (D.tr[tab] || {})[x]).indexOf(s)}">${back[tab] && back[tab][s] ? '되돌린 뜻: ' + esc(back[tab][s]) : ''}</div></div>`; }).join(''); };
-    const pasteBox = () => { const n = [...new Set(todo.flatMap(missing))]; return `<h2>${todo.map(l => LANGS[l][0]).join(', ')} 채우기</h2><p><b>1.</b> 아래 단추를 눌러 복사합니다. <b>2.</b> 챗GPT나 제미나이에 붙여 넣습니다. <b>3.</b> 나온 답을 통째로 복사해 아래 칸에 붙여 넣습니다.</p><div class="row" style="margin-bottom:12px"><button class="btn pri" data-a="cp">번역 부탁 글 복사 (${n.length}문장)</button><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">챗GPT 열기</a><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">제미나이 열기</a></div><textarea id="ans" rows="5" placeholder="AI가 답한 글을 여기에 붙여 넣으면 저절로 채워집니다"></textarea>`; };
+    const pasteBox = () => { const n = [...new Set(hand.flatMap(missing))]; return `<h2>${hand.map(l => LANGS[l][0]).join(', ')} 채우기</h2><p><b>1.</b> 아래 단추를 눌러 복사합니다. <b>2.</b> 챗GPT나 제미나이에 붙여 넣습니다. <b>3.</b> 나온 답을 통째로 복사해 아래 칸에 붙여 넣습니다.</p><div class="row" style="margin-bottom:12px"><button class="btn pri" data-a="cp">번역 부탁 글 복사 (${n.length}문장)</button><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">챗GPT 열기</a><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">제미나이 열기</a></div><textarea id="ans" rows="5" placeholder="AI가 답한 글을 여기에 붙여 넣으면 저절로 채워집니다"></textarea>`; };
     return head('번역 확인', D.ti, '<button class="btn s" data-a="edit">내용 고치기</button>' + homeBtn) + `
-    ${dl.length ? `<div class="note b">${dl.map(l => LANGS[l][0]).join(', ')} 번역기를 아직 못 받았습니다. <button class="btn s pri" data-a="more">받아서 번역하기</button></div>` : ''}
-    <section class="card"><div class="tabs">${D.langs.filter(l => !todo.includes(l)).map(l => { const n = warns(l).length; return `<button class="chip" data-tab="${l}" aria-pressed="${tab === l}">${LANGS[l][0]}${n ? ` · 볼 곳 ${n}` : ' ✓'}</button>`; }).join('')}${todo.length ? `<button class="chip" data-tab="paste" aria-pressed="${tab === 'paste'}">남은 언어 ${todo.length}</button>` : ''}</div>
+    ${dl.length ? `<div class="note b"><b>처음 한 번만, 언어마다 눌러서 번역기를 받아 주세요.</b> 크롬이 한 번 누를 때 하나씩만 받게 합니다. 다음부터는 저절로 됩니다.<div class="row" style="margin-top:8px">${dl.map(l => `<button class="btn s pri" data-get="${l}" ${load[l] !== undefined ? 'disabled' : ''}>${load[l] !== undefined ? LANGS[l][0] + ' 받는 중 ' + Math.round(load[l] * 100) + '%' : LANGS[l][0] + ' 받기'}</button>`).join('')}</div></div>` : ''}
+    ${hand.length && ready.length && tab !== 'paste' ? `<div class="note b">${hand.map(l => LANGS[l][0]).join(', ')}는 붙여넣기 한 번이 남았습니다. <button class="btn s pri" data-tab="paste">채우기</button></div>` : ''}
+    <section class="card"><div class="tabs" style="flex-wrap:wrap">${D.langs.filter(l => !todo.includes(l)).map(l => { const n = warns(l).length; return `<button class="chip" data-tab="${l}" aria-pressed="${tab === l}">${LANGS[l][0]}${n ? ` · 볼 곳 ${n}` : ' ✓'}</button>`; }).join('')}${hand.length ? `<button class="chip" data-tab="paste" aria-pressed="${tab === 'paste'}">붙여 넣어 채울 언어 ${hand.length}</button>` : ''}</div>
     ${tab === 'paste' ? pasteBox() : tab ? `<div class="row" style="margin-bottom:8px">${tab === 'ez' ? '' : '<button class="btn s" data-a="back">한국어로 되돌려 뜻 확인</button>'}<button class="btn s" data-a="redo">이 언어 다시 번역</button><span class="mu sm">번역 칸을 누르면 바로 고칠 수 있습니다.</span></div>${rows()}` : ''}</section>
     <section class="card"><p>${W ? `노란 줄 ${W}곳은 학부모 화면에 한국어 원문이 함께 나옵니다.` : ready.length ? '날짜, 시간, 금액 숫자가 모두 번역에 그대로 있습니다.' : '번역이 채워지면 QR을 만들 수 있습니다.'}</p>
     <button class="btn pri big wide" data-a="pub" ${ready.length ? '' : 'disabled'}>확인했어요, ${D.pubAt ? '고친 내용 올리기' : 'QR 만들기'}${todo.length && ready.length ? ` (${ready.length}개 언어)` : ''}</button></section>`;
@@ -404,24 +436,27 @@ async function teacher() {
       if (eng() === 'ai' && !st.key) { toast('Gemini 키를 넣어 주세요'); $('[data-key]').focus(); return; }
       D.keys = D.keys.filter(fullKey); st.langs = D.langs.slice(); st.cls = { ...D.cls }; st.sc = D.sc; keepSet(); keep(); translate();
     },
-    more: () => translate(late), edit: () => go('edit'), pub: publish, back: () => backTr(tab),
+    edit: () => go('edit'), pub: publish, back: () => backTr(tab),
     redo: async () => { if (!await ask('이 언어를 다시 번역할까요?', '직접 고친 번역도 새로 바뀝니다.', '다시 번역')) return; if (eng() === 'chrome' && !LANGS[tab][3] || eng() === 'paste') { if (tab !== 'ez') { D.tr[tab] = {}; tab = 'paste'; return draw(); } } D.tr[tab] = {}; D.okw[tab] = []; const l = tab; await translate([l]); if (!missing(l).length) { tab = l; draw(); } },
-    cp: () => { const t = D.langs.filter(l => missing(l).length), n = [...new Set(t.flatMap(missing))]; D.ask = n; copy(PROMPT(t, n.length) + '\n\n' + list(n), '복사했습니다. 챗GPT나 제미나이에 붙여 넣으세요.'); },
+    cp: () => { const t = D.langs.filter(l => missing(l).length && (eng() !== 'chrome' || !LANGS[l][3])), n = [...new Set(t.flatMap(missing))]; D.ask = n; copy(PROMPT(t, n.length) + '\n\n' + list(n), '복사했습니다. 챗GPT나 제미나이에 붙여 넣으세요.'); },
     print: printQr, png: async () => save(`QR_${D.ti.replace(/[\\/:*?"<>|]/g, '')}.png`, await qrPng(url())),
     cpimg: async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': qrPng(url()) })]); toast('QR 그림을 복사했습니다. 한글에서 Ctrl+V 하세요.'); } catch (e) { ACT.png(); } },
     msg: () => copy(`[${D.sc || '학교'}] ${D.ti}\n${(D.pubL || D.langs).filter(l => l !== 'ez').map(l => LANGS[l][1]).join(' / ')}\n${url()}`, '문구와 링크를 복사했습니다'),
     csv: () => { const q = s => { s = String(s); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }; save(`회신_${D.ti.replace(/[\\/:*?"<>|]/g, '')}.csv`, new Blob(['\ufeff' + [['학년', '반', '번호', '답', '하고 싶은 말', '한국어 뜻', '서명', '언어', '보낸 때'], ...latest().map(r => [r.g, r.c, r.n, ansOf(r.a), r.m, r.ko || '', r.s ? '있음' : '', r.l === 'ko' ? '한국어' : (LANGS[r.l] || [''])[0], new Date(r.at).toLocaleString('ko-KR')])].map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' })); },
     del: async () => { if (!await ask('이 통신문을 지울까요?', 'QR을 찍어도 더는 열리지 않고, 받은 회신도 모두 사라집니다. 되돌릴 수 없습니다.', '지우기')) return; clearTimeout(upT); try { await api('modu_' + D.id, 'DELETE'); await api(`modubox_${box.id}/${D.id}`, 'DELETE'); } catch (e) { return toast(e.message); } delete docs[D.id]; LS.set('modu.docs', docs); D = null; go('home'); }
   };
+  /* 아무 곳이나 누른 김에 다음 번역기 하나 받기(번역 단추와 받기 단추는 스스로 받음) */
+  app.addEventListener('click', e => { if (V !== 'edit' || e.target.closest('[data-a],[data-lg],[name=eng]')) return; const l = pend().find(x => load[x] === undefined); if (l) fetchLang(l).catch(() => { }); }, true);
   app.addEventListener('click', async e => {
     const q = s => e.target.closest(s); let t;
+    if ((t = q('[data-get]'))) return getLang(t.dataset.get);
     if ((t = q('[data-a]'))) return ACT[t.dataset.a] && ACT[t.dataset.a](t);
     if ((t = q('[data-open]'))) { e.preventDefault(); D = docs[t.dataset.open]; back = {}; if (D.pubAt) return go('share'); tab = D.langs.find(l => !missing(l).length) || 'paste'; return go(Object.keys(D.tr).length ? 'check' : 'edit'); }
     if ((t = q('[data-kx]'))) { D.keys.splice(+t.dataset.kx, 1); return draw(); }
     if ((t = q('[data-ka]'))) { D.keys.push({ k: t.dataset.ka, ...(t.dataset.ka === 'money' ? { n: '' } : /when|due/.test(t.dataset.ka) ? { d: '' } : { x: '' }) }); const o = Object.keys(KN); D.keys.sort((a, b) => o.indexOf(a.k) - o.indexOf(b.k)); return draw(); }
     if ((t = q('[data-bx]'))) { D.b.splice(+t.dataset.bx, 1); return draw(); }
     if ((t = q('[data-rk]'))) { D.rp.k = t.dataset.rk; return draw(); }
-    if ((t = q('[data-lg]'))) { const l = t.dataset.lg; D.langs = D.langs.includes(l) ? D.langs.filter(x => x !== l) : Object.keys(LANGS).filter(x => x === l || D.langs.includes(x)); return draw(); }
+    if ((t = q('[data-lg]'))) { const l = t.dataset.lg; D.langs = D.langs.includes(l) ? D.langs.filter(x => x !== l) : Object.keys(LANGS).filter(x => x === l || D.langs.includes(x)); const g = pend().find(x => load[x] === undefined); if (g) fetchLang(g).catch(() => { }); return draw(); }
     if ((t = q('[data-tab]'))) { tab = t.dataset.tab; return draw(); }
     if ((t = q('[data-okw]'))) { (D.okw[tab] = D.okw[tab] || []).push(srcs()[+t.dataset.okw]); keep(); return draw(); }
     if ((t = q('[data-ko]'))) { const r = RE.find(x => x.id === t.dataset.ko), l = (LANGS[r.l] || [])[3]; if (chromeOk && l) { t.textContent = '옮기는 중'; try { r.ko = await (await maker(l, 'ko')).translate(r.m); t.blur(); $('#re').innerHTML = reHtml(); } catch (x) { t.textContent = '한 번 더 눌러 주세요'; } } else copy(r.m, '글을 복사했습니다. 파파고에 붙여 넣으면 뜻이 나옵니다.'); }
