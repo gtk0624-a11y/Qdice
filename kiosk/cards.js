@@ -40,7 +40,7 @@ function cardFront(o, skin) {
 }
 function cardBack(o, skin) {
   const K = KINDS[o.kind] || KINDS.cotton, q = qrSvg(o.url), land = skin === 'b';
-  return `<div class="cd bk ${land ? 'ld' : 'pt'} k${skin}" style="--c1:${K.c1};--c2:${K.c2};--c3:${K.c3}">
+  return `<div class="cd bk ${land ? 'ld' : 'pt'} bk-${skin}" style="--c1:${K.c1};--c2:${K.c2};--c3:${K.c3}">
     <div class="pat"></div><div class="qr">${q}</div>
     <div class="tx"><b>${escH(o.school)}</b><span>휴대폰으로 찍으면 내 점수가 보입니다</span><em>${escH(o.card)}</em><small>주우면 학생인권부나 담임 선생님께 돌려주세요</small></div>
     <img class="sl" src="${cimg((skin === 'c' ? 's_' : 'e_') + o.kind)}" alt=""></div>`;

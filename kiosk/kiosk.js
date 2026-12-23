@@ -141,7 +141,7 @@ function boardView() {
 }
 /* ---------- 학생 휴대폰: 내 점수 보기 ---------- */
 async function phoneView(pub, card) {
-  await initDB(pub === 'DEMOPUB2'); const p = `${PROOT}/${pub}/${card}`, box = h => $('#app').innerHTML = `<div class="ks ph1">${h}</div>`; let v, ok = false; box('<p class="boot">불러오는 중입니다.</p>');
+  await initDB(pub === 'DEMOPUB2'); if (pub === 'DEMOPUB2' && !await DB.get(`${ROOT}/DEMO/meta`)) await demoSeed(); const p = `${PROOT}/${pub}/${card}`, box = h => $('#app').innerHTML = `<div class="ks ph1">${h}</div>`; let v, ok = false; box('<p class="boot">불러오는 중입니다.</p>');
   DB.on(p, x => { v = x; draw(); });
   const draw = () => {
     if (!v || !v.t) return box('<div class="pn ct"><h2>카드를 찾지 못했습니다</h2><p>새 카드로 바꿨다면 새 카드의 QR을 찍어 주세요. 아직 한 번도 쓰지 않은 카드라면 키오스크에 먼저 대 주세요.</p></div>');
