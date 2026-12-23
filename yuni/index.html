@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>윤이 공부방</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#f4f5f1;color:#1d2a35;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.6;word-break:keep-all}
+main{max-width:720px;margin:0 auto;padding:56px 20px 40px}
+h1{margin:0 0 4px;font-size:32px}
+.day{margin:0 0 28px;color:#55636e}
+a.go{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;padding:22px 24px;margin-bottom:12px;background:#fff;border:1px solid #d5dad3;border-radius:8px;color:inherit;text-decoration:none}
+a.go:hover,a.go:focus-visible{border-color:#1f4e79;outline:2px solid #1f4e79}
+.go b{display:block;font-size:22px}
+.go span{color:#55636e}
+.go i{font-style:normal;font-weight:700;color:#1f4e79;white-space:nowrap}
+h2{margin:36px 0 8px;font-size:18px}
+ol{margin:0;padding-left:22px}
+li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>윤이 공부방</h1>
+<p class="day" id="day"></p>
+<a class="go" href="math.html"><div><b>수학</b><span>중1 매일 문제집, 단원별 시험지, 채점과 오답 분석</span></div><i>열기</i></a>
+<a class="go" href="creative.html"><div><b>창의력</b><span>한 회씩 풀어 보는 생각 활동지</span></div><i>열기</i></a>
+<a class="go" href="essay.html"><div><b>논술 &amp; 구술</b><span>글 읽고 쓰기, 질문 듣고 말하기</span></div><i>열기</i></a>
+<h2>쓰는 순서</h2>
+<ol>
+<li>과목을 누르고 분량을 고른 뒤 인쇄합니다.</li>
+<li>종이에 풉니다.</li>
+<li>수학은 [채점]에서 틀린 번호를 누릅니다. 틀린 유형이 다음 문제집에 다시 나옵니다.</li>
+</ol>
+<p class="day" style="margin-top:12px">기록은 쓰던 기기에만 남습니다. 인쇄와 채점은 같은 컴퓨터에서 해 주세요.</p>
+</main>
+<script>
+document.getElementById('day').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+</script>
+</body>
+</html>
