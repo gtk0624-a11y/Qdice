@@ -55,40 +55,62 @@ soccer:{d:1700,f:[S({x:-24,rl0:-40,rl1:-80,ra0:-30,ra1:0,la0:40,la1:60,tor:6}),S
 dribble:{d:800,f:[S({ra0:36,ra1:86,tor:12,ll0:-12,ll1:-26,rl0:28,rl1:-6}),S({ra0:30,ra1:62,tor:14,ll0:-12,ll1:-28,rl0:28,rl1:-8}),S({ra0:36,ra1:86,tor:12,ll0:-12,ll1:-26,rl0:28,rl1:-6})],once:1,fx:(t,j)=>ball(j.sh[0]+38,lerp(118,170,1-Math.abs(2*t-1)),10,'#ff8a3d')},
 cheer:{d:900,f:[F({la0:-30,la1:-70,ra0:30,ra1:70,ll0:-16,ll1:10,rl0:16,rl1:-10}),F({la0:-150,la1:-165,ra0:150,ra1:165,air:24,ll0:-20,ll1:-6,rl0:20,rl1:6})]}
 };
-/* 성장 단계별 차림. 그림 원본(832x1240) 좌표 위에 덧그린다 */
+/* 성장 단계별 차림. 그림 원본(832x1240) 좌표를 쓴다. 옷과 신발은 원래 그림에 색만 입힌 것(c-top-*, c-shoe-*) */
 const LOOK=[
-{n:'첫걸음',at:0,bg:'#e6ece8'},
-{n:'새싹 선수',at:1,bg:'#cfeabf',top:'sprout'},
-{n:'연습생',at:4,bg:'#ffd9c9',top:'band',c:'#e5452f'},
-{n:'운동장 단골',at:8,bg:'#cfe3f7',top:'band',c:'#2f7fd6',wrist:'#2f7fd6'},
-{n:'후보 선수',at:14,bg:'#cfe3f7',top:'cap',c:'#2f7fd6',wrist:'#2f7fd6'},
-{n:'주전 선수',at:21,bg:'#ffd0c8',top:'cap',c:'#e5452f',wrist:'#e5452f',shoe:'red'},
-{n:'팀의 에이스',at:29,bg:'#ffe28a',top:'cap',c:'#e5452f',wrist:'#e5452f',shoe:'red',star:1},
-{n:'주장',at:37,bg:'#ffe28a',top:'cap',c:'#12805c',wrist:'#12805c',shoe:'red',star:1,arm:'#ffc93c'},
-{n:'대표 선수',at:45,bg:'#d5dcf5',top:'cap',c:'#2447a8',wrist:'#2447a8',shoe:'red',star:1,arm:'#ffc93c',cape:'#e5452f',medal:'#d3dae0'},
-{n:'챔피언',at:54,bg:'#ffd84d',top:'crown',c:'#ffc93c',wrist:'#ffc93c',shoe:'gold',star:1,rays:1,arm:'#e5452f',cape:'#e5452f',medal:'#ffc93c'}];
-const INK='#17120f',SHOE={red:'#d63a30',gold:'#ffbe28'};
-const ol=(d,f,w)=>`<path d="${d}" fill="${f}" stroke="${INK}" stroke-width="${w||10}" stroke-linejoin="round" stroke-linecap="round"/>`;
-const strap=(d,c,w)=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w+18}"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
-const star=(x,y,r,c)=>{let d='';for(let i=0;i<10;i++){const q=i%2?r*.45:r,a=i*36*R;d+=(i?'L':'M')+(x+Math.sin(a)*q).toFixed(0)+' '+(y-Math.cos(a)*q).toFixed(0)}return ol(d+'Z',c||'#ffc93c',8)};
-function topGear(L){
- if(L.top=='sprout')return ol('M398 196Q404 150 396 116Q391 150 384 196Z','#5fb04a')+ol('M396 122Q318 128 300 62Q382 50 396 122Z','#8bd46b')+ol('M396 122Q404 40 492 48Q484 124 396 122Z','#a5e384');
- if(L.top=='band')return strap('M146 372Q388 236 630 372',L.c,40);
- if(L.top=='cap')return ol('M138 344C128 236 184 158 392 156C600 158 648 240 636 344Q388 256 138 344Z',L.c,12)+`<path d="M392 158V290M290 170Q236 220 232 304M494 170Q546 220 550 304" fill="none" stroke="${INK}" stroke-width="5" opacity=".45"/>`+ol('M150 338Q388 250 626 338Q690 404 610 398Q388 330 168 398Q86 404 150 338Z',L.c,12)+'<path d="M150 338Q388 250 626 338Q690 404 610 398Q388 330 168 398Q86 404 150 338Z" fill="rgba(0,0,0,.2)"/>'+star(392,226,36,'#fff')+ol('M374 156Q392 136 410 156Z',L.c,10);
- if(L.top=='crown')return ol('M268 214L240 84L326 146L392 44L458 146L544 84L516 214Q392 176 268 214Z','#ffc93c',12)+'<circle cx="392" cy="150" r="15" fill="#e5452f" stroke="#17120f" stroke-width="7"/><circle cx="318" cy="172" r="10" fill="#2f7fd6" stroke="#17120f" stroke-width="6"/><circle cx="466" cy="172" r="10" fill="#2f7fd6" stroke="#17120f" stroke-width="6"/>';
- return ''}
-const medal=(L,x,y,s)=>L.medal?`<g transform="translate(${x} ${y}) scale(${s||1})"><path d="M-62 -140L0 0L62 -140" fill="none" stroke="${INK}" stroke-width="36"/><path d="M-62 -140L0 0L62 -140" fill="none" stroke="#e5452f" stroke-width="20"/><circle r="46" cy="26" fill="${L.medal}" stroke="${INK}" stroke-width="10"/>${star(0,27,24,'#fff')}</g>`:'';
-/* 보내 준 그림 그대로 쓰는 캐릭터. kind: run 달리기, stand 서기 / mode: '' run cheer scene */
+{n:'첫걸음',at:0},
+{n:'새싹 선수',at:1},
+{n:'연습생',at:4,shoe:'red'},
+{n:'운동장 단골',at:8,shoe:'red',top:'blue'},
+{n:'후보 선수',at:14,shoe:'red',top:'blue',cap:'blue'},
+{n:'주전 선수',at:21,shoe:'red',top:'red',cap:'red'},
+{n:'팀의 에이스',at:29,shoe:'red',top:'navy',cap:'navy'},
+{n:'주장',at:37,shoe:'red',top:'navy',cap:'navy',mark:1},
+{n:'대표 선수',at:45,shoe:'red',top:'red',cap:'navy',mark:1,medal:'#d7dde2'},
+{n:'챔피언',at:54,shoe:'gold',top:'gold',cap:'navy',mark:1,medal:'#ffcb3d'}];
+const INK='#17120f',SHOE={red:'#d63a30',gold:'#ffbe28'},TOP={blue:['#2f74cc','#22579b'],red:['#d43a32','#9f2a24'],navy:['#263e80','#1a2b5c'],gold:['#f0b020','#b98412']},CAP={blue:['#2f74cc','#22579b','#86b4ea'],red:['#d43a32','#a02a24','#f08a80'],navy:['#2a4590','#1c3069','#6d86cf']};
+function capGear(L){if(!L.cap)return'';const[c,d,l]=CAP[L.cap];return`<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M150 372Q300 318 470 330L452 368Q300 372 160 424Z" fill="#000" opacity=".28"/>
+<path d="M139 350C116 246 178 148 330 130C500 112 628 184 632 338Q632 352 618 346C552 316 420 296 330 304C250 310 180 330 139 350Z" fill="${c}"/>
+<path d="M470 142C588 180 630 250 632 338Q632 352 616 344C594 334 572 326 536 318C560 250 530 180 470 142Z" fill="${d}"/>
+<path d="M176 256C190 200 236 168 286 158C250 186 222 220 214 262C204 280 172 276 176 256Z" fill="${l}" opacity=".75"/>
+<path d="M352 130C300 176 262 236 258 306M352 130C440 160 500 230 508 312" fill="none" stroke="${INK}" stroke-width="5" opacity=".7"/>
+<circle cx="232" cy="206" r="5" fill="${INK}" opacity=".7"/><circle cx="446" cy="196" r="5" fill="${INK}" opacity=".7"/>
+<path d="M139 350C116 246 178 148 330 130C500 112 628 184 632 338Q632 352 618 346C552 316 420 296 330 304C250 310 180 330 139 350Z" fill="none" stroke="${INK}" stroke-width="10"/>
+<path d="M330 132Q352 108 378 131Z" fill="${c}" stroke="${INK}" stroke-width="8"/>
+<path d="M343 190L372 226L400 188M372 226L374 270" fill="none" stroke="${INK}" stroke-width="30"/><path d="M343 190L372 226L400 188M372 226L374 270" fill="none" stroke="#fff" stroke-width="17"/>
+<path d="M146 346C210 312 360 288 482 306C492 322 470 338 446 340C330 330 214 356 120 410C84 426 60 404 74 384C92 364 118 358 146 346Z" fill="${c}" stroke="${INK}" stroke-width="10"/>
+<path d="M120 410C84 426 60 404 74 384C160 350 330 316 478 322C470 336 458 339 446 340C330 330 214 356 120 410Z" fill="${d}"/>
+<path d="M146 346C210 312 360 288 482 306C492 322 470 338 446 340C330 330 214 356 120 410C84 426 60 404 74 384C92 364 118 358 146 346Z" fill="none" stroke="${INK}" stroke-width="10"/></g>`}
+/* 원 안의 배경. 단계가 오를수록 운동장에서 큰 경기장으로 간다 */
+const seg=(y,c)=>{const h=Math.sqrt(152100-(y-640)*(y-640)).toFixed(0);return`<path d="M${420-h} ${y}A390 390 0 0 0 ${420+ +h} ${y}Z" fill="${c}"/>`};
+const cloud=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-70 20C-90 20-92-8-66-10C-62-38-22-44-8-22C8-42 46-32 46-6C74-8 76 20 54 20Z" fill="#fff" opacity=".9"/>`;
+const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 0V-44H9V0Z" fill="#96603c"/><path d="M0-150C-34-150-46-124-44-112C-70-104-70-66-46-58C-34-36 34-36 46-58C70-66 70-104 44-112C46-124 34-150 0-150Z" fill="#6cab52"/><path d="M-44-112C-70-104-70-66-46-58C-34-36 34-36 46-58C10-52-30-62-44-112Z" fill="#54913f"/></g>`;
+const sprout=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#4f9a3c"><path d="M-3 0V-34H3V0Z"/><path d="M0-32C-30-30-36-50-34-60C-12-62 0-50 0-32Z"/><path d="M0-32C30-30 36-50 34-60C12-62 0-50 0-32Z" fill="#6bbb52"/></g>`;
+const stand_=(a,b)=>{let h=`<path d="M52 ${760}V600Q420 520 788 600V760Z" fill="${a}"/>`;for(let r=0;r<4;r++)for(let i=0;i<17;i++){const x=72+i*43.5+(r%2)*20,q=(x-420)/368;if(x<780)h+=`<circle cx="${x.toFixed(0)}" cy="${(590+r*38+q*q*34).toFixed(0)}" r="11" fill="${b[(i*3+r*5)%b.length]}"/>`}return h};
+const lamp=x=>`<path d="M${x-4} 640V400H${x+4}V640Z" fill="#8fa0c4"/><rect x="${x-44}" y="352" width="88" height="52" rx="6" fill="#8fa0c4"/>`+[-28,0,28].map(d=>`<circle cx="${x+d}" cy="378" r="11" fill="#fff7cf"/>`).join('');
+const field=(g,c)=>seg(760,g)+`<path d="M116 880L420 790L724 880Q590 1020 420 1030Q250 1020 116 880Z" fill="${c}"/><path d="M420 796L150 876M420 796L690 876" stroke="#fff" stroke-width="7"/><path d="M420 784L442 796L420 808L398 796Z" fill="#fff"/>`;
+const SCENE=[
+()=>['#dfeaf0',cloud(200,440,.8)+seg(800,'#cdd9cf')],
+()=>['#cfeaf7',cloud(690,460,.8)+seg(790,'#a9d98a')+sprout(110,812,1)+sprout(196,900,1.2)+sprout(668,846,1.25)+sprout(738,800,.9)],
+()=>['#cfeaf7',cloud(170,430,.8)+tree(130,768,.9)+tree(716,768,1)+seg(766,'#a9d98a')+seg(810,'#d9705f')+'<path d="M80 858H760M126 920H714" stroke="#fff" stroke-width="7"/>'],
+()=>['#bfe2f7',cloud(690,420,.9)+tree(104,756,1.1)+tree(208,756,.8)+'<path d="M580 756V640H770V756" fill="none" stroke="#fff" stroke-width="11"/><path d="M612 640V756M644 640V756M676 640V756M708 640V756M740 640V756M580 670H768M580 700H766M580 730H764" stroke="#fff" stroke-width="3" opacity=".8"/>'+seg(756,'#e0b57c')+'<path d="M84 850H756" stroke="#fff" stroke-width="7"/>'],
+()=>['#bfe2f7',cloud(170,420,.8)+tree(120,766,.8)+tree(720,766,.9)+field('#8fcb72','#dba870')],
+()=>['#bfe2f7',cloud(160,410,.8)+'<path d="M54 764V690H786V764Z" fill="#2f7a55"/><path d="M60 690H780" stroke="#ffd34d" stroke-width="8"/><rect x="590" y="560" width="150" height="100" rx="8" fill="#23423a"/><path d="M620 660V692M710 660V692" stroke="#23423a" stroke-width="10"/><path d="M612 592H718M612 624H718" stroke="#ffd34d" stroke-width="9" stroke-dasharray="16 12"/>'+field('#8fcb72','#dba870')],
+()=>['#a9d8f5',cloud(180,390,.8)+stand_('#5b76a8',['#f4c9a4','#fff','#e8685c','#ffd34d','#86b4ea'])+field('#8fcb72','#dba870')],
+()=>['#a9d8f5',stand_('#5b76a8',['#f4c9a4','#fff','#e8685c','#ffd34d','#86b4ea'])+'<path d="M92 440Q420 330 748 440" fill="none" stroke="#fff" stroke-width="5"/>'+[[120,430],[190,412],[640,410],[710,428]].map((q,i)=>`<path d="M${q[0]} ${q[1]}L${q[0]+44} ${q[1]-(i<2?10:-12)}L${q[0]+26} ${q[1]+46}Z" fill="${['#e8685c','#ffd34d','#ffd34d','#e8685c'][i]}"/>`).join('')+field('#8fcb72','#dba870')],
+()=>['#2b3c74',lamp(120)+lamp(720)+stand_('#3f5596',['#f4c9a4','#fff','#e8685c','#ffd34d','#86b4ea'])+field('#6fae5c','#c79660')],
+()=>{let f='';for(const[x,y,c,r]of[[130,450,'#ffd34d',62],[712,440,'#ff8a7a',66],[640,330,'#8fd0ff',44],[210,330,'#a7e58c',44]])for(let i=0;i<10;i++)f+=`<path d="M${(x+Math.sin(i*36*R)*r*.4).toFixed(0)} ${(y-Math.cos(i*36*R)*r*.4).toFixed(0)}L${(x+Math.sin(i*36*R)*r).toFixed(0)} ${(y-Math.cos(i*36*R)*r).toFixed(0)}" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`;return['#22305f',f+stand_('#3f5596',['#f4c9a4','#fff','#e8685c','#ffd34d','#86b4ea'])+field('#6fae5c','#c79660')]}];
+const mark=L=>L.mark&&!L.medal?`<path d="M372 762A25 27 0 1 0 372 798" fill="none" stroke="${INK}" stroke-width="22" stroke-linecap="round"/><path d="M372 762A25 27 0 1 0 372 798" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>`:'';
+const medal=L=>L.medal?`<path d="M338 700L396 838L462 700" fill="none" stroke="${INK}" stroke-width="30" stroke-linejoin="round"/><path d="M338 700L396 838L462 700" fill="none" stroke="#f4f5f5" stroke-width="16" stroke-linejoin="round"/><path d="M338 700L396 838L462 700" fill="none" stroke="#d43a32" stroke-width="6" stroke-linejoin="round"/><circle cx="396" cy="864" r="36" fill="${L.medal}" stroke="${INK}" stroke-width="9"/><path d="M371 868A25 25 0 0 1 396 839" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/>${L.cap&&L.medal=='#ffcb3d'?'<path d="M388 852L400 846V882" fill="none" stroke="#17120f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>':''}`:'';
+/* 보내 준 그림 그대로 쓰는 캐릭터. kind: run 달리기, stand 서기 / mode: disc 원 배경, scene 운동장 그림, go·jump 움직임 */
 function char(kind,st,mode,cls){
- const L=LOOK[st]||LOOK[0],scene=mode=='scene',disc=/disc/.test(mode||''),k=scene?1:.84+.16*st/9;let back=disc?`<circle cx="420" cy="640" r="${380}" fill="${L.bg}"/>`:'',body,front;
- if(L.rays){for(let i=0;i<12;i++)back+=`<path d="M416 640L${(416+Math.sin((i*30-5)*R)*380).toFixed(0)} ${(640-Math.cos((i*30-5)*R)*380).toFixed(0)}L${(416+Math.sin((i*30+5)*R)*380).toFixed(0)} ${(640-Math.cos((i*30+5)*R)*380).toFixed(0)}Z" fill="#fff" opacity=".5"/>`}
- if(kind=='stand'){body='<image href="c-stand.webp" x="-55" y="150" width="960" height="1050"/>';front=`<g transform="translate(59 34) scale(.92)">${topGear(L)}</g>`+medal(L,430,850,.8)}
- else{
-  body=(L.cape?ol('M470 690C610 690 730 740 812 676C800 760 830 850 792 926C700 900 640 960 540 916Z',L.cape,12):'')+'<image href="c-run.webp" width="832" height="1240"/>'+(L.shoe?`<image href="c-shoe-${L.shoe}.webp" width="832" height="1240"/>`:'');
-  front=topGear(L)+(L.wrist?strap('M162 772L222 738',L.wrist,26)+strap('M616 832L686 806',L.wrist,26):'')+(L.arm?strap('M648 706L584 790',L.arm,38):'')+medal(L,402,846)}
- const stars=L.star?star(92,330,44)+star(738,250,54)+star(720,1010,34):'';
+ const L=LOOK[st]||LOOK[0],scene=mode=='scene',disc=/disc/.test(mode||''),k=scene?1:.86+.14*st/9;let back='',body,front='';
+ if(disc){const s=(SCENE[st]||SCENE[0])();back=`<circle cx="420" cy="640" r="390" fill="${s[0]}"/>${s[1]}`}
+ const im=n=>`<image href="c-${n}.webp" width="832" height="1240"/>`;
+ if(kind=='stand')body='<image href="c-stand.webp" x="-55" y="150" width="960" height="1050"/>';
+ else{body=im('run')+(L.top?im('top-'+L.top):'')+(L.shoe?im('shoe-'+L.shoe):'');front=mark(L)+medal(L)+capGear(L)}
  const sh=scene?'':`<ellipse class="csh" cx="440" cy="1196" rx="230" ry="26" fill="rgba(20,35,29,.18)"/>`;
- return `<svg class="fig chr ${mode||''} ${cls||''}" viewBox="${scene?'0 20 832 1220':'20 10 800 1220'}" ${scene?'preserveAspectRatio="xMidYMid slice"':''} aria-hidden="true">${scene?'<image href="c-scene.webp" width="832" height="1240"/>':''}${back}${sh}<g transform="translate(${(430*(1-k)).toFixed(1)} ${(1196*(1-k)).toFixed(1)}) scale(${k.toFixed(3)})"><g class="cmv">${body}${front}</g></g>${stars}</svg>`}
+ return `<svg class="fig chr ${mode||''} ${cls||''}" viewBox="${scene?'0 20 832 1220':'20 10 800 1220'}" ${scene?'preserveAspectRatio="xMidYMid slice"':''} aria-hidden="true">${scene?'<image href="c-scene.webp" width="832" height="1240"/>':''}${back}${sh}<g transform="translate(${(430*(1-k)).toFixed(1)} ${(1196*(1-k)).toFixed(1)}) scale(${k.toFixed(3)})"><g class="cmv">${body}${front}</g></g></svg>`}
 function sample(a,t){
  const n=a.f.length,seg=a.once?n-1:n,u=t*seg,i=Math.min(Math.floor(u),seg-1);let k=u-i;if(!a.lin)k=k<.5?2*k*k:1-2*(1-k)*(1-k);
  const p=a.f[i],q=a.f[(i+1)%n],o={};for(const z in p)o[z]=typeof p[z]=='number'&&z!='side'?lerp(p[z],q[z]??p[z],k):p[z];return o}
@@ -109,19 +131,18 @@ function draw(key,t,st,opt){
  const P=q=>q.map(v=>v[0].toFixed(1)+' '+v[1].toFixed(1)).join('L');
  const ln=(q,c,w,cap)=>`<path d="M${P(q)}" fill="none" stroke="${c}" stroke-width="${w.toFixed(1)}" stroke-linecap="${cap||'round'}" stroke-linejoin="round"/>`;
  const mid=(x,y,k)=>[lerp(x[0],y[0],k),lerp(x[1],y[1],k)];
- const sk='#fcd0a6',sko='#6e2d28',fab='#303337',far_='#212326',edge=1.7;
+ const sk='#fcd0a6',sko='#6e2d28',fab='#303337',far_='#212326',[jk,jf]=TOP[L.top]||[fab,far_],edge=1.7;
  const off=(q,d)=>{const n=(u,v)=>{const l=Math.hypot(v[0]-u[0],v[1]-u[1])||1;return[(v[1]-u[1])/l*d,-(v[0]-u[0])/l*d]},x=n(q[0],q[1]),y=n(q[1],q[2]),m=[(x[0]+y[0])/2,(x[1]+y[1])/2];return[[q[0][0]+x[0],q[0][1]+x[1]],[q[1][0]+m[0],q[1][1]+m[1]],[q[2][0]+y[0],q[2][1]+y[1]]]};
  const tube=(q,w,c,d)=>ln(q,INK,w+edge*2)+ln(q,c,w)+(d?ln(off(q,d+1.1),'#f4f5f5',1.2,'butt')+ln(off(q,d-1.1),'#f4f5f5',1.2,'butt'):'');
  const Leg=(q,far,d)=>{const ang=Math.atan2(q[2][0]-q[1][0],q[2][1]-q[1][1])/R,lying=side&&Math.abs(p.tor)>45&&ang<-40,e=[q[0],q[1],mid(q[1],q[2],.86)];
   const fx=side?'M-7 -4Q-8.500 6 -6 6H12Q15 5 13 1Q9 -2 5 -5Z':'M-7.500 -4Q-9 6 -6.500 6H6.500Q9 6 7.500 -4Z';
   return tube(e,lw,far&&side?far_:fab,d)+`<g transform="translate(${q[2][0].toFixed(1)} ${q[2][1].toFixed(1)}) rotate(${side?(-ang*(lying?1.05:.55)).toFixed(0):0})"><path d="${fx}" fill="${SHOE[L.shoe]||'#566075'}" stroke="${INK}" stroke-width="1.800" stroke-linejoin="round"/><path d="${side?'M-6 4.200H12.500':'M-6.800 4.200H6.800'}" stroke="#eef0f2" stroke-width="2.200"/>${side?'<path d="M9 -.5Q13 1 12.500 3H8Z" fill="#eef0f2"/>':'<path d="M-4 0Q0 -3 4 0V3H-4Z" fill="#eef0f2"/>'}</g>`};
- const Arm=(q,far,d)=>`<circle cx="${pt(q[2],0,0)[0].toFixed(1)}" cy="${q[2][1].toFixed(1)}" r="5.800" fill="${sk}" stroke="${sko}" stroke-width="1.700"/>`+tube([q[0],q[1],mid(q[1],q[2],.74)],aw,far&&side?far_:fab,d)+
-  (L.arm&&!far?ln([mid(q[0],q[1],.42),mid(q[0],q[1],.72)],L.arm,aw+1,'butt'):'')+(L.wrist?ln([mid(q[1],q[2],.6),mid(q[1],q[2],.82)],L.wrist,aw+1,'butt'):'');
+ const Arm=(q,far,d)=>`<circle cx="${pt(q[2],0,0)[0].toFixed(1)}" cy="${q[2][1].toFixed(1)}" r="5.800" fill="${sk}" stroke="${sko}" stroke-width="1.700"/>`+tube([q[0],q[1],mid(q[1],q[2],.74)],aw,far&&side?jf:jk,d);
  const top=[j.nk[0],j.nk[1]+6*cos(p.tor)],bot=j.hip,nx=cos(p.tor),ny=sin(p.tor);
  const quad=`M${(top[0]-nx*sw/2).toFixed(1)} ${(top[1]-ny*sw/2).toFixed(1)}L${(top[0]+nx*sw/2).toFixed(1)} ${(top[1]+ny*sw/2).toFixed(1)}L${(bot[0]+nx*hw/2).toFixed(1)} ${(bot[1]+ny*hw/2).toFixed(1)}L${(bot[0]-nx*hw/2).toFixed(1)} ${(bot[1]-ny*hw/2).toFixed(1)}Z`;
- const tors=`<path d="${quad}" fill="${INK}" stroke="${INK}" stroke-width="${7+edge*2}" stroke-linejoin="round"/><path d="${quad}" fill="${fab}" stroke="${fab}" stroke-width="7" stroke-linejoin="round"/>`+
+ const tors=`<path d="${quad}" fill="${INK}" stroke="${INK}" stroke-width="${7+edge*2}" stroke-linejoin="round"/><path d="${quad}" fill="${jk}" stroke="${jk}" stroke-width="7" stroke-linejoin="round"/>`+
   ln([[bot[0]-nx*(hw/2+3),bot[1]-ny*(hw/2+3)],[bot[0]+nx*(hw/2+3),bot[1]+ny*(hw/2+3)]].map(q=>[q[0]+sin(p.tor)*2,q[1]-cos(p.tor)*2]),INK,1.4,'butt')+
-  (side?'':ln([top,bot],'#c9ced1',1.6,'butt')+`<path d="M${(top[0]+5).toFixed(1)} ${(top[1]+13).toFixed(1)}q2 3 8 -2" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/>`+(L.medal?`<path d="M${top[0]-7} ${top[1]-4}L${top[0]} ${top[1]+14}L${top[0]+7} ${top[1]-4}" fill="none" stroke="#e5452f" stroke-width="3"/><circle cx="${top[0].toFixed(1)}" cy="${(top[1]+17).toFixed(1)}" r="5.500" fill="${L.medal}" stroke="${INK}" stroke-width="1.500"/>`:''));
+  (side?'':ln([top,bot],'#c9ced1',1.6,'butt')+`<path d="M${(top[0]+5).toFixed(1)} ${(top[1]+13).toFixed(1)}q2 3 8 -2" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/>`+(L.medal?`<path d="M${top[0]-7} ${top[1]-4}L${top[0]} ${top[1]+14}L${top[0]+7} ${top[1]-4}" fill="none" stroke="#f4f5f5" stroke-width="3.500"/><circle cx="${top[0].toFixed(1)}" cy="${(top[1]+17).toFixed(1)}" r="5.500" fill="${L.medal}" stroke="${INK}" stroke-width="1.500"/>`:''));
  // 머리: 턱이 목에 닿게, 바닥 아래로는 내려가지 않게
  const s=HS*(1-.06*g),ht=p.tor*.42+p.hd,R0=(a.hy?999:180);let cx=j.nk[0]+sin(p.tor*.8)*27,cy=j.nk[1]+3-cos(p.tor*.8)*27;if(cy>R0-29)cy=R0-29;
  const head=`translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${ht.toFixed(1)}) scale(${side?-s:s} ${s}) translate(-388 -430)`;
@@ -135,6 +156,6 @@ const live=new Set();let raf=0;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function loop(now){raf=0;for(const e of live){if(!e.isConnected){live.delete(e);continue}const a=A[e._k]||A.idle,d=draw(e._k,(now%a.d)/a.d,e._s),c=e.children;c[0].innerHTML=d[0];c[1].setAttribute('transform',d[1]);c[2].innerHTML=d[2]}if(live.size)raf=requestAnimationFrame(loop)}
 window.FIG={A,LOOK,draw,char,
- html:(k,s,cls,anim)=>{const d=draw(k,A[k]&&A[k].once?.3:.12,s);return`<svg class="fig ${cls||''}" viewBox="0 0 200 194" data-fig="${k}" data-st="${s}" ${anim?'data-live="1"':''} aria-hidden="true"><g>${d[0]}</g><g transform="${d[1]}"><image href="c-head.webp" x="130" y="176" width="512" height="504"/>${topGear(LOOK[s]||LOOK[0])}</g><g>${d[2]}</g></svg>`},
+ html:(k,s,cls,anim)=>{const d=draw(k,A[k]&&A[k].once?.3:.12,s);return`<svg class="fig ${cls||''}" viewBox="0 0 200 194" data-fig="${k}" data-st="${s}" ${anim?'data-live="1"':''} aria-hidden="true"><g>${d[0]}</g><g transform="${d[1]}"><image href="c-head.webp" x="130" y="176" width="512" height="504"/>${capGear(LOOK[s]||LOOK[0])}</g><g>${d[2]}</g></svg>`},
  scan:root=>{root.querySelectorAll('svg[data-live]').forEach(e=>{e._k=e.dataset.fig;e._s=+e.dataset.st;if(!still)live.add(e)});if(live.size&&!raf)raf=requestAnimationFrame(loop)}};
 })();
