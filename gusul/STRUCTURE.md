@@ -8,6 +8,7 @@
 | plan.js | 평가계획서(hwp·hwpx·docx·pdf)와 붙여넣은 표에서 구술 문항·평가요소·배점 찾기 |
 | analyze.js | 말 빠르기·멈춤·크기·길게 끈 소리(참고값, 받아쓰기 안 함) |
 | files.js | 엑셀·zip 만들기, 소리를 16kHz로 풀기, 올린 파일 줄이기(Ogg Opus) |
+| demo.ogg | 체험판 4번 학생 녹음 예시(espeak-ng 컴퓨터 목소리) |
 | hwp.js, qrcode.js, vendor/ | gyujeong, gyobok, baton에서 가져온 부품 |
 
 ## 저장
