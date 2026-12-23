@@ -1,0 +1,81 @@
+/* 카드 실물 규격 85.6 x 54 mm. --u 로 배율을 바꾼다 */
+.cd{position:relative;overflow:hidden;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:'Pretendard Variable',Pretendard,sans-serif;color:#14172b;flex:none;line-height:1.15;word-break:keep-all}
+.cd *{box-sizing:border-box}
+.cd img{position:absolute;max-width:none}
+.cd .mq svg,.cd .qr svg{display:block;width:100%;height:100%}
+.cd .wn{position:absolute;display:flex;gap:calc(var(--u)*.6)}
+.cd .wn i{width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:50%;background:#fff center/84% no-repeat;border:calc(var(--u)*.35) solid #f2b61e;filter:none}
+/* ---- A 수호수 카드 (세로, 풀아트) ---- */
+.ca{width:calc(var(--u)*54);height:calc(var(--u)*85.6);background:var(--c3)}
+.ca .art{position:absolute;inset:calc(var(--u)*2.4);border-radius:calc(var(--u)*2);background:linear-gradient(180deg,transparent 48%,color-mix(in srgb,var(--c3) 88%,transparent) 76%),url(img/bg.webp) var(--bx,30%) 0/auto 128%}
+.ca[style*="b87a00"]{--bx:16%}.ca[style*="5a3fc0"]{--bx:62%}.ca[style*="0f7386"]{--bx:48%}
+.ca .ray{position:absolute;inset:calc(var(--u)*2.4);border-radius:calc(var(--u)*2);background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--c2) 92%,transparent) 0 12%,color-mix(in srgb,var(--c2) 50%,transparent) 34%,transparent 60%)}
+.ca.s0{background:color-mix(in srgb,var(--c2) 70%,#d8cdb8)}.ca.s1{background:var(--c1)}
+.ca.s2{background:linear-gradient(135deg,#8d99ad,#f6f8fb 22%,#9aa6ba 42%,#eef2f7 60%,#7e8aa0 82%,#dfe5ee)}
+.ca.s3{background:linear-gradient(135deg,#a86a08,#ffe9a0 20%,#d79a1b 40%,#fff3c4 58%,#b87a0c 80%,#ffdf86)}
+.ca .holo{position:absolute;inset:calc(var(--u)*2.4);border-radius:calc(var(--u)*2);mix-blend-mode:soft-light;background:repeating-linear-gradient(115deg,#ff5fa2 0 6%,#ffd84d 10%,#5affc3 16%,#4db8ff 22%,#b06bff 28%,#ff5fa2 34%)}
+.ca .mon{left:50%;top:calc(var(--u)*37);transform:translate(-50%,-50%);max-height:calc(var(--u)*44);max-width:calc(var(--u)*48);filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.8) rgba(10,12,30,.45))}
+.ca.s0 .mon{height:calc(var(--u)*27);top:calc(var(--u)*39)}.ca.s1 .mon{height:calc(var(--u)*34);top:calc(var(--u)*38)}.ca.s2 .mon{width:calc(var(--u)*46)}
+.ca.s3 .mon{height:calc(var(--u)*49);max-height:none;max-width:calc(var(--u)*56);object-fit:contain}
+.ca .top{position:absolute;left:calc(var(--u)*2.4);right:calc(var(--u)*2.4);top:calc(var(--u)*2.4);height:calc(var(--u)*8.6);display:flex;align-items:center;gap:calc(var(--u)*1.6);padding:0 calc(var(--u)*2) 0 calc(var(--u)*1.2);background:var(--c3);color:#fff;border-radius:calc(var(--u)*2) calc(var(--u)*2) calc(var(--u)*3.4) 0}
+.ca .lv{width:calc(var(--u)*6);height:calc(var(--u)*6);display:grid;place-items:center;font:900 calc(var(--u)*3.8)/1 'Black Han Sans',sans-serif;color:var(--c3);background:var(--c2);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.ca .nm{flex:1;font-weight:800;font-size:calc(var(--u)*5.2);white-space:nowrap;overflow:hidden}.ca .nm.lg{font-size:calc(var(--u)*3.8)}
+.ca .cl{font-weight:800;font-size:calc(var(--u)*3.4);text-align:right;line-height:1.05}.ca .cl small{display:block;font-size:calc(var(--u)*2.3);opacity:.85;font-weight:600}
+.ca .box{position:absolute;left:calc(var(--u)*4.4);right:calc(var(--u)*4.4);bottom:calc(var(--u)*6);height:calc(var(--u)*20);padding:calc(var(--u)*1.8) calc(var(--u)*2.2);background:#fffaf0;border:calc(var(--u)*.45) solid var(--c3);border-radius:calc(var(--u)*1.6)}
+.ca .fm{display:flex;align-items:baseline;gap:calc(var(--u)*1.4)}.ca .fm b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:calc(var(--u)*5)}.ca .fm span{font-size:calc(var(--u)*2.2);font-weight:700;color:var(--c1)}
+.ca .sk{width:calc(var(--u)*28.5);margin-top:calc(var(--u)*.9);font-size:calc(var(--u)*2.15);line-height:1.35;color:#3c3f52}.ca .sk b{display:block;color:#14172b;font-size:calc(var(--u)*2.4)}
+.ca .bt{position:absolute;left:calc(var(--u)*2.2);bottom:calc(var(--u)*1.3);display:flex;align-items:center;gap:calc(var(--u)*1)}.ca .dots{display:flex;gap:calc(var(--u)*.6)}
+.ca .dots i{width:calc(var(--u)*1.7);height:calc(var(--u)*1.7);transform:rotate(45deg);border:calc(var(--u)*.3) solid var(--c1)}.ca .dots i.on{background:var(--c1)}.ca .tn{font-size:calc(var(--u)*2);font-weight:800;color:var(--c1)}
+.ca .mq{position:absolute;right:calc(var(--u)*5.6);bottom:calc(var(--u)*7.4);width:calc(var(--u)*10.6);height:calc(var(--u)*10.6)}
+.ca .wn{left:calc(var(--u)*4.4);bottom:calc(var(--u)*27)}
+.ca .sc{position:absolute;left:0;right:0;bottom:calc(var(--u)*3);text-align:center;font-size:calc(var(--u)*2);font-weight:700;color:#fff;letter-spacing:.04em}
+/* ---- B 엠블럼 카드 (가로, 선수증) ---- */
+.cb{width:calc(var(--u)*85.6);height:calc(var(--u)*54);background:var(--c3);color:#fff}
+.cb .slash{position:absolute;inset:0;background:var(--c1);clip-path:polygon(0 0,47% 0,33% 100%,0 100%)}
+.cb .slash.two{background:var(--c2);clip-path:polygon(49% 0,51.6% 0,37.6% 100%,35% 100%)}
+.cb.s0{background:#2c3040}.cb.s2{background:linear-gradient(120deg,#1a1d2b 40%,#59637a 62%,#232738 78%,#79849c)}
+.cb.s2 .slash.two{background:linear-gradient(180deg,#fff,#93a0b8,#fff)}
+.cb.s3{background:linear-gradient(120deg,#08090f 45%,#3a2a08 70%,#0b0c14)}.cb.s3 .slash.two{background:linear-gradient(180deg,#fff2bd,#c98a12,#ffe693,#a86a08)}
+.cb.s3 .slash:not(.two){background:linear-gradient(160deg,var(--c1),color-mix(in srgb,var(--c1) 45%,#000))}
+.cb .em{left:calc(var(--u)*3);top:50%;transform:translateY(-50%);height:calc(var(--u)*47);max-width:calc(var(--u)*37);object-fit:contain;filter:drop-shadow(calc(var(--u)*.7) calc(var(--u)*.9) 0 rgba(0,0,0,.35))}
+.cb .bignum{position:absolute;right:calc(var(--u)*2.4);top:calc(var(--u)*-3.4);font:400 calc(var(--u)*39)/1 'Black Han Sans',sans-serif;color:transparent;-webkit-text-stroke:calc(var(--u)*.4) color-mix(in srgb,var(--c2) 55%,transparent);letter-spacing:-.04em}
+.cb.s3 .bignum{-webkit-text-stroke-color:#d79a1b}
+.cb .nm{position:absolute;left:calc(var(--u)*44);top:calc(var(--u)*17.5);font:400 calc(var(--u)*11.4)/1 'Black Han Sans',sans-serif;white-space:nowrap}.cb .nm.lg{font-size:calc(var(--u)*7.4);top:calc(var(--u)*20)}
+.cb.s3 .nm{color:#ffdf86}
+.cb .tm{position:absolute;left:calc(var(--u)*44.3);top:calc(var(--u)*12.4);font-size:calc(var(--u)*3.1);font-weight:800;color:var(--c2)}
+.cb .cl{position:absolute;left:calc(var(--u)*42.4);top:calc(var(--u)*30.6);display:flex;gap:calc(var(--u)*1.2)}.cb .cl span{background:#fff;color:var(--c3);font-weight:900;font-size:calc(var(--u)*3.6);padding:calc(var(--u)*.8) calc(var(--u)*2);transform:skewX(-14deg)}
+.cb .ti{position:absolute;left:calc(var(--u)*37.6);bottom:calc(var(--u)*4.6)}.cb .ti em{font-style:normal;font-size:calc(var(--u)*2.6);font-weight:800}.cb .ti div{display:flex;gap:calc(var(--u)*.8);margin-top:calc(var(--u)*1)}
+.cb .ti b{width:calc(var(--u)*6);height:calc(var(--u)*2);transform:skewX(-14deg);background:rgba(255,255,255,.2)}.cb .ti b.on{background:var(--c2)}.cb.s3 .ti b.on{background:#ffc93c}
+.cb .mq{position:absolute;right:calc(var(--u)*3);bottom:calc(var(--u)*3);width:calc(var(--u)*11.4);height:calc(var(--u)*11.4)}
+.cb .sc{position:absolute;right:calc(var(--u)*3);bottom:calc(var(--u)*15.4);font-size:calc(var(--u)*2.2);font-weight:700;opacity:.9}
+.cb .wn{left:calc(var(--u)*40.8);top:calc(var(--u)*37.4)}
+/* ---- C 스티커 카드 (세로, 포토카드) ---- */
+.cc{width:calc(var(--u)*54);height:calc(var(--u)*85.6);color:#4b2e4f;background:conic-gradient(from 210deg at 50% 45%,#ffd7e6,#fff3c9,#cff3ea,#d5dcff,#ffd7e6)}
+.cc.s0{background:#fde7ef}.cc.s1{background:repeating-conic-gradient(color-mix(in srgb,var(--c2) 80%,#fff) 0 25%,#fff 0 50%) 0 0/calc(var(--u)*9) calc(var(--u)*9)}
+.cc.s3{background:linear-gradient(130deg,#ffb3d1,#ffe48f 18%,#a8f0da 36%,#a9c7ff 54%,#e0b3ff 72%,#ffc0d6 88%,#ffe9a8)}
+.cc .dc{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.cc .ph{position:absolute;left:calc(var(--u)*5);right:calc(var(--u)*5);top:calc(var(--u)*5);height:calc(var(--u)*55);border-radius:calc(var(--u)*4);background:linear-gradient(180deg,color-mix(in srgb,var(--c2) 70%,#fff),color-mix(in srgb,var(--c1) 45%,#fff));border:calc(var(--u)*1.1) solid #fff;overflow:hidden}
+.cc.s3 .ph{border-color:#fff7d6;box-shadow:0 0 0 calc(var(--u)*.5) #f0b429}
+.cc .ph img{left:50%;bottom:calc(var(--u)*3);transform:translateX(-50%);height:calc(var(--u)*(36 + var(--g,0)));max-width:calc(var(--u)*41);object-fit:contain}
+.cc.s1{--g:2}.cc.s2{--g:5}.cc.s3{--g:8}
+.cc .lb{position:absolute;left:calc(var(--u)*4);bottom:calc(var(--u)*12.4);transform:rotate(-3deg);background:#fff;border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*1.6) calc(var(--u)*3);box-shadow:0 calc(var(--u)*.5) 0 rgba(75,46,79,.25);z-index:3}
+.cc .nm{font:400 calc(var(--u)*7.4)/1 Jua,sans-serif;white-space:nowrap}.cc .nm.lg{font-size:calc(var(--u)*5.2)}.cc .cl{font:400 calc(var(--u)*3)/1.2 Jua,sans-serif;color:var(--c1);margin-top:calc(var(--u)*.6)}
+.cc .st{position:absolute;left:calc(var(--u)*5);bottom:calc(var(--u)*6.6);font:400 calc(var(--u)*3.8)/1 Jua,sans-serif;display:flex;gap:calc(var(--u)*.5);align-items:center;z-index:3}.cc .st i{font-style:normal;color:#ff5f93}.cc .st em{font-style:normal;font-size:calc(var(--u)*3);margin-left:calc(var(--u)*1)}
+.cc .sc{position:absolute;left:calc(var(--u)*5);bottom:calc(var(--u)*3);font-size:calc(var(--u)*1.9);font-weight:700}
+.cc .mq{position:absolute;right:calc(var(--u)*4);bottom:calc(var(--u)*3.6);width:calc(var(--u)*11.4);height:calc(var(--u)*11.4);border-radius:calc(var(--u)*1.2);overflow:hidden;background:#fff}
+.cc .wn{right:calc(var(--u)*7);top:calc(var(--u)*7);z-index:3;flex-direction:column}
+/* ---- 뒷면 ---- */
+.bk{background:var(--c3);color:#fff}.bk.pt{width:calc(var(--u)*54);height:calc(var(--u)*85.6)}.bk.ld{width:calc(var(--u)*85.6);height:calc(var(--u)*54)}
+.bk .pat{position:absolute;inset:calc(var(--u)*2.2);border:calc(var(--u)*.5) solid var(--c2);border-radius:calc(var(--u)*2);background:radial-gradient(circle at 50% 100%,transparent 0 55%,color-mix(in srgb,var(--c1) 70%,var(--c3)) 56% 62%,transparent 63%) 0 0/calc(var(--u)*7) calc(var(--u)*3.5)}
+.bk.bk-c{background:#fbd3e1;color:#4b2e4f}.bk.bk-c .pat{border-color:#fff;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/calc(var(--u)*7) calc(var(--u)*7);opacity:.55}
+.bk .qr{position:absolute;background:#fff;padding:calc(var(--u)*.6);border-radius:calc(var(--u)*1.6);width:calc(var(--u)*29);height:calc(var(--u)*29)}
+.bk .tx{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--c3);border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.6)}
+.bk.bk-c .tx{background:#fff}
+.bk .tx b{font-size:calc(var(--u)*3.4)}.bk .tx span{font-size:calc(var(--u)*2.2);margin-top:calc(var(--u)*1)}.bk .tx em{font:700 calc(var(--u)*3.4)/1 ui-monospace,Consolas,monospace;letter-spacing:.12em;margin-top:calc(var(--u)*1.6)}.bk .tx small{font-size:calc(var(--u)*1.8);opacity:.85;margin-top:calc(var(--u)*1.4)}
+.bk.pt .qr{left:calc(var(--u)*12.5);top:calc(var(--u)*24.5)}.bk.pt .tx{left:calc(var(--u)*4.5);right:calc(var(--u)*4.5);bottom:calc(var(--u)*5)}.bk.pt .sl{left:50%;top:calc(var(--u)*5);height:calc(var(--u)*18);transform:translateX(-50%)}
+.bk.ld .qr{left:calc(var(--u)*7);top:calc(var(--u)*12.5)}.bk.ld .tx{left:calc(var(--u)*39);right:calc(var(--u)*5);bottom:calc(var(--u)*6)}.bk.ld .sl{left:calc(var(--u)*52);top:calc(var(--u)*5);height:calc(var(--u)*20)}
+/* ---- 인쇄용지 ---- */
+.sheet{--u:1mm;position:relative;width:210mm;height:296.5mm;background:#fff;overflow:hidden;page-break-after:always;break-after:page;display:grid;justify-content:center;align-content:center}
+.sheet.pt{grid-template-columns:repeat(3,54mm);grid-auto-rows:85.6mm;gap:3mm}.sheet.ld{grid-template-columns:repeat(2,85.6mm);grid-auto-rows:54mm;gap:2mm 6mm}
+.sheet .slot{position:relative}.sheet .slot:after{content:'';position:absolute;inset:-.1mm;border:.1mm dashed #9aa}
+.sheet .cap{position:absolute;left:0;right:0;bottom:3mm;text-align:center;font-size:8pt;color:#667}
