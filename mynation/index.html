@@ -1802,7 +1802,7 @@ function battlePanel(m){ const r=m.round, D=DATA; const ch=(D.choices&&D.choices
 .chest .lid{transform-origin:2px 8px;transform-box:fill-box;animation:lidopen .35s 1.5s forwards}
 @keyframes rattle{0%,100%{transform:translateX(0) rotate(0)}33%{transform:translateX(-3px) rotate(-3deg)}66%{transform:translateX(3px) rotate(3deg)}}
 @keyframes lidopen{to{transform:translateY(-5px) rotate(-28deg)}}
-.chest .rays{position:absolute;left:50%;top:150px;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:repeating-conic-gradient(rgba(255,226,120,.55) 0 10deg,transparent 10deg 24deg);opacity:0;animation:rayin .4s 1.55s forwards,spin 6s linear 1.55s infinite;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+.chest .rays{position:absolute;left:50%;top:150px;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,120,.6) 0,transparent 68%);opacity:0;animation:rayin .4s 1.55s forwards,spin 6s linear 1.55s infinite;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
 @keyframes rayin{to{opacity:1}}@keyframes spin{to{transform:rotate(360deg)}}
 .chest .loot{position:absolute;left:0;right:0;top:130px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .chest .loot span{background:#fff8e1;border:2px solid #c9a24a;border-radius:8px;padding:2px 8px;font-weight:800;font-size:.9rem;opacity:0;transform:translateY(40px) scale(.6);animation:lootup .5s cubic-bezier(.2,1.6,.4,1) forwards}
