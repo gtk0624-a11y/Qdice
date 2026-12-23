@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- 이 페이지는 우리 사이트 밖으로 아무것도 보낼 수 없게 브라우저 단계에서 막아 둔다(connect-src 'self'). 풀지 말 것. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2b4c5e">
+<title>도디쌤의 결석줍줍</title>
+<meta name="description" content="결석계와 증빙 서류를 찍으면 달력과 표로 정리되는 담임 전용 도구">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"><noscript>자바스크립트를 켜 주세요.</noscript></div>
+<dialog id="ed"></dialog><dialog id="dg"></dialog><dialog id="cam"></dialog>
+<input type="file" id="fIn" accept="image/*,application/pdf" multiple hidden>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fBak" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="vault.js"></script><script src="read.js"></script><script src="xlsx.js"></script><script src="app.js"></script>
+</body>
+</html>
