@@ -221,7 +221,9 @@ function readForm() { if (!$('#form')) return; $$('[data-f]').forEach(e => { EF[
 let G = { ev: null, cl: null, s: null };
 function vGrade(eid, cid, sid) {
   const ev = { id: eid, ...X['e/' + eid] }, cs = studentsOf(ev); if (!cs.length) return shell(`<div class="hd"><h2>${esc(ev.title)}</h2></div><p class="note w">평가할 반을 아직 고르지 않았습니다. <a href="#/edit/${eid}">반 고르기</a></p>`, 'home');
-  const cl = cs.find(c => c.id === cid) || cs[0], s = cl.st.find(x => x.id === sid) || cl.st.find(x => stat(ev, x)[0] === 'no') || cl.st[0]; G = { ev, cl, s };
+  const cl = cs.find(c => c.id === cid) || cs[0], s = cl.st.find(x => x.id === sid) || cl.st.find(x => stat(ev, x)[0] === 'no') || cl.st[0];
+  if (s && s.id !== sid) { lastHash = `#/e/${eid}/${cl.id}/${s.id}`; history.replaceState(null, '', lastHash); } /* 다시 그려도 같은 학생에 머물게 */
+  G = { ev, cl, s, q: G.s && s && G.s.id === s.id ? G.q : undefined };
   shell(`${evHead(ev, cs, cl, 'grade')}${s ? `<div class="work"><aside class="list" id="list" aria-label="학생 목록"></aside><section class="mid" id="mid"></section><section class="rub" id="rub"></section></div>` : '<p class="note w">이 반에 학생이 없습니다. <a href="#/class">명단 넣기</a></p>'}`, 'home');
   if (s) { paintList(); paintMid(); paintRub(); const c = $('#list .cur'); if (c && innerWidth > 900) $('#list').scrollTop = Math.max(0, c.offsetTop - 180); else if (c) $('#list').scrollLeft = Math.max(0, c.offsetLeft - 120); }
 }
