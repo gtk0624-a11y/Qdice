@@ -143,12 +143,12 @@ window.addEventListener('hashchange', async () => {
   lastHash = location.hash; stopPlay(); render(); scrollTo(0, 0);
 });
 const LOGO = '<img src="icon.svg" width="38" height="38" alt="">';
-function shell(body, tab) { $('#app').innerHTML = `<header class="top"><a class="logo" href="#/">${LOGO}<span><b>구술 채점실</b><small>${esc([M().school, M().subj].filter(Boolean).join(' ') || '도디쌤의 교사용 도구')}</small></span></a><nav>${[['home', '평가', ''], ['class', '반 명단', 'class'], ['set', '설정', 'set']].map(([k, t, h]) => `<a href="#/${h}" ${tab === k ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav><span id="sync" class="sync"></span></header>${DEMO ? '<p class="demo">체험판입니다. 학생 이름과 점수는 모두 지어낸 것이고, 창을 닫으면 사라집니다. <a href="./">내 자료로 시작하기</a></p>' : ''}<main>${body}</main><footer>© 김정환 · M.A.D.T (Moral And Digital Teacher)</footer>`; badge(); }
+function shell(body, tab) { $('#app').innerHTML = `<header class="top"><a class="logo" href="#/">${LOGO}<span><b>구술 채점실</b><small>${esc([M().school, M().subj].filter(Boolean).join(' ') || '도디쌤의 교사용 도구')}</small></span></a><nav>${[['home', '평가', ''], ['class', '반 명단', 'class'], ['set', '설정', 'set'], ['help', '사용법', 'help']].map(([k, t, h]) => `<a href="#/${h}" ${tab === k ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav><span id="sync" class="sync"></span></header>${DEMO ? '<p class="demo">체험판입니다. 학생 이름과 점수는 모두 지어낸 것이고, 창을 닫으면 사라집니다. <a href="#/e/demo/c1/s3">4번 학생에서 녹음과 AI 초안 보기</a> · <a href="./">내 자료로 시작하기</a></p>' : ''}<main>${body}</main><footer>© 김정환 · M.A.D.T (Moral And Digital Teacher)</footer>`; badge(); }
 
 function render() {
   if (!R) return landing(); if (waitFirst) return joining();
   const r = route(); dirty = false;
-  if (r.p === 'class') return vClass(); if (r.p === 'set') return vSet(); if (r.p === 'edit') return vEdit(r.a);
+  if (r.p === 'class') return vClass(); if (r.p === 'set') return vSet(); if (r.p === 'help') return vHelp(); if (r.p === 'edit') return vEdit(r.a);
   if (r.p === 'e' && X['e/' + r.a]) return r.b === 'table' ? vTable(r.a, r.c) : vGrade(r.a, r.b, r.c);
   vHome();
 }
@@ -168,7 +168,7 @@ function vHome() {
   shell(`${E.length ? `<div class="hd"><h2>평가</h2><button class="btn pri" data-act="newEv">새 평가 만들기</button></div><div class="cards">${E.map(ev => {
     const S = studentsOf(ev).flatMap(c => c.st), n = { ok: 0, abs: 0, ai: 0, rec: 0 }; S.forEach(s => { const k = stat(ev, s)[0]; if (k in n) n[k]++; }); const dn = n.ok + n.abs;
     return `<article class="card ev"><a class="evt" href="#/e/${ev.id}"><h3>${esc(ev.title)}</h3><p class="mu sm">${esc(studentsOf(ev).map(c => c.n).join(', ') || '반을 고르지 않음')} · ${maxOf(ev.rub)}점 만점</p></a><div class="pbar" role="img" aria-label="${S.length}명 가운데 ${dn}명 확정"><i class="ok" style="width:${S.length ? dn / S.length * 100 : 0}%"></i><i class="rec" style="width:${S.length ? (n.ai + n.rec) / S.length * 100 : 0}%"></i></div><p class="sm">${S.length}명 가운데 <b>${dn}명 확정</b>${n.ai + n.rec ? `, ${n.ai + n.rec}명 채점 남음` : ''}</p><div class="row"><a class="btn s pri" href="#/e/${ev.id}">녹음·채점</a><a class="btn s" href="#/e/${ev.id}/table">점수표</a><a class="btn s" href="#/edit/${ev.id}">문항·배점 고치기</a></div></article>`; }).join('')}</div>`
-    : `<section class="first"><h2>두 가지만 넣으면 바로 녹음할 수 있습니다</h2><ol class="steps"><li class="${cl.length ? 'done' : ''}"><div><b>반 명단</b><span>${cl.length ? cl.map(c => `${esc(c.n)} ${c.st.length}명`).join(', ') : '번호만 넣어도 됩니다.'}</span></div><a class="btn ${cl.length ? '' : 'pri'}" href="#/class">${cl.length ? '고치기' : '반 명단 넣기'}</a></li><li><div><b>평가 문항과 배점</b><span>평가계획서 파일을 넣거나 예시를 골라 고칩니다.</span></div><button class="btn ${cl.length ? 'pri' : ''}" data-act="newEv">평가 만들기</button></li></ol></section>`}`, 'home');
+    : `<section class="first"><h2>두 가지만 넣으면 바로 녹음할 수 있습니다</h2><ol class="steps"><li class="${cl.length ? 'done' : ''}"><div><b>반 명단</b><span>${cl.length ? cl.map(c => `${esc(c.n)} ${c.st.length}명`).join(', ') : '번호만 넣어도 됩니다.'}</span></div><a class="btn ${cl.length ? '' : 'pri'}" href="#/class">${cl.length ? '고치기' : '반 명단 넣기'}</a></li><li><div><b>평가 문항과 배점</b><span>평가계획서 파일을 넣거나 예시를 골라 고칩니다.</span></div><button class="btn ${cl.length ? 'pri' : ''}" data-act="newEv">평가 만들기</button></li></ol><p>처음이면 <a href="#/help">사용법과 마이크 시험</a>을 먼저 보세요.</p></section>`}`, 'home');
 }
 
 /* ───────── 반 명단 ───────── */
@@ -258,7 +258,7 @@ function paintRub() {
   ${d && !st && !all ? '<button class="btn ai wide" data-act="fill">AI 초안대로 채우기</button>' : ''}
   ${ev.rub.map(c => { const x = d && !st && d.c[c.id]; return `<fieldset><legend>${esc(c.n)}</legend>${c.lv.map(l => `<button class="lv ${g.lv[c.id] === l.id ? 'on' : ''} ${x && x.l === l.id ? 'sug' : ''}" aria-pressed="${g.lv[c.id] === l.id}" data-act="lv" data-i="${c.id}.${l.id}"><b>${nf(l.p)}</b><span>${esc(l.d) || '&nbsp;'}</span></button>`).join('')}${x ? `<div class="why">${x.l ? '' : '<b>AI가 판단하지 못했습니다.</b> '}${nl(x.w)}${x.q ? `<q>${esc(x.q)}</q>${quoteOk(d, x.q) ? '' : '<small>받아쓰기에 없는 말입니다. 녹음을 확인하세요.</small>'}` : ''}</div>` : ''}</fieldset>`; }).join('')}
   <label class="f">학생에게 줄 말 <span>(점수표에 함께 나갑니다)</span><textarea id="memo" rows="3">${esc(g.memo)}</textarea></label>${d && d.fb && !g.memo ? `<button class="btn s ai" data-act="useFb">AI가 쓴 말 가져오기</button>` : ''}
-  <div class="row"><button class="btn pri wide" data-act="ok" ${all ? '' : 'disabled'}>${g.ok && all ? '확정됨, 다음 학생으로' : '점수 확정하고 다음 학생'}</button>${g.ok ? '<button class="btn s" data-act="unok">확정 풀기</button>' : ''}</div>${all ? '' : '<p class="xs mu">평가요소마다 한 칸씩 누르면 확정할 수 있습니다.</p>'}`;
+  <div class="okbar"><button class="btn pri wide" data-act="ok" ${all ? '' : 'disabled'}>${g.ok && all ? '확정됨, 다음 학생으로' : all ? `${total(ev, g)}점 확정하고 다음 학생` : `${ev.rub.filter(c => !pick(c, g)).length}가지를 더 누르면 확정할 수 있습니다`}</button>${g.ok ? '<button class="btn s" data-act="unok">확정 풀기</button>' : ''}</div>`;
 }
 const nextOf = s => { const L = G.cl.st, i = L.indexOf(s); for (let k = 1; k < L.length; k++) { const x = L[(i + k) % L.length]; if (stat(G.ev, x)[0] === 'no') return x; } return null; };
 const nextGrade = s => { const L = G.cl.st, i = L.indexOf(s); for (let k = 1; k < L.length; k++) { const x = L[(i + k) % L.length]; if (['rec', 'ai'].includes(stat(G.ev, x)[0])) return x; } return nextOf(s); };
@@ -280,8 +280,8 @@ async function recStart() {
   if (old && !await sure('다시 녹음할까요?', `${esc(who(s))} 학생의 지금 녹음과 AI 초안을 새 녹음으로 바꿉니다.`, '다시 녹음')) return;
   const mime = MIME(); if (mime === null || !navigator.mediaDevices) return dlg('<h3>녹음할 수 없는 브라우저입니다</h3><p>크롬이나 삼성 인터넷 최신판에서 열어 주세요.</p>', [{ t: '확인', c: 'pri', v: 1 }]);
   recStart.w = 1; let st;
-  try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); }
-  catch (e) { recStart.w = 0; return dlg(e.name === 'NotAllowedError' ? '<h3>마이크를 켜 주세요</h3><p>주소창 왼쪽 그림을 누르고 「권한」에서 「마이크」를 허용으로 바꾼 뒤 다시 눌러 주세요.</p>' : '<h3>마이크를 찾지 못했습니다</h3><p>다른 앱이 마이크를 쓰고 있으면 닫고, 마이크가 연결되어 있는지 확인해 주세요.</p>', [{ t: '확인', c: 'pri', v: 1 }]); }
+  try { st = await navigator.mediaDevices.getUserMedia({ audio: AUD }); }
+  catch (e) { recStart.w = 0; return dlg(MICERR(e), [{ t: '확인', c: 'pri', v: 1 }]); }
   recStart.w = 0; prepStop();
   const mr = new MediaRecorder(st, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 32000 }), ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(); ac.createMediaStreamSource(st).connect(an); an.fftSize = 1024; ac.resume();
   const me = REC = { mr, st, ac, an, eid: ev.id, sid: s.id, cid: cl.id, q: ev.qm === 'one' ? G.q : undefined, t0: Date.now(), ch: [], n: 0, loud: Date.now(), mime: mr.mimeType || mime, lim: ev.lim };
@@ -397,6 +397,29 @@ function xlsxBook(ev, cs) {
   return Files.xlsx(sheets);
 }
 
+/* ───────── 사용법 ───────── */
+function vHelp() {
+  const S = [['평가 며칠 전', [['반 명단 넣기', '위쪽 「반 명단」에서 반 이름을 적고 학생을 한 줄에 한 명씩 넣습니다. 엑셀 명렬표의 번호와 이름을 복사해 붙여넣으면 됩니다.'], ['평가 만들기', '「새 평가 만들기」에서 평가계획서 파일을 고르면 문항과 배점이 채워집니다. 원본과 같은지 확인하고 저장합니다.'], ['마이크 시험', '평가할 자리에 태블릿을 놓고 위쪽 「마이크 시험」을 누릅니다. 5초 동안 말한 뒤 바로 들어 봅니다.']]],
+    ['평가하는 날', [['태블릿 놓기', '학생에게서 30~50cm 떨어진 책상 위에 둡니다. 화면이 꺼지지 않게 충전기를 꽂아 두면 좋습니다.'], ['녹음하기', '학생 이름을 확인하고 「녹음 시작」을 누릅니다. 답이 끝나면 「저장하고 다음 학생」을 누릅니다. 결석한 학생은 「미응시」를 누릅니다.'], ['그 자리에서 채점하기', '듣는 동안 배점 칸을 바로 눌러도 됩니다. 나중에 녹음을 다시 들으며 채점해도 됩니다.']]],
+    ['평가가 끝난 뒤', [['듣고 확정하기', '학생을 누르고 들으면서 평가요소마다 한 칸씩 누릅니다. 「점수 확정하고 다음 학생」을 누르면 다음 학생이 나옵니다.'], ['엑셀 받기', '「점수표」에서 「엑셀로 받기」를 누릅니다. 확정한 점수만 들어갑니다.'], ['녹음 지우기', '이의 신청 기간이 끝나면 「점수표」에서 녹음을 모두 지웁니다. 점수는 남습니다.']]]];
+  const Q = [['녹음하다가 창이 닫혔어요', '다시 열면 「되살릴까요?」라고 묻습니다. 되살리기를 누르세요.'], ['마이크를 쓸 수 없다고 나와요', '주소창 왼쪽 그림을 누르고 「권한」에서 「마이크」를 허용으로 바꿉니다.'], ['태블릿으로 녹음하고 컴퓨터로 채점하고 싶어요', '태블릿의 「설정」에서 「연동 켜기」를 누르고, 연동 링크를 컴퓨터에서 엽니다.'], ['휴대폰으로 녹음한 파일이 있어요', '녹음 화면에서 「녹음 파일 넣기」를 누릅니다. 파일 이름에 번호나 이름이 있으면 학생을 알아서 찾습니다.'], ['AI가 꼭 있어야 하나요', '없어도 됩니다. AI는 받아쓰기와 점수 초안만 만들고, 점수는 선생님이 확정합니다. 켜는 방법은 「설정」에 있습니다.']];
+  shell(`<div class="hd"><h2>사용법</h2></div><section class="card"><div class="hd"><h3>마이크 시험</h3><button class="btn pri" data-act="mic">마이크 시험</button></div><div id="micr"><p class="mu" style="margin:0">5초 동안 녹음하고 바로 들려 드립니다. 저장하지 않습니다.</p></div></section>
+  ${S.map(([h, L]) => `<section class="card"><h3>${h}</h3><ol class="hl">${L.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol></section>`).join('')}
+  <section class="card"><h3>이럴 때는</h3>${Q.map(([a, b]) => `<details><summary>${a}</summary><p>${b}</p></details>`).join('')}</section>`, 'help');
+}
+const MICERR = e => e.name === 'NotAllowedError' ? '<h3>마이크를 켜 주세요</h3><p>주소창 왼쪽 그림을 누르고 「권한」에서 「마이크」를 허용으로 바꾼 뒤 다시 눌러 주세요.</p>' : '<h3>마이크를 찾지 못했습니다</h3><p>다른 앱이 마이크를 쓰고 있으면 닫고, 마이크가 연결되어 있는지 확인해 주세요.</p>';
+const AUD = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 };
+async function micTest(b) {
+  const mime = MIME(), el = $('#micr'); if (mime === null || !navigator.mediaDevices) { el.innerHTML = '<p class="note w">이 브라우저에서는 녹음할 수 없습니다. 크롬이나 삼성 인터넷 최신판에서 열어 주세요.</p>'; return; }
+  let st; b.disabled = true; try { st = await navigator.mediaDevices.getUserMedia({ audio: AUD }); } catch (e) { b.disabled = false; return dlg(MICERR(e), [{ t: '확인', c: 'pri', v: 1 }]); }
+  const mr = new MediaRecorder(st, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 32000 }), ch = []; mr.ondataavailable = e => ch.push(e.data); const done = new Promise(r => { mr.onstop = r; }); mr.start();
+  for (let i = 5; i > 0; i--) { if ($('#micr')) $('#micr').innerHTML = `<p class="note w" role="status"><b>말해 보세요.</b> 학생이 앉을 자리에서 평소 목소리로 말합니다. ${i}초 남았습니다.</p>`; await sleep(1000); }
+  mr.stop(); await done; st.getTracks().forEach(t => t.stop()); b.disabled = false; const out = $('#micr'); if (!out) return;
+  const bl = new Blob(ch, { type: mr.mimeType || mime }); let a = {}, src = bl; try { const x = await Files.pcm(bl); src = Files.wav(x); a = await analyze(x); } catch (e) { }
+  const [c, t] = !a.ok ? ['w', '말소리가 잡히지 않았습니다. 태블릿을 더 가까이 놓거나, 마이크 구멍이 케이스에 가려졌는지 보세요.'] : a.clip > 0.02 ? ['w', '소리가 너무 커서 깨집니다. 태블릿을 조금 멀리 놓으세요.'] : a.vol < -45 || a.snr < 14 ? ['w', '소리가 작습니다. 태블릿을 더 가까이 놓고 다시 해 보세요.'] : ['ok', '잘 들립니다. 이 자리에서 녹음하면 됩니다.'];
+  out.innerHTML = `<p class="note ${c}"><b>${t}</b></p><audio controls src="${URL.createObjectURL(src)}" style="width:100%"></audio>`; $('audio', out).play().catch(() => { });
+}
+
 /* ───────── 설정 ───────── */
 const link = () => `${BASE}#t=${R.c}.${R.s}`;
 function vSet() {
@@ -436,6 +459,7 @@ const LETTER = () => `구술평가 녹음과 인공지능(AI) 채점 보조 안�
 const chooseFile = (accept, multi) => new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; if (accept) i.accept = accept; i.multiple = !!multi; i.hidden = true; const end = v => { i.remove(); ok(v); }; i.onchange = () => end([...i.files]); i.oncancel = () => end([]); document.body.appendChild(i); i.click(); });
 async function begin(r) { R = r; LS.set('gs.room', R); await setKey(R.s); }
 const ACT = {
+  mic: b => micTest(b),
   async start() { await begin({ c: rid(12), s: rid(26), sync: 0 }); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); await put('m', { school: '', subj: '', cls: [] }); go(''); render(); },
   async join() { const m = $('#jl').value.match(/#t=([a-z0-9]+)\.([a-z0-9]+)/); if (!m) return toast('연동 링크 전체를 붙여넣어 주세요.'); await joinRoom(m[1], m[2]); },
   leave0() { R = null; waitFirst = false; if (SSE) SSE.close(); SSE = null; LS.del('gs.room'); render(); },
@@ -500,6 +524,11 @@ async function demo() {
   const x = EX[0], ev = { title: '2학기 도덕 구술평가', q: x.q, qm: 'all', prep: 60, lim: 120, ref: x.ref, rub: mkRub(x.rub), cls: ['c1'], t: Date.now() }; await put('e/demo', ev);
   const T = [[0, 0, 0, '까닭을 두 가지 모두 분명하게 말했습니다. 다음에는 반대쪽 생각도 한마디 덧붙여 보세요.'], [0, 1, 0, '책임이 누구에게 있는지 또렷하게 말했습니다. 까닭을 하나 더 들면 더 설득력이 있습니다.'], [1, 1, 2, '끝까지 말하려고 애쓴 점이 좋습니다. 먼저 결론을 말하고 까닭을 이어 보세요.']];
   for (let i = 0; i < 3; i++) await put('g/demo_s' + i, { lv: Object.fromEntries(ev.rub.map((c, j) => [c.id, c.lv[T[i][j]].id])), memo: T[i][3], ok: Date.now() });
+  try {
+    const b = new Blob([await (await fetch('demo.ogg')).arrayBuffer()], { type: 'audio/ogg' }); await storeRec('demo', 's3', b, { wait: 1 }); const E = { id: 'demo', ...X['e/demo'] }, c = {};
+    [[0, '위험을 미리 시험하고 고칠 수 있는 곳이 회사이기 때문입니다', '만든 쪽과 쓰는 쪽의 책임을 견주어 말했습니다.'], [0, '쓰는 사람은 기계 속을 알 수 없습니다', '회사가 미리 고칠 수 있다는 점과 쓰는 사람은 알기 어렵다는 점, 까닭 두 가지가 주장과 맞습니다.'], [1, '그래서 회사가 먼저 책임을 져야 합니다', '결론으로 잘 돌아왔으나 두 번째 까닭으로 넘어가는 말이 짧습니다.']].forEach(([l, q, w], i) => { c[E.rub[i].id] = { l: E.rub[i].lv[l].id, q, w }; });
+    await put('d/demo_s3', { t: Date.now(), sg: sig(E), tr: '저는 인공지능을 만든 회사에 책임이 있다고 생각합니다. 왜냐하면 위험을 미리 시험하고 고칠 수 있는 곳이 회사이기 때문입니다. 그리고, 쓰는 사람은 기계 속을 알 수 없습니다. 그래서 회사가 먼저 책임을 져야 합니다.', c, fb: '주장을 먼저 말하고 까닭을 두 가지 이어 말한 점이 좋습니다. 다음에는 실제 사례를 하나 넣어 보세요.', note: '예시로 넣은 초안입니다. 목소리는 컴퓨터가 읽은 것입니다.', fil: 0 });
+  } catch (e) { }
 }
 async function joinRoom(c, s) { if (SSE) SSE.close(); await IDB.clear(); X = {}; C = {}; Q.clear(); await begin({ c, s, sync: 1 }); waitFirst = true; history.replaceState(null, '', BASE); listen(); render(); }
 (async function boot() {
