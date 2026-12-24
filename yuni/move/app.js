@@ -13,7 +13,7 @@ const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 /* ---------- 저장소 ---------- */
 const m=location.hash.match(/k=([\w-]{20,})/);if(m&&m[1]!==LS.get('k')){for(const k of['d','q','rev','me'])LS.del(k);LS.set('k',m[1])}
 const K=LS.get('k');if(K&&!m)history.replaceState(null,'','#k='+K);
-let db=LS.get('d',{}),q=LS.get('q',[]),rev=LS.get('rev',0),me=LS.get('me',null),online=true,busy=false;
+let db=LS.get('d',{}),q=LS.get('q',[]),rev=db.program?LS.get('rev',0):0,me=LS.get('me',null),online=true,busy=false;
 const all=k=>Object.entries(db[k]||{}).filter(e=>e[1].body!=null).map(([id,d])=>({id,...d})),get=(k,id)=>{const d=(db[k]||{})[id];return d&&d.body!=null?d.body:null};
 let st;const persist=()=>{clearTimeout(st);st=setTimeout(()=>{LS.set('d',db);LS.set('rev',rev)},150)};
 function put(kind,id,body){const o=(db[kind]=db[kind]||{})[id];o&&(kind=='msg'||kind=='diary')?(o.body=body,o.at=new Date().toISOString()):db[kind][id]={body,by:me.role,at:new Date().toISOString()};
@@ -68,14 +68,18 @@ function render(){if(!K||!me)return gate();if(!prog())return;nowT();const y=scro
  FIG.scan($('#app'));if(tab=='talk'){mark('talk');if(render.tk!=all('msg').length||render.last!='talk')scrollTo(0,1e7);else scrollTo(0,y);render.tk=all('msg').length}else{if(tab=='diary')mark('diary');scrollTo(0,render.last==tab?y:0)}render.last=tab}
 const ck=(on,a,x,l)=>`<button class="ck ${on?'on':''}" data-a="${a}" data-x="${E(x)}" aria-label="${E(l)}" aria-pressed="${!!on}">${ic('ck')}</button>`;
 const spec=t=>t.type=='timer'?dur(t.sec)+(t.sets>1?` × ${t.sets}세트`:''):t.type=='count'?(t.target?t.target+'번':'되는 만큼')+(t.sets>1?` × ${t.sets}세트`:''):t.type=='run'?(t.walk?`${dur(t.run)} 뛰고 ${dur(t.walk)} 걷기 × ${t.reps}`:`${dur(t.run)} 이어 뛰기`):t.type=='duel'?'점수 내기':'적기';
+/* 날이 바뀌면 오늘 화면이 비므로, 가장 최근에 한 운동을 바로 아래에 보여 준다. */
+function lastCard(T){const L=all('log').filter(l=>l.body.done&&!l.id.endsWith('|_')&&l.id.slice(0,10)<T);if(!L.length)return'';const d=L.reduce((a,l)=>l.id.slice(0,10)>a?l.id.slice(0,10):a,''),D_=L.filter(l=>l.id.startsWith(d+'|')),g={};for(const l of D_)(g[l.body.b]=g[l.body.b]||[]).push(l.body);const n=days().size,nt=D_.map(l=>l.body.note).filter(Boolean),dd_=diff(d,T);
+ return`<button class="card lastc" data-a="goto" data-x="${d}"><span class="sp"><b>${dd_==1?'어제':dd_==2?'그저께':dd_+'일 전'} 한 운동</b><span class="lv num">${sd(d)}</span></span>${Object.entries(g).map(([b,a])=>`<span class="lr">${ic('ck')}<span><b>${E(b)}</b> ${a.length}가지</span></span>`).join('')}${nt.map(x=>`<span class="sub">"${E(x)}"</span>`).join('')}<span class="sub">지금까지 해낸 날 ${n}일. 기록은 모두 저장되어 있습니다.</span><span class="more sm">그날 기록 보기</span></button>`}
 function vDay(){const P=prog(),T=today(),p=plan(cur),n=days().size,s=level(n),r=rates(),isT=cur==T;let all_=[],k=0;p.blocks.forEach(b=>res(b,p.w).forEach(t=>{const o=!!done(cur,b.id,t.id);all_.push([b,t,o]);if(o)k++}));
  const pc=all_.length?Math.round(k/all_.length*100):0,next=all_.find(x=>!x[2]);
  const title=p.off?E(p.off):p.blocks.length?E(p.blocks[0].title):p.i<0?(cur<P.start?'곧 시작합니다':'프로그램을 마쳤어요'):'쉬는 날';
  let h=`<header class="hero"><div class="daynav"><button data-a="day" data-x="-1" aria-label="전날">${ic('l')}</button><button data-a="day" data-x="0" style="width:auto;padding:0 10px"><b>${mdw(cur)}</b></button><button data-a="day" data-x="1" aria-label="다음 날">${ic('r')}</button></div>
  <div class="heroin"><div><span class="lv num">Lv.${n} ${FIG.LOOK[s].n}</span><h1>${title}</h1><p style="opacity:.85">${p.w?p.w+'주차':''}${isT?'':cur<T?' 지난 날':' 미리 보기'}</p></div>${p.blocks.length?FIG.char('run',s,pc==100?'disc jump':'disc go'):FIG.char('stand',s,'disc')}</div>`;
  if(p.blocks.length)h+=`<div class="pct num"><span>${isT?'오늘 ':''}달성률</span><span>${pc}%</span></div><div class="bar"><i style="width:${pc}%"></i></div>${next&&cur<=T?`<button class="big" data-a="play" data-x="${next[0].id}|${next[1].id}">${k?'이어서 하기':'운동 시작'}</button>`:''}`;
- const ob=isT&&!odone();if(ob&&!k)h=h.replace('<button class="big" data-a="play"','<button class="big l" style="margin-top:10px" data-a="play"').replace(/(<button class="big l" style="margin-top:10px"|$)/,'<button class="big" data-a="orient">첫날 오리엔테이션</button>$1');
- h+='</header>';if(ob&&k)h+=`<div class="card"><div class="blkh"><span><b>첫날 오리엔테이션</b><span class="sub">${E(nm('kid'))}와 ${E(nm('dad'))}가 함께 보는 10분</span></span><button class="go" data-a="orient">보기</button></div></div>`;if(!online)h+='<p class="off">인터넷이 끊겨 있습니다. 기록은 이 폰에 두었다가 연결되면 보냅니다.</p>';
+ const ob=isT&&!odone();const big_=ob&&!k&&!n;if(big_)h=h.replace('<button class="big" data-a="play"','<button class="big l" style="margin-top:10px" data-a="play"').replace(/(<button class="big l" style="margin-top:10px"|$)/,'<button class="big" data-a="orient">첫날 오리엔테이션</button>$1');
+ h+='</header>';if(isT)h+=lastCard(T);if(ob&&!big_)h+=`<div class="card"><div class="blkh"><span><b>첫날 오리엔테이션</b><span class="sub">${E(nm('kid'))}와 ${E(nm('dad'))}가 함께 보는 10분</span></span><button class="go" data-a="orient">보기</button></div></div>`;if(!online)h+='<p class="off">인터넷이 끊겨 있습니다. 기록은 이 폰에 두었다가 연결되면 보냅니다.</p>';
+
  const ti=P.tests.dates.indexOf(cur);if(ti>=0)h+=`<div class="card"><div class="blkh"><span><b>${ti?'기록 재는 날':'첫 기록 재는 날'}</b><span class="sub">${P.tests.items.length}가지를 재서 성장 화면에 남긴다.</span></span><button class="go" data-a="tests" data-x="${cur}">재기</button></div></div>`;
  if(!p.blocks.length)h+=`<div class="card rest"><h1>${p.off||p.i<0?'':'오늘은 쉬는 날'}</h1><p>${p.off?'쉬는 것도 훈련입니다. 몸이 근질근질하면 아래에서 골라 보세요.':'하고 싶은 운동이 있으면 아래에서 골라 보세요.'}</p></div>`;
  for(const b of p.blocks){const its=res(b,p.w),f=its.every(t=>done(cur,b.id,t.id));const nx=its.find(t=>!done(cur,b.id,t.id));
@@ -313,7 +317,7 @@ okit(x){const i=((ome('kit')||{}).i||[]).slice(),j=i.indexOf(x);j<0?i.push(x):i.
 osg(x,e){const t=$('#op'+x);t.value=e.dataset.t;osave(x)},osrc(){sheet('어디서 나온 말인가',shSrc)},
 goto(x){cur=x;tab='day';render()},
 play(x){const[b,t]=x.split('|'),p=plan(cur),B=p.blocks.find(z=>z.id==b);if(cur>today())return toast('그날이 되면 시작할 수 있습니다.');const its=res(B,p.w);open_(B,its,Math.max(0,its.findIndex(z=>z.id==t)),cur)},
-tick(x){const[b,t]=x.split('|'),p=plan(cur),B=p.blocks.find(z=>z.id==b),T=res(B,p.w).find(z=>z.id==t),k=lid(cur,b,t);if(cur>today())return toast('그날이 되면 표시할 수 있습니다.');if(get('log',k)){put('log',k,null);if(get('log',lid(cur,b,'_')))put('log',lid(cur,b,'_'),null);render()}else{put('log',k,{done:true,t:T.name,b:B.title});AC=AC||new(window.AudioContext||window.webkitAudioContext||function(){})();blockDone(B,cur)}},
+tick(x){const[b,t]=x.split('|'),p=plan(cur),B=p.blocks.find(z=>z.id==b),T=res(B,p.w).find(z=>z.id==t),k=lid(cur,b,t);if(cur>today())return toast('그날이 되면 표시할 수 있습니다.');if(get('log',k)){if(!twice('u'+k,'한 번 더 누르면 완료 표시를 지웁니다.'))return;put('log',k,null);if(get('log',lid(cur,b,'_')))put('log',lid(cur,b,'_'),null);render()}else{put('log',k,{done:true,t:T.name,b:B.title});AC=AC||new(window.AudioContext||window.webkitAudioContext||function(){})();blockDone(B,cur)}},
 alt(x){const k=cur+'|alt|'+x;put('log',k,get('log',k)?null:{v:1});render()},
 life(x){const k=lid(cur,'life',x),l=prog().life.find(z=>z.id==x);put('log',k,get('log',k)?null:{done:true,t:l.text,b:'생활 훈련'});render()},
 extras(){if(cur>today())return toast('그날이 되면 할 수 있습니다.');sheet('다른 운동',shExtras)},
