@@ -320,18 +320,18 @@ async function teacher() {
   const KN = { when: '날짜와 시간', due: '언제까지', place: '장소', bring: '준비물', money: '금액', tel: '문의 전화' };
   const RN = { ok: '읽었어요 확인만', agree: '동의 / 동의 안 함', join: '참가 / 참가 안 함', apply: '신청 / 신청 안 함', custom: '질문 직접 쓰기', none: '회신 안 받음' };
   const ansOf = a => ({ ok: '읽음', agree1: '동의', agree0: '동의 안 함', join1: '참가', join0: '참가 안 함', apply1: '신청', apply0: '신청 안 함' }[a] || (/^o\d$/.test(a) && D.rp.o[+a[1]]) || a);
-  function go(v) { V = v; clearInterval(timer); draw(); scrollTo(0, 0); if (v === 'share') { loadRe(); timer = setInterval(() => !document.hidden && loadRe(), 20000); } }
+  function go(v) { V = v; clearInterval(timer); draw(); scrollTo(0, 0); if (v === 'share') { paper(); loadRe(); timer = setInterval(() => !document.hidden && loadRe(), 20000); } }
   function draw() {
     const w = { home, edit, work, check, share }[V](); app.innerHTML = `<div class="wrap">${w}${FOOT}</div>`; app.querySelectorAll('textarea[data-g]').forEach(grow);
   }
   const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
   function home() {
     const a = Object.values(docs).sort((x, y) => (y.pubAt || y.at) - (x.pubAt || x.at));
-    return head('도디쌤의 모두통신문', '한글 가정통신문을 여러 나라 말로, QR 하나로') + `
+    return head('도디쌤의 모두통신문', '가정통신문에 여러 나라 말 QR을 넣어 인쇄합니다') + `
     <section class="card"><button class="drop" id="drop" data-a="pick"><b>가정통신문 파일을 여기에 놓거나 눌러서 고르세요</b><span class="mu">한글(hwp, hwpx), 워드, PDF</span></button><input type="file" id="file" accept=".hwp,.hwpx,.docx,.pdf,.txt" hidden>
     <div class="or">또는 글을 붙여 넣기</div><textarea id="txt" rows="4" placeholder="가정통신문 글을 복사해 붙여 넣으세요"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn pri" data-a="paste">이 글로 만들기</button><button class="btn" data-a="sample">예시 글로 해 보기</button><a class="btn" href="?n=demo" target="_blank" rel="noopener">학부모 화면 예시 보기</a></div>
-    <p class="mu sm" style="margin:12px 0 0">학생 이름이나 주민등록번호가 없는 안내문을 넣어 주세요. 파일은 이 컴퓨터 안에서만 읽습니다.</p></section>
+    <p class="mu sm" style="margin:12px 0 0">학생 이름이나 주민등록번호가 없는 안내문을 넣어 주세요. 원본 파일은 이 컴퓨터 안에만 있고, 그 모양 그대로 QR을 넣어 인쇄합니다.</p></section>
     ${a.length ? `<section class="card list"><h2>보낸 통신문</h2>${a.map(d => `<a class="it" href="#" data-open="${d.id}"><span><b>${esc(d.ti)}</b><small class="mu">${new Date(d.pubAt || d.at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })} · ${d.langs.map(l => LANGS[l][0]).join(', ')}</small></span>${d.pubAt ? `<span class="pill ok" style="flex:none">QR 있음</span>` : '<span class="pill g" style="flex:none">만드는 중</span>'}</a>`).join('')}</section>
     <p class="row"><button class="btn s" data-a="link">다른 기기에서 쓰기</button><span class="mu sm">링크를 복사해 내 다른 컴퓨터나 휴대폰에서 열면 목록이 그대로 이어집니다. 회신까지 보이는 링크라 나만 쓰세요.</span></p>` : ''}`;
   }
@@ -377,11 +377,13 @@ async function teacher() {
     <button class="btn pri big wide" data-a="pub" ${ready.length ? '' : 'disabled'}>확인했어요, ${D.pubAt ? '고친 내용 올리기' : 'QR 만들기'}${todo.length && ready.length ? ` (${ready.length}개 언어)` : ''}</button></section>`;
   }
   const url = () => `${BASE}?n=${D.id}`;
+  const paper = () => PAPER.mount($('#paper'), { doc: D, svg: qrSvg(url()), names: (D.pubL || D.langs).filter(l => l !== 'ez').map(l => LANGS[l][1]), toast, keep: (d => () => { d.at = Date.now(); docs[d.id] = d; LS.set('modu.docs', docs); up(d); })(D) });
   let RE = [], reErr = '';
   function share() {
     const L = D.pubL || D.langs;
-    return head(D.ti, 'QR을 붙이거나 링크를 보내면 끝입니다', '<button class="btn s" data-a="edit">내용 고치기</button>' + homeBtn) + `
-    <section class="card qr"><div class="im">${qrSvg(url())}</div><div><h2>학부모 QR</h2><p>찍으면 ${L.map(l => LANGS[l][0]).join(', ')} 가운데 골라 읽습니다.</p><div class="row"><button class="btn pri" data-a="print">QR 안내지 인쇄</button><button class="btn" data-a="png">QR 그림 저장</button><button class="btn" data-a="cpimg">QR 그림 복사</button><button class="btn" data-a="msg">링크 문구 복사</button><a class="btn" href="${esc(url())}" target="_blank" rel="noopener">학부모 화면 보기</a></div><p class="mu sm" style="margin:10px 0 0">QR 그림을 복사해 한글 가정통신문 귀퉁이에 붙이면 종이 한 장으로 함께 나갑니다.</p></div></section>
+    return head(D.ti, '인쇄해서 나눠 주면 끝입니다', '<button class="btn s" data-a="edit">내용 고치기</button>' + homeBtn) + `
+    <section class="card" id="paper"></section>
+    <section class="card qr"><div class="im">${qrSvg(url())}</div><div><h2>QR만 따로 쓰기</h2><p>찍으면 ${L.map(l => LANGS[l][0]).join(', ')} 가운데 골라 읽습니다.</p><div class="row"><button class="btn" data-a="print">QR 안내지 인쇄</button><button class="btn" data-a="png">QR 그림 저장</button><button class="btn" data-a="cpimg">QR 그림 복사</button><button class="btn" data-a="msg">링크 문구 복사</button><a class="btn" href="${esc(url())}" target="_blank" rel="noopener">학부모 화면 보기</a></div></div></section>
     <section class="card" id="re">${reHtml()}</section>
     <p><button class="btn s del" data-a="del">이 통신문 지우기</button></p>`;
   }
@@ -412,14 +414,14 @@ async function teacher() {
     btn.disabled = true; const L = D.langs.filter(l => !missing(l).length), T = {}, W = {}, ss = srcs();
     L.forEach(l => { T[l] = {}; ss.forEach(s => T[l][s] = D.tr[l][s]); W[l] = warns(l); });
     const pub = { v: 1, ti: D.ti.trim(), sc: D.sc.trim(), cls: D.cls, keys: D.keys.filter(fullKey), rp: D.rp, b: D.b, L, T, W, pk: { x: box.x, y: box.y } };
-    try { await api(`modu_${D.id}/pub`, 'PUT', { j: JSON.stringify(pub), at: Date.now() }); D.pubAt = Date.now(); D.pubL = L; keep(); up(D); go('share'); toast('올렸습니다. 이제 QR을 쓰시면 됩니다.'); }
+    try { await api(`modu_${D.id}/pub`, 'PUT', { j: JSON.stringify(pub), at: Date.now() }); D.pubAt = Date.now(); D.pubL = L; keep(); up(D); go('share'); toast('QR을 만들었습니다'); }
     catch (e) { btn.disabled = false; toast(e.message); }
   }
   function start(lines) {
     const m = READ.make(lines); if (!m.sc && st.sc) m.sc = st.sc;
     D = { id: rid(10), ...m, cls: { ...st.cls }, langs: st.langs.slice(), tr: {}, okw: {}, at: Date.now() }; RE = []; back = {}; go('edit');
   }
-  async function take(f) { if (!f) return; const b = $('#drop b'); if (b) b.textContent = '읽는 중입니다'; try { start(await READ.file(f)); if (/\.pdf$/i.test(f.name) && D.b.length) toast('PDF는 표 안의 글 순서가 섞일 수 있습니다. 한글 파일이 있으면 그쪽이 더 정확합니다.'); } catch (e) { if (b) b.textContent = '가정통신문 파일을 여기에 놓거나 눌러서 고르세요'; ask('이 파일은 바로 읽지 못했습니다', e.message || '글을 복사해 붙여 넣어 주세요.', '알겠습니다'); } }
+  async function take(f) { if (!f) return; const b = $('#drop b'); if (b) b.textContent = '읽는 중입니다'; try { start(await READ.file(f)); PAPER.put(D.id, f); if (/\.pdf$/i.test(f.name) && D.b.length) toast('PDF는 표 안의 글 순서가 섞일 수 있습니다. 한글 파일이 있으면 그쪽이 더 정확합니다.'); } catch (e) { if (b) b.textContent = '가정통신문 파일을 여기에 놓거나 눌러서 고르세요'; ask('이 파일은 바로 읽지 못했습니다', e.message || '글을 복사해 붙여 넣어 주세요.', '알겠습니다'); } }
   function printQr() {
     const L = D.pubL || D.langs;
     $('#print').innerHTML = `<p style="font-size:13pt;margin:0">${esc(D.sc)}</p><h1>${esc(D.ti)}</h1><div class="q">${qrSvg(url())}</div><ul>${L.map(l => `<li lang="${locOf(l)}"><b>${esc((D.tr[l] || {})[D.ti.trim()] || LANGS[l][1])}</b>${esc(UI[l].scan)}</li>`).join('')}</ul>`; print();
@@ -443,7 +445,7 @@ async function teacher() {
     cpimg: async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': qrPng(url()) })]); toast('QR 그림을 복사했습니다. 한글에서 Ctrl+V 하세요.'); } catch (e) { ACT.png(); } },
     msg: () => copy(`[${D.sc || '학교'}] ${D.ti}\n${(D.pubL || D.langs).filter(l => l !== 'ez').map(l => LANGS[l][1]).join(' / ')}\n${url()}`, '문구와 링크를 복사했습니다'),
     csv: () => { const q = s => { s = String(s); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }; save(`회신_${D.ti.replace(/[\\/:*?"<>|]/g, '')}.csv`, new Blob(['\ufeff' + [['학년', '반', '번호', '답', '하고 싶은 말', '한국어 뜻', '서명', '언어', '보낸 때'], ...latest().map(r => [r.g, r.c, r.n, ansOf(r.a), r.m, r.ko || '', r.s ? '있음' : '', r.l === 'ko' ? '한국어' : (LANGS[r.l] || [''])[0], new Date(r.at).toLocaleString('ko-KR')])].map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' })); },
-    del: async () => { if (!await ask('이 통신문을 지울까요?', 'QR을 찍어도 더는 열리지 않고, 받은 회신도 모두 사라집니다. 되돌릴 수 없습니다.', '지우기')) return; clearTimeout(upT); try { await api('modu_' + D.id, 'DELETE'); await api(`modubox_${box.id}/${D.id}`, 'DELETE'); } catch (e) { return toast(e.message); } delete docs[D.id]; LS.set('modu.docs', docs); D = null; go('home'); }
+    del: async () => { if (!await ask('이 통신문을 지울까요?', 'QR을 찍어도 더는 열리지 않고, 받은 회신도 모두 사라집니다. 되돌릴 수 없습니다.', '지우기')) return; clearTimeout(upT); try { await api('modu_' + D.id, 'DELETE'); await api(`modubox_${box.id}/${D.id}`, 'DELETE'); } catch (e) { return toast(e.message); } PAPER.del(D.id); delete docs[D.id]; LS.set('modu.docs', docs); D = null; go('home'); }
   };
   /* 아무 곳이나 누른 김에 다음 번역기 하나 받기(번역 단추와 받기 단추는 스스로 받음) */
   app.addEventListener('click', e => { if (V !== 'edit' || e.target.closest('[data-a],[data-lg],[name=eng]')) return; const l = pend().find(x => load[x] === undefined); if (l) fetchLang(l).catch(() => { }); }, true);

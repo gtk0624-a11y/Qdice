@@ -171,7 +171,7 @@ const READ = (() => {
       if (l.cells) { const p = b[b.length - 1]; if (p && p.r && p.r[0].length === l.cells.length) p.r.push(l.cells); else b.push({ r: [l.cells] }); }
       else b.push({ s: l.s });
     });
-    return { ti: title, sc, keys: keysOf(body), rp: { k: kind, q: '', o: [], sg: !!st && /서명|\(인\)|㊞/.test(st) }, b, slip: slip.length };
+    return { ti: title, sc, keys: keysOf(body), rp: { k: kind, q: '', o: [], sg: !!st && /서명|\(인\)|㊞/.test(st) }, b, slip: slip.length, st: slip.map(l => l.s) };
   }
   /* 글머리(1. 가. ○ ※)는 번역하지 않고 그대로 둡니다 */
   const split = s => { const m = /^((?:\d{1,2}[.)]|[가-하][.)]|[①-⑳㉠-㉻]|[-–—•·∙▪▫■□○●◦※*▶▷◈☞❍◇◆✓✔]+)\s*)(.+)$/s.exec(s); return m && !/^\d{1,2}[.]\s*\d/.test(s) ? [m[1].trim() + ' ', m[2]] : ['', s]; };
