@@ -666,3 +666,7 @@ service cloud.firestore {
 - 학교 연수: 요약 숫자(예정·완료·지남·미정), 대상별 실시 수, 다가오는 연수, 대상·날짜미정·부서 필터 칩. [＋ 날짜]는 대상+날짜만 고르면 학기 자동(3~8월=1학기). 옛 표는 「표로 보기」(YS_TABLE).
 - 내 필수연수: S.myreq = {base:'y'|'s', items[{id,name,cyc,need,law,logs[{id,d,h,no,memo}]}]}. 첫 열람 때 YS_PRE 12개 자동. 최근 cyc년 합계 시간 ≥ need면 완료(need 0 = 1회). 이수 기록 시 S.training에도 넣기 선택.
 - 오늘 화면 .ystoday: 기간 끝 75일 안 + 미이수 있으면 표시. 꿈송이 buildChunks에 내 필수연수 포함.
+
+## v262 동의줍줍 연결 (js/dongui.js) — 메뉴 「동의줍줍」 (#/dg)
+- 별도 앱 `../dongui/`. 같은 사이트 주소라 동의줍줍이 이 브라우저 localStorage `dongui.cal`([{d,t,id}] 마감일·파기일)에 적은 것을 `allEvents()`에 kind '동의서'로 넣음. 학생 이름·답은 읽지 않고, S 에도 저장하지 않음(기기 연동 없음).
+- 메뉴 화면은 다가오는 마감·파기 목록과 [동의줍줍 열기]. 목록을 누르면 `dongui/#o=문서id`로 그 회수판이 열림.

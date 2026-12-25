@@ -7,6 +7,7 @@ const PAPER = (() => {
   'use strict';
   const MM = 96 / 25.4, EDGE = 7, CDN = 'https://cdn.jsdelivr.net/npm/';
   const WASM = [CDN + '@rhwp/core@0.9.3/rhwp_bg.wasm', 'sha384-ajWrnmmElY1MrRpKcTtQiDB+i7pCFxiZk2hSu3sDg/EXMNMtqhPljz/SzyAoAlXh'];
+  const HERE = document.currentScript.src.replace(/[^/]*$/, ''); /* 다른 앱(동의줍줍)에서 불러 써도 부품을 찾게 */
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const need = (src, has) => has() ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('파일을 그리는 부품을 받지 못했습니다. 인터넷 연결을 확인해 주세요.')); document.head.appendChild(s); });
 
@@ -38,7 +39,7 @@ const PAPER = (() => {
     return { n, size, page: async i => memo[i] || (memo[i] = { url: URL.createObjectURL(new Blob([emoji(d.renderPageSvg(i))], { type: 'image/svg+xml' })) }), free() { d.free(); Object.values(memo).forEach(p => URL.revokeObjectURL(p.url)); } };
   }
   async function pdf(buf) {
-    await need('../gyomu/lib/pdf.min.js', () => window.pdfjsLib); pdfjsLib.GlobalWorkerOptions.workerSrc = '../gyomu/lib/pdf.worker.min.js';
+    await need(HERE + '../gyomu/lib/pdf.min.js', () => window.pdfjsLib); pdfjsLib.GlobalWorkerOptions.workerSrc = HERE + '../gyomu/lib/pdf.worker.min.js';
     const d = await pdfjsLib.getDocument({ data: buf.slice(0), cMapUrl: CDN + 'pdfjs-dist@3.11.174/cmaps/', cMapPacked: true, standardFontDataUrl: CDN + 'pdfjs-dist@3.11.174/standard_fonts/' }).promise, S = [], memo = {};
     for (let i = 1; i <= d.numPages; i++) { const v = (await d.getPage(i)).getViewport({ scale: 1 }); S.push({ w: v.width / 72 * 25.4, h: v.height / 72 * 25.4 }); }
     return {
@@ -50,7 +51,7 @@ const PAPER = (() => {
     };
   }
   async function word(buf) {
-    await need('lib/jszip.min.js', () => window.JSZip); await need('lib/docx-preview.min.js', () => window.docx);
+    await need(HERE + 'lib/jszip.min.js', () => window.JSZip); await need(HERE + 'lib/docx-preview.min.js', () => window.docx);
     const st = document.createElement('div'), box = document.createElement('div');
     await window.docx.renderAsync(buf, box, st, { inWrapper: false, ignoreLastRenderedPageBreak: false, renderAltChunks: false, useBase64URL: true });
     const css = [...st.querySelectorAll('style'), ...box.querySelectorAll(':scope>style')].map(s => s.outerHTML).join('');
@@ -194,5 +195,6 @@ const PAPER = (() => {
     addEventListener('afterprint', () => { out.className = ''; out.innerHTML = ''; }, { once: true });
     print();
   }
-  return { put, del, mount };
+  /* kit: 동의줍줍(../dongui/)이 같은 방식으로 원본을 띄우고 빈자리를 찾을 때 씁니다 */
+  return { put, del, mount, kit: { MM, get, open, ink, find, strip, squeeze, shrink, lay, dim, ready } };
 })();
