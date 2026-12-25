@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>꿈결 함대전 설치 안내</title>
+<style>body{margin:0;background:#f4f0fb;color:#1f1a3d;font:17px/1.75 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:760px;margin:0 auto;padding:28px 18px 60px}h1{font-size:28px;line-height:1.35}h2{font-size:21px;margin:34px 0 8px;border-top:3px solid #0b1f4b;padding-top:14px}ol{padding-left:24px}li{margin:7px 0}pre{background:#0b1f4b;color:#fff;border-radius:8px;padding:14px;overflow:auto;font-size:14.5px;line-height:1.6}code{background:#e6defa;border-radius:4px;padding:1px 6px}pre code{background:none;padding:0}.box{background:#fff3c2;border-radius:8px;padding:12px 16px;margin:14px 0}footer{color:#665f86;font-size:14px;margin-top:40px}</style></head><body><main>
+<h1>꿈결 함대전 설치 안내</h1>
+<p>내 학교에서 쓰는 나만의 방을 만드는 방법입니다. 처음이라면 20분쯤 잡으세요. 구글 계정과 깃허브 계정이 필요하고, 비용은 들지 않습니다.</p>
+<div class="box">먼저 맛보고 싶다면 설치하지 않아도 됩니다. <code>index.html</code>을 더블클릭하고 “혼자 연습하기”를 누르세요.</div>
+<h2>1단계. 저장할 곳 만들기 (Firebase)</h2><ol>
+<li><b>console.firebase.google.com</b>에 구글 계정으로 들어갑니다.</li><li><b>프로젝트 만들기</b>를 누르고 이름을 적습니다. 예) <code>fleet-myschool</code></li><li>애널리틱스를 묻는 화면에서는 <b>사용 안 함</b>을 골라도 됩니다.</li></ol>
+<h2>2단계. 실시간 데이터베이스 켜기</h2><ol>
+<li>왼쪽 메뉴에서 <b>Realtime Database</b>를 찾아 <b>데이터베이스 만들기</b>를 누릅니다.</li><li>위치는 <b>싱가포르(asia-southeast1)</b>를 고릅니다.</li><li><b>잠금 모드</b>로 시작합니다.</li><li>위쪽 <b>규칙</b> 탭을 누르고, 있던 글을 모두 지운 뒤 아래를 붙여 넣고 <b>게시</b>를 누릅니다.</li></ol>
+<pre><code>{
+  "rules": {
+    "rooms": {
+      "$room": { ".read": true, ".write": true }
+    }
+  }
+}</code></pre>
+<h2>3단계. 연결 주소 받기</h2><ol>
+<li>왼쪽 위 톱니바퀴에서 <b>프로젝트 설정</b>으로 들어갑니다.</li><li>아래쪽 “내 앱”에서 웹 모양 <b>&lt;/&gt;</b> 단추를 누르고 이름을 적은 뒤 <b>앱 등록</b>을 누릅니다.</li><li>화면에 나온 <code>const firebaseConfig = { … };</code>에서 <b>중괄호 { 부터 } 까지</b> 복사합니다. <code>databaseURL</code> 줄이 들어 있어야 합니다.</li></ol>
+<h2>4단계. 파일 두 줄 고치기</h2><ol>
+<li><code>index.html</code>을 메모장으로 엽니다.</li><li><b>Ctrl+F</b>로 <code>FIREBASE_CONFIG = null</code>을 찾습니다. <code>null</code>을 지우고 그 자리에 복사한 것을 붙여 넣습니다. 뒤의 <code>;</code>는 남겨 둡니다.</li><li>바로 아래 <code>PIN = '1234'</code>의 1234를 나만 아는 숫자로 바꿉니다. 따옴표는 남겨 둡니다.</li><li>저장합니다. 이렇게 되면 맞습니다.</li></ol>
+<pre><code>const FIREBASE_CONFIG = {
+  apiKey: "AIza…",
+  databaseURL: "https://….firebasedatabase.app",
+  …
+};
+const PIN = '5821';</code></pre>
+<h2>5단계. 인터넷에 올리기 (깃허브)</h2><ol>
+<li><b>github.com</b>에 가입하고 오른쪽 위 <b>＋ → New repository(새 저장소)</b>를 누릅니다.</li><li>이름에 <code>fleet</code>을 적고 <b>Public(공개)</b>을 고른 뒤 <b>Create repository(만들기)</b>를 누릅니다.</li><li><b>uploading an existing file(파일 올리기)</b>을 누르고 <code>index.html</code>, <code>teacher.html</code>, <code>board.html</code> 세 파일을 끌어다 놓은 다음 <b>Commit changes(저장)</b>를 누릅니다.</li><li><b>Settings(설정) → Pages(페이지)</b>에서 Branch(가지)를 <b>main</b>으로 고르고 <b>Save(저장)</b>를 누릅니다.</li><li>2~3분 뒤 <code>https://내아이디.github.io/fleet/teacher.html</code>로 들어갑니다.</li></ol>
+<h2>6단계. 잘 되는지 확인하기</h2><ol>
+<li>비밀번호를 넣고 새 방을 만듭니다. 위쪽에 초록색 <b>● 실시간</b>이 보이면 성공입니다.</li><li>휴대폰으로 QR을 찍고 들어와 보세요. 선생님 화면에 반·번호가 뜨면 끝입니다.</li></ol>
+<div class="box"><b>● 연습</b>이라고 보이면 4단계의 붙여 넣기를 다시 확인하세요. “서버 연결이 막혔어요”라고 나오면 2단계의 규칙이 게시되었는지 확인하세요.</div>
+<h2>학생 정보</h2><p>이름은 받지 않고 반과 번호만 저장합니다. 학기가 끝나면 Firebase의 Realtime Database에서 <code>rooms</code>를 지우면 기록이 모두 사라집니다.</p>
+<footer>© 김정환 · M.A.D.T (Moral And Digital Teacher)</footer></main></body></html>
