@@ -71,7 +71,8 @@ mark{background:#ffe680;border-radius:3px;padding:0 2px}
 .shake{display:inline-block;animation:shk .12s infinite} @keyframes shk{25%{transform:translate(-4px,2px) rotate(-3deg)}75%{transform:translate(4px,-2px) rotate(3deg)}}
 body.hurry::after{content:'';position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 7px var(--bad);animation:beat2 .6s infinite;z-index:70} @keyframes beat2{50%{opacity:.25}}
 body.isboard{font-size:22px} body.isboard .twrap{padding-bottom:20px} body.isboard h2{font-size:32px} body.isboard .tbl{font-size:22px} body.isboard .tmr{font-size:44px} body.isboard .muted{font-size:18px} body.isboard .concept b.h{font-size:28px}
-.solob{position:sticky;top:0;z-index:60;background:var(--sun);border-bottom:4px solid var(--navy);padding:6px 8px;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-family:var(--px);font-size:14px}
+.solob i{font-style:normal} .solob{position:sticky;top:0;z-index:60;background:var(--sun);border-bottom:4px solid var(--navy);padding:6px 8px;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-family:var(--px);font-size:14px}
+@media(max-width:600px){.solob{flex-wrap:nowrap;gap:4px;padding:6px 4px;font-size:12px} .solob i,.solob>b{display:none} .solob .btn{padding:5px 7px;font-size:13px;white-space:nowrap;flex:none;overflow:hidden;text-overflow:ellipsis;min-width:0} .solob .nx{flex:0 1 auto}}
 @media(max-width:560px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))} .g3.k,.g2.k{grid-template-columns:minmax(0,1fr)} .code{font-size:42px} .hud{gap:4px;font-size:13px;padding:5px 6px} .hud .v{padding:2px 5px} .hud .tmr{font-size:15px;padding:1px 6px} .opt{font-size:15.5px;padding:8px 10px} .q{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.glow:before,.glow:after,.say img{animation:none}}
 </style>
@@ -329,7 +330,8 @@ class Sim{
    ========================================================= */
 const qs = new URLSearchParams(location.search);
 const TRIAL = !(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL);
-const SOLO = qs.has('demo') || qs.get('mode')==='solo' ;
+const TRY = !!window.TOWER_DEMO;   // 체험판 파일(tower-demo): 서버도 저장도 쓰지 않음
+const SOLO = TRY || qs.has('demo') || qs.get('mode')==='solo';
 let MODE = /teacher/.test(qs.get('mode')||'')?'teacher':/board/.test(qs.get('mode')||'')?'board':'student';
 let ROOM = SOLO?'SOLO':(qs.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
 const $ = s => document.querySelector(s);
@@ -343,7 +345,7 @@ const sum = a => a.reduce((x,y)=>x+(+y||0),0);
 const avg = a => a.length?sum(a)/a.length:0;
 const keys = o => Object.keys(o||{}).filter(k=>o[k]!=null);
 const RND = Math.random;
-const LS = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
+const LS = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ if(TRY) return; try{ localStorage.setItem(k,v); }catch(e){} } };
 function hash(s){ let h=2166136261; s=String(s); for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
 function shuffle(a,seed){ let x=seed==null?0:hash(seed)||1; const r=seed==null?RND:()=>{ x=(Math.imul(x,1664525)+1013904223)>>>0; return x/4294967296; }; const b=a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; }
 const newCode = () => { const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=A[Math.floor(RND()*A.length)]; return s; };
@@ -366,7 +368,7 @@ async function initBackend(){
     }catch(e){ console.warn(e); setTimeout(()=>toast('⚠️ 서버에 연결하지 못해 이 기기 안에서만 움직여요. 인터넷을 확인하고 새로고침해 주세요'),500); }
   }
   /* 체험 모드: 저장하지 않음. 같은 브라우저의 다른 탭과는 신호로만 맞춘다 */
-  let T={}; const L=[]; let bc=null; try{ bc=new BroadcastChannel('tower-demo'); }catch(e){}
+  let T={}; const L=[]; let bc=null; try{ if(!SOLO) bc=new BroadcastChannel('tower-demo'); }catch(e){}
   const ps=p=>p.split('/').filter(Boolean), at=p=>ps(p).reduce((o,k)=>o==null?null:o[k],T);
   const put=(p,v)=>{ const ks=ps(p), last=ks.pop(); let o=T; ks.forEach(k=>{ if(!o[k]||typeof o[k]!=='object') o[k]={}; o=o[k]; }); if(v==null) delete o[last]; else o[last]=clone(v); };
   const fire=()=>L.forEach(l=>l.cb(clone(at(l.p))));
@@ -708,7 +710,7 @@ const TID=(()=>{ try{ let t=sessionStorage.getItem('tower_tid'); if(!t){ t='t'+R
 const HOST=()=>PINOK&&ROOM&&DB.meta&&(SOLO||M().host===TID);
 const base=()=>location.origin==='null'||location.protocol==='file:'?location.href.split('?')[0]:location.origin+location.pathname.replace(/[^/]*$/,'');
 const joinUrl=()=>base()+'?room='+ROOM;
-const qrH=()=>{ try{ const q=qrcode(0,'M'); q.addData(joinUrl()); q.make(); return `<div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div>`; }catch(e){ return ''; } };
+const qrH=()=>{ try{ const q=qrcode(0,'M'); q.addData(joinUrl()); q.make(); return `<div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div>${SOLO?'<div class="small muted">혼자 해 보는 중이라 QR로는 들어올 수 없어요. 가상 학생 7명이 함께해요.</div>':''}`; }catch(e){ return ''; } };
 const packList=()=>[...new Set([...keys(PACKS),...keys(XP).sort((a,b)=>(XP[b].at||0)-(XP[a].at||0))])].map(id=>{ const x=XP[id]; return {id,name:x?x.name:PACKS[id].name,sub:x?x.sub:PACKS[id].sub,n:x?x.n:PACKS[id].q.length,mine:!PACKS[id],edited:!!(PACKS[id]&&x)}; });
 /* 문항별 정답률: 처음 고른 답 기준 */
 function qStat(){ const A=DB.an||{}, R={}; keys(A).forEach(p=>keys(A[p]).forEach(i=>{ const x=R[i]=R[i]||{n:0,ok:0,c:{}}; const f=+A[p][i].f; x.n++; if(f===0) x.ok++; else x.c[f]=(x.c[f]||0)+1; })); return P.q.map((q,no)=>{ const x=R[q.i]; if(!x) return null; const w=keys(x.c).sort((a,b)=>x.c[b]-x.c[a])[0]; return {q,no,n:x.n,r:Math.round(x.ok/x.n*100),w:w!=null?{o:q.o[w],n:x.c[w]}:null}; }).filter(Boolean); }
@@ -764,13 +766,13 @@ function csv(){ const H=['순위','반','번호','모둠','합계','방어(400)'
   const st=[[],['문항','유형','난이도','개념어','문제','정답','정답률(%)','응답 수','많이 고른 오답'],...qStat().map(x=>[x.no+1,x.q.t,DIFF[x.q.d],x.q.w,x.q.q,x.q.o[0],x.r,x.n,x.w?x.w.o:''])];
   saveFile(`꿈결수비대_${P.name}_${M().label||ROOM}.csv`,toCSV([H,...rows,...st]),'text/csv'); toast('엑셀로 열 수 있는 파일을 내려받았어요'); }
 const toCSV=R=>'\ufeff'+R.map(r=>r.map(v=>{ let s=String(v??''); if(/^[=+\-@]/.test(s)&&isNaN(+s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; }).join(',')).join('\r\n');
-function saveFile(n,t,ty){ const u=URL.createObjectURL(new Blob([t],{type:ty+';charset=utf-8'})), a=document.createElement('a'); a.href=u; a.download=n; document.body.appendChild(a); a.click(); setTimeout(()=>{ a.remove(); URL.revokeObjectURL(u); },800); }
+function saveFile(n,t,ty){ if(TRY&&self!==top){ setTimeout(()=>toast('체험판 안에서는 파일을 받을 수 없어요. 수업용 주소에서는 여기서 바로 내려받아요'),0); return; } const u=URL.createObjectURL(new Blob([t],{type:ty+';charset=utf-8'})), a=document.createElement('a'); a.href=u; a.download=n; document.body.appendChild(a); a.click(); setTimeout(()=>{ a.remove(); URL.revokeObjectURL(u); },800); }
 async function copyT(t,m){ try{ await navigator.clipboard.writeText(t); toast(m); }catch(e){ const x=document.createElement('textarea'); x.value=t; document.body.appendChild(x); x.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(z){} x.remove(); toast(ok?m:'복사하지 못했어요. 직접 골라 복사해 주세요'); } }
 async function openRoom(c,label,pack){ ROOM=c; LS.set('tower_host',c); history.replaceState(null,'','?mode=teacher&room='+c); await sub(); if(!DB.meta) await wr({meta:{step:0,label:label||c,host:TID,pack:pack||'cyber',rid:now().toString(36),at:now(),cfg:DEF}}); else await wr({'meta/host':TID}); setPack(); R(); }
 const TA={
   tLogin(){ if(String(D('pin'))!==PIN) return need('비밀번호가 달라요'); PINOK=true; UI.d.pin=''; try{ sessionStorage.setItem('tower_pin','1'); }catch(e){} if(ROOM) openRoom(ROOM); R(); },
   tSolo(id){ if(XP[id]&&DBMODE!=='live') return toast('인터넷에 연결된 뒤에 해 볼 수 있어요'); window.open('?mode=solo&pack='+id,'_blank'); }, tPick(i){ UI.d.np=i; R(); }, async tNew(){ let c=newCode(); while(ROOMS[c]) c=newCode(); const l=String(D('nl')).trim(); if(!l) return need('반 이름을 적어 주세요. 예: 1학년 3반'); await backend.update(INDEX_KEY,{[c]:{label:l,at:now()}}); UI.d.nl=''; openRoom(c,l,D('np')||'cyber'); },
-  tOpen(c){ openRoom(c,(ROOMS[c]||{}).label); }, tHome(){ location.href='?mode='+(SOLO?'':'teacher'); }, tClaim(){ wr({'meta/host':TID}); }, tTab(t){ UI.tt=t; R(); scrollTo(0,0); },
+  tOpen(c){ openRoom(c,(ROOMS[c]||{}).label); }, tHome(){ if(TRY) return SA.tryHome(); location.href='?mode='+(SOLO?'':'teacher'); }, tClaim(){ wr({'meta/host':TID}); }, tTab(t){ UI.tt=t; R(); scrollTo(0,0); },
   tNext(){ const l=leftS(); if(ph()==='bat'&&l>3&&!twice('nx','아직 시간이 남았어요. 넘기려면 한 번 더 누르세요')) return; go(1); }, tPrev(){ if(twice('prev','한 번 더 누르면 앞 단계로 돌아가요')) go(-1); },
   tPause(){ const m=M(); if(m.pauseAt){ const d=now()-m.pauseAt; wr({'meta/pauseAt':null,'meta/endAt':m.endAt+d,...(m.t0?{'meta/t0':m.t0+d}:{})}); } else wr({'meta/pauseAt':now()}); },
   tPlus(){ wr({'meta/endAt':Math.max(clock(),+M().endAt)+60000}); },
@@ -784,9 +786,12 @@ const TA={
 };
 /* 혼자 해 보기: 가상 학생 7명이 함께 움직임 */
 let botA=0; const BR=['왜냐하면 화면 너머의 사람도 나와 똑같은 인격을 가졌기 때문에 존중하며 말해야 해.','확인하지 않은 말을 옮기면 누군가 상처받기 때문에 사실과 출처를 먼저 확인해야 해.','내가 올린 글의 결과는 되돌리기 어렵기 때문에 책임 있게 생각하고 올려야 해.'];
+/* 사이버 팩이 아니면 그 단원의 탑 이름으로 가상 학생의 글을 만든다 */
+const BL=z=>{ if((M().pack||'cyber')==='cyber') return BR[z%3]; const T=P.tw[z%P.tw.length].n; return [`‘${T}’의 뜻을 잊으면 누군가 상처받기 때문에 말하고 행동하기 전에 먼저 떠올려야 해.`,`왜냐하면 ‘${T}’ 없이는 누구도 안심하고 지낼 수 없기 때문에 서로 지켜 주어야 해.`,`내가 그런 일을 겪으면 억울할 것이기 때문에 ‘${T}’부터 생각해야 해.`][z%3]; };
+const BN=()=>(M().pack||'cyber')==='cyber'?'존중과 책임이 있어야 가상공간에서도 서로 믿고 지낼 수 있다.':`${P.words.slice(0,2).map(w=>`‘${w}’`).join(', ')}의 뜻을 알고 지켜야 모두가 함께 살 수 있다.`;
 function botTick(){ if(Date.now()-botA<1500) return; botA=Date.now(); const U={}, k=ph(), c=S().c||0, B=pids().filter(p=>PL()[p].bot), run=k==='bat'&&now()>M().t0&&leftS()>0&&!M().pauseAt;
   B.forEach((p,z)=>{ const s={t:0,d:0,q:0,w:0,s:0,b:0,k:0,l:20,c:0,n:0,r:0,cb:0,...g2('sc',p)}, ab=.45+z*.07; if(run&&RND()<.18){ const L=qs1().filter(q=>qch(q)===c&&!g2('an',p)[q.i]), q=L[Math.floor(RND()*L.length)]; if(q){ const ok=RND()<ab; U[`an/${p}/${q.i}`]={f:ok?0:1+Math.floor(RND()*(q.o.length-1)),ok:ok?1:0,n:1}; s.n++; if(ok){ s.r++; s.q+=QP[q.d]; s.cb++; } } } if(run){ s.k+=RND()<.5?1:0; s.d=Math.min(CAP.def,s.d+(RND()<ab*.8?1:0)); }
-    if(run&&z<3&&RND()<.02&&!g2('rs',p)['t'+z]){ U[`rs/${p}/t${z}`]={x:BR[z],at:now()}; s.w+=10; s.s+=6; } if(k==='note'&&RND()<.1&&!g2('nt',p)['c'+c]){ U[`nt/${p}/c${c}`]='존중과 책임이 있어야 가상공간에서도 서로 믿고 지낼 수 있다.'; s.s+=10; } if(k==='write'&&RND()<.06&&!(DB.wr||{})[p]){ U['wr/'+p]={a:'가상공간에서 가장 먼저 지켜야 할 가치는 존중이다.',b:BR[z%3]+' 실제로 방어전에서 악플은 존중의 탑 앞에서 멈추었다.',c:'그렇지만 표현의 자유가 있다고 말할 수도 있다. 이에 대해 나는 자유도 남에게 해를 끼치면 멈추어야 한다고 답하겠다.',at:now()}; s.s+=50; s.w+=20; }
+    if(run&&z<3&&RND()<.02&&!g2('rs',p)['t'+z]){ U[`rs/${p}/t${z}`]={x:BL(z),at:now()}; s.w+=10; s.s+=6; } if(k==='note'&&RND()<.1&&!g2('nt',p)['c'+c]){ U[`nt/${p}/c${c}`]=BN(); s.s+=10; } if(k==='write'&&RND()<.06&&!(DB.wr||{})[p]){ U['wr/'+p]=(M().pack||'cyber')!=='cyber'?{a:`우리 마을이 가장 먼저 지켜야 할 가치는 ‘${P.tw[z%P.tw.length].n}’이다.`,b:BL(z)+' 실제로 방어전에서 그림자는 이 탑 앞에서 멈추었다.',c:'그렇지만 모든 경우에 똑같이 지키기는 어렵다고 말할 수도 있다. 이에 대해 나는 어려운 경우일수록 가장 약한 사람부터 살펴야 한다고 답하겠다.',at:now()}:{a:'가상공간에서 가장 먼저 지켜야 할 가치는 존중이다.',b:BL(z)+' 실제로 방어전에서 악플은 존중의 탑 앞에서 멈추었다.',c:'그렇지만 표현의 자유가 있다고 말할 수도 있다. 이에 대해 나는 자유도 남에게 해를 끼치면 멈추어야 한다고 답하겠다.',at:now()}; s.s+=50; s.w+=20; }
     s.t=s.d+s.q+s.w+s.s; U['sc/'+p]={...s,at:now()}; }); if(keys(U).length) wr(U); }
 /* =========================================================
    ⑪ 단원 팩 편집 — 고치기, 표 붙여넣기, 내보내기, 불러오기
@@ -855,11 +860,15 @@ const shrink=f=>new Promise((ok,no)=>{ const u=URL.createObjectURL(f), im=new Im
 let dirty=false, LASTK='';
 const typing=()=>{ const a=document.activeElement; return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='file'&&(a.dataset.d||a.dataset.ed||a.dataset.list); };
 function R(force){ const key=[MODE,ROOM,ph(),S().c,!!ME,PINOK].join(); if(key!==LASTK){ LASTK=key; force=true; if(!SIM) scrollTo(0,0); } if(typing()&&!force){ dirty=true; return; } dirty=false; document.body.className=(MODE==='teacher'?'t ':'')+(MODE==='board'?'isboard':'')+(MODE==='student'&&ME&&ph()==='bat'?'bat':'');
-  if(SOLO) patch($('#solobar'),`<div class="solob"><b>혼자 해 보기</b>${[['student','🐱 학생'],['teacher','👩‍🏫 선생님'],['board','📺 전광판']].map(([k,n])=>`<button class="btn sm ${MODE===k?'pri':'ghost'}" data-act="sMode" data-a="${k}">${n}</button>`).join('')}${flow()[si()+1]?btn(`다음: ${flow()[si()+1].n} ▶`,'sNext','','sm'):btn('처음부터','sRe','','sm')}</div>`);
+  if(TRY&&!DB.meta){ patch($('#solobar'),''); patch($app,tryIntro()); return; }
+  if(SOLO) patch($('#solobar'),`<div class="solob"><b>${TRY?'체험판':'혼자 해 보기'}</b>${[['student','<i>🐱 </i>학생'],['teacher','<i>👩‍🏫 </i>선생님'],['board','<i>📺 </i>전광판']].map(([k,n])=>`<button class="btn sm ${MODE===k?'pri':'ghost'}" data-act="sMode" data-a="${k}">${n}</button>`).join('')}${flow()[si()+1]?btn(`다음: ${flow()[si()+1].n} ▶`,'sNext','','sm nx'):btn('처음부터','sRe','','sm')}</div>`);
   if(MODE==='teacher'){ patch($app,!PINOK?TT.login():!ROOM?TT.home():!DB.meta?'<div class="wrap"><div class="card center">방을 여는 중이에요…</div></div>':!HOST()?TT.other():TT.main()); let o=$('#ov'); if(!o){ o=document.createElement('div'); o.id='ov'; document.body.appendChild(o); } patch(o,ED?editor():''); return; }
   if(MODE==='board'){ patch($app,DB.meta?board():'<div class="twrap"><div class="card">방을 불러오는 중이에요…</div></div>'); return; }
   if(!ROOM){ patch($app,V.code()); return; } if(!ME){ patch($app,V.join()); return; } if(!G) return; const k=ph(); if(k==='bat') battle(); else patch($app,V[k]()); }
-Object.assign(SA,{ sMode(k){ MODE=k; if(k==='teacher') UI.tt='go'; $app._h=null; R(true); }, sNext(){ go(1); }, sRe(){ location.reload(); } });
+Object.assign(SA,{ sMode(k){ MODE=k; if(k==='teacher') UI.tt='go'; $app._h=null; R(true); }, sNext(){ go(1); }, sRe(){ if(TRY) return SA.tryHome(); location.reload(); },
+  async tryGo(id){ await soloGo(id); }, async tryHome(){ SIM=null; ME=null; G=null; stepK=null; starK=''; ED=null; UI.d={}; UI.tt='go'; MODE='student'; document.body.classList.remove('hurry'); await backend.remove(BASE()); LASTK=''; R(true); scrollTo(0,0); } });
+/* 체험판 첫 화면 */
+function tryIntro(){ return `<div class="wrap">${say('꿈결 수비대 <b>체험판</b>이에요. 혼자서 학생, 선생님, 전광판 화면을 모두 써 볼 수 있어요. 아무것도 저장되지 않아요.')}<div class="card"><h2>🛡️ 어떤 단원으로 해 볼까요?</h2>${keys(PACKS).map((id,i)=>btn(esc(PACKS[id].name),'tryGo',id,'block xl '+(i?'ghost':'pri'))).join('<div style="height:12px"></div>')}<div class="muted" style="margin-top:14px">가상 학생 7명이 함께 들어와요. 위쪽 노란 줄에서 화면을 바꾸고, <b>다음</b>을 누르면 기다리지 않고 넘어가요.</div></div></div>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(b){ if(b.disabled) return; const f=TA[b.dataset.act]||SA[b.dataset.act]; if(!f) return; if(TA[b.dataset.act]&&!PINOK&&b.dataset.act!=='tLogin') return; if(document.activeElement&&document.activeElement!==b&&document.activeElement.blur) document.activeElement.blur(); f(b.dataset.a); return; }
   const s=e.target.closest('[data-oq]'); if(s){ e.preventDefault(); const i=+s.dataset.oq; UI.oq=UI.oq===i?null:i; R(true); } });
 document.addEventListener('input',e=>{ const t=e.target, d=t.dataset||{}; if(d.d){ UI.d[d.d]=t.value; if(ME&&/^(nt|w[abc]$|r\d)/.test(d.d)) LS.set(`tower_d_${ROOM}_${ME.pid}_${d.d}`,t.value); if(/^w[abc]$/.test(d.d)){ const x=D('wa')+D('wb')+D('wc'); const a=$('#wlen'),b=$('#wkw'); if(a) a.textContent=`${len(x)}/${P.wr.min}자`; if(b) b.textContent=`개념어 ${hits(x,P.words).length}/${P.wr.kw}`; } } else if(d.ed&&ED){ UI.dirty=1; es(d.ed,d.num?+t.value||0:t.value); } else if(d.list&&ED){ UI.dirty=1; es(d.list,t.value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean)); } });
@@ -880,9 +889,12 @@ let tk=0; setInterval(()=>{ const l=leftS(); document.querySelectorAll('[data-tm
   if(MODE==='student'&&SIM&&ph()==='bat'){ const h=l<=10&&l>0; if(h&&!document.body.classList.contains('hurry')){ document.body.classList.add('hurry'); if(+cfg().rev>1) toast(`🔥 마지막 10초! 정답 코인 ×${revM()}, 보너스 점수까지`); } if(h&&l!==UI.lt){ UI.lt=l; sfx.tick(); } }
   if(++tk%4===0){ hostTick(); if(MODE==='student') teamTick(); } },250);
 addEventListener('pagehide',()=>{ if(G&&ME) saveG(true); }); document.addEventListener('visibilitychange',()=>{ if(document.hidden&&G&&ME) saveG(true); });
+/* 혼자 해 보기 시작: 나와 가상 학생 7명으로 방을 연다 */
+async function soloGo(id){ MODE='student'; ME={pid:'b1n1'}; const pl={b1n1:{ban:1,no:1,g:1,av:0,at:now()}}; for(let i=2;i<=8;i++) pl['b1n'+i]={ban:1,no:i,g:Math.ceil(i/4),av:i%AV.length,bot:true,at:now()}; await sub(); await wr({meta:{step:0,label:'1학년 1반',host:TID,pack:id,rid:now().toString(36),at:now(),cfg:{...DEF,bat:4,mode:'group'}},pl}); loadG(null); G=newG(); R(true); }
 async function soloPack(id){ if(TRIAL) return; try{ const r=await fetch(`${FIREBASE_CONFIG.databaseURL}/${PACK_KEY}/${id}.json`), v=r.ok?await r.json():null; if(v&&v.json) await backend.update(PACK_KEY,{[id]:v}); }catch(e){} }
 (async()=>{ await initBackend(); ART.load(); requestAnimationFrame(loop);
-  if(SOLO){ const sp=qs.get('pack'); if(sp&&/^\w+$/.test(sp)) await soloPack(sp); MODE='student'; ME={pid:'b1n1'}; const pl={b1n1:{ban:1,no:1,g:1,av:0,at:now()}}; for(let i=2;i<=8;i++) pl['b1n'+i]={ban:1,no:i,g:Math.ceil(i/4),av:i%AV.length,bot:true,at:now()}; await sub(); await wr({meta:{step:0,label:'1학년 1반',host:TID,pack:qs.get('pack')||'cyber',rid:now().toString(36),at:now(),cfg:{...DEF,bat:4,mode:'group'}},pl}); loadG(null); G=newG(); backend.on(PACK_KEY,v=>{ XP=v||{}; packKey=''; setPack(); R(); }); R(true); return; }
+  if(TRY){ backend.on(PACK_KEY,v=>{ XP=v||{}; packKey=''; setPack(); R(); }); R(true); return; }
+  if(SOLO){ const sp=qs.get('pack'); if(sp&&/^\w+$/.test(sp)) await soloPack(sp); await soloGo(sp||'cyber'); backend.on(PACK_KEY,v=>{ XP=v||{}; packKey=''; setPack(); R(); }); return; }
   if(MODE==='teacher'){ backend.on(PACK_KEY,v=>{ XP=v||{}; packKey=''; setPack(); R(); }); backend.on(INDEX_KEY,v=>{ ROOMS=v||{}; R(); }); if(ROOM&&PINOK) openRoom(ROOM); R(true); return; }
   if(!ROOM){ R(true); return; } await sub(); if(MODE==='board'){ R(true); return; }
   const p=LS.get('tower_me_'+ROOM); if(p&&PL()[p]){ ME={pid:p}; await enterMe(); stepK=null; onData(); } R(true); })();
