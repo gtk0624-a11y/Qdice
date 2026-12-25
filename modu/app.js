@@ -31,8 +31,8 @@ function ask(title, body, ok) {
 }
 function qrSvg(text) {
   const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(); let p = '';
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) p += `M${x + 2} ${y + 2}h1v1h-1z`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 4}v${n + 4}H0z"/><path fill="#111" d="${p}"/></svg>`;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) p += `M${x + 4} ${y + 4}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 8}v${n + 8}H0z"/><path fill="#111" d="${p}"/></svg>`;
 }
 function qrPng(text) {
   const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), z = Math.ceil(900 / (n + 8)), c = document.createElement('canvas'); c.width = c.height = z * (n + 8);

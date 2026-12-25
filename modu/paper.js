@@ -2,7 +2,7 @@
    원본 가정통신문(한글, PDF, 워드)을 모양 그대로 띄우고 그 위에 QR을 얹어 인쇄합니다.
    PAPER.put(id, File) / del(id)      원본을 이 기기(IndexedDB)에 보관
    PAPER.mount(el, o)                 미리보기와 인쇄 단추. o = { doc, svg, names, keep, toast }
-   doc.qp = { pg, x, y, q, sh, fit }  QR 자리(mm). q는 QR 한 변, sh는 모양, fit은 't'·'b'면 통신문을 줄여 위·아래에 자리를 냄 */
+   doc.qp = { pg, x, y, q, sh, fit }  QR 자리(mm). q는 QR 한 변, sh는 모양, v는 판(2: 휴대폰이 잘 읽게 크게), fit은 't'·'b'면 통신문을 줄여 위·아래에 자리를 냄 */
 const PAPER = (() => {
   'use strict';
   const MM = 96 / 25.4, EDGE = 7, CDN = 'https://cdn.jsdelivr.net/npm/';
@@ -121,12 +121,12 @@ const PAPER = (() => {
   }
   /* 빈자리 찾기. 절취선이 있으면 잘려 나가지 않게 위에서부터 */
   function find(I, sz, up) {
-    for (const q of [30, 28, 26, 24, 22]) for (const sh of ['w', 't']) {
+    for (const q of [34, 32, 30, 28]) for (const sh of ['w', 't']) {
       const { w, h } = dim(sh, q), ys = []; for (let y = EDGE; y + h <= sz.h - EDGE; y++) ys.push(y); if (!up) ys.reverse();
       const far = Math.floor(sz.w - EDGE - w), xs = [Math.min(far, I.r - w)]; for (let x = far; x >= EDGE; x--) xs.push(x);
-      for (const y of ys) for (const x of xs) if (x >= EDGE && !I.n(x - 2, y - 2, w + 4, h + 4)) return { q, sh, x, y, fit: '' };
+      for (const y of ys) for (const x of xs) if (x >= EDGE && !I.n(x - 2, y - 2, w + 4, h + 4)) return { q, sh, x, y, fit: '', v: 2 };
     }
-    return strip({ q: 24, sh: 'w', fit: up ? 't' : 'b' }, sz, I);
+    return strip({ q: 30, v: 2, sh: 'w', fit: up ? 't' : 'b' }, sz, I);
   }
   function strip(p, sz, I) { const d = dim(p.sh, p.q); p.x = Math.min(sz.w - EDGE - d.w, sz.w / 2 + (I.r - sz.w / 2) * squeeze(p, I, sz).s - d.w); p.y = +(p.fit === 't' ? EDGE : sz.h - EDGE - d.h).toFixed(1); return p; }
   function squeeze(p, I, sz) {
@@ -141,7 +141,7 @@ const PAPER = (() => {
     const me = ++run, d = o.doc, live = () => me === run && el.isConnected;
     el.innerHTML = '<h2>QR 넣은 가정통신문</h2><p class="mu" style="margin:0">가정통신문을 원본 모양 그대로 펼치는 중입니다. 한글 파일은 처음 한 번만 몇 초 걸립니다.</p>';
     const src = await open(d); if (!live()) return;
-    let p = d.qp && d.qp.pg < src.n ? d.qp : null, I, sz, pg, k = 1;
+    let p = d.qp && d.qp.v === 2 && d.qp.pg < src.n ? d.qp : null, I, sz, pg, k = 1;
     const svg = o.svg;
     async function load(i) { pg = await src.page(i); sz = src.size(i); I = await ink(pg, sz); }
     async function toPage(i) { await load(i); p = { pg: i, ...find(I, sz, d.slip) }; }
@@ -153,7 +153,7 @@ const PAPER = (() => {
       <p style="margin:0 0 12px">QR을 끌어서 원하는 곳에 놓으세요.</p>
       ${src.n > 1 ? `<h3>QR을 넣을 쪽</h3><div class="chips" style="margin-bottom:12px">${Array.from({ length: Math.min(src.n, 12) }, (_, i) => `<button class="chip" data-pg="${i}">${i + 1}쪽</button>`).join('')}</div>` : ''}
       <h3>모양</h3><div class="chips" style="margin-bottom:12px">${Object.keys(BOX).map(s => `<button class="chip" data-sh="${s}">${BOX[s]}</button>`).join('')}</div>
-      <label class="f">크기<input type="range" min="18" max="45" step="1" data-q></label>
+      <label class="f">크기<input type="range" min="24" max="50" step="1" data-q></label>
       <label class="chk"><input type="checkbox" data-fit>통신문을 조금 줄여 QR 자리 만들기</label>
       <div class="row" style="margin-top:8px"><button class="btn s" data-p="auto">빈자리 다시 찾기</button><button class="btn s" data-p="file">${src.plain ? '원본 파일 넣기' : '다른 파일로 바꾸기'}</button></div><input type="file" accept=".hwp,.hwpx,.docx,.pdf" hidden>
       ${note ? `<p class="note b" style="margin:12px 0 0">${note}</p>` : ''}</div></div>`;
