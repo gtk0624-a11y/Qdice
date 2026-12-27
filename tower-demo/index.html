@@ -2331,7 +2331,7 @@ button{font-size:inherit;color:inherit;cursor:pointer;font-family:inherit} input
 .bar{height:16px;border-radius:4px;background:#dfe7f5;overflow:hidden;margin:3px 0} .bar>i{display:block;height:100%;background:var(--pri);transition:width .4s} .bar.g>i{background:#2fae78} .bar.r>i{background:var(--bad)}
 .tbl{width:100%;border-collapse:collapse;font-size:14.5px} .tbl td,.tbl th{padding:5px 6px;border-bottom:2px solid #e3eaf6;text-align:left;vertical-align:top} .tbl th{background:var(--pri2)} .num{text-align:right!important;font-variant-numeric:tabular-nums;font-family:var(--px)}
 .chat{height:170px;overflow:auto;background:#edf3fc;border-radius:8px;padding:8px;font-size:15px} .chat div{margin:3px 0}
-.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--navy);color:#fff;border:3px solid var(--sun);padding:9px 16px;border-radius:8px;z-index:130;max-width:92vw;text-align:center;font-family:var(--px);font-size:16px;animation:drop .3s cubic-bezier(.3,1.8,.5,1);pointer-events:none} @keyframes drop{from{transform:translate(-50%,-40px)}}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--navy);color:#fff;border:3px solid var(--sun);padding:9px 16px;border-radius:8px;z-index:130;max-width:92vw;text-align:center;font-family:var(--px);font-size:16px;animation:drop .3s cubic-bezier(.3,1.8,.5,1);pointer-events:none;width:max-content;max-width:min(92vw,560px)} @keyframes drop{from{transform:translate(-50%,-40px)}}
 .qr{display:inline-block;background:#fff;padding:8px;border-radius:8px;width:210px} .qr svg{width:100%;height:auto;display:block} .code{font-size:52px;letter-spacing:8px;color:var(--pri);font-family:var(--px);line-height:1.2}
 footer{text-align:center;color:#a9bbe4;font-size:12.5px;padding:4px 14px 24px} body.t footer{padding-bottom:110px}
 .steps{display:flex;gap:4px;overflow:auto;padding:4px 0 8px} .steps span{flex:none;font-size:12.5px;padding:2px 8px;border-radius:5px;background:#25407a;color:#c4d5fa;font-family:var(--px)} .steps span.on{background:var(--sun);color:var(--navy)} .steps span.done{background:#21614c;color:#d6ffe9}
@@ -2904,7 +2904,7 @@ function onEv(e){ const B=P.ch[(SIM||{c:1}).c-1].boss;
   else if(e.k==='wave'){ ART.banner(`${P.en[e.e].e} ${P.en[e.e].n}이(가) 몰려온다`); tone(220,.15,'sawtooth',.04); }
   else if(e.k==='leak'){ if(e.e===-1) toast(`${B.n}이(가) 마을에 들어왔어요. 마을 힘 -6`); shake(); sfx.no(); vib(60); ART.leak(); if(e.st) setTimeout(()=>pop(-e.st,'도둑맞음','mycoin',true),100); }
   else if(e.k==='hold'){ ART.hold(e.s); tone(150,.06,'square',.035); }
-  else if(e.k==='tired'){ const T=P.tw[e.t]; ART.tired(e.s); shake(5); tone(130,.22,'sawtooth',.05); if(!(Date.now()-(UI.tw||0)<9000)){ UI.tw=Date.now(); toast(`💤 ${T.n} 수비대가 지쳐 길이 뚫렸어요! ${e.bad?'이 그림자에 더 잘 맞는 가치를 찾아봐요':'문제를 맞히면 더 빨리 일어나요'}`); } }
+  else if(e.k==='tired'){ const T=P.tw[e.t]; ART.tired(e.s); shake(5); tone(130,.22,'sawtooth',.05); if(!(Date.now()-(UI.tw||0)<9000)){ UI.tw=Date.now(); toast(`💤 ${T.n} 수비대가 지쳤어요! ${e.bad?'더 잘 맞는 가치를 찾아봐요':'문제를 맞히면 빨리 일어나요'}`); } }
   else if(e.k==='back'){ ART.build(e.s); tone(520,.1); } else if(e.k==='rally') ART.rally();
   else if(e.k==='block') toast('🛡️ 방패가 막아 냈어요');
   else if(e.k==='build'){ ART.build(e.s); sfx.boom(); shake(4); } else if(e.k==='up'){ ART.build(e.s,1); sfx.ok(); } else if(e.k==='awake'){ ART.build(e.s,2); sfx.win(); shake(); confetti(40); toast('✨ 탑이 깨어났어요!'); }
