@@ -61,6 +61,13 @@ dialog{border:0;border-radius:16px;padding:20px;width:min(520px,calc(100vw - 28p
 .mon{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:6px;margin-top:4px}.mon input{margin:0!important}
 .big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}.big3 b{display:block;font-size:26px;color:var(--dk)}
 .rule{padding:12px 0;border-top:1px solid var(--line)}
+.drop{display:block;border:2px dashed #7fb5a8;background:var(--soft);border-radius:12px;padding:14px;margin:10px 0 14px;text-align:center;cursor:pointer;position:relative}.drop b{display:block;color:var(--dk)}.drop span{font-size:14px;color:var(--mut)}.drop input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.drop:focus-within{outline:3px solid var(--pink)}
+body.over .drop{border-color:var(--pink);background:var(--pinkb)}body.over::after{content:"여기에 놓으세요";position:fixed;inset:10px;border:4px dashed var(--pink);border-radius:18px;background:#ffffffb8;display:grid;place-items:center;font-size:30px;font-weight:700;color:#a81c3e;pointer-events:none;z-index:99}
+.cw{position:relative}.cw .card{height:100%;padding-right:96px}.cw>.b{position:absolute;right:14px;top:14px}
+table.att{border-collapse:separate;border-spacing:0;font-size:15px;min-width:100%}.att th,.att td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:center;font-weight:400;white-space:nowrap}.att th{font-weight:600}.att small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+.att .k{position:sticky;left:0;background:#fff;text-align:left;border-right:1px solid var(--line);z-index:1}.att th button{border:0;background:none;color:var(--dk);font-weight:600;text-decoration:underline;min-height:32px;padding:0 2px}
+.att .a1{background:var(--pinkb);color:#a81c3e;font-weight:700}.att .a2{background:var(--yel);color:#5d4700;font-weight:700}.att .a3{background:#e4ebfa;font-weight:700}
+.doc table.bl td{height:8mm}
 /* 출력 미리보기 */
 #pv{position:fixed;inset:0;background:#5d6d68;overflow:auto;z-index:50}
 .pvb{position:sticky;top:0;background:var(--ink);color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2;left:0}

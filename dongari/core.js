@@ -120,12 +120,14 @@ async function openSes(c, s) { return { i: await decOr(c.key, s.i, null), r: awa
 const listSes = ses => Object.entries(ses || {}).filter(([, s]) => s.i).map(([id, s]) => ({ id, ...s.i, s })).sort((a, b) => (a.d + a.p).localeCompare(b.d + b.p));
 const sesOf = cid => listSes(T.ses[cid]);
 const stOf = x => x.s?.st || '';
-const memOn = (c, x) => sortM(c.mem.filter(m => inOn(m, x.d)));
+/* 확인을 마친 날에 기록이 없는 학생은 그날 부원이 아니었던 것으로 본다 (나중에 넣은 학생이 출석으로 잡히지 않게) */
+const on = (m, x) => inOn(m, x.d) && !(stOf(x) === 'done' && x.s.r?.at && !(m.id in x.s.r.at));
+const memOn = (c, x) => sortM(c.mem.filter(m => on(m, x)));
 const atOf = (x, mid) => x.s?.r?.at?.[mid] ?? 0;
 const hr1 = n => Math.round(n * 10) / 10;
 /* 한 학생의 출결. 담당교사가 확인한 활동만 센다 */
 function tally(m, L, g) {
-  const my = L.filter(x => inOn(m, x.d)), n = k => my.filter(x => atOf(x, m.id) === k).length, N = [0, 1, 2, 3].map(n), den = my.length - (g.ex === 'out' ? N[3] : 0);
+  const my = L.filter(x => on(m, x)), n = k => my.filter(x => atOf(x, m.id) === k).length, N = [0, 1, 2, 3].map(n), den = my.length - (g.ex === 'out' ? N[3] : 0);
   const ok = Math.max(0, N[0] + N[2] + (g.ex === 'in' ? N[3] : 0) - (g.late > 0 ? Math.floor(N[2] / g.late) : 0));
   return { my: my.length, N, den, ok, rate: den ? ok / den * 100 : 0, h: hr1(my.filter(x => { const a = atOf(x, m.id); return a !== 1 && (a !== 3 || g.ex === 'in'); }).reduce((a, x) => a + x.h, 0)) };
 }

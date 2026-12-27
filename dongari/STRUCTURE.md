@@ -10,7 +10,10 @@
 | 활동일지, 출석부, 운영 결과, 운영계획서, 현황표, 입력 대상 명단, 엑셀 | `print.js` (`docLog`, `docAtt`, `docRes`, `docPlan`, `docAll`, `docSg`, `xls`) |
 | 담당교사 화면, 하루치 일지, 명단, 기록 기준(`vRule`), 쓰는 법 | `teacher.js` |
 | 전체 현황, 신청 승인, 설정 | `admin.js` |
+| 화면 속 출석부(담당교사·회장 공용), 빈 출석부, 출석부 엑셀 | `print.js` (`attBox`, `attBl`, `attX`) |
 | 회장 화면, 개설 신청서 | `leader.js` |
+| 파일 끌어넣기: 명단·출석부 알아보기 | `import.js` (`readFile`, `gridOf`, `markOf`, `attImport`) |
+| 한글·워드·PDF 표 읽기 (엑셀은 `../gyomu/lib/xlsx.full.min.js`, 한글 풀기는 `../gusul/hwp.js`) | `docread.js` |
 | 저장, 암호, 출결 계산(`tally`), 생기부 판정(`judge`), 사진 | `core.js` |
 | 연습판 자료 / 첫 화면과 주소 | `demo.js` / `main.js` |
 
