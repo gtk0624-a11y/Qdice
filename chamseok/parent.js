@@ -12,19 +12,19 @@ function inkPad(c) {
 }
 /* 서명 양식. 학부모 휴대폰과 접수대가 같이 씁니다. done(답) 이 끝나야 닫힙니다 */
 function signForm(el, P, o, done) {
-  const T = TY[P.ty], st = { rel: '' }, RL = ['어머니', '아버지', '조부모', '그 밖'];
-  el.innerHTML = `${T.staff ? '' : `<p class="lb">학생과의 관계</p><div class="yn four">${RL.map(x => `<button type="button" data-rel="${x}" aria-pressed="false">${x}</button>`).join('')}</div>`}
-    ${P.nm && !T.staff ? `<label class="f">오신 분 성함<input id="sgn" maxlength="20" autocomplete="${o.desk ? 'off' : 'name'}" value="${esc(o.nm || '')}"></label>` : ''}
+  const T = TY[P.ty], st = { rel: '' }, RL = ['어머니', '아버지', '조부모', '그 밖의 보호자'], etc = RL[3];
+  el.innerHTML = `${T.staff ? '' : `${o.who ? `<p class="note b"><b>${esc(o.who)}</b> 학생의 보호자로 참석했음을 서명합니다.</p>` : ''}<p class="lb">학생과 어떤 사이인가요?</p><div class="yn">${RL.map(x => `<button type="button" data-rel="${x}" aria-pressed="false">${x}</button>`).join('')}</div><label class="f" id="sgrw" style="margin-top:10px" hidden>관계 (이모, 삼촌처럼 적어 주세요)<input id="sgr" maxlength="10" autocomplete="off"></label>`}
+    ${P.nm && !T.staff ? `<label class="f">보호자 성함<input id="sgn" maxlength="20" autocomplete="${o.desk ? 'off' : 'name'}" value="${esc(o.nm || '')}"></label>` : ''}
     <div class="pad"><div class="row"><b>서명</b><button type="button" class="btn s" id="sgc">지우기</button></div><canvas id="sgv" aria-label="서명 칸"></canvas></div>
     <p class="note r" id="sge" role="alert" hidden></p><button type="button" class="btn pri big wide" id="sgo">서명 마치기</button>${o.desk ? '<p style="margin-top:10px"><button type="button" class="btn wide" id="sgp">종이 등록부에 서명하셨어요</button></p>' : ''}`;
   const pad = inkPad($('#sgv', el)), er = m => { const e = $('#sge', el); e.textContent = m; e.hidden = false; };
-  $$('[data-rel]', el).forEach(b => b.onclick = () => { st.rel = b.dataset.rel; $$('[data-rel]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  $$('[data-rel]', el).forEach(b => b.onclick = () => { st.rel = b.dataset.rel; $('#sgrw', el).hidden = st.rel !== etc; $$('[data-rel]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); });
   $('#sgc', el).onclick = () => pad.clear(); let busy = false;
   const go = async pp => {
     if (busy) return; const nm = $('#sgn', el) ? $('#sgn', el).value.trim() : '', sg = pp ? '' : pad.get();
-    if (!T.staff && !st.rel) return er('학생과의 관계를 골라 주세요.'); if ($('#sgn', el) && !nm) { $('#sgn', el).focus(); return er('성함을 적어 주세요.'); } if (!pp && !sg) return er('서명 칸에 손가락으로 서명해 주세요.');
+    if (!T.staff && !st.rel) return er('학생과의 관계를 골라 주세요.'); const rel = st.rel === etc ? $('#sgr', el).value.replace(/\s+/g, ' ').trim() || etc : st.rel; if ($('#sgn', el) && !nm) { $('#sgn', el).focus(); return er('성함을 적어 주세요.'); } if (!pp && !sg) return er('서명 칸에 손가락으로 서명해 주세요.');
     busy = true; const b = $('#sgo', el); b.disabled = true; b.textContent = '보내는 중';
-    try { await done({ y: 's', rel: st.rel, nm, sg, ...(pp ? { pp: 1 } : {}) }); } catch (x) { busy = false; b.disabled = false; b.textContent = '서명 마치기'; er('보내지 못했습니다. 서명은 그대로 있으니 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
+    try { await done({ y: 's', rel, nm, sg, ...(pp ? { pp: 1 } : {}) }); } catch (x) { busy = false; b.disabled = false; b.textContent = '서명 마치기'; er('보내지 못했습니다. 서명은 그대로 있으니 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
   };
   $('#sgo', el).onclick = () => go(); if ($('#sgp', el)) $('#sgp', el).onclick = () => go(1);
 }
@@ -123,7 +123,7 @@ async function parent(L) {
       page(hd() + `<div class="card done"><div class="seal">서명<br>완료</div><h2>${T.staff ? '서명이 등록부에 들어갔습니다' : '어서 오세요'}</h2>${T.staff ? '' : `<p>${mine.map(x => esc(x.rel)).join(', ')} 서명이 등록부에 들어갔습니다.</p>`}${P.af ? `<p class="pre">${esc(P.af)}</p>` : ''}${after()}${T.staff ? '' : '<p><button class="btn" data-p="more">함께 온 분도 서명하기</button></p>'}</div>${P.fb ? fbBox() : ''}${swap()}`); return;
     }
     page(hd() + (S ? `<p class="note b"><b>${esc(sesT(S))}</b>${gate && L.ses ? '' : ' <button class="btn s" data-p="sesX">다른 수업</button>'}</p>` : '') + '<section class="card"><h2>참석 서명</h2><div id="sf"></div></section>' + swap());
-    signForm($('#sf'), P, { nm: more ? '' : LS.get('chamseok.name', '') }, async o => { await put({ ...o, ses, g: gate || '' }); if (o.nm && !more) LS.set('chamseok.name', o.nm); keep({ s: [...(sent.s || []), { rel: o.rel, ses }] }); more = false; draw(); scrollTo(0, 0); });
+    signForm($('#sf'), P, { who: me.g0 ? (me.gg ? me.gg + ' ' : '') + me.w : me.w, nm: more ? '' : LS.get('chamseok.name', '') }, async o => { await put({ ...o, ses, g: gate || '' }); if (o.nm && !more) LS.set('chamseok.name', o.nm); keep({ s: [...(sent.s || []), { rel: o.rel, ses }] }); more = false; draw(); scrollTo(0, 0); });
   }
   app.addEventListener('click', async e => {
     const c = e.target.closest('[data-cl]'); if (c) { pick = c.dataset.cl; $$('[data-cl]').forEach(b => b.setAttribute('aria-pressed', b === c)); return; }
@@ -157,7 +157,7 @@ async function desk(code, sec) {
   }
   function form(c, s, g) {
     page(head('<button class="btn" data-d="back">그만두기</button>') + `<section class="card fm"><h2>${esc(whoOf(g ? { gu: 1 } : c, g || { n: s[1], nm: s[2] }))}${T.staff ? ' 선생님' : ' 보호자님'}</h2><div id="sf"></div></section>`); scrollTo(0, 0);
-    signForm($('#sf'), P, { desk: 1 }, async o => { const k = g ? rid(10) : s[0]; try { await post(code, c, { k, ...(g ? { gn: g.nm, gg: g.gg } : {}), ...o, ses, g: W.gate }); } catch (e) { throw e; } did[key(k)] = 1; LS.set(DK, did); if (W.cl.length > 1) cl = null; list(); toast('서명을 받았습니다'); });
+    signForm($('#sf'), P, { desk: 1, who: whoOf(g ? { gu: 1 } : c, g || { n: s[1], nm: s[2] }) }, async o => { const k = g ? rid(10) : s[0]; try { await post(code, c, { k, ...(g ? { gn: g.nm, gg: g.gg } : {}), ...o, ses, g: W.gate }); } catch (e) { throw e; } did[key(k)] = 1; LS.set(DK, did); if (W.cl.length > 1) cl = null; list(); toast('서명을 받았습니다'); });
   }
   app.addEventListener('click', async e => {
     const c = e.target.closest('[data-dc]'); if (c) { cl = W.cl.find(x => x.id === c.dataset.dc); return list(); }
