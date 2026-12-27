@@ -670,3 +670,7 @@ service cloud.firestore {
 ## v262 동의줍줍 연결 (js/dongui.js) — 메뉴 「동의줍줍」 (#/dg)
 - 별도 앱 `../dongui/`. 같은 사이트 주소라 동의줍줍이 이 브라우저 localStorage `dongui.cal`([{d,t,id}] 마감일·파기일)에 적은 것을 `allEvents()`에 kind '동의서'로 넣음. 학생 이름·답은 읽지 않고, S 에도 저장하지 않음(기기 연동 없음).
 - 메뉴 화면은 다가오는 마감·파기 목록과 [동의줍줍 열기]. 목록을 누르면 `dongui/#o=문서id`로 그 회수판이 열림.
+
+## v263 참석줍줍 연결 (js/chamseok.js) — 메뉴 「참석줍줍」 (#/cs)
+- 별도 앱 `../chamseok/`. 참석줍줍이 이 브라우저 localStorage `chamseok.cal`([{d,t,id}] 행사 날짜·회신 마감·자료 정리일)에 적은 것을 `allEvents()`에 kind '참석'으로 넣음. 이름·서명은 읽지 않고 S 에도 저장하지 않음(기기 연동 없음).
+- 목록을 누르면 `chamseok/#o=행사id`로 그 현황판이 열림.
