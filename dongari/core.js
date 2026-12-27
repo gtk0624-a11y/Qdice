@@ -73,25 +73,13 @@ function readRoster(txt) {
 const newMem = (x, from) => ({ id: rid(6), no: x.no, name: x.name, ...(from ? { from } : {}) });
 const inOn = (m, d) => (!m.from || m.from <= d) && (!m.to || d < m.to);
 const sortM = a => a.sort((x, y) => x.no.localeCompare(y.no));
-/* 활동일 붙여넣기: 4/2 1~2교시 메모 */
-function readDays(txt, yr) {
-  const ok = [], bad = [];
-  for (const raw of txt.split(/\r?\n/)) {
-    const l = raw.trim(); if (!l) continue;
-    const m = l.match(/^(?:(20\d\d)\s*[.\-\/년]\s*)?(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*[.일]?\s*(?:\([^)]*\))?\s*(.*)$/); if (!m) { bad.push(l); continue; }
-    const mo = +m[2], da = +m[3], y = m[1] ? +m[1] : mo < 3 ? yr + 1 : yr, d = `${y}-${pad(mo)}-${pad(da)}`, t = new Date(d + 'T00:00');
-    if (t.getMonth() + 1 !== mo || t.getDate() !== da) { bad.push(l); continue; }
-    const pm = m[4].match(/^([\d\s,~\-]*\d)\s*교시\s*(.*)$/); let ps = new Set();
-    if (pm) for (const x of pm[1].split(',')) { const [a, b] = x.split(/[~\-]/).map(v => +v.trim()); if (a) for (let i = a; i <= (b || a) && i < 10; i++) ps.add(i); }
-    if (!ps.size) { bad.push(l); continue; }
-    ok.push({ d, p: pm[1].replace(/\s/g, '').replace('-', '~') + '교시', h: ps.size, note: pm[2] || '' });
-  }
-  return { ok, bad };
-}
-
-/* ---------- 교사용 자료 ---------- */
+/* ---------- 자료 ---------- */
 const AT = ['출석', '결석', '지각', '공결'], MK = ['○', '/', '△', '공'];
-const T = { role: '', K: null, prv: null, meta: null, cal: {}, clubs: {}, ses: {}, ent: {} };
+const MON = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const T = { role: '', K: null, prv: null, meta: null, clubs: {}, ses: {} };
+/* 학교 기준. 기재요령에는 출석률·시간 숫자가 없고 입력 대상 범위를 학업성적관리위원회가 정한다 */
+const CFG = { apply: true, sign: '', rate: 80, hr: 0, ex: 'in', late: 0, due: '', com: '' };
+const cfg = () => ({ ...CFG, ...(T.meta?.cfg || {}) });
 async function openSchool(rawK, role) {
   T.K = await impK(rawK); T.role = role; T.meta = await get('meta'); if (!T.meta) throw new Error('이 주소의 학교 판이 없습니다.');
   T.prv = await prvK(await dec(T.K, T.meta.prv)); await loadBase();
@@ -104,52 +92,76 @@ async function login(pass) {
 }
 async function createSchool(name, yr, tp, ap) {
   const k = newKey(), K = await impK(k), kp = await CS.generateKey(EC, true, ['deriveKey']), j = await CS.exportKey('jwk', kp.privateKey);
-  const meta = { name, yr, pub: { x: j.x, y: j.y }, prv: await enc(K, { x: j.x, y: j.y, d: j.d }), kt: await enc(await kdf(tp, CODE), { k }), ka: await enc(await kdf(ap, CODE), { k }), at: Date.now(), cfg: { apply: true, sign: '' } };
-  await req('PUT', 'meta', meta); return k;
+  await req('PUT', 'meta', { name, yr, pub: { x: j.x, y: j.y }, prv: await enc(K, { x: j.x, y: j.y, d: j.d }), kt: await enc(await kdf(tp, CODE), { k }), ka: await enc(await kdf(ap, CODE), { k }), at: Date.now(), cfg: { ...CFG, due: `${yr}-11-30` } }); return k;
 }
 async function loadBase() {
-  const [cal, cl] = await Promise.all([get('cal'), get('clubs')]); T.cal = cal || {};
-  const o = {}; await Promise.all(Object.entries(cl || {}).map(async ([id, c]) => { try { o[id] = await openClub(id, c); } catch (e) { console.warn('동아리를 읽지 못함', id); } })); T.clubs = o;
+  const cl = await get('clubs') || {}, o = {}; await Promise.all(Object.entries(cl).map(async ([id, c]) => { try { o[id] = await openClub(id, c); } catch (e) { console.warn('동아리를 읽지 못함', id); } })); T.clubs = o;
 }
-async function openClub(id, c) { const { ck } = await dec(T.K, c.k), key = await impK(ck); return { id, ck, key, ...(await dec(key, c.i)), mem: await dec(key, c.m), rec: await decOr(T.K, c.t, {}), v: c.v || {} }; }
-const clubI = c => ({ name: c.name, type: c.type, tea: c.tea || '', place: c.place || '', ras: c.ras || '', intro: c.intro || '' });
+async function openV(key, v) { const o = {}; for (const t in v || {}) o[t] = v[t] === true ? { ok: 1 } : await decOr(key, v[t], { ok: 1 }); return o; }
+async function openClub(id, c) { const { ck } = await dec(T.K, c.k), key = await impK(ck); return { id, ck, key, ...(await dec(key, c.i)), mem: await dec(key, c.m), rec: await decOr(T.K, c.t, {}), v: await openV(key, c.v) }; }
+const clubI = c => ({ name: c.name, tea: c.tea || '', place: c.place || '', when: c.when || '', ras: c.ras || '', intro: c.intro || '', plan: c.plan || '', mon: c.mon || {}, ok: c.ok || '', mid: c.mid ? 1 : 0 });
 async function saveClub(c, what = 'imt') {
-  const b = {}; if (!c.id) { c.id = rid(8); c.ck = newKey(); c.key = await impK(c.ck); c.rec = c.rec || {}; c.v = c.v || {}; b.k = await enc(T.K, { ck: c.ck }); what = 'imt'; }
+  const b = {}; if (!c.id) { c.id = rid(8); c.ck = newKey(); c.key = await impK(c.ck); c.rec = c.rec || {}; c.v = {}; b.k = await enc(T.K, { ck: c.ck }); what = 'imt'; }
   if (what.includes('i')) b.i = await enc(c.key, clubI(c)); if (what.includes('m')) b.m = await enc(c.key, sortM(c.mem)); if (what.includes('t')) b.t = await enc(T.K, c.rec);
   await patch('clubs/' + c.id, b); T.clubs[c.id] = c; T.ses[c.id] = T.ses[c.id] || {}; return c;
 }
-const loadSes = async cid => { T.ses[cid] = await openSess(T.clubs[cid], await get('ses/' + cid)); };
-async function openSess(c, raw) { const o = {}; await Promise.all(Object.entries(raw || {}).map(async ([id, s]) => { o[id] = await openSes(c, s); })); return o; }
-async function openSes(c, s) { return { i: await decOr(c.key, s.i, null), r: await decOr(c.key, s.r, null), ret: await decOr(c.key, s.ret, ''), tk: await decOr(c.key, s.tk, ''), t: await decOr(T.K, s.t, {}), st: s.st || '', n: s.n || 0, rt: s.t || '' }; }
-async function openEnt(raw) { const o = {}; await Promise.all(Object.entries(raw || {}).map(async ([m, e]) => { const x = await unseal(T.prv, e.s); if (x) o[m] = { a: x.a || '', b: x.b || '', at: e.at || 0 }; })); return o; }
-const loadEnt = async cid => { const raw = await get('ent/' + cid) || {}, o = {}; for (const s in raw) o[s] = await openEnt(raw[s]); T.ent[cid] = o; };
-/* 활동 목록: 학교가 정한 날(창체) + 동아리가 만든 날 */
-function mergeSes(type, cal, ses) {
-  const L = [];
-  if (type === 'c') for (const id in cal) L.push({ id, ...cal[id], ...(ses[id]?.i || {}), s: ses[id] });
-  for (const id in ses) if (ses[id].i && !(type === 'c' && cal[id])) L.push({ id, ...ses[id].i, s: ses[id] });
-  return L.sort(byD);
+/* 회장 링크를 새로 만들면 열쇠를 바꾸고 기록을 모두 새 열쇠로 다시 잠근다. 옛 링크로는 열 수 없다 */
+async function rekey(id) {
+  await loadSes(id); const c = T.clubs[id]; if (!c) throw new Error('지워진 동아리입니다.'); const ck = newKey(), key = await impK(ck), b = { [`clubs/${c.id}/k`]: await enc(T.K, { ck }), [`clubs/${c.id}/i`]: await enc(key, clubI(c)), [`clubs/${c.id}/m`]: await enc(key, c.mem) }, S = T.ses[c.id];
+  for (const t in c.v) if (c.v[t].u) b[`clubs/${c.id}/v/${t}`] = await enc(key, c.v[t]);
+  for (const x in S) for (const k of ['i', 'r', 'ret']) if (S[x][k]) b[`ses/${id}/${x}/${k}`] = await enc(key, S[x][k]);
+  const im = await req('GET', c.id, undefined, true) || {}, o = {}; for (const s in im) for (const k in im[s]) { const v = await decOr(c.key, im[s][k], null); if (v) o[`${s}/${k}`] = await enc(key, v); }
+  await patch('', b); if (Object.keys(o).length) await req('PATCH', c.id, o, true); c.ck = ck; c.key = key; await loadSes(c.id);
 }
-const sesOf = cid => mergeSes(T.clubs[cid].type, T.cal, T.ses[cid] || {});
+/* 회장이나 다른 선생님이 바꾼 것까지 새로 받는다 */
+const loadSes = async cid => { const [cr, sr] = await Promise.all([get('clubs/' + cid), get('ses/' + cid)]), raw = sr || {}, o = {}; if (!cr) { delete T.clubs[cid]; delete T.ses[cid]; return; } const c = T.clubs[cid] = await openClub(cid, cr); await Promise.all(Object.entries(raw).map(async ([id, s]) => { o[id] = await openSes(c, s); })); T.ses[cid] = o; };
+const loadAll = async () => { await loadBase(); await Promise.all(Object.keys(T.clubs).map(loadSes)); };
+async function openSes(c, s) { return { i: await decOr(c.key, s.i, null), r: await decOr(c.key, s.r, null), ret: await decOr(c.key, s.ret, ''), st: s.st || '', p: s.p || 0, rr: s.r || '' }; }
+const listSes = ses => Object.entries(ses || {}).filter(([, s]) => s.i).map(([id, s]) => ({ id, ...s.i, s })).sort((a, b) => (a.d + a.p).localeCompare(b.d + b.p));
+const sesOf = cid => listSes(T.ses[cid]);
 const stOf = x => x.s?.st || '';
-const due = x => x.d <= today() && stOf(x) !== 'skip';
 const memOn = (c, x) => sortM(c.mem.filter(m => inOn(m, x.d)));
-const atOf = (x, mid) => x.s?.t?.at?.[mid] ?? x.s?.r?.at?.[mid] ?? 0;
-const entOf = (cid, sid) => Object.entries(T.ent[cid]?.[sid] || {}).sort((a, b) => a[1].at - b[1].at);
-/* 고르지 않아도 먼저 낸 다섯 명의 글은 일지에 들어간다 */
-function picks(c, x) { const p = x.s?.t?.pick || {}; return entOf(c.id, x.id).filter(([m], i) => c.mem.some(k => k.id === m) && (p[m] ?? (i < 5 ? 1 : 0))); }
-const nameOf = (c, mid) => c.mem.find(m => m.id === mid)?.name || '';
-const bodyAuto = (c, x) => c.type === 'z' ? x.s?.r?.body || '' : picks(c, x).filter(e => e[1].a).map(e => '· ' + e[1].a).join('\n');
-const feelAuto = (c, x) => picks(c, x).filter(e => e[1].b).map(e => `· ${e[1].b} (${nameOf(c, e[0])})`).join('\n');
-const bodyOf = (c, x) => x.s?.t?.body ?? bodyAuto(c, x), feelOf = (c, x) => x.s?.t?.feel ?? feelAuto(c, x);
-function sumAt(c, L) { let a = 0, n = 0; for (const x of L) for (const m of memOn(c, x)) { n++; if (atOf(x, m.id) !== 1) a++; } return n ? Math.round(a / n * 100) : 0; }
-async function savT(cid, sid, extra = {}) {
-  const c = T.clubs[cid], x = sesOf(cid).find(y => y.id === sid), s = T.ses[cid][sid] = T.ses[cid][sid] || { t: {}, st: '', n: 0 };
-  const b = { ...extra, t: await enc(T.K, s.t) }; if (!s.i && x) { s.i = { d: x.d, p: x.p, h: x.h, place: x.place || c.place || '', note: x.note || '' }; b.i = await enc(c.key, s.i); }
-  s.rt = b.t; await patch(`ses/${cid}/${sid}`, b); if ('st' in extra) s.st = extra.st || '';
+const atOf = (x, mid) => x.s?.r?.at?.[mid] ?? 0;
+const hr1 = n => Math.round(n * 10) / 10;
+/* 한 학생의 출결. 담당교사가 확인한 활동만 센다 */
+function tally(m, L, g) {
+  const my = L.filter(x => inOn(m, x.d)), n = k => my.filter(x => atOf(x, m.id) === k).length, N = [0, 1, 2, 3].map(n), den = my.length - (g.ex === 'out' ? N[3] : 0);
+  const ok = Math.max(0, N[0] + N[2] + (g.ex === 'in' ? N[3] : 0) - (g.late > 0 ? Math.floor(N[2] / g.late) : 0));
+  return { my: my.length, N, den, ok, rate: den ? ok / den * 100 : 0, h: hr1(my.filter(x => { const a = atOf(x, m.id); return a !== 1 && (a !== 3 || g.ex === 'in'); }).reduce((a, x) => a + x.h, 0)) };
 }
+/* 생기부 입력 대상 판정: y 대상, n 아님, q 선생님이 정해야 함, d 다른 동아리와 겹침 */
+function judge(c) {
+  const g = cfg(), L = sesOf(c.id).filter(x => stOf(x) === 'done');
+  return sortM([...c.mem]).map(m => {
+    const t = tally(m, L, g), ov = c.rec?.ov?.[m.id]; let s, why;
+    if (ov) [s, why] = [ov.v, '직접 정함' + (ov.w ? ': ' + ov.w : '')];
+    else if (c.mid) [s, why] = ['n', '학기 중에 구성한 동아리'];
+    else if (!t.den) [s, why] = ['q', '확인한 활동이 없음'];
+    else if (m.to) [s, why] = ['q', '중간에 나감'];
+    else if (t.rate < g.rate) [s, why] = ['n', `출석률 ${g.rate}% 미만`];
+    else if (g.hr && t.h < g.hr) [s, why] = ['n', `${g.hr}시간 미만`];
+    else if (m.from) [s, why] = ['q', '중간에 들어옴'];
+    else [s, why] = ['y', ''];
+    return { m, c, ...t, s, why };
+  });
+}
+function judgeAll() { const A = Object.values(T.clubs).flatMap(judge), k = {}; for (const r of A) if (r.s === 'y') (k[r.m.no] = k[r.m.no] || []).push(r); for (const no in k) if (k[no].length > 1) for (const r of k[no]) { r.s = 'd'; r.why = '동아리 두 곳 이상: ' + k[no].map(x => x.c.name).join(', '); } return A; }
+const SN = { y: ['입력 대상', 'd'], n: ['대상 아님', 'n'], q: ['정해 주세요', 'z'], d: ['하나만 고르세요', 'r'] };
+const introS = c => `(${c.name}: 자율동아리)${c.intro ? ' ' + c.intro : ''}`, introN = c => [...introS(c)].length;
 const base = () => location.origin + location.pathname;
 const clubURL = c => `${base()}#c=${CODE}.${c.id}.${c.ck}`;
+/* 사진: 동아리 열쇠로 잠가 따로 둔다 */
+async function shrink(f) { const u = URL.createObjectURL(f), i = new Image(); i.src = u; try { await i.decode(); } catch { throw new Error('이 사진은 열 수 없습니다. JPG나 PNG 사진으로 넣어 주세요.'); } const k = Math.min(1, 1000 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); return c.toDataURL('image/jpeg', .72); }
+const PIC = {};
+async function pics(cid, key, x) { if (!x.s?.p) return PIC[x.id] = []; const r = await req('GET', `${cid}/${x.id}`, undefined, true) || {}, o = []; for (const k of Object.keys(r).sort()) { const v = await decOr(key, r[k], null); if (v) o.push({ k, u: v.u }); } return PIC[x.id] = o; }
+async function picAdd(cid, key, sid, f) { const P = PIC[sid] || [], u = await shrink(f), k = P.some(p => p.k === 'a') ? 'b' : 'a'; await req('PUT', `${cid}/${sid}/${k}`, await enc(key, { u }), true); PIC[sid] = [...P, { k, u }]; await patch(`ses/${cid}/${sid}`, { p: PIC[sid].length }); return PIC[sid].length; }
+async function picDel(cid, sid, k) { await req('DELETE', `${cid}/${sid}/${k}`, undefined, true); PIC[sid] = PIC[sid].filter(p => p.k !== k); await patch(`ses/${cid}/${sid}`, { p: PIC[sid].length }); return PIC[sid].length; }
+const picBox = (sid, ed) => { const P = PIC[sid] || []; return `<div class="ph">${P.map(p => `<figure><img src="${p.u}" alt="활동 사진">${ed ? `<button type="button" class="b s" data-a="picDel" data-s="${sid}" data-k="${p.k}">빼기</button>` : ''}</figure>`).join('')}</div>${ed && P.length < 2 ? `<label class="b" style="margin-top:8px">사진 넣기 (두 장까지)<input type="file" accept="image/*" data-c="pic" data-s="${sid}" hidden></label>` : ''}`; };
+const timeF = (place, i) => { const [a, b] = (i?.p || '16:00~17:00').split('~'); return `<label class="f">날짜<input type="date" name="d" required max="${today()}" value="${i?.d || today()}"></label><div class="g2"><label class="f">시작<input type="time" name="t1" required value="${a}"></label><label class="f">끝<input type="time" name="t2" required value="${b}"></label></div><label class="f">장소<input name="place" maxlength="30" value="${E(i?.place || place)}"></label>`; };
+function readTime(o) { const m = t => { const [a, b] = t.split(':').map(Number); return a * 60 + b; }, n = m(o.t2) - m(o.t1); if (n <= 0) throw new Error('끝나는 시간을 시작보다 늦게 넣어 주세요.'); if (o.d > today()) throw new Error('앞으로 할 활동은 그날 기록하세요.'); return { d: o.d, p: `${o.t1}~${o.t2}`, h: hr1(n / 60), place: o.place.trim() }; }
+const planF = c => `<label class="f">활동 목적과 내용<textarea name="plan" rows="4" required maxlength="800" placeholder="왜 모였고 무엇을 하려는지 쓰세요.">${E(c.plan)}</textarea></label><p style="margin:14px 0 4px"><b>월별 계획</b> <span class="mut">활동하지 않는 달은 비워 두세요.</span></p>${MON.map(m => `<label class="mon"><span>${m}월</span><input name="mon${m}" maxlength="80" aria-label="${m}월 계획" value="${E(c.mon?.[m])}"></label>`).join('')}`;
+const readMon = o => Object.fromEntries(MON.filter(m => (o['mon' + m] || '').trim()).map(m => [m, o['mon' + m].trim()]));
+const dday = d => { if (!d) return ''; const n = Math.round((new Date(d + 'T00:00') - new Date(today() + 'T00:00')) / 864e5); return n > 0 ? `${n}일 남음` : n ? `${-n}일 지남` : '오늘까지'; };
 
 /* ---------- 화면 도구 ---------- */
 let tt; function toast(s) { const t = $('#toast'); const d = document.querySelector('dialog[open]'); (d || document.body).append(t); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => { t.classList.remove('on'); document.body.append(t); }, 3200); }
