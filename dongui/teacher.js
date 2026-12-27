@@ -1,19 +1,28 @@
 /* 동의줍줍 · 선생님 화면
    담당 선생님: 보관함 열쇠(#t=)로 모든 동의서를 만들고 봄 / 담임 선생님: 반 링크(#c=)로 자기 반 회수판만 봄 */
 async function teacher() {
-  const app = $('#app'); let V = 'home', D = null, C = null, bx = LS.get(K('box'), null), docs = {}, set = LS.get(K('set'), { sc: '', lv: 'm' }), LOG = [], loaded = false, timer = 0;
-  let mine = LS.get(K('cls'), []); /* 담임 링크 [{d, c, s, n, ti}] */
+  const app = $('#app'); let V = 'home', D = null, C = null, bx = null, docs = {}, set = LS.get(K('set'), { sc: '', lv: 'm' }), LOG = [], loaded = false, timer = 0;
+  let mine = []; /* 담임 링크 [{d, c, s, n, ti}] */
   const LVN = { e: '초등학교', m: '중학교', h: '고등학교' };
 
   /* ── 주소로 들어온 열쇠 ── */
-  const hs = location.hash, ht = /^#t=([a-z0-9]+)\.([\w-]+)$/.exec(hs), hc = /^#c=([a-z0-9]+)\.([a-z0-9]+)\.([\w-]+)$/.exec(hs), ho = /^#o=([a-z0-9]+)$/.exec(hs); /* #o: 업무파탈에서 그 회수판 바로 열기 */
-  if (ht || hc || ho) history.replaceState(null, '', location.pathname + location.search);
-  if (ht && (!bx || bx.id === ht[1] || await ask('다른 보관함을 여시겠어요?', '지금 이 기기에서 쓰던 동의서 목록 대신 링크의 목록이 열립니다. 지금 목록의 열쇠 링크를 적어 두지 않았다면 먼저 복사해 두세요.', '링크의 목록 열기'))) { bx = { id: ht[1], key: ht[2], ok: 1 }; LS.set(K('box'), bx); }
-  const newBox = () => { if (!bx) { bx = { id: rid(12), key: b64(crypto.getRandomValues(new Uint8Array(24))) }; LS.set(K('box'), bx); } };
+  const hs = location.hash, ht = /^#t=([a-z0-9]+)\.([\w-]+)$/.exec(hs), hc = /^#c=([a-z0-9]+)\.([a-z0-9]+)\.([\w-]+)$/.exec(hs), ho = /^#o=([a-z0-9]+)$/.exec(hs), hk = /^#k=([\w-]+\.[\w-]+\.[\w-]+)$/.exec(hs); /* #o: 업무파탈에서 그 회수판 바로 열기 */
+  if (ht || hc || ho || hk) history.replaceState(null, '', location.pathname + location.search);
+  /* 열쇠 갈무리: 실제 자료는 비밀번호로 잠가 두고, 체험판은 그냥 둡니다 */
+  const keep = async () => { if (!DEMO && await SAFE.keep({ bx, mine })) return; LS.set(K('box'), bx); LS.set(K('cls'), mine); };
+  const needPw = async () => { if (DEMO || SAFE.on) return; await SAFE.gate('new'); await keep(); };
+  /* 같은 브라우저의 다른 탭에서 잠그거나 고친 것을 맞춥니다 */
+  if (!DEMO) addEventListener('storage', async e => { if (e.key !== 'dongui.lock') return; if (!e.newValue || !SAFE.on) return location.reload(); const v = await SAFE.read(JSON.parse(e.newValue)); if (!v || (bx && v.bx && v.bx.id !== bx.id)) return location.reload(); bx = v.bx || bx; mine = v.mine; });
+  if (!DEMO) SAFE.before = async () => { if (sv) await saveD(); };
+  { const lk = !DEMO && SAFE.locked(); let g = null; if (lk) { g = await SAFE.gate('open', lk); if (g) ({ bx, mine } = g.v); } if (!g) { bx = LS.get(K('box'), null); mine = LS.get(K('cls'), []); }
+    if (hk && !DEMO) { let v = g && await SAFE.tryPw(g.pw, hk[1]); if (!v) v = (await SAFE.gate('link', hk[1])).v; if (!bx || bx.id === v.id || await ask('다른 보관함을 여시겠어요?', '지금 이 기기에서 쓰던 동의서 목록 대신 링크의 목록이 열립니다. 지금 목록은 「다른 기기에서 쓰기」 링크가 있어야 다시 열 수 있습니다.', '링크의 목록 열기')) bx = { ...v, ok: 1 }; await keep(); }
+    if (!DEMO && !SAFE.on && (bx || mine.length || hc || ht)) await needPw(); app.innerHTML = '<p style="padding:24px">여는 중입니다</p>'; }
+  if (ht && (!bx || bx.id === ht[1] || await ask('다른 보관함을 여시겠어요?', '지금 이 기기에서 쓰던 동의서 목록 대신 링크의 목록이 열립니다. 지금 목록의 열쇠 링크를 적어 두지 않았다면 먼저 복사해 두세요.', '링크의 목록 열기'))) { bx = { id: ht[1], key: ht[2], ok: 1 }; await keep(); }
+  const newBox = async () => { if (!bx) { bx = { id: rid(12), key: b64(crypto.getRandomValues(new Uint8Array(24))) }; await keep(); } };
 
   /* ── 저장: 동의서와 명단은 보관함 열쇠로 잠가 서버에만 둡니다 ── */
   const BOX = () => 'donguibox_' + bx.id; let sv = 0;
-  const saveD = async () => { clearTimeout(sv); sv = 0; if (!D || D.own === 0) return; newBox(); D.at = Date.now(); docs[D.id] = D; await api(`${BOX()}/${D.id}`, 'PUT', await lock(bx.key, 'doc', D)); };
+  const saveD = async () => { clearTimeout(sv); sv = 0; if (!D || D.own === 0) return; await newBox(); D.at = Date.now(); docs[D.id] = D; await api(`${BOX()}/${D.id}`, 'PUT', await lock(bx.key, 'doc', D)); };
   const soon = () => { clearTimeout(sv); if (D && D.own === 0) return; sv = setTimeout(() => saveD().catch(e => toast(e.message)), 900); };
   const saveSet = async () => { LS.set(K('set'), { sc: set.sc, lv: set.lv }); if (bx) await api(`${BOX()}/_set`, 'PUT', await lock(bx.key, 'set', { ...set, log: LOG })); };
   addEventListener('visibilitychange', () => { if (document.hidden && sv) saveD().catch(() => { }); });
@@ -36,7 +45,7 @@ async function teacher() {
     D = d; C = cls; R = {}; T = {}; got = new Set(); off = ''; await relink();
     const ks = await idb(s => s.getAllKeys(rng(D.id))), vs = await idb(s => s.getAll(rng(D.id)));
     if (ks) for (let i = 0; i < ks.length; i++) { const cl = D.cl.find(c => c.id === vs[i].c); if (cl) await take(cl, ks[i].split('/')[1], vs[i].s); }
-    clock(D.id); while (busy) await new Promise(r => setTimeout(r, 50)); await sync();
+    clock(D.id); if (D.own !== 0 && (D.rot || []).length) try { if (await publish(1)) await moveOld(); } catch (e) { } while (busy) await new Promise(r => setTimeout(r, 50)); await sync();
   }
   async function sync() {
     if (busy || !D || !D.pubAt) return; busy = true; const d = D, sig = () => JSON.stringify([Object.values(R).map(r => r.at), T]), was = sig();
@@ -72,7 +81,7 @@ async function teacher() {
     home() {
       const L = Object.values(docs).sort((a, b) => b.at - a.at), dead = L.filter(d => d.pubAt && d.end <= today());
       const row = d => { const n = d.cl.reduce((a, c) => a + c.st.length, 0); return `<a class="it" href="#" data-open="${d.id}"><span><b>${esc(d.ti || '제목 없는 동의서')}</b><small>${d.pubAt ? `${n}명 · ${esc(kday(d.due))} 마감` : '만드는 중'}</small></span><i class="tag ${d.pubAt ? (d.due < today() ? '' : 'on') : 'r'}">${d.pubAt ? (d.due < today() ? '마감' : '받는 중') : '이어서'}</i></a>`; };
-      return head('도디쌤의 동의줍줍', '동의서와 확인서를 QR이나 문자 링크로 받아 한곳에 모읍니다', bx || DEMO ? '<button class="btn s" data-a="key">다른 기기에서 쓰기</button>' : '') + `
+      return head('도디쌤의 동의줍줍', '동의서와 확인서를 QR이나 문자 링크로 받아 한곳에 모읍니다', (bx || DEMO ? '<button class="btn s" data-a="key">다른 기기에서 쓰기</button>' : '') + (SAFE.on ? '<button class="btn s" data-a="lock">지금 잠그기</button>' : '')) + `
       ${DEMO ? '<p class="note b">체험판입니다. 이 브라우저 안에만 저장되고 학생은 모두 예시입니다.</p>' : ''}${off ? `<p class="note r">${esc(off)} <button class="btn s" data-a="retry">다시 열기</button></p>` : ''}
       ${dead.map(d => `<div class="note r"><b>${esc(d.ti)}</b> 자료를 지울 날(${esc(kday(d.end))})이 되었습니다. <button class="btn s red" data-a="kill" data-id="${d.id}">파기하기</button></div>`).join('')}
       ${mine.length ? `<section class="card list"><h2>우리 반 회수판</h2>${mine.map((m, i) => `<a class="it" href="#" data-mine="${i}"><span><b>${esc(m.ti)}</b><small>${esc(m.n)} · ${esc(kday(m.due))} 마감</small></span><i class="tag on">열기</i></a>`).join('')}</section>` : ''}
@@ -191,6 +200,23 @@ async function teacher() {
     for (const m of D.mv || []) { const s = people().find(x => x.k === m.k); if (s) await paper(s, m.a, m.f); } D.mv = [];
     set.sc = D.sc; set.lv = D.lv; if (!DEMO || !quiet) await keepTpl(); await saveD(); saveSet().catch(() => { }); cal(); if (!quiet) toast(first ? '학생별 QR을 만들었습니다' : '고친 내용을 올렸습니다'); return first ? 'first' : true;
   }
+  /* 담임 링크 새로 만들기: 반 번호와 열쇠를 모두 바꾸고 낸 답을 새 열쇠로 옮긴 뒤 옛 자리를 지웁니다. 옛 링크로는 아무것도 열리지 않습니다 */
+  async function rotate(ids) {
+    if (!showLintOk()) throw new Error('빠진 칸을 채운 뒤 다시 눌러 주세요.'); const old = D.cl.filter(c => ids.includes(c.id)); D.rot = [...(D.rot || []), ...old.map(({ st, ...c }) => c)];
+    D.cl = await Promise.all(D.cl.map(async c => ids.includes(c.id) ? { id: rid(6), g: c.g, c: c.c, sec: b64(crypto.getRandomValues(new Uint8Array(18))), ...await pair(), st: c.st } : c));
+    await relink(); await saveD(); await publish(1); await moveOld(); C = null; await open(D, D.cl.length === 1 ? D.cl[0] : null);
+  }
+  async function moveOld() {
+    for (const o of [...D.rot]) {
+      const [r, t, q] = await Promise.all([api(`${ROOM(D.id)}/r/${o.id}`), api(`${ROOM(D.id)}/t/${o.id}`), api(`${ROOM(D.id)}/q`)]), up = {}, find = f => people().find(f);
+      for (const id in r || {}) try { const x = await unseal(o, r[id]), s = find(s => s.k === x.k); if (s) { up[`r/${s.cl.id}/${id}m`] = { ...await seal(s.cl, x), at: r[id].at }; up[`q/${id}m`] = s.cl.id; } } catch (e) { }
+      for (const h in t || {}) try { const x = await unlock(o.sec, 't', t[h].d), s = find(s => s.h === h); if (s && (!T[h] || (T[h].z || 0) <= (x.z || 0))) up[`t/${s.cl.id}/${h}`] = { d: await lock(s.cl.sec, 't', x), at: SV }; } catch (e) { }
+      if (Object.keys(up).length) await api(ROOM(D.id), 'PATCH', up);
+      const del = { ['r/' + o.id]: null, ['t/' + o.id]: null, ['c/' + o.id]: null }; for (const id in q || {}) if (q[id] === o.id) del['q/' + id] = null; await api(ROOM(D.id), 'PATCH', del);
+      D.rot = D.rot.filter(x => x.id !== o.id); await saveD();
+    }
+    await idb(s => s.delete(rng(D.id)));
+  }
   /* 내 양식: 학생 정보 없이 내용만 남겨 다음에 그대로 씁니다. 원본 파일은 이 기기에만 있습니다 */
   const copyFile = async (a, b) => { const f = await PAPER.kit.get(a); if (f) await PAPER.put(b, { name: f.name, arrayBuffer: async () => f.buf }); return !!f; };
   async function keepTpl() { const L = set.tp = set.tp || []; D.tp = D.tp || rid(8); const x = JSON.parse(JSON.stringify({ id: D.tp, mode: D.mode, ti: D.ti, sg: D.sg, lv: D.lv, msg: D.msg, sm: D.sm, items: D.items, b: D.b, qp: D.qp || null })), i = L.findIndex(q => q.id === x.id); if (i >= 0) L.splice(i, 1); else if (D.mode === 'orig') await copyFile('dg_' + D.id, 'dgt_' + x.id); L.unshift(x); L.splice(40).forEach(q => PAPER.del('dgt_' + q.id)); }
@@ -231,7 +257,7 @@ async function teacher() {
 
   /* ── 종이 훑기 ── */
   async function scan() {
-    let on = true, stream = null, last = '', lt = 0, n = 0, cur = null; const kakao = /KAKAOTALK/i.test(navigator.userAgent);
+    let on = true, stream = null, last = '', lt = 0, n = 0, cur = null; const kakao = /KAKAOTALK/i.test(navigator.userAgent), out = D.own === 0 ? clsUrl(D.cl[0]) : await pwUrl();
     const beep = ok => { try { const A = scan.ac = scan.ac || new AudioContext(), o = A.createOscillator(), g = A.createGain(), t = A.currentTime; o.connect(g); g.connect(A.destination); o.frequency.value = ok ? 880 : 200; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); o.start(t); o.stop(t + .27); } catch (e) { } if (navigator.vibrate) navigator.vibrate(ok ? 60 : [60, 60, 60]); };
     await box(`<div class="scan"><video id="vid" playsinline muted></video><p id="sm" aria-live="polite">종이의 QR을 화면 안에 비춰 주세요</p></div><div id="sr"></div><div class="row end"><span id="sn" class="mu">0장 훑음</span><button class="btn pri" value="">그만 훑기</button></div>`, d => {
       d.classList.add('full'); d.addEventListener('close', () => { on = false; if (stream) stream.getTracks().forEach(t => t.stop()); });
@@ -239,8 +265,8 @@ async function teacher() {
       d.addEventListener('click', async e => { const b = e.target.closest('[data-e]'); if (!b || !cur) return; const s = cur.s; cur.a[b.dataset.e] = cur.a[b.dataset.e] ? 0 : 1; card(); try { await paper(s, cur.a, cur.f); } catch (x) { toast(x.message); } });
       const card = () => { $('#sr', d).innerHTML = cur ? `<div class="hit"><b>${esc(whoOf(cur.s.cl, cur.s))}</b>${D.items.some(q => q.j !== 3) ? '<p class="mu sm">「안 함」에 표시했으면 그 항목을 누르세요</p>' : ''}<div class="chips">${D.items.map((q, i) => q.j === 3 ? '' : `<button class="chip ${cur.a[i] ? '' : 'neg'}" data-e="${i}">${esc(q.s || q.t)}: ${cur.a[i] ? YES(q) : NO(q)}</button>`).join('')}</div></div>` : ''; };
       async function hit(t) {
-        let u; try { u = new URL(t).searchParams; } catch (e) { beep(0); return say('동의서 QR이 아닙니다'); } if (!u.get('s')) { beep(0); return say('동의서 QR이 아닙니다'); } if (u.get('d') !== D.id) { beep(0); return say('다른 동의서의 QR입니다'); }
-        const s = people().find(x => x.k === u.get('s')); if (!s) { beep(0); return say(D.own === 0 ? '우리 반 명단에 없는 학생입니다' : '명단에 없는 학생입니다'); }
+        let u; SAFE.touch(); try { u = stuOf(new URL(t)); } catch (e) { } if (!u) { beep(0); return say('동의서 QR이 아닙니다'); } if (u.d !== D.id) { beep(0); return say('다른 동의서의 QR입니다'); }
+        const s = people().find(x => x.k === u.s); if (!s) { beep(0); return say(D.own === 0 ? '우리 반 명단에 없는 학생입니다' : '명단에 없는 학생입니다'); }
         const x = stat(s); if (x && x.w === '휴대폰') { beep(1); cur = null; card(); return say(`${esc(s.nm)} 학생은 휴대폰으로 이미 냈습니다`); }
         if (x) { beep(1); cur = { s, a: x.a.slice(), f: x.f }; card(); return say(`${esc(s.nm)} 이미 훑은 종이입니다`); }
         cur = { s, a: D.items.map(() => 1), f: [] }; card(); try { await paper(s, cur.a, []); beep(1); $('#sn', d).textContent = ++n + '장 훑음'; say(`<b>${esc(s.nm)}</b> 받았습니다`); } catch (e) { beep(0); cur = null; card(); say(esc(e.message)); }
@@ -248,7 +274,7 @@ async function teacher() {
       scan.hit = hit;
       (async () => {
         try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); } catch (e) {
-          if (kakao) return say(`카카오톡 안에서는 카메라가 열리지 않습니다. <a class="btn s" href="kakaotalk://web/openExternal?url=${encodeURIComponent(selfUrl())}">기본 브라우저로 열기</a>`);
+          if (kakao) return say(`카카오톡 안에서는 카메라가 열리지 않습니다. <a class="btn s" href="kakaotalk://web/openExternal?url=${encodeURIComponent(out)}">기본 브라우저로 열기</a>`);
           return say(e && e.name === 'NotAllowedError' ? '카메라 사용을 허용한 뒤 다시 눌러 주세요. 카메라 없이 「이름을 눌러 종이 회수 표시하기」로도 됩니다.' : '이 기기에서 카메라를 찾지 못했습니다. 휴대폰에서 열거나 「이름을 눌러 종이 회수 표시하기」를 쓰세요.');
         }
         if (!on) return stream.getTracks().forEach(t => t.stop()); const v = $('#vid', d); v.srcObject = stream; try { await v.play(); } catch (e) { }
@@ -263,8 +289,7 @@ async function teacher() {
       })();
     }); if (V === 'board') draw();
   }
-  const clsUrl = c => `${BASE}${DEMO ? '?demo=1' : ''}#c=${D.id}.${c.id}.${c.sec}`, keyUrl = () => `${BASE}${DEMO ? '?demo=1' : ''}#t=${bx.id}.${bx.key}`;
-  const selfUrl = () => D && D.own === 0 ? clsUrl(D.cl[0]) : keyUrl();
+  const clsUrl = c => `${BASE}${DEMO ? '?demo=1' : ''}#c=${D.id}.${c.id}.${c.sec}`, keyUrl = () => `${BASE}${DEMO ? '?demo=1' : ''}#t=${bx.id}.${bx.key}`, pwUrl = async () => SAFE.on ? `${BASE}#k=${await SAFE.enc({ id: bx.id, key: bx.key })}` : keyUrl();
   const tsv = L => L.map(s => [s.cl.g || '', s.cl.c || '', s.n, s.nm].join('\t')).join('\n');
 
   function book() {
@@ -286,8 +311,8 @@ async function teacher() {
   async function openDoc(id) { const d = docs[id]; await relinkFor(d); tab = -1; if (!d.pubAt) { D = d; C = null; R = {}; T = {}; return go('edit'); } D = d; toast('회수판을 여는 중입니다'); await open(d, d.cl.length === 1 ? d.cl[0] : null); go('board'); }
   async function openCls(m) {
     let p, c; try { const [a, b] = await Promise.all([api(ROOM(m.d) + '/pub'), api(`${ROOM(m.d)}/c/${m.c}`)]); p = a && JSON.parse(a.j); c = b && await unlock(m.s, 'cls', b); } catch (e) { if (/인터넷|서버/.test(e.message)) { off = e.message; return go('home'); } }
-    if (!p || !c) { mine = mine.filter(x => x.d !== m.d || x.c !== m.c); LS.set(K('cls'), mine); go('home'); return tell('회수판을 열 수 없습니다', '담당 선생님이 자료를 지웠거나 링크가 바뀌었습니다. 새 링크를 받아 주세요.'); }
-    const d = { ...p, id: m.d, own: 0, pubAt: 1, cl: [{ ...c, id: m.c, sec: m.s }] }; await relinkFor(d); const e = { ...m, n: clsOf(c), ti: p.ti, due: p.due }; mine = [e, ...mine.filter(x => x.d !== m.d || x.c !== m.c)].slice(0, 20); LS.set(K('cls'), mine); cal();
+    if (!p || !c) { mine = mine.filter(x => x.d !== m.d || x.c !== m.c); await keep(); go('home'); return tell('회수판을 열 수 없습니다', '담당 선생님이 자료를 지웠거나 링크가 바뀌었습니다. 새 링크를 받아 주세요.'); }
+    const d = { ...p, id: m.d, own: 0, pubAt: 1, cl: [{ ...c, id: m.c, sec: m.s }] }; await relinkFor(d); const e = { ...m, n: clsOf(c), ti: p.ti, due: p.due }; mine = [e, ...mine.filter(x => x.d !== m.d || x.c !== m.c)].slice(0, 20); await keep(); cal();
     tab = -1; await open(d, d.cl[0]); go('board');
   }
 
@@ -301,7 +326,7 @@ async function teacher() {
     paste: () => { const v = $('#txt').value; if (v.trim().length < 2) return toast('글을 먼저 넣어 주세요'); const L = READ.textLines(v), g = guess(L), ti = L[0].s.length < 60 && !L[0].cells ? L[0].s : g.ti; fresh({ mode: 'text', ti, b: L.slice(L[0].s === ti ? 1 : 0, 300).map(l => l.cells ? { r: l.cells } : { s: l.s }), items: g.items.map(x => ({ t: x.t, s: x.s, j: x.j || 0, o: x.o, z: x.z, p: '', c: '', k: '', no: '', f: [] })) }); },
     add: () => { D.items.push({ t: '', s: '', p: '', c: '', k: '1년', no: '', f: [] }); soon(); draw(); $('#t' + (D.items.length - 1)).focus(); }, del: b => { D.items.splice(+b.dataset.n, 1); soon(); draw(); },
     modu: async () => { await copy([D.ti, ...D.items.flatMap((x, i) => [`${i + 1}. ${x.t}`, `목적: ${x.p}`, `항목: ${x.c}`, `보유 기간: ${x.k}`, x.to ? `제공받는 곳: ${x.to}` : '', x.no])].filter(Boolean).join('\n'), '글을 복사했습니다. 열린 창에 붙여 넣으세요'); window.open('../modu/', '_blank', 'noopener'); },
-    toRoster: async () => { if (showLintOk()) { try { await saveD(); saveSet().catch(() => { }); go('roster'); } catch (e) { toast(e.message); } } },
+    toRoster: async () => { if (showLintOk()) { try { await needPw(); await saveD(); saveSet().catch(() => { }); go('roster'); } catch (e) { toast(e.message); } } },
     rsAdd: () => useRoster(ROSTER.text($('#rs').value, defs())), rsFile: () => $('#rfile').click(), rsLast: () => useRoster({ list: set.ro.map(x => ({ ...x })), bad: [] }),
     rsCls: async b => { const c = D.cl.find(x => x.id === b.dataset.c); let t = ''; const v = await box(`<h2>${esc(clsOf(c))}</h2><p class="mu">한 줄에 「번호 이름 보호자번호」. 번호는 없어도 됩니다. 줄을 지우거나 더하면 됩니다.</p><textarea rows="12" id="rc">${esc(c.st.map(s => [s.n, s.nm, s.t ? telShow(s.t) : ''].join(' ').trim()).join('\n'))}</textarea><div class="row end"><button class="btn" value="">그만두기</button><button class="btn pri" value="1">이대로 바꾸기</button></div>`, d => { d.addEventListener('click', () => { t = $('#rc', d).value; }, true); }); if (!v) return; const x = ROSTER.text(t, { g: c.g, c: c.c }); await useRoster({ list: [...D.cl.filter(q => q !== c).flatMap(q => q.st.map(s => ({ g: q.g, c: q.c, n: s.n, nm: s.nm, t: s.t }))), ...x.list.map(s => ({ ...s, g: c.g, c: c.c }))], bad: x.bad }); },
     pub: async b => { b.disabled = true; try { const r = await publish(); if (r === 'first') { sel = new Set(D.cl.map(c => c.id)); D.first = 1; await open(D, D.cl.length === 1 ? D.cl[0] : null); go('print'); } else if (r) { if (C) C = D.cl.find(c => c.id === C.id) || null; if (!C && D.cl.length === 1) C = D.cl[0]; go('board'); } } catch (e) { toast(e.message); } b.disabled = false; },
@@ -321,8 +346,15 @@ async function teacher() {
     xlsx: () => { save(`${D.ti} ${C ? clsOf(C) : ''} ${today()}.xlsx`, book()); toast('엑셀 파일을 받았습니다'); },
     signed: () => { const L = people(C).map(s => { const x = stat(s); return x && x.w === '휴대폰' ? Object.assign(Object.create(s), { ans: x, k: s.k, n: s.n, nm: s.nm, cl: s.cl }) : null; }).filter(Boolean); if (!L.length) return toast('휴대폰으로 낸 사람이 아직 없습니다'); SHEET.print(SHEET.form(D, L)); },
     sms: b => sms(people().find(s => s.k === b.dataset.s)),
-    links: () => box(`<h2>담임 링크</h2><p>반마다 링크가 다릅니다. 받은 선생님은 자기 반 회수판만 보고, 종이를 훑고, 안 낸 집에 알릴 수 있습니다.</p><div class="lk">${D.cl.map(c => `<p class="row"><b>${esc(clsOf(c))}</b><button class="btn s" data-l="${c.id}">링크 복사</button></p>`).join('')}</div><p class="mu sm">학생 이름이 보이는 링크이니 담임 선생님께만 보내 주세요.</p><div class="row end"><button class="btn" data-l="all">모든 반 한꺼번에 복사</button><button class="btn pri" value="">닫기</button></div>`, d => { d.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; const f = c => `[${D.ti}] ${clsOf(c)} 회수판\n${clsUrl(c)}`; copy(b.dataset.l === 'all' ? D.cl.map(f).join('\n\n') : f(D.cl.find(c => c.id === b.dataset.l))); b.textContent = '복사했습니다'; }); }),
-    key: async () => { newBox(); const u = keyUrl(); await copy(u, '열쇠 링크를 복사했습니다'); bx.ok = 1; LS.set(K('box'), bx); await tell('열쇠 링크를 복사했습니다', '내 다른 컴퓨터나 휴대폰에서 이 링크를 열면 동의서 목록이 그대로 이어집니다. 모든 반의 명단과 서명이 보이는 링크이니 나만 보는 곳에 두세요. 잃어버리면 다시 만들 수 없습니다.'); draw(); },
+    links: () => box(`<h2>담임 링크</h2><p>반마다 링크가 다릅니다. 받은 선생님은 자기 반 회수판만 보고, 종이를 훑고, 안 낸 집에 알릴 수 있습니다.</p><div class="lk">${D.cl.map(c => `<p class="row"><b>${esc(clsOf(c))}</b><button class="btn s" data-l="${c.id}">링크 복사</button><button class="btn s" value="${c.id}">새로 만들기</button></p>`).join('')}</div><p class="mu sm">학생 이름이 보이는 링크이니 담임 선생님께만 보내 주세요. 잘못 보냈으면 「새로 만들기」를 누르세요. 먼저 보낸 링크는 바로 열리지 않게 되고, 낸 답과 학생 QR은 그대로입니다.</p><div class="row end"><button class="btn" data-l="all">모든 반 한꺼번에 복사</button><button class="btn pri" value="">닫기</button></div>`, d => { d.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; const f = c => `[${D.ti}] ${clsOf(c)} 회수판\n${clsUrl(c)}`; copy(b.dataset.l === 'all' ? D.cl.map(f).join('\n\n') : f(D.cl.find(c => c.id === b.dataset.l))); b.textContent = '복사했습니다'; }); }).then(async v => {
+      const c = D.cl.find(x => x.id === v); if (!c || !await ask(`${clsOf(c)} 담임 링크를 새로 만들까요?`, '먼저 보낸 링크로는 회수판이 더 열리지 않습니다. 새 링크를 담임 선생님께 다시 보내 주세요.', '새로 만들기')) return;
+      toast('새 링크를 만드는 중입니다'); try { const { g, c: n } = c; await rotate([c.id]); draw(); const x = D.cl.find(q => q.g === g && q.c === n), u = `[${D.ti}] ${clsOf(x)} 회수판\n${clsUrl(x)}`; if (await box(`<h2>새 링크를 만들었습니다</h2><p>${esc(clsOf(x))} 옛 링크는 이제 열리지 않습니다.</p><div class="row end"><button class="btn" value="">닫기</button><button class="btn pri" value="1">새 링크 복사</button></div>`)) copy(u); } catch (e) { toast(e.message); }
+    }),
+    lock: () => SAFE.now(),
+    key: async () => {
+      if (!DEMO) await needPw(); await newBox(); const u = await pwUrl(); bx.ok = 1; await keep(); draw(); await copy(u, '링크를 복사했습니다'); if (DEMO) return tell('링크를 복사했습니다', '실제로 쓸 때는 비밀번호로 잠긴 링크가 나옵니다.');
+      if (await box(`<h2>링크를 복사했습니다</h2><p>다른 컴퓨터나 휴대폰에서 이 링크를 열고 <b>지금 비밀번호</b>를 넣으면 동의서 목록이 그대로 이어집니다. 비밀번호를 모르면 링크만으로는 열리지 않습니다.</p><p class="mu">비밀번호를 잊을 때를 위해 비상 열쇠도 한 번 받아 두세요. 이 파일은 비밀번호 없이 모든 반이 열리니 집 서랍처럼 나만 아는 곳에 두세요.</p><div class="row end"><button class="btn" value="sos">비상 열쇠 파일 받기</button><button class="btn pri" value="">닫기</button></div>`)) { save('동의줍줍 비상 열쇠.txt', new Blob([`도디쌤의 동의줍줍 비상 열쇠\r\n비밀번호를 잊었을 때 아래 주소를 열고 새 비밀번호를 정하세요.\r\n이 주소는 비밀번호 없이 모든 반 자료가 열립니다. 다른 사람에게 보내지 마세요.\r\n\r\n${keyUrl()}\r\n`], { type: 'text/plain' })); toast('비상 열쇠 파일을 받았습니다'); }
+    },
     close: async () => { const v = await box(`<h2>마감과 파기</h2><p>휴대폰 제출은 ${esc(kday(D.due))}이 지나면 저절로 닫힙니다. 날짜는 「내용 고치기」에서 바꿉니다.</p><p><button class="btn" value="shut">${D.shut ? '휴대폰 제출 다시 열기' : '지금 바로 휴대폰 제출 닫기'}</button></p><p class="mu">보관할 자료는 「엑셀로 받기」와 「휴대폰 제출본 인쇄·PDF」로 먼저 받아 두세요. 서버 자료는 ${esc(kfull(D.end))}에 지우도록 알려 드립니다.</p><p><button class="btn del" value="kill">서버 자료 지금 파기하기</button></p><div class="row end"><button class="btn pri" value="">닫기</button></div>`); if (v === 'shut') { D.shut = D.shut ? 0 : 1; try { await publish(1); toast(D.shut ? '닫았습니다' : '다시 열었습니다'); } catch (e) { D.shut = D.shut ? 0 : 1; toast(e.message); } draw(); } if (v === 'kill') kill(D.id); },
     kill: b => kill(b.dataset.id), logp: b => SHEET.print(logSheet(LOG[+b.dataset.i])),
     demo0: () => { Object.keys(localStorage).filter(k => /^dongui\.demo/.test(k)).forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => /^dongui\.sent/.test(k) && k.includes('.demo')).forEach(k => localStorage.removeItem(k)); location.reload(); }
@@ -344,7 +376,7 @@ async function teacher() {
     soon(); clearTimeout(showLint.t); showLint.t = setTimeout(showLint, 700);
   });
 
-  if (DEMO) await seed();
+  if (DEMO) await seed(); bx = bx || (DEMO ? LS.get(K('box'), null) : null);
   draw();
   if (hc) { await openCls({ d: hc[1], c: hc[2], s: hc[3] }); pull().catch(() => { }); }
   else { try { await pull(); } catch (e) { off = e.message; loaded = true; } if (ho && V === 'home' && docs[ho[1]]) await openDoc(ho[1]); else if (V === 'home') draw(); }
@@ -352,14 +384,14 @@ async function teacher() {
 
   /* ── 체험판 자료 ── */
   async function seed() {
-    if (LS.get('dongui.demo.db', null)) return; newBox(); set = { sc: '곡선중학교', lv: 'm' }; const F = FORMS.filter(f => ['photo', 'sms'].includes(f.id)), d = new Date(); d.setDate(d.getDate() + 5);
+    if (LS.get('dongui.demo.db', null)) return; await newBox(); set = { sc: '곡선중학교', lv: 'm' }; const F = FORMS.filter(f => ['photo', 'sms'].includes(f.id)), d = new Date(); d.setDate(d.getDate() + 5);
     D = { id: 'demo' + rid(5), mode: 'form', ti: '개인정보 수집·이용 동의서', sc: '곡선중학교', lv: 'm', sg: 'b', due: ymd(d), end: syEnd(), sy: syear(ymd(d)), msg: '', mo: '', items: F.flatMap(f => f.items.map(x => ({ ...x }))), b: [], cl: [], at: Date.now() };
     const NM = ['강서율 고은채 김도윤 김시아 나현우 남지호 문가온 박소이 박준서 배하린 서이안 송유나 신재민 안채원 윤하람 이로운 이수빈 임태오 장다인 정우진 조민서 최예준 한별 황지안', '구민재 권나래 김라온 김하준 노을 도하은 류건우 민서윤 박시우 백이서 손지안 심다온 양세찬 오유진 유하늘 이든 이채은 전해솔 정다희 조은성 차윤호 하지율 허민 홍가람'];
     for (let i = 0; i < 2; i++) D.cl.push({ id: rid(6), g: 2, c: 3 + i, sec: b64(crypto.getRandomValues(new Uint8Array(18))), ...await pair(), st: NM[i].split(' ').map((nm, n) => ({ k: rid(10), n: n + 1, nm })) });
-    await relink(); await publish(1); bx.ok = 1; LS.set(K('box'), bx);
+    await relink(); await publish(1); bx.ok = 1; await keep();
     const sig = s => { const c = document.createElement('canvas'); c.width = 320; c.height = 150; const g = c.getContext('2d'); g.lineWidth = 5; g.lineCap = 'round'; g.strokeStyle = '#1c39b5'; g.beginPath(); let x = 60, y = 80; g.moveTo(x, y); for (let i = 0; i < 6; i++) { const nx = x + 34, ny = 75 + Math.sin(i * 1.7 + s) * 38; g.quadraticCurveTo(x + 10, y - 40 + (s * i * 7) % 50, nx, ny); x = nx; y = ny; } g.stroke(); return c.toDataURL('image/png'); };
     const up = {}, S = people(); for (let i = 0; i < S.length; i++) { const s = S[i]; if ([3, 8, 11, 14, 16, 19, 22, 27, 30, 33, 38, 41, 45].includes(i)) continue; const a = D.items.map((_, j) => (j === 0 && i % 7 === 4) || (j === 1 && i % 6 === 4) ? 0 : 1), f = [[], [], []]; if (i % 6 === 1) { await paper(s, a, f); continue; } const id = 'demo' + i; up[`r/${s.cl.id}/${id}`] = { ...await seal(s.cl, { k: s.k, a, f, u: i === 9 ? 1 : 0, gn: '보호자', gt: i === 9 ? '01000000000' : '', ss: sig(i), gs: sig(i + 5) }), at: Date.now() - (i + 1) * 7e5 }; up['q/' + id] = s.cl.id; }
     await api(ROOM(D.id), 'PATCH', up); D = null; T = {}; R = {};
   }
 }
-QS.get('d') ? parent(QS.get('d'), QS.get('s')) : teacher();
+{ const u = stuOf(new URL(location.href)); /* 같은 창에서 다른 링크를 열면 # 뒤만 바뀌므로 새로 엽니다 */ addEventListener('hashchange', () => { if (location.hash.length > 1) location.reload(); }); u ? parent(u.d, u.s) : teacher(); }
