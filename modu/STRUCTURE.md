@@ -20,3 +20,4 @@
 - 그리는 부품: hwp·hwpx는 rhwp(`lib/`), PDF는 pdf.js, docx는 docx-preview. 그리지 못하거나 글만 넣었으면 `letter()`가 기본 모양을 만든다.
 - 자리 잡기: 1mm 칸으로 빈 곳을 찾고(`find`), 없으면 통신문을 조금 줄여 위나 아래에 자리를 낸다(`fit`). 절취선이 있는 통신문은 잘려 나가지 않게 위쪽부터 찾는다.
 - `PAPER.kit`은 동의줍줍(`../dongui/`)이 빌려 쓴다. `open·find·strip·lay` 등의 인자나 돌려주는 모양을 바꾸면 `dongui/sheet.js`, `dongui/teacher.js`도 함께 시험할 것. `read.js`, `hwp.js`, `qrcode.js`도 같이 쓴다.
+- `qrcode.js`는 참석줍줍(`../chamseok/`)도 쓴다.
