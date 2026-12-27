@@ -19,8 +19,10 @@ const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y,
 const kday = s => { if (!s) return ''; const d = pd(s); return `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`; };
 const kfull = s => s ? `${s.slice(0, 4)}년 ${kday(s)}` : '';
 const when = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-/* 학년도 끝날(2월 말). 1~2월이면 올해, 3월부터는 이듬해 */
-const syEnd = () => { const n = new Date(), y = n.getFullYear() + (n.getMonth() > 1 ? 1 : 0); return ymd(new Date(y, 2, 0)); };
+/* 학년도 끝날(이듬해 2월 말) */
+const syEnd = y => ymd(new Date(y + 1, 2, 0));
+/* 새로 만들 때의 학년도. 11월부터는 다음 학년도 준비로 봅니다(내용 화면에서 바꿀 수 있음) */
+const syNext = () => { const d = new Date(); return d.getFullYear() + (d.getMonth() > 9 ? 1 : 0); };
 const syear = d => { d = d ? pd(d) : new Date(); return d.getFullYear() - (d.getMonth() < 2 ? 1 : 0); };
 
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 3000); }
