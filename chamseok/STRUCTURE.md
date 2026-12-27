@@ -4,7 +4,8 @@
 ## 파일
 - `core.js` 서버 주소, 잠금, QR, 행사 종류(`TY`), 서명 받는 때(`win`), 공용 QR에서 학생 찾기(`seek`), 보내기(`post`)
 - `safe.js` 여는 비밀번호, 10분 자동 잠금(동의줍줍과 같은 방식, 열쇠 자리만 다름)
-- `parent.js` 학부모 회신·서명 화면과 접수대(`desk`) / `teacher.js` 담당·담임 화면 / `sheet.js` 등록부·안내문·통신문 인쇄
+- `parent.js` 학부모 회신·서명 화면과 접수대(`desk`) / `teacher.js` 담당·담임 화면 / `sheet.js` 등록부·현황표·안내문·통신문 / `pdf.js` 그 종이를 PDF 파일로(기기 안에서만, 쪽마다 그림. 칸 테두리는 표만 옮김)
+- 전체에게 보내기 문구는 행사 원본의 `D.am`(없으면 `allTxt` 기본 문구)
 - 빌려 쓰는 부품: `../modu/qrcode.js`, `../gusul/files.js`(엑셀), `../dongui/roster.js`(명렬표 읽기), `../gyomu/lib/xlsx.full.min.js`
 
 ## 주소
