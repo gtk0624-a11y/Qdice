@@ -85,7 +85,9 @@ function qrSvg(text) {
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) { let w = 1; while (x + w < n && q.isDark(y, x + w)) w++; p += `M${x + 2} ${y + 2}h${w}v1h-${w}z`; x += w; }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 4}v${n + 4}H0z"/><path fill="#111" d="${p}"/></svg>`;
 }
-const stuUrl = (code, k) => `${BASE}?${DEMO ? 'demo=1&' : ''}d=${code}&s=${k}`;
+/* 학생 링크는 # 뒤에 적어, 여는 순간 다른 회사 서버의 접속 기록에 남지 않게 합니다. 전에 나눠 준 ?d= 링크도 그대로 열립니다 */
+const stuUrl = (code, k) => `${BASE}${DEMO ? '?demo=1' : ''}#d=${code}&s=${k}`;
+const stuOf = u => { const h = new URLSearchParams(u.hash.slice(1)), q = h.get('d') ? h : u.searchParams; return q.get('d') && q.get('s') ? { d: q.get('d'), s: q.get('s') } : null; };
 const need = (src, has) => has() ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('부품을 받지 못했습니다. 인터넷 연결을 확인해 주세요.')); document.head.appendChild(s); });
 
 /* 답 이름 */

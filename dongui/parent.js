@@ -6,7 +6,7 @@ async function parent(code, tok) {
   try {
     if (!/^[a-z0-9]{6,16}$/.test(code) || !/^[a-z0-9]{6,16}$/.test(tok || '')) throw 0;
     h = await sha(tok); const [a, b] = await Promise.all([api(ROOM(code) + '/pub'), api(ROOM(code) + '/n/' + h)]); P = a && JSON.parse(a.j); me = b && await unlock(tok, 'who', b);
-  } catch (e) { if (e && e.message && e.name === 'Error') { page(`<div class="card"><h2>${esc(e.message)}</h2><button class="btn pri" onclick="location.reload()">다시 열기</button></div>`); return; } }
+  } catch (e) { if (e && e.message && e.name === 'Error') { page(`<div class="card"><h2>${esc(e.message)}</h2><button class="btn pri" id="rel">다시 열기</button></div>`); $('#rel').onclick = () => location.reload(); return; } }
   if (!P || !me) { page(`<div class="card"><h2>동의서를 찾을 수 없습니다</h2><p>이미 끝났거나 QR이 잘못 읽혔습니다. 종이의 QR이나 문자의 링크를 다시 열거나 담임 선생님께 문의해 주세요.</p></div>`); return; }
   document.title = P.ti;
   const DK = `dongui.draft.${code}.${h}`, SK = `dongui.sent.${code}.${h}`; let sent = LS.get(SK, null), edit = false, busy = false;
@@ -58,6 +58,7 @@ async function parent(code, tok) {
     const b = $('#send'), t = b.textContent; busy = true; b.disabled = true; b.textContent = '보내는 중';
     try {
       const o = { k: tok, a: S.a, f: S.f.map((f, i) => S.a[i] === 1 ? f.map(x => x.trim()) : []), u: S.u, gn: needG() ? S.gn.trim() : '', gt: S.u === 1 && needG() ? tel(S.gt) : '', ss: needS() ? S.ss : '', gs: needG() ? S.gs : '' }, id = Date.now().toString(36) + rid(7);
+      const nw = await api(ROOM(code) + '/n/' + h); if (nw) me = await unlock(tok, 'who', nw); /* 그사이 담임 링크를 새로 만들었으면 새 열쇠로 잠급니다 */
       await api(ROOM(code), 'PATCH', { [`r/${me.c}/${id}`]: { ...await seal(me, o), at: SV }, [`q/${id}`]: me.c });
       sent = { a: S.a.slice(), at: Date.now() }; LS.set(SK, sent); try { sessionStorage.removeItem(DK); } catch (x) { } S.ss = S.gs = ''; edit = false; busy = false; draw(); scrollTo(0, 0);
     } catch (x) { busy = false; b.disabled = false; b.textContent = t; bad('보내지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
