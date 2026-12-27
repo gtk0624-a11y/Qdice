@@ -37,17 +37,18 @@ ACT.apNo = async b => { const x = AP.find(a => a.id === b.dataset.id), o = await
 /* ---------- 설정 ---------- */
 function vSet() {
   return `<h2 style="margin-bottom:14px">설정</h2><div class="g2"><div><div class="box"><h3>담당교사들께 알리기</h3><p class="mut">주소는 복사해서 보내고, 교사 번호는 따로 알려 주세요.</p><button class="b p" data-a="tCopy">안내 문구 복사</button></div>
-<div class="box"><h3>동아리 한꺼번에 만들기</h3><p class="mut">엑셀에서 동아리, 학년, 반, 번호, 이름 다섯 칸을 복사해 붙여넣으세요. 동아리마다 맨 윗줄 학생이 회장이 됩니다. 이미 있는 동아리에는 새 학생만 더해집니다.</p><textarea id="bulkm" rows="6" aria-label="명단" placeholder="책이음&#9;3&#9;1&#9;5&#9;강민재"></textarea><button class="b p" data-a="bulkClub" style="margin-top:10px">만들기</button></div></div>
+<div class="box"><h3>동아리 한꺼번에 만들기</h3><p class="mut">엑셀에서 동아리, 학년, 반, 번호, 이름 다섯 칸을 복사해 붙여넣으세요. 동아리마다 맨 윗줄 학생이 회장이 됩니다. 이미 있는 동아리에는 새 학생만 더해집니다.</p>${dropBox('전체 명단 파일을 여기에 끌어다 놓으세요')}<textarea id="bulkm" rows="6" aria-label="명단" placeholder="책이음&#9;3&#9;1&#9;5&#9;강민재"></textarea><button class="b p" data-a="bulkClub" style="margin-top:10px">만들기</button></div></div>
 <div><div class="box"><h3>결재란</h3><p class="mut">쉼표로 나눠 쓰면 모든 인쇄물 맨 위에 결재란이 붙습니다. 비우면 없습니다.</p><input id="sign" aria-label="결재란" value="${E(cfg().sign)}" placeholder="담당, 부장, 교감, 교장"><button class="b" data-a="signSave" style="margin-top:10px">저장</button></div>
 <div class="box"><h3>번호 바꾸기</h3><form data-f="pw"><label class="f">바꿀 번호<select name="w"><option value="kt">교사 번호</option><option value="ka">담당 비밀번호</option></select></label><label class="f">새 번호 (여섯 자 이상)<input name="p" required minlength="6" autocomplete="off"></label><button class="b" style="margin-top:10px">바꾸기</button></form><p class="mut" style="margin-top:8px">새로 들어오는 분부터 새 번호가 필요합니다.</p></div>
 <div class="box"><h3>학년 끝내기</h3><p class="mut">「전체 현황」에서 묶음과 엑셀을 받은 뒤 지우세요. 지우면 학생 이름과 글, 사진이 서버에서 모두 없어집니다.</p><button class="b bad" data-a="wipe">이 학교 판 모두 지우기</button></div></div></div>`;
 }
 ACT.tCopy = async () => copy(`[동아리줍줍] 자율동아리 출결과 활동일지를 여기서 확인합니다.\n${base()}#s=${CODE}\n맡은 동아리를 누르고 「내 동아리로 담기」를 누르시면 됩니다. 활동 기록은 회장이 폰으로 보냅니다. 교사 번호는 따로 알려 드립니다.`);
-ACT.bulkClub = async () => {
-  const r = readRoster($('#bulkm').value), G = {}; for (const x of r.ok) if (x.club) (G[x.club] = G[x.club] || []).push(x); const K = Object.keys(G); if (!K.length) throw new Error('동아리 이름이 있는 줄을 찾지 못했습니다. 동아리, 학년, 반, 번호, 이름 순서인지 확인해 주세요.');
+ACT.bulkClub = async () => { const s = await bulkMake($('#bulkm').value); later = false; $('#bulkm').value = ''; toast(s); };
+async function bulkMake(txt) {
+  const r = readRoster(txt), G = {}; for (const x of r.ok) if (x.club) (G[x.club] = G[x.club] || []).push(x); const K = Object.keys(G); if (!K.length) throw new Error('동아리 이름이 있는 줄을 찾지 못했습니다. 동아리, 학년, 반, 번호, 이름 순서인지 확인해 주세요.');
   let a = 0, n = 0; for (const k of K) { const c = clubL().find(x => x.name === k), ex = c ? c.mem : [], ad = G[k].filter(x => !ex.some(m => m.no === x.no && !m.to)).map(x => newMem(x)); if (c && !ad.length) continue; if (!c) { ad[0].role = '회장'; a++; } await saveClub(c ? { ...c, mem: [...ex, ...ad] } : { name: k, mem: ad }, 'm'); n += ad.length; }
-  later = false; $('#bulkm').value = ''; toast(`동아리 ${a}개를 만들고 학생 ${n}명을 넣었습니다.${r.bad.length ? ` 읽지 못한 줄 ${r.bad.length}개: ${r.bad[0]}` : ''}`);
-};
+  return `동아리 ${a}개를 만들고 학생 ${n}명을 넣었습니다.${r.bad.length ? ` 읽지 못한 줄 ${r.bad.length}개: ${r.bad[0]}` : ''}`;
+}
 ACT.signSave = async () => { const v = $('#sign').value.trim(); await patch('meta/cfg', { sign: v }); T.meta.cfg = { ...T.meta.cfg, sign: v }; toast('저장했습니다.'); };
 ACT.pw = async (o, f) => { if (CODE === 'DEMO') return toast('연습판에서는 바꿀 수 없습니다.'); const k = (LS.get('key.' + CODE) || JSON.parse(sessionStorage.getItem('dj.' + CODE))).k; await patch('meta', { [o.w]: await enc(await kdf(o.p, CODE), { k }) }); f.reset(); toast('바꿨습니다.'); };
 ACT.wipe = async () => { const o = await ask(`<h3>모두 지우기</h3><p>되돌릴 수 없습니다. 지우려면 학교 이름 「${E(T.meta.name)}」을 그대로 써 주세요.</p><input name="v" required autocomplete="off">`, '모두 지우기'); if (!o) return; if (o.v.trim() !== T.meta.name) throw new Error('학교 이름이 다릅니다. 지우지 않았습니다.'); await req('DELETE', '', undefined, true); await req('DELETE', ''); await ACT.logout(); };
