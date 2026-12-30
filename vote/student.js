@@ -12,11 +12,11 @@ async function student(code) {
     if (v === 'n') { use(-1); draw(); } else if (v) { use(v - 1); tick(); }
   }
   function joinForm() {
-    show('form', `<h2>${esc(P.ti)} 학급 임원 선거</h2>${O && O.ok === 'n' ? '<p class="warn">승인되지 않았습니다. 학번과 이름을 확인하고 다시 보내 주세요.</p>' : ''}<form id="jf"><label class="f">학번<input id="no" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="예: 10208" required></label><label class="f">이름<input id="nm" autocomplete="off" maxlength="10" required></label><button class="go">입장 신청</button></form>${kkum('선생님이 승인하면 투표권이 생겨요')}`, () => {
+    show('form', `<h2>${esc(P.ti)} ${esc(P.head || '학급 임원 선거')}</h2>${O && O.ok === 'n' ? '<p class="warn">승인되지 않았습니다. 쓴 내용을 확인하고 다시 보내 주세요.</p>' : ''}<form id="jf">${P.who === 'adult' ? '' : '<label class="f">학번<input id="no" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="예: 10208" required></label>'}<label class="f">이름<input id="nm" autocomplete="off" maxlength="10" required></label><button class="go">입장 신청</button></form>${kkum('선생님이 승인하면 투표권이 생겨요')}`, () => {
       $('#jf').onsubmit = async e => {
-        e.preventDefault(); if (busy) return; const no = $('#no').value.replace(/\D/g, ''), nm = $('#nm').value.replace(/\s/g, ''); if (!no || nm.length < 2) return toast('학번과 이름을 모두 써 주세요');
+        e.preventDefault(); if (busy) return; const adult = P.who === 'adult', no = adult ? '' : $('#no').value.replace(/\D/g, ''), nm = $('#nm').value.replace(/\s/g, ''); if (!(adult || no) || nm.length < 2) return toast(adult ? '이름을 써 주세요' : '학번과 이름을 모두 써 주세요');
         busy = true; $('.go', tb).disabled = true;
-        try { let me; const v = await Voter.join(code, P, no, nm, () => { if (me) keep(); }); me = v.me; const i = L.a.findIndex(m => m.no === no); if (i >= 0) L.a[i] = me; else L.a.push(me); use(i >= 0 ? i : L.a.length - 1); } catch (x) { toast(x.message); $('.go', tb).disabled = false; }
+        try { let me; const v = await Voter.join(code, P, no, nm, () => { if (me) keep(); }); me = v.me; const i = L.a.findIndex(m => m.no === no && (no || m.nm === nm)); if (i >= 0) L.a[i] = me; else L.a.push(me); use(i >= 0 ? i : L.a.length - 1); } catch (x) { toast(x.message); $('.go', tb).disabled = false; }
         busy = false; draw();
       };
     });
