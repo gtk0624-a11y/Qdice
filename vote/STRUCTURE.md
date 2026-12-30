@@ -5,8 +5,11 @@
 - `core.js` 앱 이름(`NAME`), 서버, 잠그기, QR, 창, 소리
 - `vote.js` 투표권(눈 가린 도장), 투표, 당선 셈(`resolve`, `decided`)
 - `board.js` 칠판(선생님·큰 화면·학생 개표 화면 공용), 꿈송이(`kkum.png`)
-- `student.js` 학생 / `teacher.js` 선생님·시작점·연습판 / `sheet.js` 결과 기록·당선증
+- `student.js` 학생 / `teacher.js` 선생님·시작점·연습판 / `sheet.js` 결과 기록 / `cert.js` 당선증 꾸미기(직인은 이 기기 localStorage `lb.cert`에만)
 - 빌려 쓰는 부품: `../modu/qrcode.js`, `../chamseok/pdf.js`
+
+## 투표 종류 (`S.kind`)
+`class` 학급 임원 / `person` 다른 선거(자리 이름·인원 자유, 학생 또는 어른, 명단 자동 승인) / `item` 안건 투표(보기 한 개면 찬반)
 
 ## 주소
 - 선생님 `vote/`, 학생 `#j=입장번호`, 교실 큰 화면 `#b=입장번호`, 다른 기기 이어 하기 `#t=번호.비밀`
