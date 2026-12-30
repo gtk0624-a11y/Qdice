@@ -31,31 +31,31 @@ function signForm(el, P, o, done) {
 
 /* 학부모·교직원. L: {code, tok 학생 링크, gate 입구 표, ses 수업} */
 async function parent(L) {
-  const app = $('#app'), { code, gate } = L; let P, me = null, tok = L.tok || '', view = '';
+  const app = $('#app'), { code, gate, test } = L; let P, me = null, tok = L.tok || '', view = '';
   const page = h => { app.innerHTML = `<div class="wrap p">${h}${FOOT}</div>`; };
   const fail = e => { page(`<div class="card"><h2>${esc(e.message)}</h2><button class="btn pri" id="rel">다시 열기</button></div>`); $('#rel').onclick = () => location.reload(); };
   page('<p class="mu">여는 중입니다</p>');
   try { const a = /^[a-z0-9]{6,16}$/.test(code) && await api(ROOM(code) + '/pub'); P = a && JSON.parse(a.j); } catch (e) { return fail(e); }
   if (!P) return page('<div class="card"><h2>행사를 찾을 수 없습니다</h2><p>이미 끝났거나 QR이 잘못 읽혔습니다. 안내문의 QR을 다시 찍거나 학교에 문의해 주세요.</p></div>');
-  const T = TY[P.ty], MK = 'chamseok.me.' + code, SK = () => `chamseok.sent.${code}.${tok}`; document.title = P.ti;
+  const T = TY[P.ty], MK = `chamseok.${test ? 'try' : 'me'}.${code}`, SK = () => `chamseok.${test ? 'trysent' : 'sent'}.${code}.${tok}`; if (test) LS.del(MK); document.title = P.ti;
   if (gate && await sha(gate) !== P.gh) return page('<div class="card"><h2>지난 QR입니다</h2><p>입구에 붙은 새 QR을 찍어 주세요.</p></div>');
   await clock(code);
   let sent = {}; const keep = o => { sent = { ...sent, ...o }; LS.set(SK(), sent); };
   /* 학생 표시 열기. 명단에 없는 분은 이 휴대폰에 적어 둔 이름으로 */
   async function load() {
-    const s = LS.get(MK, null); if (!tok && s) tok = s.k; if (!tok) return; sent = LS.get(SK(), {});
+    const s = LS.get(MK, null); if (!tok && s) tok = s.k; if (!tok) return; sent = test ? {} : LS.get(SK(), {});
     if (s && s.k === tok && s.nm) { me = { ...P.gu, id: P.gu.id, w: s.nm, gg: s.gg, g0: 1 }; return; }
     if (!/^[a-z0-9]{6,16}$/.test(tok)) { tok = ''; return; }
     const n = await api(`${ROOM(code)}/n/${await sha(tok)}`); if (!n) { tok = ''; LS.del(MK); return; }
     try { me = await unlock(tok, 'who', n); LS.set(MK, { k: tok }); } catch (e) { tok = ''; }
   }
   try { await load(); } catch (e) { return fail(e); }
-  const hd = () => `<div class="phd"><p>${esc(P.sc)}</p><h1>${esc(P.ti)}</h1><p class="who">${me ? `${esc(me.g0 ? (me.gg ? me.gg + ' ' : '') + me.w : me.w)}${T.staff ? ' 선생님' : ' 보호자님'}` : ''}</p><p>${esc(kwhen(P))}<br>${esc(P.pl)}</p></div>${DEMO ? '<p class="note b">체험판입니다. 이 브라우저의 현황판에만 들어갑니다.</p>' : ''}`;
+  const hd = () => `<div class="phd"><p>${esc(P.sc)}</p><h1>${esc(P.ti)}</h1><p class="who">${me ? `${esc(me.g0 ? (me.gg ? me.gg + ' ' : '') + me.w : me.w)}${T.staff ? ' 선생님' : ' 보호자님'}` : ''}</p><p>${esc(kwhen(P))}<br>${esc(P.pl)}</p></div>${test ? '<p class="note b"><b>연습 화면입니다.</b> 서명해도 등록부에 들어가지 않습니다.</p>' : ''}${DEMO ? '<p class="note b">체험판입니다. 이 브라우저의 현황판에만 들어갑니다.</p>' : ''}`;
   const sesOf = id => (P.ses || []).find(x => x.id === id), sesT = x => [x.t, x.n, x.pl].filter(Boolean).join(' · ');
   const swap = () => me ? `<p class="ctr"><button class="btn s" data-p="swap">${T.staff ? '다른 이름으로' : '다른 자녀 이름으로'}</button></p>` : '';
   const after = () => P.lk ? `<p><a class="btn pri wide" href="${esc(P.lk)}" target="_blank" rel="noopener">행사 자료 보기</a></p>` : '';
   function draw() {
-    const w = win(P), can = w === 0 && (gate || !P.gt), late = P.due < today(), begun = now() > tm(P.date, P.st), rv = T.rv && !late && !begun; document.body.scrollTop = 0;
+    const w = test ? 0 : win(P), can = w === 0 && (gate || !P.gt), late = P.due < today(), begun = now() > tm(P.date, P.st), rv = T.rv && !late && !begun; document.body.scrollTop = 0;
     if (gate && w !== 0) view = view === 'reply' ? 'reply' : 'shut';
     if (!view) view = can ? 'sign' : rv ? 'reply' : 'shut';
     if (view === 'shut') {
@@ -90,7 +90,7 @@ async function parent(L) {
     $('#gn').onkeydown = $('#gno').onkeydown = x => { if (x.key === 'Enter') $('#gb').click(); };
   }
   /* 보내기 직전에 반 열쇠를 다시 받아, 그사이 담임 링크가 바뀌었어도 새 열쇠로 잠급니다 */
-  async function put(o) { if (!me.g0) { const n = await api(`${ROOM(code)}/n/${await sha(tok)}`); if (n) me = await unlock(tok, 'who', n); } await post(code, me, { k: tok, ...(me.g0 ? { gn: me.w, gg: me.gg } : {}), ...o }); }
+  async function put(o) { if (test) return; if (!me.g0) { const n = await api(`${ROOM(code)}/n/${await sha(tok)}`); if (n) me = await unlock(tok, 'who', n); } await post(code, me, { k: tok, ...(me.g0 ? { gn: me.w, gg: me.gg } : {}), ...o }); }
 
   /* ── 미리 회신 ── */
   let R = null;
@@ -120,7 +120,7 @@ async function parent(L) {
     if (P.ses && P.ses.length && !sesOf(ses)) { page(hd() + `<section class="card"><h2>어느 수업에 오셨나요?</h2><div class="stk">${P.ses.map(x => `<button data-p="ses" data-v="${x.id}">${esc(sesT(x))}</button>`).join('')}</div></section>`); return; }
     const mine = (sent.s || []).filter(x => (x.ses || '') === ses), S = sesOf(ses);
     if (mine.length && !more) {
-      page(hd() + `<div class="card done"><div class="seal">서명<br>완료</div><h2>${T.staff ? '서명이 등록부에 들어갔습니다' : '어서 오세요'}</h2>${T.staff ? '' : `<p>${mine.map(x => esc(x.rel)).join(', ')} 서명이 등록부에 들어갔습니다.</p>`}${P.af ? `<p class="pre">${esc(P.af)}</p>` : ''}${after()}${T.staff ? '' : '<p><button class="btn" data-p="more">함께 온 분도 서명하기</button></p>'}</div>${P.fb ? fbBox() : ''}${swap()}`); return;
+      page(hd() + `<div class="card done"><div class="seal">서명<br>완료</div><h2>${test ? '연습을 마쳤습니다' : T.staff ? '서명이 등록부에 들어갔습니다' : '어서 오세요'}</h2>${test ? '<p>이 휴대폰에서 QR과 명단, 서명이 모두 잘 됩니다. 당일에도 이 순서 그대로입니다.</p>' : T.staff ? '' : `<p>${mine.map(x => esc(x.rel)).join(', ')} 서명이 등록부에 들어갔습니다.</p>`}${P.af ? `<p class="pre">${esc(P.af)}</p>` : ''}${after()}${T.staff ? '' : '<p><button class="btn" data-p="more">함께 온 분도 서명하기</button></p>'}</div>${P.fb ? fbBox() : ''}${swap()}`); return;
     }
     page(hd() + (S ? `<p class="note b"><b>${esc(sesT(S))}</b>${gate && L.ses ? '' : ' <button class="btn s" data-p="sesX">다른 수업</button>'}</p>` : '') + '<section class="card"><h2>참석 서명</h2><div id="sf"></div></section>' + swap());
     signForm($('#sf'), P, { who: me.g0 ? (me.gg ? me.gg + ' ' : '') + me.w : me.w, nm: more ? '' : LS.get('chamseok.name', '') }, async o => { await put({ ...o, ses, g: gate || '' }); if (o.nm && !more) LS.set('chamseok.name', o.nm); keep({ s: [...(sent.s || []), { rel: o.rel, ses }] }); more = false; draw(); scrollTo(0, 0); });
@@ -133,7 +133,7 @@ async function parent(L) {
     if (a === 'swap') { LS.del(MK); tok = ''; me = null; sent = {}; R = null; more = false; pick = ''; guest = !!T.any; draw(); } if (a === 'guest') { guest = true; who(); } if (a === 'list') { guest = false; who(); }
     if (a === 'fix') { const q = sent.r; R = { go: q.go, num: q.num || 1, ses: q.ses || [], v: (P.ag || []).map((_, i) => (q.v || [])[i] ?? null), q: q.q || '' }; reply(); } if (a === 'toReply') { view = 'reply'; draw(); }
     if (a === 'more') { more = true; sign(); } if (a === 'ses') { ses = p.dataset.v; sign(); } if (a === 'sesX') { ses = ''; sign(); }
-    if (a === 'fb') { const t = $('#fbt').value.trim(), z = $('[data-st][aria-pressed=true]'); if (!t && !z) return toast('소감을 적어 주세요'); p.disabled = true; try { await post(code, P.gu, { y: 'f', n: z ? +z.dataset.st : 0, tx: t }); keep({ f: 1 }); $('#fb').innerHTML = '<h2>고맙습니다</h2><p>잘 전해졌습니다.</p>'; } catch (x) { p.disabled = false; toast(x.message); } }
+    if (a === 'fb') { const t = $('#fbt').value.trim(), z = $('[data-st][aria-pressed=true]'); if (!t && !z) return toast('소감을 적어 주세요'); p.disabled = true; try { if (!test) await post(code, P.gu, { y: 'f', n: z ? +z.dataset.st : 0, tx: t }); keep({ f: 1 }); $('#fb').innerHTML = '<h2>고맙습니다</h2><p>잘 전해졌습니다.</p>'; } catch (x) { p.disabled = false; toast(x.message); } }
   });
   draw();
 }

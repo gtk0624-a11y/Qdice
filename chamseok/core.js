@@ -89,7 +89,7 @@ function qrSvg(text) {
 }
 /* 링크는 모두 # 뒤에 적어, 여는 순간 서버 접속 기록에 남지 않게 합니다 */
 const HOME = BASE + (DEMO ? '?demo=1' : '');
-const stuUrl = (code, k) => `${HOME}#d=${code}&s=${k}`, comUrl = code => `${HOME}#e=${code}`, gateUrl = (code, g, s) => `${HOME}#g=${code}.${g}${s ? '.' + s : ''}`, deskUrl = (code, s) => `${HOME}#w=${code}.${s}`;
+const stuUrl = (code, k) => `${HOME}#d=${code}&s=${k}`, comUrl = code => `${HOME}#e=${code}`, gateUrl = (code, g, s) => `${HOME}#g=${code}.${g}${s ? '.' + s : ''}`, tryUrl = (code, g, s) => gateUrl(code, g, s).replace('#g=', '#x='), deskUrl = (code, s) => `${HOME}#w=${code}.${s}`;
 const need = (src, has) => has() ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('부품을 받지 못했습니다. 인터넷 연결을 확인해 주세요.')); document.head.appendChild(s); });
 
 const telOf = s => { s = String(s || '').replace(/\D/g, '').replace(/^82/, '0'); if (/^1\d{8,9}$/.test(s)) s = '0' + s; return /^01\d{8,9}$/.test(s) ? s : ''; }, telShow = s => s.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
