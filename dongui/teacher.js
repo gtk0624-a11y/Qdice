@@ -31,7 +31,7 @@ async function teacher() {
     loaded = true; cal();
   }
   /* 업무파탈 캘린더에 넘길 마감일·파기일. 학생 정보는 없습니다 */
-  const cal = () => { if (!DEMO) LS.set('dongui.cal', [...Object.values(docs).filter(d => d.pubAt).flatMap(d => [{ d: d.due, t: '동의서 마감 · ' + d.ti, id: d.id }, { d: d.end, t: '동의서 자료 파기 · ' + d.ti, id: d.id }]), ...mine.filter(m => m.due && !docs[m.d]).map(m => ({ d: m.due, t: `동의서 마감 · ${m.ti} (${m.n})` }))]); };
+  const cal = () => { if (!DEMO) LS.set('dongui.cal', [...Object.values(docs).filter(d => d.pubAt && !d.pr).flatMap(d => [{ d: d.due, t: '동의서 마감 · ' + d.ti, id: d.id }, { d: d.end, t: '동의서 자료 파기 · ' + d.ti, id: d.id }]), ...mine.filter(m => m.due && !docs[m.d]).map(m => ({ d: m.due, t: `동의서 마감 · ${m.ti} (${m.n})` }))]); };
 
   /* ── 회수 자료 ── */
   let R = {}, T = {}, got = new Set(), busy = false, off = '';
@@ -42,7 +42,7 @@ async function teacher() {
     try { const o = await unseal(cl, s), st = cl.st.find(x => x.k === o.k); if (!st || !Array.isArray(o.a) || o.a.length !== D.items.length) return; o.at = s.at; if (!R[o.k] || R[o.k].at < o.at) R[o.k] = o; } catch (e) { }
   }
   async function open(d, cls) {
-    D = d; C = cls; R = {}; T = {}; got = new Set(); off = ''; await relink();
+    D = d; C = cls; R = {}; T = {}; bakT = {}; got = new Set(); off = ''; await relink();
     const ks = await idb(s => s.getAllKeys(rng(D.id))), vs = await idb(s => s.getAll(rng(D.id)));
     if (ks) for (let i = 0; i < ks.length; i++) { const cl = D.cl.find(c => c.id === vs[i].c); if (cl) await take(cl, ks[i].split('/')[1], vs[i].s); }
     clock(D.id); if (D.own !== 0 && (D.rot || []).length) try { if (await publish(1)) await moveOld(); } catch (e) { } while (busy) await new Promise(r => setTimeout(r, 50)); await sync();
@@ -50,17 +50,34 @@ async function teacher() {
   async function sync() {
     if (busy || !D || !D.pubAt) return; busy = true; const d = D, sig = () => JSON.stringify([Object.values(R).map(r => r.at), T]), was = sig();
     try {
-      const q = await api(ROOM(d.id) + '/q') || {}, by = {}; Object.entries(q).forEach(([id, c]) => { if (!got.has(id) && d.cl.some(x => x.id === c)) (by[c] = by[c] || []).push(id); });
+      const q = await api(ROOM(d.id) + '/q') || {}, by = {}, fresh_ = {}; Object.entries(q).forEach(([id, c]) => { if (!got.has(id) && d.cl.some(x => x.id === c)) (by[c] = by[c] || []).push(id); });
       for (const c in by) {
         const cl = d.cl.find(x => x.id === c), all = by[c].length > 6 ? await api(`${ROOM(d.id)}/r/${c}`) || {} : Object.fromEntries(await Promise.all(by[c].map(async id => [id, await api(`${ROOM(d.id)}/r/${c}/${id}`)])));
-        if (D !== d) return; for (const id of by[c]) if (all[id]) { await take(cl, id, all[id]); idb(s => s.put({ c, s: all[id] }, d.id + '/' + id)); }
+        if (D !== d) return; for (const id of by[c]) if (all[id]) { fresh_[`r/${c}/${id}`] = all[id]; await take(cl, id, all[id]); idb(s => s.put({ c, s: all[id] }, d.id + '/' + id)); }
       }
       const one = C && d.cl.length > 1, t = await api(`${ROOM(d.id)}/t${one ? '/' + C.id : ''}`) || {};
       for (const c of one ? [C] : d.cl) { const m = one ? t : t[c.id] || {}; for (const h in m) { try { const o = await unlock(c.sec, 't', m[h].d); if (!T[h] || (o.z || 0) >= (T[h].z || 0)) T[h] = o; } catch (e) { } } }
+      if (d.own !== 0) { try { if (await guard(d, q, one ? { [C.id]: t } : t, fresh_, one)) return; } catch (e) { /* 지켜보기가 안 되어도 회수는 계속합니다 */ } }
       off = '';
     } catch (e) { off = e.message; } finally { busy = false; }
+    if (again) { again = 0; return sync(); }
     if (D === d && V === 'board' && !$('dialog[open]') && (sig() !== was || off)) draw();
   }
+  /* 지켜보기: 학생 링크에는 동의서 코드가 들어 있어 누군가 장난으로 서버 자리를 지우거나 고칠 수 있습니다.
+     담당 선생님만 아는 자리(donguibak_)에 잠긴 채로 한 벌 더 두고, 없어지거나 바뀐 것이 있으면 저절로 되돌립니다 */
+  const BAK = id => `donguibak_${bx.id}_${id}`; let bakT = {};
+  async function guard(d, q, t, add, one) {
+    const up = { ...add }; for (const c in t) for (const h in t[c] || {}) if (bakT[h] !== t[c][h].d && d.cl.some(x => x.id === c)) up[`t/${c}/${h}`] = t[c][h];
+    if (!d.bk) { const ks = await idb(s => s.getAllKeys(rng(d.id))), vs = await idb(s => s.getAll(rng(d.id))); (ks || []).forEach((k, i) => { up[`r/${vs[i].c}/${k.split('/')[1]}`] = vs[i].s; }); }
+    if (Object.keys(up).length) { await api(BAK(d.id), 'PATCH', up); for (const k in up) if (k[0] === 't') bakT[k.split('/')[2]] = up[k].d; } if (!d.bk) { d.bk = 1; soon(); }
+    const pub = await api(ROOM(d.id) + '/pub');
+    if (!pub && await api(`${BOX()}/${d.id}`) === null) { clearTimeout(sv); sv = 0; delete docs[d.id]; D = null; C = null; go('home'); tell('이 동의서는 파기되었습니다', '다른 기기에서 서버 자료를 지웠습니다.'); return true; }
+    const bad = !pub || (d.pj && pub.j !== d.pj), lost = [...got].some(id => !q[id]) || d.cl.some(c => (!one || c === C) && c.st.some(s => T[s.h] && !(t[c.id] || {})[s.h])); if (!bad && !lost) return false;
+    const b = await api(BAK(d.id)) || {}, fix = bad ? { ...await roomUp(d), pub: { j: d.pj || JSON.stringify(pubOf(d)), at: SV } } : {}, sr = await api(ROOM(d.id) + '/t') || {};
+    for (const c of d.cl) { for (const id in (b.r || {})[c.id] || {}) if (!q[id]) { fix[`r/${c.id}/${id}`] = b.r[c.id][id]; fix['q/' + id] = c.id; } for (const h in (b.t || {})[c.id] || {}) if (!(sr[c.id] || {})[h]) fix[`t/${c.id}/${h}`] = b.t[c.id][h]; }
+    if (Object.keys(fix).length) { await api(ROOM(d.id), 'PATCH', fix); toast('없어진 자료를 되살렸습니다'); again = 1; } return false;
+  }
+  let again = 0;
   function stat(s) {
     const t = T[s.h], r = R[s.k] && R[s.k].at > ((t && t.v) || 0) ? R[s.k] : null;
     if (t && t.a && (!r || t.aa > r.at)) return { w: '종이', a: t.a, f: t.f || [], at: t.aa };
@@ -75,15 +92,19 @@ async function teacher() {
   const head = (t, s, r = '') => `<div class="top">${LOGO}<div class="tt"><h1>${esc(t)}</h1><p class="mu">${s}</p></div><div class="row">${r}</div></div>`;
   const HB = '<button class="btn s" data-a="home">목록으로</button>';
   function draw() { app.innerHTML = `<div class="wrap">${VIEW[V]()}${FOOT}</div>`; if (AFTER[V]) AFTER[V](); }
-  function go(v) { V = v; clearInterval(timer); draw(); scrollTo(0, 0); if (v === 'board') timer = setInterval(() => !document.hidden && sync(), C ? 12000 : 30000); }
+  function go(v) { V = v; clearInterval(timer); draw(); scrollTo(0, 0); if (v === 'board') timer = setInterval(() => !document.hidden && sync(), D && D.pr ? 4000 : C ? 12000 : 30000); }
   const step = n => `<ol class="steps">${['내용', '명단', '인쇄'].map((x, i) => `<li class="${i === n ? 'on' : i < n ? 'ok' : ''}">${x}</li>`).join('')}</ol>`;
   const VIEW = {
     home() {
-      const L = Object.values(docs).sort((a, b) => b.at - a.at), dead = L.filter(d => d.pubAt && d.end <= today());
+      const L = Object.values(docs).sort((a, b) => b.at - a.at), dead = L.filter(d => d.pubAt && !d.pr && d.end <= today());
       const row = d => { const n = d.cl.reduce((a, c) => a + c.st.length, 0); return `<a class="it" href="#" data-open="${d.id}"><span><b>${esc(d.ti || '제목 없는 동의서')}</b><small>${d.pubAt ? `${n}명 · ${esc(kday(d.due))} 마감` : '만드는 중'}</small></span><i class="tag ${d.pubAt ? (d.due < today() ? '' : 'on') : 'r'}">${d.pubAt ? (d.due < today() ? '마감' : '받는 중') : '이어서'}</i></a>`; };
       return head('도디쌤의 동의줍줍', '동의서와 확인서를 QR이나 문자 링크로 받아 한곳에 모읍니다', (bx || DEMO ? '<button class="btn s" data-a="key">다른 기기에서 쓰기</button>' : '') + (SAFE.on ? '<button class="btn s" data-a="lock">지금 잠그기</button>' : '')) + `
       ${DEMO ? '<p class="note b">체험판입니다. 이 브라우저 안에만 저장되고 학생은 모두 예시입니다.</p>' : ''}${off ? `<p class="note r">${esc(off)} <button class="btn s" data-a="retry">다시 열기</button></p>` : ''}
       ${dead.map(d => `<div class="note r"><b>${esc(d.ti)}</b> 자료를 지울 날(${esc(kday(d.end))})이 되었습니다. <button class="btn s red" data-a="kill" data-id="${d.id}">파기하기</button></div>`).join('')}
+      ${!DEMO && loaded && !off && (!mine.length || L.length) && !set.rdy && !(bx && bx.ok && bx.sos && set.pr) ? `<section class="card setup"><h2>쓰기 전에 한 번만</h2><ol>
+        <li class="${bx && bx.sos ? 'ok' : ''}"><span>비밀번호를 정하고 비상 열쇠 파일 받기</span><button class="btn s" data-a="sos">${bx && bx.sos ? '다시 받기' : '받기'}</button></li>
+        <li class="${bx && bx.ok ? 'ok' : ''}"><span>내 휴대폰 연결하기</span><button class="btn s" data-a="key">${bx && bx.ok ? '다시 연결' : '연결'}</button></li>
+        <li class="${set.pr ? 'ok' : ''}"><span>가짜 학생으로 내 휴대폰과 프린터 시험하기</span><button class="btn s" data-a="practice">${set.pr ? '다시 해 보기' : '해 보기'}</button></li></ol><button class="x" data-a="rdy">이 안내 그만 보기</button></section>` : ''}
       ${mine.length ? `<section class="card list"><h2>우리 반 회수판</h2>${mine.map((m, i) => `<a class="it" href="#" data-mine="${i}"><span><b>${esc(m.ti)}</b><small>${esc(m.n)} · ${esc(kday(m.due))} 마감</small></span><i class="tag on">열기</i></a>`).join('')}</section>` : ''}
       ${L.length ? `<section class="card list"><h2>내가 만든 동의서</h2>${L.map(row).join('')}</section>` : !loaded ? '<p class="mu">목록을 여는 중입니다</p>' : ''}
       ${set.tp && set.tp.length ? `<section class="card"><h2>내 양식</h2><p class="mu">한 번 만든 동의서는 내용만 남습니다. 누르면 날짜와 명단만 새로 넣으면 됩니다.</p>${set.tp.slice(0, 40).map((x, i) => `<div class="tpl"><span><b>${esc(x.ti)}</b> <small class="mu">${x.mode === 'orig' ? '원본 파일' : x.mode === 'text' ? '직접 쓴 글' : `항목 ${x.items.length}개`}</small></span><button class="btn s" data-a="tpl" data-n="${i}">이걸로 만들기</button><button class="x" data-a="tplX" data-n="${i}">지우기</button></div>`).join('')}</section>` : ''}
@@ -120,9 +141,9 @@ async function teacher() {
     board() {
       const own = D.own !== 0, ps = people(C), done = ps.filter(stat).length;
       const top = own && D.cl.length > 1 ? `<div class="chips cls"><button class="chip" data-c="" aria-pressed="${!C}">전체</button>${D.cl.map(c => `<button class="chip" data-c="${c.id}" aria-pressed="${C === c}">${esc(clsOf(c))}</button>`).join('')}</div>` : '';
-      return head(D.ti, `${esc(kday(D.due))}까지${D.shut ? ' · 휴대폰 제출 닫음' : ''}`, HB) + (off ? `<p class="note r">${esc(off)}</p>` : '') + (own && D.pubAt && !bx.ok && !DEMO ? '<div class="note r">이 동의서를 여는 열쇠가 지금 이 브라우저에만 있습니다. 열쇠 링크를 복사해 나만 보는 곳에 붙여 두세요. <button class="btn s red" data-a="key">열쇠 링크 복사</button></div>' : '') + `
+      return head(D.ti, `${esc(kday(D.due))}까지${D.shut ? ' · 휴대폰 제출 닫음' : ''}`, HB) + (off ? `<p class="note r">${esc(off)}</p>` : '') + (own && D.pubAt && !bx.ok && !DEMO && !D.pr ? '<div class="note r">이 동의서를 여는 열쇠가 지금 이 브라우저에만 있습니다. 열쇠 링크를 복사해 나만 보는 곳에 붙여 두세요. <button class="btn s red" data-a="key">열쇠 링크 복사</button></div>' : '') + `
       ${own ? `<div class="chips menu"><button class="chip" data-a="print1">인쇄하기</button><button class="chip" data-a="links">담임 링크 나눠 주기</button><button class="chip" data-a="edit">내용 고치기</button><button class="chip" data-a="roster">명단 고치기</button><button class="chip" data-a="close">마감과 파기</button></div>` : ''}${top}
-      <section class="bd"><div class="bh"><h2>${C ? esc(clsOf(C)) + ' ' : ''}회수판</h2><span class="cnt"><b>${done}</b> / ${ps.length}명 냄</span></div>${C || D.cl.length === 1 ? grid(C || D.cl[0]) : over()}
+      ${D.pr ? drill() : ''}<section class="bd"><div class="bh"><h2>${C ? esc(clsOf(C)) + ' ' : ''}회수판</h2><span class="cnt"><b>${done}</b> / ${ps.length}명 냄</span></div>${C || D.cl.length === 1 ? grid(C || D.cl[0]) : over()}
       <div class="row act"><button class="btn pri big" data-a="scan">종이 QR 훑기</button><button class="btn" data-a="send">링크 문자 보내기</button><button class="btn" data-a="msg">안 낸 집 알림 문구</button><button class="btn" data-a="reprint">안 낸 학생만 다시 인쇄</button><button class="btn" data-a="xlsx">엑셀로 받기</button><button class="btn" data-a="signed">휴대폰 제출본 인쇄·PDF</button><button class="btn" data-a="sync">새로 고침</button></div></section>`;
     },
     print() {
@@ -137,24 +158,26 @@ async function teacher() {
   const SM = '[{학교}] {이름} 학생 보호자님, 「{제목}」 안내를 보내 드립니다. 아래 링크에서 읽고 서명해 주세요. {마감}까지 부탁드립니다.';
   let onlyNo = true;
   VIEW.send = () => {
-    const L = (onlyNo ? miss(C) : people(C)), H = L.filter(telS), N = L.filter(s => !telS(s)), nx = H.find(s => !(T[s.h] || {}).ln);
+    const L = (onlyNo ? miss(C) : people(C)), H = L.filter(telS), N = L.filter(s => !telS(s)), nx = H.find(s => !(T[s.h] || {}).ln || ymd(new Date(T[s.h].ln)) !== today());
     return head('링크 문자 보내기', `${C ? esc(clsOf(C)) + ' · ' : ''}${esc(D.ti)}`, '<button class="btn s" data-a="board">회수판으로</button>') + `
     <section class="card"><label class="f">문구<textarea id="smt" rows="4" maxlength="300">${esc(D.sm || SM)}</textarea></label><p class="mu sm">{이름}, {학교}, {제목}, {마감}은 저절로 바뀌고, 맨 아래에 학생별 링크가 붙습니다.</p><label class="chk"><input type="checkbox" data-a="onlyNo" ${onlyNo ? 'checked' : ''}>안 낸 학생에게만</label></section>
-    <section class="card"><h2>보낼 집 ${H.length}곳</h2>${H.length ? `<div class="row">${nx ? `<a class="btn red big" data-sm="${nx.k}" href="${esc(smsHref(telS(nx), linkTxt(nx)))}">다음 문자 열기: ${esc(nx.nm)}</a>` : '<b>모두 한 번씩 열었습니다</b>'}<button class="btn" data-a="smx">학교 문자 시스템용 엑셀</button></div><p class="mu sm" style="margin-top:8px">휴대폰에서 누르면 번호와 문구가 채워진 문자 창이 열립니다. 보내고 돌아와 다시 누르면 다음 집으로 넘어갑니다. 여러 명에게 한꺼번에 보내려면 엑셀을 학교 문자 시스템에 올리세요.</p>${H.map(s => `<div class="row3"><span>${esc(whoOf(s.cl, s))}<small>${telShow(telS(s)).replace(/-\d+-/, '-****-')}${(T[s.h] || {}).ln ? ` · ${when(T[s.h].ln)} 문자 창 엶` : ''}</small></span><a class="btn s" data-sm="${s.k}" href="${esc(smsHref(telS(s), linkTxt(s)))}">문자 열기</a></div>`).join('')}` : '<p class="mu">번호가 있는 학생이 없습니다. 아래에 붙여 넣어 주세요.</p>'}</section>
+    <section class="card"><h2>보낼 집 ${H.length}곳</h2>${H.length ? `<div class="row">${nx ? `<a class="btn red big" data-sm="${nx.k}" href="${esc(smsHref(telS(nx), linkTxt(nx)))}">다음 문자 열기: ${esc(nx.nm)}</a>` : '<b>오늘 모두 한 번씩 열었습니다</b>'}<button class="btn" data-a="smx">학교 문자 시스템용 엑셀</button></div><p class="mu sm" style="margin-top:8px">휴대폰에서 누르면 번호와 문구가 채워진 문자 창이 열립니다. 보내고 돌아와 다시 누르면 다음 집으로 넘어갑니다. 여러 명에게 한꺼번에 보내려면 엑셀을 학교 문자 시스템에 올리세요.</p>${H.map(s => `<div class="row3"><span>${esc(whoOf(s.cl, s))}<small>${telShow(telS(s)).replace(/-\d+-/, '-****-')}${(T[s.h] || {}).ln ? ` · ${when(T[s.h].ln)} 문자 창 엶` : ''}</small></span><a class="btn s" data-sm="${s.k}" href="${esc(smsHref(telS(s), linkTxt(s)))}">문자 열기</a></div>`).join('')}` : '<p class="mu">번호가 있는 학생이 없습니다. 아래에 붙여 넣어 주세요.</p>'}</section>
     <section class="card"><h2>${N.length ? `번호 없는 학생 ${N.length}명` : '번호 고치기'}</h2>${N.length ? `<p class="mu">${esc(N.slice(0, 40).map(s => s.nm).join(', '))}${N.length > 40 ? ' …' : ''}</p>` : ''}<label class="f">번호 붙여 넣기<textarea id="tl" rows="5" placeholder="1	강서율	010-1234-5678"></textarea></label><div class="row" style="margin-top:8px"><button class="btn pri" data-a="tels">이 번호 넣기</button>${people(C).some(telS) ? '<button class="btn del" data-a="telX">번호 모두 지우기</button>' : ''}</div><p class="mu sm" style="margin-top:8px">번호는 잠가서 저장하고 이 문자를 보낼 때만 씁니다. 다음 동의서로 넘어가지 않으며 파기할 때 함께 지워집니다.</p></section>`;
   };
   async function putT(L, f) { const up = {}, was = {}; for (const s of L) { was[s.h] = T[s.h]; T[s.h] = { ...T[s.h], ...f(s), z: now() }; up[`${s.cl.id}/${s.h}`] = { d: await lock(s.cl.sec, 't', T[s.h]), at: SV }; } try { await api(ROOM(D.id) + '/t', 'PATCH', up); } catch (e) { for (const h in was) if (was[h]) T[h] = was[h]; else delete T[h]; throw e; } }
   let tab = -1, tap = false, sel = new Set(), dup = false;
   function grid(c) {
     const it = tab >= 0 && D.items[tab];
-    const no = it ? c.st.filter(s => listed(it, tab, s)) : [], sms = c.st.filter(s => { const x = stat(s); return x && x.u === 1 && x.gt && !x.ok; });
+    const no = it ? c.st.filter(s => listed(it, tab, s)) : [], sms = needSms(c);
     return `<div class="chips tabs"><button class="chip" data-tab="-1" aria-pressed="${tab < 0}">냈는지</button>${D.items.map((x, i) => `<button class="chip" data-tab="${i}" aria-pressed="${tab === i}">${esc(x.s || x.t)}</button>`).join('')}</div>
     ${it && it.j !== 3 ? `<div class="note b"><b>${listN(it)} ${no.length}명</b> ${no.map(s => esc(s.nm)).join(', ')} <button class="btn s" data-a="names">명단 복사</button></div>` : ''}
-    ${sms.length ? `<div class="note r"><b>동의 확인 문자를 보낼 집 ${sms.length}곳</b> ${sms.map(s => `<button class="btn s" data-a="sms" data-s="${s.k}">${esc(s.nm)}</button>`).join(' ')}</div>` : ''}
+    ${sms.length ? `<div class="note r"><b>동의 확인 문자를 보낼 집 ${sms.length}곳</b> ${sms.map(s => `<button class="btn s" data-a="sms" data-s="${s.k}">${esc(s.nm)}</button>`).join(' ')} <button class="btn s pri" data-a="smsAll">한꺼번에 보내기 (엑셀)</button></div>` : ''}
     <label class="chk"><input type="checkbox" data-a="tap" ${tap ? 'checked' : ''}>이름을 눌러 종이 회수 표시하기</label>
     <div class="g">${c.st.map(s => { const x = stat(s), n = x && it && !x.a[tab]; return `<button data-stu="${s.k}" class="${x ? '' : 'no'}${n ? ' x' : ''}"><span>${s.n}번</span>${esc(s.nm)}<em>${!x ? '안 냄' : !it ? x.w : it && x.a[tab] ? YES(it) : NO(it)}</em></button>`; }).join('')}</div>`;
   }
-  const over = () => `<div class="ov2">${D.cl.map(c => { const n = c.st.filter(stat).length, p = c.st.length ? Math.round(n / c.st.length * 100) : 0; return `<button data-c="${c.id}"><b>${esc(clsOf(c))}</b><i><s style="width:${p}%"></s></i><span>${n === c.st.length ? '모두 냄' : `${n} / ${c.st.length}`}</span></button>`; }).join('')}</div>${D.items.some(q => q.j !== 3) ? `<h3 style="margin-top:18px">항목별</h3><div class="ov2 it2">${D.items.map((x, i) => { if (x.j === 3) return ''; const n = people().filter(s => listed(x, i, s)).length; return `<button data-a="noAll" data-n="${i}"><b>${esc(x.s || x.t)}</b><span>${listN(x)} ${n}명 명단 복사</span></button>`; }).join('')}</div>` : ''}`;
+  /* 만 14세 미만인데 보호자께 확인 문자를 아직 안 보낸 학생 */
+  const needSms = c => people(c).filter(s => { const x = stat(s); return x && x.u === 1 && x.gt && !x.ok; });
+  const over = () => `${needSms().length ? `<div class="note r"><b>동의 확인 문자를 보낼 집 ${needSms().length}곳</b> 만 14세 미만 학생의 보호자께 알리는 문자입니다. <button class="btn s pri" data-a="smsAll">한꺼번에 보내기 (엑셀)</button></div>` : ''}<div class="ov2">${D.cl.map(c => { const n = c.st.filter(stat).length, p = c.st.length ? Math.round(n / c.st.length * 100) : 0; return `<button data-c="${c.id}"><b>${esc(clsOf(c))}</b><i><s style="width:${p}%"></s></i><span>${n === c.st.length ? '모두 냄' : `${n} / ${c.st.length}`}</span></button>`; }).join('')}</div>${D.items.some(q => q.j !== 3) ? `<h3 style="margin-top:18px">항목별</h3><div class="ov2 it2">${D.items.map((x, i) => { if (x.j === 3) return ''; const n = people().filter(s => listed(x, i, s)).length; return `<button data-a="noAll" data-n="${i}"><b>${esc(x.s || x.t)}</b><span>${listN(x)} ${n}명 명단 복사</span></button>`; }).join('')}</div>` : ''}`;
   const AFTER = {
     home() {
       const d = $('#drop'); $('#file').onchange = e => take2(e.target.files[0]); d.ondragover = e => { e.preventDefault(); d.classList.add('on'); }; d.ondragleave = () => d.classList.remove('on'); d.ondrop = e => { e.preventDefault(); d.classList.remove('on'); take2(e.dataTransfer.files[0]); };
@@ -187,18 +210,20 @@ async function teacher() {
     const cl = []; for (const k in by) { const [g, c] = k.split('-').map(Number), o = D.cl.find(q => q.g === g && q.c === c); cl.push(o ? { ...o, st: by[k] } : { id: rid(6), g, c, sec: b64(crypto.getRandomValues(new Uint8Array(18))), ...await pair(), st: by[k] }); }
     /* 반을 옮긴 학생이 이미 냈으면 옛 반 열쇠로 잠겨 있으므로, 답만 새 반에 종이 기록으로 옮겨 둡니다 */
     D.mv = [...(D.mv || []), ...cl.flatMap(c => c.st.filter(s => { const o = old.find(q => q.k === s.k); return o && o.cl && o.cl.id !== c.id && stat(o); }).map(s => { const a = stat(old.find(q => q.k === s.k)); return { k: s.k, a: a.a, f: a.f }; }))];
-    D.cl = cl.sort((a, b) => a.g - b.g || a.c - b.c); await relink(); set.ro = x.list.map(({ t, ...s }) => s); /* 번호는 다음 동의서로 넘기지 않습니다 */ soon(); saveSet().catch(() => { }); draw(); if (x.bad.length) tell('읽지 못한 줄이 있습니다', x.bad.slice(0, 8).join('\n'));
+    D.cl = cl.sort((a, b) => a.g - b.g || a.c - b.c); await relink(); set.ro = x.list.map(({ t, ...s }) => s); /* 번호는 다음 동의서로 넘기지 않습니다 */ soon(); saveSet().catch(() => { }); draw(); if (x.bad.length) tell('명단에서 확인할 것이 있습니다', x.bad.slice(0, 10).join('\n') + (x.bad.length > 10 ? `\n그 밖에 ${x.bad.length - 10}건` : ''));
   }
   async function relink() { for (const c of D.cl) for (const s of c.st) { Object.defineProperty(s, 'cl', { value: c, enumerable: false, configurable: true, writable: true }); Object.defineProperty(s, 'h', { value: await sha(s.k), enumerable: false, configurable: true, writable: true }); } }
-  const pubOfD = () => ({ v: 1, ti: D.ti.trim(), sc: D.sc.trim(), sy: D.sy, lv: D.lv, sg: D.sg, due: D.due, msg: D.msg, mo: /^https:\/\//.test(D.mo) ? D.mo : '', mode: D.mode, shut: D.shut ? 1 : 0, items: D.items, b: D.b });
+  const pubOf = D => ({ v: 1, ti: D.ti.trim(), sc: D.sc.trim(), sy: D.sy, lv: D.lv, sg: D.sg, due: D.due, msg: D.msg, mo: /^https:\/\//.test(D.mo) ? D.mo : '', mode: D.mode, shut: D.shut ? 1 : 0, items: D.items, b: D.b });
+  /* 반 묶음과 학생 표시 */
+  async function roomUp(d) { const up = {}; for (const c of d.cl) { up['c/' + c.id] = await lock(c.sec, 'cls', { g: c.g, c: c.c, x: c.x, y: c.y, d: c.d, st: c.st }); for (const s of c.st) up['n/' + s.h] = await lock(s.k, 'who', { w: whoOf(c, { ...s, nm: hide(s.nm) }), c: c.id, x: c.x, y: c.y }); } return up; }
   async function publish(quiet) {
-    if (!showLintOk()) return false; D.items.forEach(x => { if (sensItem(x)) x.f = []; }); const first = !D.pubAt, up = { pub: { j: JSON.stringify(pubOfD()), at: SV } }, ids = new Set(D.cl.map(c => c.id)), hs2 = new Set();
+    if (!showLintOk()) return false; D.items.forEach(x => { if (sensItem(x)) x.f = []; }); const first = !D.pubAt, j = JSON.stringify(pubOf(D)), ids = new Set(D.cl.map(c => c.id)), hs2 = new Set(people().map(s => s.h));
     if (!people().length) { go('roster'); return false; }
-    for (const c of D.cl) { up['c/' + c.id] = await lock(c.sec, 'cls', { g: c.g, c: c.c, x: c.x, y: c.y, d: c.d, st: c.st }); for (const s of c.st) { hs2.add(s.h); up['n/' + s.h] = await lock(s.k, 'who', { w: whoOf(c, { ...s, nm: hide(s.nm) }), c: c.id, x: c.x, y: c.y }); } }
+    const up = { ...await roomUp(D), pub: { j, at: SV } };
     (D.ph || []).forEach(h => { if (!hs2.has(h)) up['n/' + h] = null; }); (D.pc || []).forEach(c => { if (!ids.has(c)) up['c/' + c] = null; });
-    await api(ROOM(D.id), 'PATCH', up); D.pubAt = D.pubAt || Date.now(); D.ph = [...hs2]; D.pc = [...ids];
+    await api(ROOM(D.id), 'PATCH', up); D.pubAt = D.pubAt || Date.now(); D.pj = j; D.ph = [...hs2]; D.pc = [...ids];
     for (const m of D.mv || []) { const s = people().find(x => x.k === m.k); if (s) await paper(s, m.a, m.f); } D.mv = [];
-    set.sc = D.sc; set.lv = D.lv; if (!DEMO || !quiet) await keepTpl(); await saveD(); saveSet().catch(() => { }); cal(); if (!quiet) toast(first ? '학생별 QR을 만들었습니다' : '고친 내용을 올렸습니다'); return first ? 'first' : true;
+    if (!D.pr) { set.sc = D.sc; set.lv = D.lv; if (!DEMO || !quiet) await keepTpl(); } await saveD(); saveSet().catch(() => { }); cal(); if (!quiet) toast(first ? '학생별 QR을 만들었습니다' : '고친 내용을 올렸습니다'); return first ? 'first' : true;
   }
   /* 담임 링크 새로 만들기: 반 번호와 열쇠를 모두 바꾸고 낸 답을 새 열쇠로 옮긴 뒤 옛 자리를 지웁니다. 옛 링크로는 아무것도 열리지 않습니다 */
   async function rotate(ids) {
@@ -212,7 +237,7 @@ async function teacher() {
       for (const id in r || {}) try { const x = await unseal(o, r[id]), s = find(s => s.k === x.k); if (s) { up[`r/${s.cl.id}/${id}m`] = { ...await seal(s.cl, x), at: r[id].at }; up[`q/${id}m`] = s.cl.id; } } catch (e) { }
       for (const h in t || {}) try { const x = await unlock(o.sec, 't', t[h].d), s = find(s => s.h === h); if (s && (!T[h] || (T[h].z || 0) <= (x.z || 0))) up[`t/${s.cl.id}/${h}`] = { d: await lock(s.cl.sec, 't', x), at: SV }; } catch (e) { }
       if (Object.keys(up).length) await api(ROOM(D.id), 'PATCH', up);
-      const del = { ['r/' + o.id]: null, ['t/' + o.id]: null, ['c/' + o.id]: null }; for (const id in q || {}) if (q[id] === o.id) del['q/' + id] = null; await api(ROOM(D.id), 'PATCH', del);
+      const del = { ['r/' + o.id]: null, ['t/' + o.id]: null, ['c/' + o.id]: null }; for (const id in q || {}) if (q[id] === o.id) del['q/' + id] = null; await api(ROOM(D.id), 'PATCH', del); await api(BAK(D.id), 'PATCH', { ['r/' + o.id]: null, ['t/' + o.id]: null });
       D.rot = D.rot.filter(x => x.id !== o.id); await saveD();
     }
     await idb(s => s.delete(rng(D.id)));
@@ -249,8 +274,10 @@ async function teacher() {
   }
 
   /* ── 인쇄 ── */
+  /* 「PDF로 저장」할 때 파일 이름이 됩니다 */
+  const nameIt = n => { const o = document.title; document.title = n.replace(/[\\/:*?"<>|]/g, ' ').trim(); addEventListener('afterprint', () => { document.title = o; }, { once: true }); };
   async function printL(L, dp) {
-    if (!L.length) return toast('인쇄할 학생이 없습니다'); toast('인쇄 준비 중입니다');
+    if (!L.length) return toast('인쇄할 학생이 없습니다'); toast('인쇄 준비 중입니다'); { const cs = new Set(L.map(s => s.cl)); nameIt(`${D.ti} ${cs.size === 1 ? clsOf([...cs][0]) : ''} 배부용`); }
     try { if (D.mode === 'orig') { const x = await SHEET.origPages(D, L, dp); await SHEET.print(x.els, x.size); } else await SHEET.print(SHEET.form(D, L, dp)); }
     catch (e) { if (D.mode === 'orig' && D.own !== 0) { sel = new Set(L.map(s => s.cl.id)); go('print'); toast('원본 파일을 먼저 넣어 주세요'); } else if (D.mode === 'orig') { if (await ask('원본 파일이 이 기기에 없습니다', '담당 선생님께 원본을 부탁하거나, 같은 내용의 기본 양식으로 인쇄할 수 있습니다.', '기본 양식으로 인쇄')) await SHEET.print(SHEET.form(D, L, dp)); } else toast(e.message); }
   }
@@ -303,18 +330,35 @@ async function teacher() {
   async function kill(id) {
     const d = docs[id]; if (!d) return; if (!D || D.id !== id) { await relinkFor(d); await open(d, null); }
     const n = people().length, r = people().filter(stat).length; if (!await ask('서버 자료를 지울까요?', `「${d.ti}」의 명단 ${n}명과 제출 ${r}건, 서명이 모두 사라집니다. 되돌릴 수 없습니다. 보관할 엑셀과 PDF는 먼저 받아 두세요.`, '지우기', 1)) { if (V === 'home') D = null; return; }
-    try { await api(ROOM(id), 'DELETE'); await api(`${BOX()}/${id}`, 'DELETE'); } catch (e) { return toast(e.message); }
-    clearTimeout(sv); sv = 0; idb(s => s.delete(rng(id))); PAPER.del('dg_' + id); const x = { ti: d.ti, sc: d.sc, it: d.items.map(q => q.t).join(', '), n, r, d: today() }; delete docs[id]; D = null; if (d.pubAt) LOG.unshift(x); LOG = LOG.slice(0, 50); saveSet().catch(() => { }); cal(); go('home');
-    if (d.pubAt && await ask('지웠습니다', '파기 기록 한 장을 인쇄해 둘 수 있습니다. 나중에 목록 아래에서도 인쇄됩니다.', '파기 기록 인쇄')) SHEET.print(logSheet(x));
+    try { await api(ROOM(id), 'DELETE'); await api(BAK(id), 'DELETE'); await api(`${BOX()}/${id}`, 'DELETE'); } catch (e) { return toast(e.message); }
+    clearTimeout(sv); sv = 0; idb(s => s.delete(rng(id))); PAPER.del('dg_' + id); const x = { ti: d.ti, sc: d.sc, it: d.items.map(q => q.t).join(', '), n, r, d: today() }; delete docs[id]; D = null; if (d.pubAt && !d.pr) LOG.unshift(x); LOG = LOG.slice(0, 50); saveSet().catch(() => { }); cal(); go('home');
+    if (d.pr) { set.pr = 1; saveSet().catch(() => { }); draw(); return toast('연습 자료를 지웠습니다'); } if (d.pubAt && await ask('지웠습니다', '파기 기록 한 장을 인쇄해 둘 수 있습니다. 나중에 목록 아래에서도 인쇄됩니다.', '파기 기록 인쇄')) SHEET.print(logSheet(x));
   }
   async function relinkFor(d) { const o = D; D = d; await relink(); D = o; }
   async function openDoc(id) { const d = docs[id]; await relinkFor(d); tab = -1; if (!d.pubAt) { D = d; C = null; R = {}; T = {}; return go('edit'); } D = d; toast('회수판을 여는 중입니다'); await open(d, d.cl.length === 1 ? d.cl[0] : null); go('board'); }
   async function openCls(m) {
     let p, c; try { const [a, b] = await Promise.all([api(ROOM(m.d) + '/pub'), api(`${ROOM(m.d)}/c/${m.c}`)]); p = a && JSON.parse(a.j); c = b && await unlock(m.s, 'cls', b); } catch (e) { if (/인터넷|서버/.test(e.message)) { off = e.message; return go('home'); } }
-    if (!p || !c) { mine = mine.filter(x => x.d !== m.d || x.c !== m.c); await keep(); go('home'); return tell('회수판을 열 수 없습니다', '담당 선생님이 자료를 지웠거나 링크가 바뀌었습니다. 새 링크를 받아 주세요.'); }
+    if (!p || !c) { if (m.due && m.due < today()) { mine = mine.filter(x => x.d !== m.d || x.c !== m.c); await keep(); } go('home'); return tell('회수판을 열 수 없습니다', '담당 선생님이 자료를 지웠거나 링크를 새로 만들었습니다. 담당 선생님께 새 링크를 부탁해 주세요.'); }
     const d = { ...p, id: m.d, own: 0, pubAt: 1, cl: [{ ...c, id: m.c, sec: m.s }] }; await relinkFor(d); const e = { ...m, n: clsOf(c), ti: p.ti, due: p.due }; mine = [e, ...mine.filter(x => x.d !== m.d || x.c !== m.c)].slice(0, 20); await keep(); cal();
     tab = -1; await open(d, d.cl[0]); go('board');
   }
+
+  const HOW = () => `「${D.ti}」 담임 선생님 안내 (${kday(D.due)}까지)
+1. 우리 반 링크를 열고 비밀번호를 8자 이상으로 정해 주세요. 다음부터 그 비밀번호로 열립니다.
+2. 종이로 가져온 학생은 휴대폰에서 「종이 QR 훑기」를 눌러 QR을 비추면 됩니다.
+3. 안 낸 학생은 붉은 점선으로 보입니다. 「안 낸 집 알림 문구」를 눌러 문자나 알림장에 붙여 보내 주세요.
+학생 이름이 보이는 링크이니 다른 사람에게 보내지 말아 주세요.`;
+
+  /* ── 연습: 가짜 학생 두 명으로 내 휴대폰과 프린터를 시험합니다 ── */
+  async function practice(b) {
+    if (b) b.disabled = true;
+    try {
+      await needPw(); await newBox(); const old = Object.values(docs).find(d => d.pr); if (old) return openDoc(old.id);
+      const f = FORMS.find(x => x.id === 'photo').items[0]; fresh({ pr: 1, ti: '연습용 동의서', sc: set.sc || '우리 학교', items: [{ ...f }], cl: [{ id: rid(6), g: 1, c: 1, sec: b64(crypto.getRandomValues(new Uint8Array(18))), ...await pair(), st: [{ k: rid(10), n: 1, nm: '연습하나' }, { k: rid(10), n: 2, nm: '연습두리' }] }] });
+      await relink(); await publish(1); await open(D, D.cl[0]); go('board');
+    } catch (e) { toast(e.message); go('home'); }
+  }
+  const drill = () => { const [a, z] = people(), x = stat(a), y = stat(z), li = (ok, h) => `<li class="${ok ? 'ok' : ''}">${ok ? '<b>됐습니다.</b> ' : ''}${h}</li>`; return `<section class="card drill"><div><h2>내 휴대폰으로 해 보기</h2><ol>${li(x && x.w === '휴대폰', '휴대폰 카메라로 옆의 QR을 찍어 학부모처럼 서명하고 내 보세요. 잠시 뒤 아래 1번 칸이 「휴대폰」으로 바뀝니다.')}${li(y, '「인쇄하기」로 두 장을 뽑아 보세요. 그다음 휴대폰에서 이 목록을 열고(첫 화면 「다른 기기에서 쓰기」) 「종이 QR 훑기」로 2번 종이를 비춰 보세요.')}${li(0, '다 해 봤으면 연습 자료를 지우세요.')}</ol><button class="btn red" data-a="kill" data-id="${D.id}">연습 자료 지우기</button></div><div class="dq">${qrSvg(stuUrl(D.id, a.k))}</div></section>`; };
 
   /* ── 누르기 ── */
   const ACT = {
@@ -344,16 +388,25 @@ async function teacher() {
     msg: () => { const n = miss(C).length; copy(`안녕하세요. ${D.sc}입니다.\n「${D.ti}」 답을 아직 받지 못해 안내드립니다. 나눠 드린 종이의 QR을 휴대폰으로 찍어 내시거나, 종이에 써서 보내 주세요.\n${kday(D.due)}까지 부탁드립니다.`, '문구를 복사했습니다'); if (n) tell(`안 낸 학생 ${n}명`, miss(C).map(s => (C ? '' : clsOf(s.cl) + ' ') + s.nm).join(', ') + '\n\n알림 문구는 복사해 두었습니다. 쓰시던 문자나 알림장에 붙여 보내세요.'); else toast('모두 냈습니다'); },
     names: () => copy(tsv((C || D.cl[0]).st.filter(s => listed(D.items[tab], tab, s))), '명단을 복사했습니다'), noAll: b => { const i = +b.dataset.n, L = people().filter(s => listed(D.items[i], i, s)); L.length ? copy(tsv(L), `${listN(D.items[i])} ${L.length}명을 복사했습니다`) : toast('아무도 없습니다'); },
     xlsx: () => { save(`${D.ti} ${C ? clsOf(C) : ''} ${today()}.xlsx`, book()); toast('엑셀 파일을 받았습니다'); },
-    signed: () => { const L = people(C).map(s => { const x = stat(s); return x && x.w === '휴대폰' ? Object.assign(Object.create(s), { ans: x, k: s.k, n: s.n, nm: s.nm, cl: s.cl }) : null; }).filter(Boolean); if (!L.length) return toast('휴대폰으로 낸 사람이 아직 없습니다'); SHEET.print(SHEET.form(D, L)); },
+    signed: () => { const L = people(C).map(s => { const x = stat(s); return x && x.w === '휴대폰' ? Object.assign(Object.create(s), { ans: x, k: s.k, n: s.n, nm: s.nm, cl: s.cl }) : null; }).filter(Boolean); if (!L.length) return toast('휴대폰으로 낸 사람이 아직 없습니다'); nameIt(`${D.ti} ${C ? clsOf(C) : '전체'} 제출본`); SHEET.print(SHEET.form(D, L)); },
+    smsAll: async () => {
+      const L = needSms(C); save(`동의 확인 문자 ${today()}.xlsx`, Files.xlsx([{ n: '동의 확인 문자', w: [12, 16, 80, 7, 7, 7], freeze: 1, rows: [['이름', '휴대전화', '문구', '학년', '반', '번호'].map(v => ({ v, s: 1 })), ...L.map(s => [s.nm, telShow(stat(s).gt), smsText(s), s.cl.g || '', s.cl.c || '', s.n])] }]));
+      if (await ask(`${L.length}곳 엑셀을 받았습니다`, '학교 문자 시스템에 이 파일을 올려 보낸 뒤 「보냈습니다」를 눌러 주세요.', '보냈습니다')) { try { await putT(L, () => ({ sms: now() })); draw(); toast('확인 문자를 보낸 것으로 표시했습니다'); } catch (e) { toast(e.message); } }
+    },
     sms: b => sms(people().find(s => s.k === b.dataset.s)),
-    links: () => box(`<h2>담임 링크</h2><p>반마다 링크가 다릅니다. 받은 선생님은 자기 반 회수판만 보고, 종이를 훑고, 안 낸 집에 알릴 수 있습니다.</p><div class="lk">${D.cl.map(c => `<p class="row"><b>${esc(clsOf(c))}</b><button class="btn s" data-l="${c.id}">링크 복사</button><button class="btn s" value="${c.id}">새로 만들기</button></p>`).join('')}</div><p class="mu sm">학생 이름이 보이는 링크이니 담임 선생님께만 보내 주세요. 잘못 보냈으면 「새로 만들기」를 누르세요. 먼저 보낸 링크는 바로 열리지 않게 되고, 낸 답과 학생 QR은 그대로입니다.</p><div class="row end"><button class="btn" data-l="all">모든 반 한꺼번에 복사</button><button class="btn pri" value="">닫기</button></div>`, d => { d.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; const f = c => `[${D.ti}] ${clsOf(c)} 회수판\n${clsUrl(c)}`; copy(b.dataset.l === 'all' ? D.cl.map(f).join('\n\n') : f(D.cl.find(c => c.id === b.dataset.l))); b.textContent = '복사했습니다'; }); }).then(async v => {
+    practice, links: () => box(`<h2>담임 링크</h2><p>반마다 링크가 다릅니다. 받은 선생님은 자기 반 회수판만 보고, 종이를 훑고, 안 낸 집에 알릴 수 있습니다.</p><div class="lk">${D.cl.map(c => `<p class="row"><b>${esc(clsOf(c))}</b><button class="btn s" data-l="${c.id}">링크 복사</button><button class="btn s" value="${c.id}">새로 만들기</button></p>`).join('')}</div><p class="mu sm">학생 이름이 보이는 링크이니 담임 선생님께만 보내 주세요. 잘못 보냈으면 「새로 만들기」를 누르세요. 먼저 보낸 링크는 바로 열리지 않게 되고, 낸 답과 학생 QR은 그대로입니다.</p><div class="row end"><button class="btn" data-l="all">모든 반 한꺼번에 복사</button><button class="btn pri" value="">닫기</button></div>`, d => { d.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; const f = c => `[${D.ti}] ${clsOf(c)} 회수판\n${clsUrl(c)}`; copy(b.dataset.l === 'all' ? HOW() + '\n\n' + D.cl.map(f).join('\n\n') : f(D.cl.find(c => c.id === b.dataset.l)) + '\n\n' + HOW()); b.textContent = '복사했습니다'; }); }).then(async v => {
       const c = D.cl.find(x => x.id === v); if (!c || !await ask(`${clsOf(c)} 담임 링크를 새로 만들까요?`, '먼저 보낸 링크로는 회수판이 더 열리지 않습니다. 새 링크를 담임 선생님께 다시 보내 주세요.', '새로 만들기')) return;
       toast('새 링크를 만드는 중입니다'); try { const { g, c: n } = c; await rotate([c.id]); draw(); const x = D.cl.find(q => q.g === g && q.c === n), u = `[${D.ti}] ${clsOf(x)} 회수판\n${clsUrl(x)}`; if (await box(`<h2>새 링크를 만들었습니다</h2><p>${esc(clsOf(x))} 옛 링크는 이제 열리지 않습니다.</p><div class="row end"><button class="btn" value="">닫기</button><button class="btn pri" value="1">새 링크 복사</button></div>`)) copy(u); } catch (e) { toast(e.message); }
     }),
     lock: () => SAFE.now(),
     key: async () => {
       if (!DEMO) await needPw(); await newBox(); const u = await pwUrl(); bx.ok = 1; await keep(); draw(); await copy(u, '링크를 복사했습니다'); if (DEMO) return tell('링크를 복사했습니다', '실제로 쓸 때는 비밀번호로 잠긴 링크가 나옵니다.');
-      if (await box(`<h2>링크를 복사했습니다</h2><p>다른 컴퓨터나 휴대폰에서 이 링크를 열고 <b>지금 비밀번호</b>를 넣으면 동의서 목록이 그대로 이어집니다. 비밀번호를 모르면 링크만으로는 열리지 않습니다.</p><p class="mu">비밀번호를 잊을 때를 위해 비상 열쇠도 한 번 받아 두세요. 이 파일은 비밀번호 없이 모든 반이 열리니 집 서랍처럼 나만 아는 곳에 두세요.</p><div class="row end"><button class="btn" value="sos">비상 열쇠 파일 받기</button><button class="btn pri" value="">닫기</button></div>`)) { save('동의줍줍 비상 열쇠.txt', new Blob([`도디쌤의 동의줍줍 비상 열쇠\r\n비밀번호를 잊었을 때 아래 주소를 열고 새 비밀번호를 정하세요.\r\n이 주소는 비밀번호 없이 모든 반 자료가 열립니다. 다른 사람에게 보내지 마세요.\r\n\r\n${keyUrl()}\r\n`], { type: 'text/plain' })); toast('비상 열쇠 파일을 받았습니다'); }
+      await box(`<h2>다른 기기에서 쓰기</h2><div class="dq">${qrSvg(u)}</div><p><b>휴대폰</b>은 카메라로 이 QR을 찍으세요. <b>다른 컴퓨터</b>는 방금 복사된 링크를 붙여 넣어 여세요. 열리면 <b>지금 비밀번호</b>를 넣습니다.</p><p class="mu">비밀번호를 모르면 링크만으로는 열리지 않습니다.</p><div class="row end"><button class="btn" value="sos">비상 열쇠 파일 받기</button><button class="btn pri" value="">닫기</button></div>`).then(v => v && ACT.sos());
+    },
+    rdy: async () => { set.rdy = 1; try { await newBox(); await saveSet(); } catch (e) { toast(e.message); } draw(); },
+    sos: async () => {
+      await needPw(); await newBox(); save('동의줍줍 비상 열쇠.txt', new Blob([`도디쌤의 동의줍줍 비상 열쇠\r\n비밀번호를 잊었을 때 아래 주소를 열고 새 비밀번호를 정하세요.\r\n이 주소는 비밀번호 없이 모든 반 자료가 열립니다. 다른 사람에게 보내지 마세요.\r\n\r\n${keyUrl()}\r\n`], { type: 'text/plain' }));
+      bx.sos = 1; await keep(); if (V === 'home') draw(); await tell('비상 열쇠 파일을 받았습니다', '비밀번호를 잊었을 때 쓰는 파일입니다. 이 파일만 있으면 모든 반이 열리니, 내려받기 폴더에 두지 말고 USB처럼 나만 쓰는 곳으로 옮겨 주세요.');
     },
     close: async () => { const v = await box(`<h2>마감과 파기</h2><p>휴대폰 제출은 ${esc(kday(D.due))}이 지나면 저절로 닫힙니다. 날짜는 「내용 고치기」에서 바꿉니다.</p><p><button class="btn" value="shut">${D.shut ? '휴대폰 제출 다시 열기' : '지금 바로 휴대폰 제출 닫기'}</button></p><p class="mu">보관할 자료는 「엑셀로 받기」와 「휴대폰 제출본 인쇄·PDF」로 먼저 받아 두세요. 서버 자료는 ${esc(kfull(D.end))}에 지우도록 알려 드립니다.</p><p><button class="btn del" value="kill">서버 자료 지금 파기하기</button></p><div class="row end"><button class="btn pri" value="">닫기</button></div>`); if (v === 'shut') { D.shut = D.shut ? 0 : 1; try { await publish(1); toast(D.shut ? '닫았습니다' : '다시 열었습니다'); } catch (e) { D.shut = D.shut ? 0 : 1; toast(e.message); } draw(); } if (v === 'kill') kill(D.id); },
     kill: b => kill(b.dataset.id), logp: b => SHEET.print(logSheet(LOG[+b.dataset.i])),
