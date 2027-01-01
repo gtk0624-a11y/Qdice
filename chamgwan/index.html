@@ -230,16 +230,70 @@ details.pl>summary{list-style:none;cursor:pointer}details.pl>summary::-webkit-de
  .paper{width:auto;padding:0;box-shadow:none;zoom:1!important}
 }
 @media(max-width:600px){h2{font-size:21px}.card{padding:14px}.grid{gap:10px}}
+/* ───── 3D 입체 디자인 (2027-01) : 기능은 그대로, 겉모습만 ───── */
+:root{--sh:light-dark(rgba(46,52,90,.13),rgba(0,0,0,.5));--sh2:light-dark(rgba(46,52,90,.07),rgba(0,0,0,.35));--hl:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.06));
+--page:light-dark(#f4f5f9,#121211);--bg:light-dark(#ffffff,#1c1c1b);--line:light-dark(#e3e4ea,#34342f);--plane:light-dark(#eef0f5,#262624);--plane2:light-dark(#f7f8fb,#20201f)}
+body{background:var(--page)}
+header{background:linear-gradient(180deg,light-dark(#2a2a2e,#f4f4ef),var(--pri));box-shadow:0 6px 20px -8px rgba(0,0,0,.35)}
+.ava{box-shadow:0 0 0 2px var(--acc),0 4px 10px rgba(0,0,0,.3)}
+.hbtn{background:linear-gradient(180deg,#fff08a,#ffd93b);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 0 #d9b21f,0 6px 12px -4px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+.hbtn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 1px 0 #d9b21f}
+/* 카드: 살짝 떠 있는 느낌 */
+.card,.share{border-color:var(--line);box-shadow:inset 0 1px 0 var(--hl),0 1px 2px var(--sh2),0 10px 24px -14px var(--sh)}
+.card.flat{background:var(--bg);border-color:var(--line)}
+.hero{position:relative;background:linear-gradient(135deg,light-dark(#fff8d9,#2b2818),light-dark(#ffeede,#2a211c) 60%,light-dark(#eef1ff,#1f2130));box-shadow:inset 0 1px 0 var(--hl),0 10px 24px -16px var(--sh)}
+/* 버튼: 눌리는 젤리 버튼 */
+.btn{background:linear-gradient(180deg,light-dark(#3a3a40,#ffffff),var(--pri));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 light-dark(#000,#b9b9b2),0 6px 12px -6px var(--sh);transition:transform .08s,box-shadow .08s;border-color:transparent}
+.btn.acc{background:linear-gradient(180deg,#fff08a,#ffd93b);color:var(--accink);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 3px 0 #d9b21f,0 6px 12px -6px rgba(140,110,0,.45)}
+.btn.ghost,.btn.warn{background:linear-gradient(180deg,var(--bg),var(--plane2));border-color:var(--line);box-shadow:inset 0 1px 0 var(--hl),0 2px 0 var(--line),0 4px 10px -6px var(--sh)}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 0 light-dark(#000,#b9b9b2)}
+.btn.acc:active{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 1px 0 #d9b21f}
+.btn.ghost:active,.btn.warn:active{box-shadow:inset 0 1px 0 var(--hl),0 0 0 var(--line)}
+.tpl,.stage button,.seg button,.scale button,.rolebar button{box-shadow:0 2px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.tpl:active,.stage button:active,.seg button:active,.scale button:active,.rolebar button:active{transform:translateY(2px);box-shadow:none}
+.tpl.on,.stage button.on,.scale button.on,.rolebar button.on{box-shadow:0 2px 0 light-dark(#000,#b9b9b2),0 5px 10px -5px var(--sh)}
+.seg button.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 rgba(0,0,0,.25)}
+input[type=text],input[type=date],input[type=search],textarea,select{box-shadow:inset 0 2px 3px var(--sh2);border-color:var(--line)}
+.sub2{box-shadow:inset 0 2px 4px var(--sh2)}
+.sub2 button.on{box-shadow:0 2px 0 var(--line),0 4px 10px -4px var(--sh)}
+.dh{box-shadow:inset 0 1px 0 var(--hl)}.dh.td{background:linear-gradient(180deg,#fff08a,#ffd93b);box-shadow:0 2px 0 #d9b21f}
+.cnt.full,.tag.now{box-shadow:0 1px 0 #d9b21f}
+/* 아래 메뉴: 3D 아이콘 */
+nav.tabs{background:light-dark(rgba(255,255,255,.92),rgba(28,28,27,.94));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);box-shadow:0 -6px 20px -12px var(--sh)}
+nav.tabs button{padding:5px 4px 6px}
+nav.tabs button .i3{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 2px var(--sh2));transition:transform .15s}
+nav.tabs button:not(.on) .i3{opacity:.78}
+nav.tabs button.on{background:linear-gradient(180deg,var(--bg),var(--plane));box-shadow:inset 0 1px 0 var(--hl),0 2px 0 var(--line),0 6px 12px -8px var(--sh)}
+nav.tabs button.on .i3{transform:translateY(-2px) scale(1.12)}
+#nvR .i3.c,body.pm #nvR .i3.a{display:none}body.pm #nvR .i3.c{display:block}
+@media(prefers-reduced-motion:reduce){nav.tabs button .i3{transition:none}}
+/* 꿈송이 · 아이콘 그림 */
+.empty::before{content:"";display:block;width:64px;height:88px;margin:0 auto 6px;background:url(img/ggum.webp) center/contain no-repeat;filter:drop-shadow(0 6px 6px var(--sh))}
+.hero.mas{padding-right:104px;min-height:118px}
+.hero.mas::after{content:"";position:absolute;right:14px;bottom:8px;width:78px;height:108px;background:url(img/ggum.webp) center/contain no-repeat;filter:drop-shadow(0 8px 8px var(--sh));animation:float 3.2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.hero.mas::after{animation:none}}
+.role::before{content:"";width:20px;height:20px;flex:none;background:center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.role.adm::before{background-image:url(img/i-admin.webp)}.role.obs::before{background-image:url(img/i-obs.webp)}
+.role.adm{background:linear-gradient(180deg,light-dark(#3a3a40,#fff),var(--pri))}.role.obs{background:linear-gradient(180deg,#fff08a,#ffd93b)}
+.drop{background:linear-gradient(180deg,var(--bg),var(--plane2));box-shadow:inset 0 2px 6px var(--sh2)}
+.drop b::before{content:"";display:block;width:52px;height:52px;margin:0 auto 6px;background:url(img/i-list.webp) center/contain no-repeat;filter:drop-shadow(0 5px 5px var(--sh))}
+.share{border:2px solid var(--acc)}
+.share .sq{box-shadow:0 2px 0 var(--line),0 6px 14px -6px var(--sh)}
+.pvbar .btn,.pvbar .btn.ghost{box-shadow:none}.pvbar .btn.ghost{background:transparent}
+#toast{box-shadow:0 10px 24px -8px rgba(0,0,0,.4)}
+#modal .box{box-shadow:0 20px 40px -12px rgba(0,0,0,.45)}
+@media(max-width:600px){.hero.mas{padding-right:84px}.hero.mas::after{width:62px;height:86px;right:10px}}
 </style>
 </head>
 <body>
 <header><div class="hb"><img class="ava" src="dodi.jpg" alt="도디쌤" width="40" height="40"><h1 id="hT">도디쌤의 스마트 수업참관록<small id="hS">보면서 쓰고 · 바로 출력</small></h1><span class="st" id="st"></span><button class="hbtn hide" id="hOut" data-act="preview">출력</button></div></header>
 <main id="app"></main>
 <nav class="tabs" id="nav">
- <button data-act="tab" data-t="write" id="nvW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>쓰기</span></button>
- <button data-act="tab" data-t="list" id="nvL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>내 기록</button>
- <button data-act="tab" data-t="room" id="nvR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 16h7"/></svg><span>관리자용</span></button>
- <button data-act="tab" data-t="collect" id="nvC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>의견 모으기</button>
+ <button data-act="tab" data-t="write" id="nvW"><img class="i3" src="img/i-write.webp" alt="" width="30" height="30"><span>쓰기</span></button>
+ <button data-act="tab" data-t="list" id="nvL"><img class="i3" src="img/i-list.webp" alt="" width="30" height="30">내 기록</button>
+ <button data-act="tab" data-t="room" id="nvR"><img class="i3 a" src="img/i-admin.webp" alt="" width="30" height="30"><img class="i3 c" src="img/i-cal.webp" alt="" width="30" height="30"><span>관리자용</span></button>
+ <button data-act="tab" data-t="collect" id="nvC"><img class="i3" src="img/i-talk.webp" alt="" width="30" height="30">의견 모으기</button>
 </nav>
 <div id="toast"></div>
 <div id="modal" class="hide"><div class="box"><p id="mMsg"></p><div class="btns" style="justify-content:flex-end"><button class="btn ghost" id="mNo">취소</button><button class="btn" id="mYes">확인</button></div></div></div>
@@ -836,12 +890,12 @@ function dlBytes(name,u,type){if(FRAMED){toast("Claude 화면에서는 파일 �
 
 /* 참관자 모드 */
 function pmRec(){const R=cur();return R&&R.room&&R.room.rid===PM?R:null}
-function vPmNone(){return '<section class="hero"><h2>참관할 수업을 먼저 골라 주세요</h2><p class="sub">수업 목록에서 ‘지도안 보며 참관록 쓰기’를 누르면 이 화면에 연구부 양식이 열려요.</p></section><button class="btn acc big" data-act="tab" data-t="room">수업 목록 보기</button>'}
+function vPmNone(){return '<section class="hero mas"><h2>참관할 수업을 먼저 골라 주세요</h2><p class="sub">수업 목록에서 ‘지도안 보며 참관록 쓰기’를 누르면 이 화면에 연구부 양식이 열려요.</p></section><button class="btn acc big" data-act="tab" data-t="room">수업 목록 보기</button>'}
 /* 화면: 운영방 */
 function vRoom(){
  if(!RM.rid){const L=myRooms(),A=L.filter(r=>r.k),O=L.filter(r=>!r.k);
   const row=r=>'<div class="rec"><div><b>'+esc(r.name||"운영방 "+r.rid)+'</b><p>방 코드 '+esc(r.rid)+'</p></div><div class="ra"><button class="btn sm" data-act="roomGo" data-r="'+esc(r.rid)+'">들어가기</button><button class="btn ghost sm" data-act="roomForget" data-r="'+esc(r.rid)+'" aria-label="목록에서 빼기">빼기</button></div></div>';
-  let h='<section class="hero"><h2>공개수업 운영</h2><p class="sub">연구부장이 운영방을 만들어 지도안을 올리고 QR·링크를 보내면, 그 QR·링크로 들어온 선생님은 참관자 화면에서 참관록만 쓰고 제출합니다.</p></section><div class="roles">';
+  let h='<section class="hero mas"><h2>공개수업 운영</h2><p class="sub">연구부장이 운영방을 만들어 지도안을 올리고 QR·링크를 보내면, 그 QR·링크로 들어온 선생님은 참관자 화면에서 참관록만 쓰고 제출합니다.</p></section><div class="roles">';
   h+='<section class="card"><p class="role adm">관리자용 <span>연구부장</span></p><div class="ah"><h3>운영방 만들기</h3></div><div class="grid"><div class="w2"><label for="nrName">운영방 이름</label><input type="text" id="nrName" placeholder="예) 2학기 동료 공개수업 주간"></div><div><label for="nrDate">공개수업 시작일</label><input type="date" id="nrDate" value="'+today()+'"></div><div><label for="nrDate2">끝나는 날 <span class="hint">(주간이면)</span></label><input type="date" id="nrDate2"></div><div class="w2"><label for="nrSchool">학교명</label><input type="text" id="nrSchool" value="'+esc(me.school)+'" placeholder="예) OO중학교"></div></div><button class="btn acc big" data-act="roomCreate" style="margin-top:12px">운영방 만들기</button>'+(A.length?'<div class="ah" style="margin-top:16px"><h3>내가 관리하는 운영방</h3></div>'+A.map(row).join(""):'<p class="hint">방을 만들면 바로 관리 화면이 열리고, 맨 위에 참관 선생님께 보낼 QR과 링크가 나와요.</p>')+'</section>';
   h+='<section class="card"><p class="role obs">참관자용 <span>참관 선생님</span></p><div class="ah"><h3>QR·링크로 들어오기</h3></div><p class="hint" style="margin-top:0">연구부장님이 보낸 QR을 휴대폰 카메라로 찍거나 링크를 누르면 바로 참관자 화면이 열려요. 링크만 있다면 여기 붙여 넣어도 됩니다.</p><div class="frow"><input type="text" id="joinIn" placeholder="받은 링크나 방 코드"><button class="btn" data-act="roomJoin">들어가기</button></div>'+(O.length?'<div class="ah" style="margin-top:16px"><h3>최근 참관한 공개수업</h3></div>'+O.map(row).join(""):'')+'</section></div>';
   return h}
