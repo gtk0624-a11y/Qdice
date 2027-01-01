@@ -6,7 +6,11 @@
      (한글 파일은 압축 끝에 여분 바이트가 붙어 브라우저 기본 압축 해제가 실패하므로 직접 풉니다)
    · 표는 칸 위치(열·행 주소)대로 다시 맞춰 '이름 │ 값 │ …' 줄로 돌려줍니다.
    돌려주는 값: [{s:줄 글, cells:[칸…]|null, pg:''}]
-   오류 이름(err.code): hwp-pw 암호, hwp-dist 배포용, hwp-drm 보안(DRM), hwp-old 한글 97 이전 형식, hwp-bad 깨진 파일
+   오류 이름(err.code): hwp-pw 암호, hwp-dist 배포용(풀기 실패), hwp-drm 보안(DRM), hwp-old 한글 97 이전 형식, hwp-bad 깨진 파일
+   v2.2 보강 (kordoc·rhwp 방식 참고, 둘 다 MIT):
+   · 배포용(읽기 전용으로 잠근) 문서도 엽니다: ViewText 구역의 첫 레코드에서 키를 꺼내 AES-128로 풀고 압축을 풉니다.
+   · 표 캡션(표 제목)을 칸으로 착각하지 않습니다: TABLE 레코드 '앞'의 목록 머리는 캡션, '뒤'만 칸.
+   · 머리말·꼬리말(쪽마다 반복되는 글)은 빼고 읽습니다.
    ===================================================================== */
 (function(){
 'use strict';
@@ -47,8 +51,36 @@ function cfbRead(buf){
   return {ents,stream,kids,root};
 }
 
-const T_PARA_HEADER=66, T_PARA_TEXT=67, T_CTRL_HEADER=71, T_LIST_HEADER=72, T_TABLE=77;
-const ID_TBL=0x74626c20; // 'tbl '
+const T_PARA_HEADER=66, T_PARA_TEXT=67, T_CTRL_HEADER=71, T_LIST_HEADER=72, T_TABLE=77, T_DIST=28;
+const ID_TBL=0x74626c20, ID_HEAD=0x68656164, ID_FOOT=0x666f6f74; // 'tbl ' 'head' 'foot'
+
+/* ---------- 배포용 문서 풀기 (kordoc src/hwp5/crypto.ts·aes.ts, rhwp crypto.rs 방식) ---------- */
+const SBOX=new Uint8Array(256), ISBOX=new Uint8Array(256);
+(function(){ let p=1,q=1; do{ p=p^((p<<1)&0xff)^(p&0x80?0x1b:0); q^=q<<1; q^=q<<2; q^=q<<4; q&=0xff; if(q&0x80) q^=0x09; const x=(q^(q<<1|q>>7)^(q<<2|q>>6)^(q<<3|q>>5)^(q<<4|q>>4))&0xff^0x63; SBOX[p]=x; ISBOX[x]=p; }while(p!==1); SBOX[0]=0x63; ISBOX[0x63]=0; })();
+function gmul(a,b){ let r=0; for(let i=0;i<8;i++){ if(b&1) r^=a; const h=a&0x80; a=(a<<1)&0xff; if(h) a^=0x1b; b>>=1; } return r; }
+function aesKeys(key){ const w=new Uint8Array(176); w.set(key); let rc=1; for(let i=16;i<176;i+=4){ let t=[w[i-4],w[i-3],w[i-2],w[i-1]]; if(i%16===0){ t=[SBOX[t[1]]^rc,SBOX[t[2]],SBOX[t[3]],SBOX[t[0]]]; rc=gmul(rc,2); } for(let j=0;j<4;j++) w[i+j]=w[i-16+j]^t[j]; } return w; }
+function aesEcbDecrypt(data,key){
+  const w=aesKeys(key), out=new Uint8Array(data.length-data.length%16), s=new Uint8Array(16);
+  const ark=r=>{ for(let i=0;i<16;i++) s[i]^=w[r*16+i]; };
+  const isr=()=>{ let t=s[13]; s[13]=s[9]; s[9]=s[5]; s[5]=s[1]; s[1]=t; t=s[2]; s[2]=s[10]; s[10]=t; t=s[6]; s[6]=s[14]; s[14]=t; t=s[3]; s[3]=s[7]; s[7]=s[11]; s[11]=s[15]; s[15]=t; };
+  const isb=()=>{ for(let i=0;i<16;i++) s[i]=ISBOX[s[i]]; };
+  const imc=()=>{ for(let c=0;c<16;c+=4){ const a0=s[c],a1=s[c+1],a2=s[c+2],a3=s[c+3]; s[c]=gmul(a0,14)^gmul(a1,11)^gmul(a2,13)^gmul(a3,9); s[c+1]=gmul(a0,9)^gmul(a1,14)^gmul(a2,11)^gmul(a3,13); s[c+2]=gmul(a0,13)^gmul(a1,9)^gmul(a2,14)^gmul(a3,11); s[c+3]=gmul(a0,11)^gmul(a1,13)^gmul(a2,9)^gmul(a3,14); } };
+  for(let o=0;o<out.length;o+=16){ s.set(data.subarray(o,o+16)); ark(10); for(let r=9;r>=1;r--){ isr(); isb(); ark(r); imc(); } isr(); isb(); ark(0); out.set(s,o); }
+  return out;
+}
+/* ViewText/SectionN → 보통 본문 레코드. 첫 레코드(배포용 자료, 256바이트)를 MSVC rand()로 XOR 풀고 키 16바이트를 꺼냄 */
+function distDecrypt(raw,comp){
+  const dv=new DataView(raw.buffer,raw.byteOffset,raw.byteLength); const h=dv.getUint32(0,true); let sz=h>>>20, hs=4;
+  if((h&0x3ff)!==T_DIST) throw new Error('dist-head'); if(sz===0xfff){ sz=dv.getUint32(4,true); hs=8; }
+  if(sz<256 || hs+sz>raw.length) throw new Error('dist-size');
+  const pl=raw.slice(hs,hs+256); let seed=(pl[0]|pl[1]<<8|pl[2]<<16|pl[3]<<24)>>>0, n=0, key=0;
+  const rnd=()=>{ seed=(Math.imul(seed,214013)+2531011)>>>0; return (seed>>>16)&0x7fff; };
+  for(let i=0;i<256;i++){ if(n===0){ key=rnd()&0xff; n=(rnd()&0x0f)+1; } if(i>=4) pl[i]^=key; n--; }
+  const off=4+(pl[0]&0x0f); const aes=pl.slice(off,off+16);
+  const dec=aesEcbDecrypt(raw.subarray(hs+sz),aes);
+  if(!comp) return dec;
+  try{ return inflateRaw(dec); }catch(e){ if((((dec[0]|dec[1]<<8|dec[2]<<16)>>>0)&0x3ff)===T_PARA_HEADER) return dec; throw e; }
+}
 function fail(code,msg){ const e=new Error(msg); e.code=code; return e; }
 /* 문단 글자(UTF-16) → 글. 조절 문자: 1칸짜리(0,10,13,24~31)와 8칸짜리(그 밖의 0~31) */
 function paraText(dv,p,sz){
@@ -70,33 +102,42 @@ function lines(buf){
   const fhd=cf.stream(fh); const fdv=new DataView(fhd.buffer,fhd.byteOffset,fhd.byteLength); const flags=fdv.getUint32(36,true);
   if(flags&2) throw fail('hwp-pw','암호가 걸린 한글 파일입니다.');
   if(flags&16) throw fail('hwp-drm','보안(DRM)이 걸린 한글 파일입니다.');
-  if(flags&4) throw fail('hwp-dist','배포용으로 잠긴 한글 파일입니다.');
+  const dist=!!(flags&4);
   const comp=!!(flags&1);
-  const bt=top.find(e=>e&&e.name==='BodyText'); if(!bt) throw fail('hwp-bad','본문을 찾지 못했습니다.');
+  const bt=top.find(e=>e&&e.name===(dist?'ViewText':'BodyText')); if(!bt) throw fail(dist?'hwp-dist':'hwp-bad',dist?'배포용 문서의 본문(ViewText)을 찾지 못했습니다.':'본문을 찾지 못했습니다.');
   const secs=cf.kids(bt.id).filter(e=>e&&/^Section\d+$/.test(e.name)).sort((a,b)=>+a.name.slice(7)-+b.name.slice(7));
   const out=[];
   const pushText=t=>t.split('\n').forEach(s=>{ s=s.replace(/\s+/g,' ').trim(); if(s) out.push({s,cells:null,pg:''}); });
   const tables=[];   // 안쪽 표 쌓기
+  let skip=-1;       // 머리말·꼬리말 컨트롤의 수준(그보다 깊은 글은 건너뜀)
   const closeTable=()=>{ const tb=tables.pop(); const rows=tableRows(tb);
-    if(tables.length){ const par=tables[tables.length-1]; if(par.cur) par.cur.t+=(par.cur.t?' ':'')+rows.map(r=>r.filter(Boolean).join(' ')).join(' '); return; }
+    if(tables.length){ const par=tables[tables.length-1]; if(par.cur) par.cur.t+=(par.cur.t?' ':'')+[tb.cap].concat(rows.map(r=>r.filter(Boolean).join(' '))).filter(Boolean).join(' '); return; }
+    if(tb.cap && tb.cap.trim()) pushText(tb.cap);
     rows.forEach(r=>{ const cells=r.filter(x=>x!==undefined).map(x=>x||''); const fill=cells.filter(Boolean); if(!fill.length) return; out.push({s:cells.map(c=>c||'(빈칸)').join(' │ '),cells:cells.length>=2?cells:null,pg:''}); }); };
   for(const se of secs){
-    let d=cf.stream(se); if(comp){ try{ d=inflateRaw(d); }catch(e){ throw fail('hwp-bad','본문 압축을 풀지 못했습니다(깨진 파일일 수 있음).'); } }
+    let d=cf.stream(se);
+    if(dist){ try{ d=distDecrypt(d,comp); }catch(e){ throw fail('hwp-dist','배포용 문서를 풀지 못했습니다.'); } }
+    else if(comp){ try{ d=inflateRaw(d); }catch(e){ throw fail('hwp-bad','본문 압축을 풀지 못했습니다(깨진 파일일 수 있음).'); } }
     const dv=new DataView(d.buffer,d.byteOffset,d.byteLength); let p=0;
     while(p+4<=d.length){
       const h=dv.getUint32(p,true); p+=4; const tag=h&0x3ff, lvl=(h>>>10)&0x3ff; let sz=h>>>20; if(sz===0xfff){ if(p+4>d.length) break; sz=dv.getUint32(p,true); p+=4; }
       if(p+sz>d.length) sz=d.length-p;
+      if(skip>=0 && lvl<=skip) skip=-1;
+      if(skip>=0){ p+=sz; continue; }
       while(tables.length && lvl<=tables[tables.length-1].lvl) closeTable();
       const tb=tables[tables.length-1];
-      if(tag===T_CTRL_HEADER && sz>=4 && dv.getUint32(p,true)===ID_TBL){ tables.push({lvl,rows:0,cols:0,cells:[],cur:null}); }
-      else if(tb && tag===T_TABLE && lvl===tb.lvl+1 && sz>=8){ tb.rows=dv.getUint16(p+4,true); tb.cols=dv.getUint16(p+6,true); }
+      const cid=(tag===T_CTRL_HEADER && sz>=4)? dv.getUint32(p,true) : 0;
+      if(cid===ID_HEAD||cid===ID_FOOT){ skip=lvl; }
+      else if(cid===ID_TBL){ tables.push({lvl,rows:0,cols:0,cells:[],cur:null,seen:false,cap:''}); }
+      else if(tb && tag===T_TABLE && lvl===tb.lvl+1 && sz>=8){ tb.rows=dv.getUint16(p+4,true); tb.cols=dv.getUint16(p+6,true); tb.seen=true; tb.cur=null; }
+      else if(tb && tag===T_LIST_HEADER && lvl===tb.lvl+1 && !tb.seen){ tb.cur={t:'',cap:true}; }   // 표 캡션(표 제목)
       else if(tb && tag===T_LIST_HEADER && lvl===tb.lvl+1){
         const rd=o=>o+8<=sz?{c:dv.getUint16(p+o,true),r:dv.getUint16(p+o+2,true),cs:dv.getUint16(p+o+4,true),rs:dv.getUint16(p+o+6,true)}:null;
         let a=rd(8); const ok=x=>x && (!tb.cols||x.c<tb.cols) && (!tb.rows||x.r<tb.rows) && x.cs>=1 && x.rs>=1;
         if(!ok(a)){ const b2=rd(6); a=ok(b2)?b2:null; }
-        tb.cur={t:'',c:a?a.c:-1,r:a?a.r:-1,cs:a?a.cs:1}; tb.cells.push(tb.cur);
+        tb.cur={t:'',c:a?a.c:-1,r:a?a.r:-1,cs:a?a.cs:1,rs:a?a.rs:1}; tb.cells.push(tb.cur);
       }
-      else if(tag===T_PARA_TEXT){ const t=paraText(dv,p,sz); if(tb){ if(tb.cur) tb.cur.t+=(tb.cur.t?' ':'')+t.replace(/\n/g,' ').replace(/\s+/g,' ').trim(); } else pushText(t); }
+      else if(tag===T_PARA_TEXT){ const t=paraText(dv,p,sz); if(tb){ if(tb.cur){ tb.cur.t+=(tb.cur.t?' ':'')+t.replace(/\n/g,' ').replace(/\s+/g,' ').trim(); if(tb.cur.cap) tb.cap=tb.cur.t; } } else pushText(t); }
       p+=sz;
     }
     while(tables.length) closeTable();
@@ -110,9 +151,15 @@ function tableRows(tb){
     const R=Math.max(tb.rows||0,...cells.map(c=>c.r+1)), Cn=Math.max(tb.cols||0,...cells.map(c=>c.c+c.cs));
     const rows=[]; for(let r=0;r<R;r++) rows.push(new Array(Cn).fill(undefined));
     cells.forEach(c=>{ if(rows[c.r]) rows[c.r][c.c]=c.t.trim(); });
-    return rows;
+    return carryRowSpan(rows,cells);
   }
   const n=tb.cols||cells.length, rows=[]; for(let i=0;i<cells.length;i+=n) rows.push(cells.slice(i,i+n).map(c=>c.t.trim())); return rows;
 }
-window.HWP={lines,_t:{inflateRaw,cfbRead,paraText}};
+/* 위 줄에서 세로로 합친 칸(예: '출석정지' 아래 1회·2회 줄)은 아래 줄 앞에도 붙여 줌 → 그 줄만 찾아도 무엇에 대한 줄인지 보임 */
+function carryRowSpan(rows,cells){
+  const cover={}; cells.forEach(c=>{ for(let k=1;k<(c.rs||1);k++) cover[(c.r+k)+','+c.c]=c.t.trim(); });
+  return rows.map((row,r)=>{ const pre=[]; for(let c=0;c<row.length && row[c]===undefined;c++){ const t=cover[r+','+c]; if(t!==undefined){ pre.push(t); } else if(pre.length===0) continue; }
+    return pre.length? pre.concat(row) : row; });
+}
+window.HWP={lines,carryRowSpan,_t:{inflateRaw,cfbRead,paraText,aesEcbDecrypt,distDecrypt}};
 })();

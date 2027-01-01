@@ -178,7 +178,7 @@ async function readAny(file){
   throw new Error('type');
 }
 let hwpP=null;
-function needHWP(){ if(window.HWP) return Promise.resolve(); if(!hwpP) hwpP=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='hwp.js?v=1'; sc.onload=()=>res(); sc.onerror=()=>{ hwpP=null; rej(new Error('hwplib')); }; document.head.appendChild(sc); }); return hwpP; }
+function needHWP(){ if(window.HWP) return Promise.resolve(); if(!hwpP) hwpP=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='hwp.js?v=2'; sc.onload=()=>res(); sc.onerror=()=>{ hwpP=null; rej(new Error('hwplib')); }; document.head.appendChild(sc); }); return hwpP; }
 function textLines(t){
   return String(t||'').replace(/\r/g,'').split('\n').map(s=>{
     let cells=s.includes('\t')? s.split('\t').map(x=>x.trim()) : null;
@@ -216,27 +216,43 @@ async function unzip(buf,want){
     const ds=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true); const raw=u.subarray(ds,ds+csz);
     let data;
     if(method===0) data=raw;
-    else if(method===8){ if(typeof DecompressionStream==='undefined') throw new Error('old'); data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); }
+    else if(method===8){ if(typeof DecompressionStream==='undefined') throw new Error('old'); try{ data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); }catch(e){ out[name]=null; continue; } }
     else continue;
     out[name]=td.decode(data);
   }
   return out;
 }
 async function readZipDoc(file,kind){
-  const files=await unzip(await file.arrayBuffer(), kind==='hwpx'? n=>/^Contents\/section\d+\.xml$/i.test(n) : n=>n==='word/document.xml');
+  const files=await unzip(await file.arrayBuffer(), kind==='hwpx'? n=>/^Contents\/section\d+\.xml$/i.test(n)||n==='META-INF/manifest.xml' : n=>n==='word/document.xml');
+  // 암호 건 .hwpx: manifest에 encryption-data가 있음(kordoc 방식). 본문이 암호문이라 읽을 수 없음
+  if(kind==='hwpx'){ const mf=files['META-INF/manifest.xml']||''; delete files['META-INF/manifest.xml']; if(/encryption-data/.test(mf)){ const e=new Error('암호가 걸린 한글 파일입니다.'); e.code='hwp-pw'; throw e; } }
+  if(Object.values(files).some(v=>v===null)) throw new Error('zip');
   const names=Object.keys(files).sort((a,b)=>(+((a.match(/\d+/)||[0])[0]))-(+((b.match(/\d+/)||[0])[0])));
   if(!names.length) throw new Error('zip');
   const out=[];
   names.forEach(n=>{ const x=new DOMParser().parseFromString(files[n],'application/xml'); xmlLines(x.documentElement,out); });
   return out;
 }
-/* 한글·워드 XML 공통: 문단 p, 표 tbl › tr › tc, 글자 t, 탭 tab, 줄바꿈 br/lineBreak */
+/* 한글·워드 XML 공통: 문단 p, 표 tbl › tr › tc, 글자 t, 탭 tab, 줄바꿈 br/lineBreak
+   머리말·꼬리말·바탕쪽(쪽마다 반복되는 글)은 빼고 읽음(v2.2) */
+const SKIPX=new Set(['header','footer','masterPage','headerReference','footerReference']);
 function xmlLines(root,out){
   const ln=n=>n.localName;
-  function txt(node){ let s=''; node.childNodes.forEach(c=>{ if(c.nodeType===3){ if(c.parentNode && ln(c.parentNode)==='t') s+=c.nodeValue; } else if(c.nodeType===1){ const L=ln(c); if(L==='tab') s+=' '; else if(L==='br'||L==='lineBreak') s+=' '; else if(L==='t') s+=txt(c); else if(L==='p'){ const t=txt(c); if(t) s+=(s?' ':'')+t; } else s+=txt(c); } }); return s; }
+  function txt(node){ let s=''; node.childNodes.forEach(c=>{ if(c.nodeType===3){ if(c.parentNode && ln(c.parentNode)==='t') s+=c.nodeValue; } else if(c.nodeType===1){ const L=ln(c); if(L==='tab') s+=' '; else if(L==='br'||L==='lineBreak') s+=' '; else if(L==='t') s+=txt(c); else if(L==='p'||L==='tc'||L==='tbl'||L==='tr'){ const t=txt(c); if(t) s+=(s?' ':'')+t; } else if(SKIPX.has(L)||L==='cellAddr'||L==='cellSpan') return; else s+=txt(c); } }); return s; }
   function table(tb){
+    // 한글(.hwpx)은 칸마다 cellAddr(열·행)·cellSpan(합침)이 있음 → 세로로 합친 칸 글을 아래 줄 앞에도 붙임(v2.2, kordoc 표 방식 참고)
+    const cover={}; let ri=0;
     Array.from(tb.children).filter(c=>ln(c)==='tr').forEach(tr=>{
-      const cells=Array.from(tr.children).filter(c=>ln(c)==='tc').map(tc=>txt(tc).replace(/\s+/g,' ').trim());
+      const tcs=Array.from(tr.children).filter(c=>ln(c)==='tc');
+      const addr=tc=>{ const a=Array.from(tc.children).find(x=>ln(x)==='cellAddr'), sp=Array.from(tc.children).find(x=>ln(x)==='cellSpan'); return a? {c:+a.getAttribute('colAddr'),r:+a.getAttribute('rowAddr'),rs:sp?+(sp.getAttribute('rowSpan')||1):1} : null; };
+      const A=tcs.map(addr);
+      let cells=tcs.map(tc=>txt(tc).replace(/\s+/g,' ').trim());
+      if(A.length && A.every(Boolean)){
+        const r=A[0].r; A.forEach((a,i)=>{ for(let k=1;k<a.rs;k++) cover[(a.r+k)+','+a.c]=cells[i]; });
+        const first=Math.min(...A.map(a=>a.c)), pre=[]; for(let c=0;c<first;c++){ const t=cover[r+','+c]; if(t!==undefined) pre.push(t); }
+        if(pre.length) cells=pre.concat(cells);
+      }
+      ri++;
       const fill=cells.filter(Boolean);   // 빈 칸도 자리를 지켜야 '이름 | (빈칸)'을 알아봄
       if(fill.length) out.push({s:cells.map(c=>c||'(빈칸)').join(' │ '),cells:cells.length>=2?cells:null,pg:''});
     });
@@ -246,11 +262,12 @@ function xmlLines(root,out){
     const walk=n=>{ n.childNodes.forEach(c=>{ if(c.nodeType===3){ if(c.parentNode && ln(c.parentNode)==='t') cur+=c.nodeValue; return; } if(c.nodeType!==1) return; const L=ln(c);
       if(L==='tbl'){ if(cur.trim()) out.push({s:cur.replace(/\s+/g,' ').trim(),cells:null,pg:''}); cur=''; table(c); return; }
       if(L==='tab'){ cur+=' '; return; } if(L==='br'||L==='lineBreak'){ cur+='\n'; return; }
+      if(SKIPX.has(L)) return;
       walk(c); }); };
     walk(p);
     cur.split('\n').forEach(s=>{ s=s.replace(/\s+/g,' ').trim(); if(s) out.push({s,cells:null,pg:''}); });
   }
-  const go=n=>{ Array.from(n.children).forEach(c=>{ const L=ln(c); if(L==='p') para(c); else if(L==='tbl') table(c); else go(c); }); };
+  const go=n=>{ Array.from(n.children).forEach(c=>{ const L=ln(c); if(SKIPX.has(L)) return; if(L==='p') para(c); else if(L==='tbl') table(c); else go(c); }); };
   go(root);
 }
 
@@ -788,7 +805,7 @@ async function addFile(f){
   catch(e){ const m=e&&e.message;
     const hc=e&&e.code;
     const msg= hc==='hwp-pw'? '<b>암호가 걸린 한글 파일</b>이라 읽을 수 없어요. 한글에서 열어 <b>[보안] → [문서 암호 변경/해제]</b>로 암호를 푼 뒤 저장해 넣어 주세요.'
-      : hc==='hwp-dist'? '<b>배포용으로 잠긴 한글 파일</b>이라 읽을 수 없어요(내용이 잠겨 있어요). 원본 파일을 받거나, 한글에서 열어 내용을 복사해 [✍ 글로 붙여넣기]로 넣어 주세요.'
+      : hc==='hwp-dist'? '<b>배포용 한글 파일</b>을 풀지 못했어요. 한글에서 열어 내용을 복사해 [✍ 글로 붙여넣기]로 넣거나 PDF로 저장해 넣어 주세요.'
       : hc==='hwp-drm'? '<b>보안(DRM)이 걸린 한글 파일</b>이라 읽을 수 없어요. 보안을 푼 원본이나 PDF로 넣어 주세요.'
       : hc==='hwp-old'? '<b>한글 97 이전(옛 형식)</b> 파일이에요. 한글에서 열어 <b>[다른 이름으로 저장]</b>으로 새 형식(.hwp 또는 .hwpx)으로 저장해 넣어 주세요.'
       : hc==='hwp-bad'? '한글 파일을 읽지 못했어요: '+esc(e.message)+' 한글에서 열어 다시 저장하거나 .hwpx·PDF로 저장해 넣어 주세요.'
