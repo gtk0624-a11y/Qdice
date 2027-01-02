@@ -42,7 +42,7 @@ body.hide-cursor{cursor:none}
 
 /* 큰 영문 글자 (캐릭터 뒤) */
 .mega{position:absolute;left:0;right:0;top:120px;text-align:center;font-family:var(--en);font-size:400px;line-height:1;
-  letter-spacing:.015em;white-space:nowrap;
+  letter-spacing:.015em;white-space:nowrap;padding:0 90px;
   background:linear-gradient(180deg,#ffffff 0%,#e9eefa 48%,#9aa6c4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 24px 50px rgba(0,0,0,.55));opacity:0}
 .mega.tint-red{background-image:linear-gradient(180deg,#fff 0%,#ffd9dc 50%,#ff5b69 100%)}
@@ -222,8 +222,8 @@ body.mouse #tools{opacity:1}
 .s-recap .mega{font-size:420px;top:30px;opacity:0}
 .s-recap.on .mega{animation:recapMega 1.4s .1s forwards}
 @keyframes recapMega{from{opacity:0;transform:scale(1.2);filter:blur(16px)}to{opacity:.16;transform:none;filter:blur(0)}}
-.grid6{position:absolute;left:120px;right:120px;top:250px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
-.card{position:relative;padding:34px 34px 30px;border-radius:24px;background:rgba(10,16,34,.72);border:1.5px solid rgba(255,255,255,.14);min-height:230px;
+.grid6{position:absolute;left:120px;right:120px;top:240px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.card{position:relative;padding:34px 34px 30px;border-radius:24px;background:rgba(10,16,34,.72);border:1.5px solid rgba(255,255,255,.14);min-height:290px;
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transform:translateY(40px)}
 .s-recap.on .card{animation:rowIn .7s cubic-bezier(.2,.9,.2,1) forwards}
 .card b{font-family:var(--en);font-weight:400;font-size:52px;color:var(--gold);letter-spacing:.04em}
@@ -369,7 +369,7 @@ body.mouse #tools{opacity:1}
 
 <!-- 8 약속6 117 -->
 <section class="slide s-p s-help" data-trans="flash" data-fx="spark" data-no="6">
-  <div class="bg" style="--img:url(img/bg_help.webp)"></div>
+  <div class="bg" style="--img:url(img/bg_title.webp)"></div>
   <div class="tag"><b>PROMISE 06</b><i></i>도움 요청</div>
   <div class="mega tint-gold" data-count="117">0</div>
   <img class="cut rim" src="img/ggum.webp" alt="꿈송이">
@@ -384,7 +384,7 @@ body.mouse #tools{opacity:1}
 
 <!-- 9 말하기 -->
 <section class="slide s-tell" data-trans="smoke" data-fx="snow">
-  <div class="bg" style="--img:url(img/bg_help.webp)"></div>
+  <div class="bg" style="--img:url(img/bg_intro.webp)"></div>
   <div class="tag"><b>TELL SOMEONE</b><i></i>힘든 일이 생기면</div>
   <div class="mega tint-gold">TELL</div>
   <img class="cut l rim" src="img/irum.webp" alt="이룸">
