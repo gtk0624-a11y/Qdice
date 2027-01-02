@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>겨울방학 안전 약속 6가지 · 곡선중학교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+/* ============================================================
+   겨울방학 안전 약속 · 시네마틱 모션그래픽 슬라이드
+   구조: #stage(1920x1080 고정, 화면에 맞춰 확대/축소) 안에 .slide 12장
+   층: .bg(배경) → .mega(큰 영문 글자) → .cut(오려 낸 캐릭터) → .shade(아래 어둠) → 글·정보
+   ============================================================ */
+:root{
+  --ink:#f4f7ff; --dim:#aab6d3; --ice:#9ad8ff; --gold:#ffd257; --red:#ff4d5e; --fire:#ff8a2a;
+  --night:#060a16;
+  --ko:'Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --en:'Anton','Impact','Arial Narrow Bold',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:default}
+body.hide-cursor{cursor:none}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
+#stage{position:relative;width:1920px;height:1080px;flex:none;overflow:hidden;background:var(--night);
+  font-family:var(--ko);color:var(--ink);transform-origin:center center;user-select:none;-webkit-user-select:none}
+
+/* ---------- 슬라이드 공통 ---------- */
+.slide{position:absolute;inset:0;visibility:hidden;opacity:0}
+.slide.on{visibility:visible;opacity:1}
+.bg{position:absolute;inset:-4%;background:var(--img) center/cover no-repeat;filter:brightness(.42) saturate(1.05);transform:scale(1.18)}
+.slide.on .bg{animation:camIn 2.2s cubic-bezier(.2,.7,.1,1) forwards, drift 18s 2.2s ease-in-out infinite alternate}
+@keyframes camIn{from{transform:scale(1.32) translate3d(0,2%,0);filter:brightness(.15) blur(6px)}to{transform:scale(1.08);filter:brightness(.42) saturate(1.05)}}
+@keyframes drift{from{transform:scale(1.08) translate3d(0,0,0)}to{transform:scale(1.14) translate3d(-1.6%,-1%,0)}}
+.vig{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 40%,rgba(0,0,0,.72) 100%),
+             linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 22%,transparent 52%,rgba(0,0,0,.92) 86%,#000 100%)}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.08;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* 큰 영문 글자 (캐릭터 뒤) */
+.mega{position:absolute;left:0;right:0;top:120px;text-align:center;font-family:var(--en);font-size:400px;line-height:1;
+  letter-spacing:.015em;white-space:nowrap;
+  background:linear-gradient(180deg,#ffffff 0%,#e9eefa 48%,#9aa6c4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 24px 50px rgba(0,0,0,.55));opacity:0}
+.mega.tint-red{background-image:linear-gradient(180deg,#fff 0%,#ffd9dc 50%,#ff5b69 100%)}
+.mega.tint-fire{background-image:linear-gradient(180deg,#fff6e0 0%,#ffc06a 50%,#ff5a1f 100%)}
+.mega.tint-ice{background-image:linear-gradient(180deg,#fff 0%,#d9f1ff 50%,#6fbef0 100%)}
+.mega.tint-gold{background-image:linear-gradient(180deg,#fffbea 0%,#ffe48a 50%,#f2a900 100%)}
+.slide.on .mega{animation:megaIn 1.4s .25s cubic-bezier(.16,.84,.24,1) forwards, megaDrift 16s 1.7s ease-in-out infinite alternate}
+@keyframes megaIn{0%{opacity:0;letter-spacing:.35em;transform:scale(1.25);filter:blur(18px) drop-shadow(0 24px 50px rgba(0,0,0,.55))}
+  60%{opacity:1}100%{opacity:1;letter-spacing:.015em;transform:scale(1);filter:blur(0) drop-shadow(0 24px 50px rgba(0,0,0,.55))}}
+@keyframes megaDrift{from{transform:translateX(0)}to{transform:translateX(-14px) scale(1.01)}}
+
+/* 오려 낸 캐릭터 (글자 앞) */
+.cut{position:absolute;bottom:0;left:50%;transform:translate(-50%,110px);opacity:0;pointer-events:none;
+  filter:drop-shadow(0 30px 40px rgba(0,0,0,.55)) brightness(.98)}
+.slide.on .cut{animation:cutIn 1.3s .55s cubic-bezier(.2,.9,.2,1) forwards, float 5s 1.9s ease-in-out infinite alternate}
+@keyframes cutIn{from{opacity:0;transform:translate(-50%,160px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes float{from{transform:translate(-50%,0)}to{transform:translate(-50%,-10px)}}
+.rim{filter:drop-shadow(0 0 2px rgba(255,255,255,.35)) drop-shadow(0 30px 40px rgba(0,0,0,.6))}
+
+/* 아래쪽 어둠 띠 (캐릭터 잘린 부분을 가리고 글을 얹는 곳) */
+.shade{position:absolute;left:0;right:0;bottom:0;height:420px;pointer-events:none;
+  background:linear-gradient(180deg,transparent 0%,rgba(3,5,12,.72) 38%,rgba(2,3,8,.96) 72%,#02030a 100%)}
+
+/* 글 */
+.tag{position:absolute;left:96px;top:78px;display:flex;align-items:center;gap:18px;font-size:26px;font-weight:700;color:var(--dim);letter-spacing:.04em;opacity:0}
+.tag b{font-family:var(--en);font-weight:400;font-size:30px;color:var(--ink);letter-spacing:.08em}
+.tag i{display:block;width:80px;height:2px;background:currentColor;opacity:.7}
+.copy{position:absolute;left:96px;bottom:86px;max-width:1120px}
+.copy .no{font-family:var(--en);font-size:34px;letter-spacing:.14em;color:var(--gold);opacity:0}
+.copy h2{font-size:96px;font-weight:900;line-height:1.08;letter-spacing:-.02em;margin-top:6px;opacity:0;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.copy p{font-size:40px;font-weight:600;color:#d5ddf0;margin-top:18px;opacity:0;line-height:1.35}
+.copy h2 em,.copy p em{font-style:normal;color:var(--gold)}
+.slide.on .tag{animation:up .8s .2s ease forwards}
+.slide.on .copy .no{animation:up .7s .9s ease forwards}
+.slide.on .copy h2{animation:up .8s 1.05s cubic-bezier(.2,.8,.2,1) forwards}
+.slide.on .copy p{animation:up .8s 1.3s ease forwards}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+
+/* 클릭으로 나오는 정보 (data-step) */
+.step{opacity:0;transform:translateY(30px) scale(.97);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.9,.2,1)}
+.step.show{opacity:1;transform:none}
+
+/* 오른쪽 정보 칩 */
+.chips{position:absolute;right:96px;bottom:92px;display:flex;flex-direction:column;gap:18px;align-items:flex-end}
+.chip{display:flex;align-items:center;gap:18px;padding:20px 30px 20px 22px;border-radius:18px;
+  background:rgba(10,16,34,.72);border:1.5px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  font-size:36px;font-weight:800;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.chip .x{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--red);flex:none}
+.chip .x svg{width:26px;height:26px}
+.chip .o{background:#2dbd7e}
+.chip.step:nth-child(2){transition-delay:.12s}.chip.step:nth-child(3){transition-delay:.24s}
+
+/* 고도계처럼 생긴 오른쪽 약속 눈금 */
+.gauge{position:absolute;right:96px;top:96px;height:520px;width:250px;opacity:0}
+.slide.on .gauge{animation:fade 1s 1.2s ease forwards}
+@keyframes fade{to{opacity:1}}
+.gauge .line{position:absolute;right:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.15))}
+.gauge .tick{position:absolute;right:0;display:flex;align-items:center;gap:14px;transform:translateY(-50%);color:rgba(255,255,255,.42);font-size:20px;font-weight:600;white-space:nowrap}
+.gauge .tick::after{content:"";display:block;width:26px;height:2px;background:currentColor}
+.gauge .tick b{font-family:var(--en);font-weight:400;font-size:22px;letter-spacing:.06em}
+.gauge .tick.now{color:var(--ink);font-size:24px}
+.gauge .tick.now::after{width:56px;background:var(--gold);height:3px}
+.gauge .tick.now b{color:var(--gold);font-size:30px}
+.gauge .mini{position:absolute;right:0;width:12px;height:1px;background:rgba(255,255,255,.22)}
+
+/* 전환 효과 층 */
+#trans{position:absolute;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+#trans .puff{position:absolute;border-radius:50%;filter:blur(38px);opacity:0;will-change:transform,opacity}
+#trans .flash{position:absolute;inset:0;background:#fff;opacity:0}
+#fx{position:absolute;inset:0;z-index:40;pointer-events:none}
+#black{position:absolute;inset:0;background:#000;z-index:60;opacity:0;pointer-events:none;transition:opacity .4s}
+#black.on{opacity:1}
+
+/* 아래 진행 막대와 번호 */
+#bar{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--ice),var(--gold));z-index:55;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+#num{position:absolute;right:40px;bottom:26px;z-index:55;font-family:var(--en);font-size:22px;letter-spacing:.12em;color:rgba(255,255,255,.38)}
+#credit{position:absolute;left:40px;bottom:24px;z-index:55;font-size:18px;font-weight:600;color:rgba(255,255,255,.32);letter-spacing:.04em}
+
+/* 화면 위 버튼(마우스를 움직이면 잠깐 보임) */
+#tools{position:fixed;top:14px;right:14px;display:flex;gap:8px;z-index:100;opacity:0;transition:opacity .3s}
+body.mouse #tools{opacity:1}
+#tools button{font:600 14px var(--ko);color:#fff;background:rgba(20,26,44,.8);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:9px 13px;cursor:pointer}
+#tools button:hover{background:rgba(50,60,90,.9)}
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:101;background:rgba(12,16,30,.96);border:1px solid rgba(255,255,255,.2);
+  border-radius:18px;padding:28px 34px;color:#fff;font:500 17px/1.9 var(--ko);display:none;min-width:420px}
+#help.on{display:block}
+#help b{display:inline-block;min-width:150px;color:var(--gold)}
+
+/* ============ 장면별 배치 ============ */
+/* 0 표지 */
+.s-title .mega{top:96px;font-size:470px}
+.s-title .cut{height:820px;bottom:-40px}
+.s-title .tag{left:50%;transform:translateX(-50%);top:70px;opacity:0}
+.s-title.on .tag{animation:fadeC .8s .2s forwards}
+@keyframes fadeC{from{opacity:0}to{opacity:1}}
+.s-title .copy{left:0;right:0;max-width:none;text-align:center;bottom:70px}
+.s-title .copy h2{font-size:124px}
+.s-title .copy h2 .six{font-family:var(--en);font-weight:400;color:var(--gold);font-size:150px;vertical-align:-6px;margin:0 6px}
+.s-title .copy p{font-size:36px}
+.s-title .snow-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:18px;color:rgba(255,255,255,.35);z-index:5;opacity:0}
+
+/* 1 수고했어요 */
+.s-thanks .mega{font-size:330px;top:150px}
+.s-thanks .cut{height:700px;bottom:60px}
+.s-thanks .year{position:absolute;right:96px;top:84px;text-align:right;opacity:0}
+.s-thanks.on .year{animation:up .8s 1.2s forwards}
+.s-thanks .year b{display:block;font-family:var(--en);font-size:96px;font-weight:400;color:var(--gold);line-height:1}
+.s-thanks .year span{font-size:24px;color:var(--dim);font-weight:600}
+
+/* 2 여섯 가지 */
+.s-six .bigno{position:absolute;left:70px;top:40px;font-family:var(--en);font-size:900px;line-height:1;opacity:0;
+  background:linear-gradient(180deg,#fff,#ffe48a 55%,#f2a900);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
+.s-six.on .bigno{animation:megaIn 1.3s .2s cubic-bezier(.16,.84,.24,1) forwards}
+.s-six .cut{height:560px;left:330px;bottom:-20px}
+.s-six .list{position:absolute;right:110px;top:150px;width:860px;display:grid;gap:20px}
+.s-six .row{display:flex;align-items:center;gap:28px;padding:22px 32px;border-radius:20px;background:rgba(10,16,34,.66);border:1.5px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:40px;font-weight:800;opacity:0;transform:translateX(60px)}
+.s-six .row b{font-family:var(--en);font-weight:400;font-size:46px;color:var(--gold);width:64px;letter-spacing:.04em}
+.s-six.on .row{animation:rowIn .7s cubic-bezier(.2,.9,.2,1) forwards}
+@keyframes rowIn{to{opacity:1;transform:none}}
+.s-six .copy{left:96px;bottom:70px;max-width:760px}
+.s-six .copy h2{font-size:64px}
+
+/* 약속 공통(3~8) */
+.s-p .cut{height:720px;bottom:40px}
+.s-p .copy{max-width:1000px}
+
+/* 약속 1 PM */
+.s-pm .mega{font-size:470px;top:95px}
+.s-pm .cut{height:700px;left:47%}
+/* 약속 2 불 */
+.s-fire .mega{font-size:470px;top:95px}
+.s-fire .cut{height:700px;left:50%}
+/* 약속 3 도박 */
+.s-gamble .mega{font-size:420px;top:110px}
+.s-gamble .cut{height:720px;left:50%;bottom:20px}
+.stairs{position:absolute;right:96px;bottom:96px;display:flex;align-items:flex-end;gap:16px}
+.stairs .st{width:170px;border-radius:14px 14px 4px 4px;background:linear-gradient(180deg,rgba(255,77,94,.95),rgba(140,20,40,.9));
+  display:flex;align-items:flex-start;justify-content:center;padding-top:16px;font-size:28px;font-weight:800;color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.stairs .st small{display:block;font-size:20px;font-weight:600;opacity:.85;text-align:center}
+.stairs .st:nth-child(1){height:110px;background:linear-gradient(180deg,rgba(255,210,87,.95),rgba(170,120,10,.9));color:#2a1d00}
+.stairs .st:nth-child(2){height:200px}.stairs .st:nth-child(3){height:300px}
+.stairs .st.step:nth-child(2){transition-delay:.18s}.stairs .st.step:nth-child(3){transition-delay:.36s}
+/* 약속 4 학교폭력 */
+.s-bully .mega{font-size:480px;top:90px}
+.s-bully .cut.l{height:660px;left:38%;bottom:-10px}
+.s-bully .cut.r{height:640px;left:60%;bottom:-10px}
+.s-bully.on .cut.r{animation-delay:.75s,2.1s}
+.s-tell.on .cut.r{animation-delay:.75s,2.1s}
+.zero-count{position:absolute;right:96px;top:96px;text-align:right;opacity:0}
+.s-bully.on .zero-count{animation:up .8s 1.1s forwards}
+.zero-count b{display:block;font-family:var(--en);font-weight:400;font-size:150px;line-height:1;color:var(--ice)}
+.zero-count span{font-size:24px;font-weight:700;color:var(--dim)}
+/* 약속 5 늦은 밤 */
+.s-night .mega{font-size:470px;top:95px}
+.s-night .cut{height:720px;left:50%}
+.clock{position:absolute;right:96px;top:96px;width:230px;height:230px;opacity:0}
+.s-night.on .clock{animation:fade 1s 1.2s forwards}
+.clock svg{width:100%;height:100%}
+.clock .lbl{position:absolute;left:0;right:0;top:100%;margin-top:10px;text-align:center;font-size:24px;font-weight:700;color:var(--dim)}
+/* 약속 6 117 */
+.s-help .mega{font-size:560px;top:60px}
+.s-help .cut{height:760px;left:66%;bottom:-30px}
+.calls{position:absolute;left:96px;top:520px;display:flex;gap:22px}
+.call{width:300px;padding:24px 26px;border-radius:22px;background:rgba(10,16,34,.72);border:1.5px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.call b{display:block;font-family:var(--en);font-weight:400;font-size:100px;line-height:1;letter-spacing:.02em}
+.call span{display:block;font-size:30px;font-weight:800;margin-top:6px}
+.call.c1 b{color:var(--gold)}.call.c2 b{color:var(--fire)}.call.c3 b{color:var(--ice)}
+.call.step:nth-child(2){transition-delay:.15s}.call.step:nth-child(3){transition-delay:.3s}
+.s-help .copy{bottom:80px}
+/* 9 말하기 */
+.s-tell .mega{font-size:520px;top:80px}
+.s-tell .cut.l{height:680px;left:30%;bottom:-20px}
+.s-tell .cut.r{height:660px;left:72%;bottom:-20px}
+.s-tell .copy{left:0;right:0;max-width:none;text-align:center}
+/* 10 정리 */
+.s-recap .mega{font-size:420px;top:30px;opacity:0}
+.s-recap.on .mega{animation:recapMega 1.4s .1s forwards}
+@keyframes recapMega{from{opacity:0;transform:scale(1.2);filter:blur(16px)}to{opacity:.16;transform:none;filter:blur(0)}}
+.grid6{position:absolute;left:120px;right:120px;top:250px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.card{position:relative;padding:34px 34px 30px;border-radius:24px;background:rgba(10,16,34,.72);border:1.5px solid rgba(255,255,255,.14);min-height:230px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transform:translateY(40px)}
+.s-recap.on .card{animation:rowIn .7s cubic-bezier(.2,.9,.2,1) forwards}
+.card b{font-family:var(--en);font-weight:400;font-size:52px;color:var(--gold);letter-spacing:.04em}
+.card h3{font-size:42px;font-weight:900;margin-top:8px;letter-spacing:-.02em}
+.card p{font-size:26px;font-weight:600;color:var(--dim);margin-top:10px}
+.card .ok{position:absolute;right:26px;top:26px;width:58px;height:58px;border-radius:50%;border:3px solid rgba(255,255,255,.25);display:grid;place-items:center}
+.card .ok svg{width:30px;height:30px;stroke:#fff;stroke-width:4;fill:none;stroke-dasharray:40;stroke-dashoffset:40}
+.card.checked .ok{background:#2dbd7e;border-color:#2dbd7e;transition:background .3s}
+.card.checked .ok svg{stroke-dashoffset:0;transition:stroke-dashoffset .5s .1s}
+.s-recap .head{position:absolute;left:120px;top:100px;font-size:64px;font-weight:900;opacity:0}
+.s-recap.on .head{animation:up .8s .5s forwards}
+.s-recap .head span{font-size:28px;color:var(--dim);font-weight:600;margin-left:20px}
+/* 11 끝 */
+.s-end .mega{font-size:430px;top:110px}
+.s-end .cut{height:720px;bottom:70px}
+.s-end .copy{left:0;right:0;max-width:none;text-align:center;bottom:80px}
+.s-end .copy h2{font-size:100px}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- 0 표지 -->
+<section class="slide s-title" data-trans="snow" data-fx="snow">
+  <div class="bg" style="--img:url(img/bg_title.webp)"></div>
+  <div class="tag"><i></i>곡선중학교 2026학년도 종업식 안전교육<i></i></div>
+  <div class="mega tint-ice">WINTER</div>
+  <img class="cut rim" src="img/ggum.webp" alt="꿈송이">
+  <div class="vig"></div><div class="shade"></div>
+  <div class="copy"><h2>겨울방학 안전 약속<span class="six">6</span>가지</h2><p>학생인권부 · 도디쌤</p></div>
+</section>
+
+<!-- 1 수고했어요 -->
+<section class="slide s-thanks" data-trans="smoke" data-fx="snow">
+  <div class="bg" style="--img:url(img/bg_intro.webp)"></div>
+  <div class="tag"><b>2026</b><i></i>한 해를 마치며</div>
+  <div class="mega tint-gold">THANK YOU</div>
+  <img class="cut rim" src="img/trio.webp" alt="이룸·꿈송이·드림">
+  <div class="vig"></div><div class="shade"></div>
+  <div class="year"><b data-count="2026">0</b><span>학년도, 모두 고생 많았어요</span></div>
+  <div class="copy"><h2>한 해 정말 <em>수고했어요!</em></h2><p>이제 기다리던 겨울방학이에요</p></div>
+</section>
+
+<!-- 2 여섯 가지 -->
+<section class="slide s-six" data-trans="flash" data-fx="snow">
+  <div class="bg" style="--img:url(img/bg_intro.webp)"></div>
+  <div class="bigno" data-count="6">0</div>
+  <img class="cut rim" src="img/ggum.webp" alt="꿈송이">
+  <div class="vig"></div><div class="shade"></div>
+  <div class="list">
+    <div class="row" style="animation-delay:.9s"><b>01</b>전동킥보드(PM)는 안 타기</div>
+    <div class="row" style="animation-delay:1.05s"><b>02</b>겨울철 불조심</div>
+    <div class="row" style="animation-delay:1.2s"><b>03</b>사이버 도박 절대 금지</div>
+    <div class="row" style="animation-delay:1.35s"><b>04</b>방학에도 학교폭력 ZERO</div>
+    <div class="row" style="animation-delay:1.5s"><b>05</b>늦은 밤 외출 자제</div>
+    <div class="row" style="animation-delay:1.65s"><b>06</b>혼자 참지 않기</div>
+  </div>
+  <div class="copy"><h2>방학 전,<br>이 <em>6가지</em>만 기억해요</h2></div>
+</section>
+
+<!-- 3 약속1 PM -->
+<section class="slide s-p s-pm" data-trans="smoke" data-fx="snow" data-no="1">
+  <div class="bg" style="--img:url(img/bg_pm.webp)"></div>
+  <div class="tag"><b>PROMISE 01</b><i></i>PM · 개인형 이동장치</div>
+  <div class="mega tint-red">STOP</div>
+  <img class="cut rim" src="img/pm.webp" alt="전동킥보드 금지 표지판 앞 꿈송이와 학생">
+  <div class="vig"></div><div class="shade"></div>
+  <div class="gauge"></div>
+  <div class="copy"><div class="no">PROMISE 01</div><h2>전동킥보드(PM)는<br><em>안 타기</em></h2></div>
+  <div class="chips">
+    <div class="chip step"><span class="x"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span>무면허 운전</div>
+    <div class="chip step"><span class="x"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span>2명이 같이 타기</div>
+  </div>
+</section>
+
+<!-- 4 약속2 불조심 -->
+<section class="slide s-p s-fire" data-trans="fire" data-fx="ember" data-no="2">
+  <div class="bg" style="--img:url(img/bg_fire.webp)"></div>
+  <div class="tag"><b>PROMISE 02</b><i></i>겨울철 안전</div>
+  <div class="mega tint-fire">FIRE</div>
+  <img class="cut rim" src="img/fire.webp" alt="안전모를 쓴 학생과 꿈송이">
+  <div class="vig"></div><div class="shade"></div>
+  <div class="gauge"></div>
+  <div class="copy"><div class="no">PROMISE 02</div><h2>겨울철 <em>불조심</em></h2><p>난방기 옆은 늘 한 번 더 살펴요</p></div>
+  <div class="chips">
+    <div class="chip step"><span class="x"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span>문어발 콘센트는 STOP</div>
+    <div class="chip step"><span class="x o"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 7" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>걸을 때는 주머니에서 손 빼기</div>
+  </div>
+</section>
+
+<!-- 5 약속3 도박 -->
+<section class="slide s-p s-gamble" data-trans="flash" data-fx="spark" data-no="3">
+  <div class="bg" style="--img:url(img/bg_gamble.webp)"></div>
+  <div class="tag"><b>PROMISE 03</b><i></i>사이버 도박</div>
+  <div class="mega tint-red">NO BET</div>
+  <img class="cut rim" src="img/gamble.webp" alt="휴대폰을 보며 거절하는 학생들">
+  <div class="vig"></div><div class="shade"></div>
+  <div class="gauge"></div>
+  <div class="copy"><div class="no">PROMISE 03</div><h2>사이버 도박<br><em>절대 금지</em></h2><p>'소액이니까'가 시작이에요</p></div>
+  <div class="stairs">
+    <div class="st step">소액<br></div>
+    <div class="st step">점점</div>
+    <div class="st step">크게</div>
+  </div>
+</section>
+
+<!-- 6 약속4 학교폭력 -->
+<section class="slide s-p s-bully" data-trans="smoke" data-fx="snow" data-no="4">
+  <div class="bg" style="--img:url(img/bg_bully.webp)"></div>
+  <div class="tag"><b>PROMISE 04</b><i></i>방학에도</div>
+  <div class="mega tint-ice">ZERO</div>
+  <img class="cut l rim" src="img/irum.webp" alt="이룸">
+  <img class="cut r rim" src="img/dream.webp" alt="드림">
+  <div class="vig"></div><div class="shade"></div>
+  <div class="zero-count"><b data-count="0" data-from="100">100</b><span>방학 중 학교폭력 목표</span></div>
+  <div class="copy"><div class="no">PROMISE 04</div><h2>방학에도 학교폭력 <em>ZERO</em></h2></div>
+  <div class="chips">
+    <div class="chip step"><span class="x"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span>단톡방 괴롭힘</div>
+    <div class="chip step"><span class="x"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span>몰카</div>
+    <div class="chip step"><span class="x"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span>딥페이크</div>
+  </div>
+</section>
+
+<!-- 7 약속5 늦은 밤 -->
+<section class="slide s-p s-night" data-trans="snow" data-fx="snow" data-no="5">
+  <div class="bg" style="--img:url(img/bg_night.webp)"></div>
+  <div class="tag"><b>PROMISE 05</b><i></i>늦은 밤</div>
+  <div class="mega tint-ice">NIGHT</div>
+  <img class="cut rim" src="img/night.webp" alt="목도리를 한 학생들">
+  <div class="vig"></div><div class="shade"></div>
+  <div class="clock"><svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="44" fill="rgba(10,16,34,.7)" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+    <path id="arc" d="M50 6 A44 44 0 0 1 93.9 53" fill="none" stroke="#ffd257" stroke-width="5" stroke-linecap="round" stroke-dasharray="80" stroke-dashoffset="80"/>
+    <line class="hh" x1="50" y1="50" x2="50" y2="27" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <line class="mm" x1="50" y1="50" x2="50" y2="16" stroke="#9ad8ff" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="50" cy="50" r="3.4" fill="#fff"/>
+    <path d="M70 28a9 9 0 1 0 7 11 7 7 0 1 1-7-11z" fill="#ffd257" opacity=".9"/>
+  </svg><div class="lbl">늦은 밤엔 집으로</div></div>
+  <div class="copy"><div class="no">PROMISE 05</div><h2>늦은 밤 <em>외출 자제</em></h2></div>
+  <div class="chips">
+    <div class="chip step"><span class="x"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span>술 · 담배 · 유해업소는 NO</div>
+  </div>
+</section>
+
+<!-- 8 약속6 117 -->
+<section class="slide s-p s-help" data-trans="flash" data-fx="spark" data-no="6">
+  <div class="bg" style="--img:url(img/bg_help.webp)"></div>
+  <div class="tag"><b>PROMISE 06</b><i></i>도움 요청</div>
+  <div class="mega tint-gold" data-count="117">0</div>
+  <img class="cut rim" src="img/ggum.webp" alt="꿈송이">
+  <div class="vig"></div><div class="shade"></div>
+  <div class="calls">
+    <div class="call c1 step"><b data-count="117">0</b><span>학교폭력 신고</span></div>
+    <div class="call c2 step"><b data-count="119">0</b><span>화재 · 응급</span></div>
+    <div class="call c3 step"><b data-count="112">0</b><span>긴급 경찰</span></div>
+  </div>
+  <div class="copy"><div class="no">PROMISE 06</div><h2>혼자 참지 <em>마세요</em></h2></div>
+</section>
+
+<!-- 9 말하기 -->
+<section class="slide s-tell" data-trans="smoke" data-fx="snow">
+  <div class="bg" style="--img:url(img/bg_help.webp)"></div>
+  <div class="tag"><b>TELL SOMEONE</b><i></i>힘든 일이 생기면</div>
+  <div class="mega tint-gold">TELL</div>
+  <img class="cut l rim" src="img/irum.webp" alt="이룸">
+  <img class="cut r rim" src="img/dream.webp" alt="드림">
+  <div class="vig"></div><div class="shade"></div>
+  <div class="copy"><h2>힘든 일이 생기면 <em>바로 알려 주세요</em></h2><p>담임선생님, 부모님께 먼저 말해도 괜찮아요</p></div>
+</section>
+
+<!-- 10 정리 -->
+<section class="slide s-recap" data-trans="flash" data-fx="snow">
+  <div class="bg" style="--img:url(img/bg_title.webp)"></div>
+  <div class="mega tint-ice">SAFE</div>
+  <div class="vig"></div>
+  <div class="head">오늘의 약속 6가지<span>하나씩 눌러 체크해요</span></div>
+  <div class="grid6">
+    <div class="card" style="animation-delay:.6s"><span class="ok"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>01</b><h3>PM 안 타기</h3><p>무면허 · 2명 같이 타기 금지</p></div>
+    <div class="card" style="animation-delay:.72s"><span class="ok"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>02</b><h3>겨울철 불조심</h3><p>문어발 콘센트 STOP</p></div>
+    <div class="card" style="animation-delay:.84s"><span class="ok"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>03</b><h3>사이버 도박 금지</h3><p>'소액이니까'가 시작</p></div>
+    <div class="card" style="animation-delay:.96s"><span class="ok"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>04</b><h3>학교폭력 ZERO</h3><p>단톡방 · 몰카 · 딥페이크</p></div>
+    <div class="card" style="animation-delay:1.08s"><span class="ok"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>05</b><h3>늦은 밤 외출 자제</h3><p>술 · 담배 · 유해업소 NO</p></div>
+    <div class="card" style="animation-delay:1.2s"><span class="ok"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>06</b><h3>혼자 참지 않기</h3><p>117 · 119 · 112</p></div>
+  </div>
+</section>
+
+<!-- 11 끝 -->
+<section class="slide s-end" data-trans="snow" data-fx="snow">
+  <div class="bg" style="--img:url(img/bg_end.webp)"></div>
+  <div class="tag"><b>SEE YOU IN MARCH</b><i></i>곡선중학교</div>
+  <div class="mega tint-gold">SEE YOU</div>
+  <img class="cut rim" src="img/trio_end.webp" alt="이룸·꿈송이·드림">
+  <div class="vig"></div><div class="shade"></div>
+  <div class="copy"><h2>건강하고 안전한 <em>겨울방학</em> 보내요!</h2><p>새 학년에 웃으며 만나요</p></div>
+</section>
+
+<div class="grain"></div>
+<canvas id="fx" width="1920" height="1080"></canvas>
+<div id="trans"></div>
+<div id="black"></div>
+<div id="bar"></div>
+<div id="num"></div>
+<div id="credit">곡선중학교 학생인권부 · 도디쌤</div>
+</div></div>
+
+<div id="tools">
+  <button id="bPrev">◀ 이전</button><button id="bNext">다음 ▶</button><button id="bFull">⛶ 전체 화면</button><button id="bHelp">? 조작법</button>
+</div>
+<div id="help">
+  <div><b>다음 · 정보 보이기</b>클릭, → ↓, 스페이스, 리모컨 다음</div>
+  <div><b>이전</b>← ↑, 리모컨 이전</div>
+  <div><b>전체 화면</b>F</div>
+  <div><b>화면 잠깐 끄기</b>B</div>
+  <div><b>처음 · 끝</b>Home · End</div>
+  <div><b>정리 장면</b>카드를 눌러 체크</div>
+  <div style="margin-top:10px;color:#aab6d3;font-size:15px">닫기: 아무 곳이나 클릭 또는 Esc</div>
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const trans = document.getElementById('trans');
+  const bar = document.getElementById('bar'), num = document.getElementById('num');
+  const NAMES = ['PM 안 타기','불조심','도박 금지','학폭 ZERO','늦은 밤','혼자 참지 않기'];
+  let cur = -1, busy = false, stepIdx = 0;
+
+  /* 화면 크기에 맞추기 */
+  function fit(){ const s = Math.min(innerWidth/1920, innerHeight/1080); stage.style.transform = `scale(${s})`; }
+  addEventListener('resize', fit); fit();
+
+  /* 고도계 눈금 만들기 */
+  document.querySelectorAll('.slide[data-no]').forEach(sl => {
+    const g = sl.querySelector('.gauge'); if(!g) return;
+    const n = +sl.dataset.no; let h = '<div class="line"></div>';
+    for(let i=0;i<=30;i++){ h += `<div class="mini" style="top:${(i/30*100).toFixed(2)}%"></div>`; }
+    for(let i=1;i<=6;i++){
+      const top = (1-(i-1)/5)*100;
+      h += `<div class="tick${i===n?' now':''}" style="top:${top}%">${NAMES[i-1]}<b>0${i}</b></div>`;
+    }
+    g.innerHTML = h;
+  });
+
+  /* 숫자 올라가기 */
+  function countUp(el){
+    const to = +el.dataset.count, from = el.dataset.from ? +el.dataset.from : 0;
+    const dur = 1300, t0 = performance.now();
+    const tick = t => { const p = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-p,3);
+      el.textContent = Math.round(from + (to-from)*e); if(p<1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+  function runCounts(sl, scope){
+    (scope||sl).querySelectorAll('[data-count]').forEach(el => {
+      if(el.closest('.step') && !scope) return;   // 단계 안의 숫자는 그 단계가 열릴 때
+      const from = el.dataset.from ? +el.dataset.from : 0; el.textContent = from;
+      const delay = el.classList.contains('mega') ? 450 : el.classList.contains('bigno') ? 300 : scope ? 150 : 1100;
+      setTimeout(() => countUp(el), delay);
+    });
+  }
+
+  /* 장면 보이기 */
+  function show(i){
+    slides.forEach((s,k) => { s.classList.toggle('on', k===i); });
+    const sl = slides[i];
+    // 애니메이션 다시 시작
+    sl.querySelectorAll('.step').forEach(s => s.classList.remove('show'));
+    sl.querySelectorAll('.card').forEach(c => c.classList.remove('checked'));
+    void sl.offsetWidth;
+    stepIdx = 0; cur = i;
+    runCounts(sl);
+    const clk = sl.querySelector('.clock');
+    if(clk){ const a = clk.querySelector('#arc'), hh = clk.querySelector('.hh'), mm = clk.querySelector('.mm');
+      a.style.transition='none'; a.style.strokeDashoffset=80; hh.style.transition=mm.style.transition='none';
+      hh.style.transform=mm.style.transform='rotate(0deg)'; hh.style.transformOrigin=mm.style.transformOrigin='50px 50px';
+      setTimeout(()=>{ a.style.transition='stroke-dashoffset 1.6s ease'; a.style.strokeDashoffset=0;
+        hh.style.transition='transform 1.8s cubic-bezier(.3,.8,.2,1)'; mm.style.transition='transform 1.8s cubic-bezier(.3,.8,.2,1)';
+        hh.style.transform='rotate(300deg)'; mm.style.transform='rotate(1440deg)'; }, 1300); }
+    bar.style.width = ((i+1)/slides.length*100)+'%';
+    num.textContent = String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+    setFx(sl.dataset.fx || 'snow');
+    if(location.hash !== '#'+(i+1)) history.replaceState(null,'','#'+(i+1));
+  }
+
+  /* 전환 효과 */
+  const PAL = { smoke:['#d8dde8','#aab3c4','#eef1f6'], snow:['#e8f4ff','#bfe0ff','#ffffff'], fire:['#ffb15a','#ff6a1f','#ffd68a'] };
+  function playTrans(type, mid){
+    trans.innerHTML = '';
+    if(type === 'flash'){
+      const f = document.createElement('div'); f.className='flash'; trans.appendChild(f);
+      f.animate([{opacity:0},{opacity:1,offset:.35},{opacity:0}],{duration:620,easing:'ease-out'});
+      setTimeout(mid, 220); setTimeout(()=>trans.innerHTML='', 700); return;
+    }
+    const cols = PAL[type] || PAL.smoke; const N = 16;
+    for(let k=0;k<N;k++){
+      const p = document.createElement('div'); p.className='puff';
+      const size = 500 + Math.random()*700, x = Math.random()*1920, y = 300 + Math.random()*900;
+      p.style.cssText = `width:${size}px;height:${size}px;left:${x-size/2}px;top:${y-size/2}px;background:radial-gradient(circle,${cols[k%3]} 0%,${cols[k%3]}cc 35%,transparent 70%)`;
+      trans.appendChild(p);
+      const d = 1300 + Math.random()*300, dl = Math.random()*160;
+      p.animate([
+        {opacity:0, transform:`translate(0,120px) scale(.35)`},
+        {opacity:1, transform:`translate(${(Math.random()-.5)*160}px,-20px) scale(1.5)`, offset:.42},
+        {opacity:0, transform:`translate(${(Math.random()-.5)*320}px,-220px) scale(2.3)`}
+      ],{duration:d, delay:dl, easing:'cubic-bezier(.3,.6,.2,1)', fill:'both'});
+    }
+    const veil = document.createElement('div'); veil.className='flash';
+    veil.style.background = type==='fire' ? '#ff9a3a' : (type==='snow' ? '#e9f5ff' : '#cfd5e0');
+    trans.appendChild(veil);
+    veil.animate([{opacity:0},{opacity:.9,offset:.45},{opacity:0}],{duration:1250,easing:'ease-in-out'});
+    setTimeout(mid, 560); setTimeout(()=>trans.innerHTML='', 1750);
+  }
+
+  function go(i, withTrans=true){
+    if(i<0 || i>=slides.length || busy) return;
+    if(!withTrans || cur<0){ show(i); return; }
+    busy = true;
+    const type = slides[i].dataset.trans || 'smoke';
+    playTrans(type, () => show(i));
+    setTimeout(()=> busy=false, type==='flash'?420:820);
+  }
+  function next(){
+    if(busy) return;
+    const sl = slides[cur];
+    const steps = [...sl.querySelectorAll('.step')];
+    // 같은 줄(형제)에 있는 단계는 한 번에 나오게 묶음
+    const groups = []; steps.forEach(s => { const g = groups.find(x => x[0].parentElement === s.parentElement); g ? g.push(s) : groups.push([s]); });
+    if(stepIdx < groups.length){ groups[stepIdx].forEach(s => { s.classList.add('show'); runCounts(sl, s); }); stepIdx++; return; }
+    go(cur+1);
+  }
+  function prev(){ go(cur-1); }
+
+  /* 입력 */
+  addEventListener('keydown', e => {
+    if(document.getElementById('help').classList.contains('on') && e.key!=='?'){ document.getElementById('help').classList.remove('on'); if(e.key==='Escape') return; }
+    const k = e.key;
+    if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){ e.preventDefault(); next(); }
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){ e.preventDefault(); prev(); }
+    else if(k==='Home') go(0); else if(k==='End') go(slides.length-1);
+    else if(k==='f'||k==='F') full();
+    else if(k==='b'||k==='B'||k==='.') document.getElementById('black').classList.toggle('on');
+    else if(k==='?') document.getElementById('help').classList.toggle('on');
+  });
+  stage.addEventListener('click', e => {
+    const help = document.getElementById('help'); if(help.classList.contains('on')){ help.classList.remove('on'); return; }
+    const card = e.target.closest('.card'); if(card){ card.classList.toggle('checked'); return; }
+    next();
+  });
+  stage.addEventListener('contextmenu', e => { e.preventDefault(); prev(); });
+  let tx=null; stage.addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; },{passive:true});
+  stage.addEventListener('touchend', e=>{ if(tx===null) return; const dx=e.changedTouches[0].clientX-tx; tx=null;
+    if(dx<-60){ next(); } else if(dx>60){ prev(); } });
+  function full(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); }
+  document.getElementById('bFull').onclick = full;
+  document.getElementById('bNext').onclick = next;
+  document.getElementById('bPrev').onclick = prev;
+  document.getElementById('bHelp').onclick = () => document.getElementById('help').classList.toggle('on');
+  document.getElementById('help').onclick = () => document.getElementById('help').classList.remove('on');
+  let mt; addEventListener('mousemove', () => { document.body.classList.add('mouse'); document.body.classList.remove('hide-cursor');
+    clearTimeout(mt); mt = setTimeout(()=>{ document.body.classList.remove('mouse'); document.body.classList.add('hide-cursor'); }, 2200); });
+
+  /* 눈·불씨·반짝이 입자 */
+  const cv = document.getElementById('fx'), cx = cv.getContext('2d');
+  let mode = 'snow', parts = [];
+  function mk(m){
+    if(m==='ember') return {x:Math.random()*1920, y:1080+Math.random()*200, r:1.5+Math.random()*3.5, vx:(Math.random()-.5)*.8, vy:-(1.2+Math.random()*2.4), a:.5+Math.random()*.5, life:0, m};
+    if(m==='spark') return {x:Math.random()*1920, y:Math.random()*1080, r:1+Math.random()*2.6, vx:(Math.random()-.5)*.25, vy:-(.15+Math.random()*.4), a:0, ph:Math.random()*6.28, m};
+    return {x:Math.random()*1920, y:-20-Math.random()*1080, r:1.2+Math.random()*3.8, vx:(Math.random()-.5)*.5, vy:.6+Math.random()*1.5, a:.35+Math.random()*.55, ph:Math.random()*6.28, m};
+  }
+  function setFx(m){ if(m===mode && parts.length) return; mode = m; const n = m==='ember'?110:m==='spark'?70:150; parts = []; for(let i=0;i<n;i++){ const p=mk(m); if(m==='snow') p.y=Math.random()*1080; parts.push(p);} }
+  function loop(t){
+    cx.clearRect(0,0,1920,1080);
+    for(const p of parts){
+      if(p.m==='snow'){ p.ph+=.01; p.x+=p.vx+Math.sin(p.ph)*.4; p.y+=p.vy; if(p.y>1100){ Object.assign(p, mk('snow')); p.y=-10; }
+        cx.globalAlpha=p.a; cx.fillStyle='#fff'; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.283); cx.fill(); }
+      else if(p.m==='ember'){ p.x+=p.vx+Math.sin(t/400+p.y/60)*.5; p.y+=p.vy; p.life++; if(p.y<-20){ Object.assign(p, mk('ember')); }
+        const g = cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3); g.addColorStop(0,'rgba(255,220,140,'+p.a+')'); g.addColorStop(.4,'rgba(255,120,30,'+p.a*.7+')'); g.addColorStop(1,'rgba(255,60,0,0)');
+        cx.globalAlpha=1; cx.fillStyle=g; cx.beginPath(); cx.arc(p.x,p.y,p.r*3,0,6.283); cx.fill(); }
+      else { p.ph+=.03; p.x+=p.vx; p.y+=p.vy; if(p.y<-10){ Object.assign(p, mk('spark')); p.y=1090; }
+        cx.globalAlpha=Math.max(0,Math.sin(p.ph))*.8; cx.fillStyle='#ffe9a8'; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.283); cx.fill(); }
+    }
+    cx.globalAlpha=1; requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* 그림 미리 불러오기 후 시작 */
+  const urls = new Set(); document.querySelectorAll('img').forEach(i=>urls.add(i.src));
+  document.querySelectorAll('.bg').forEach(b=>{ const m=b.getAttribute('style').match(/url\((.*?)\)/); if(m) urls.add(new URL(m[1],location.href).href); });
+  let left = urls.size; const start = () => { const h = parseInt(location.hash.slice(1)); go(h>=1&&h<=slides.length ? h-1 : 0, false); };
+  const done = () => { if(--left<=0 && cur<0) start(); };
+  urls.forEach(u => { const im = new Image(); im.onload = im.onerror = done; im.src = u; });
+  setTimeout(()=>{ if(cur<0) start(); }, 3500);
+})();
+</script>
+</body>
+</html>
