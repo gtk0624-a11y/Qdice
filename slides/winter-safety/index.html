@@ -30,13 +30,13 @@ body.hide-cursor{cursor:none}
 /* ---------- 슬라이드 공통 ---------- */
 .slide{position:absolute;inset:0;visibility:hidden;opacity:0}
 .slide.on{visibility:visible;opacity:1}
-.bg{position:absolute;inset:-4%;background:var(--img) center/cover no-repeat;filter:brightness(.42) saturate(1.05);transform:scale(1.18)}
+.bg{position:absolute;inset:-4%;background:var(--img) center/cover no-repeat;filter:brightness(.5) saturate(1.1);transform:scale(1.18)}
 .slide.on .bg{animation:camIn 2.2s cubic-bezier(.2,.7,.1,1) forwards, drift 18s 2.2s ease-in-out infinite alternate}
-@keyframes camIn{from{transform:scale(1.32) translate3d(0,2%,0);filter:brightness(.15) blur(6px)}to{transform:scale(1.08);filter:brightness(.42) saturate(1.05)}}
+@keyframes camIn{from{transform:scale(1.32) translate3d(0,2%,0);filter:brightness(.15) blur(6px)}to{transform:scale(1.08);filter:brightness(.5) saturate(1.1)}}
 @keyframes drift{from{transform:scale(1.08) translate3d(0,0,0)}to{transform:scale(1.14) translate3d(-1.6%,-1%,0)}}
 .vig{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 40%,rgba(0,0,0,.72) 100%),
-             linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 22%,transparent 52%,rgba(0,0,0,.92) 86%,#000 100%)}
+             linear-gradient(180deg,rgba(0,0,0,.5) 0%,transparent 22%,transparent 62%,rgba(0,0,0,.7) 90%,#000 100%)}
 .grain{position:absolute;inset:0;pointer-events:none;opacity:.08;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
@@ -63,8 +63,8 @@ body.hide-cursor{cursor:none}
 .rim{filter:drop-shadow(0 0 2px rgba(255,255,255,.35)) drop-shadow(0 30px 40px rgba(0,0,0,.6))}
 
 /* 아래쪽 어둠 띠 (캐릭터 잘린 부분을 가리고 글을 얹는 곳) */
-.shade{position:absolute;left:0;right:0;bottom:0;height:420px;pointer-events:none;
-  background:linear-gradient(180deg,transparent 0%,rgba(3,5,12,.72) 38%,rgba(2,3,8,.96) 72%,#02030a 100%)}
+.shade{position:absolute;left:0;right:0;bottom:0;height:380px;pointer-events:none;
+  background:linear-gradient(180deg,transparent 0%,rgba(3,5,12,.45) 40%,rgba(2,3,8,.88) 78%,#02030a 100%)}
 
 /* 글 */
 .tag{position:absolute;left:96px;top:78px;display:flex;align-items:center;gap:18px;font-size:26px;font-weight:700;color:var(--dim);letter-spacing:.04em;opacity:0}
@@ -140,7 +140,7 @@ body.mouse #tools{opacity:1}
 @keyframes fadeC{from{opacity:0}to{opacity:1}}
 .s-title .copy{left:0;right:0;max-width:none;text-align:center;bottom:70px}
 .s-title .copy h2{font-size:124px}
-.s-title .copy h2 .six{font-family:var(--en);font-weight:400;color:var(--gold);font-size:150px;vertical-align:-6px;margin:0 6px}
+.s-title .copy h2 .six{font-family:var(--en);font-weight:400;color:var(--gold);font-size:150px;vertical-align:-6px;margin:0 14px 0 18px}
 .s-title .copy p{font-size:36px}
 .s-title .snow-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:18px;color:rgba(255,255,255,.35);z-index:5;opacity:0}
 
@@ -175,10 +175,10 @@ body.mouse #tools{opacity:1}
 .s-pm .cut{height:700px;left:47%}
 /* 약속 2 불 */
 .s-fire .mega{font-size:470px;top:95px}
-.s-fire .cut{height:700px;left:50%}
+.s-fire .cut{height:700px;left:44%}
 /* 약속 3 도박 */
 .s-gamble .mega{font-size:420px;top:110px}
-.s-gamble .cut{height:720px;left:50%;bottom:20px}
+.s-gamble .cut{height:580px;left:50%;bottom:0}
 .stairs{position:absolute;right:96px;bottom:96px;display:flex;align-items:flex-end;gap:16px}
 .stairs .st{width:170px;border-radius:14px 14px 4px 4px;background:linear-gradient(180deg,rgba(255,77,94,.95),rgba(140,20,40,.9));
   display:flex;align-items:flex-start;justify-content:center;padding-top:16px;font-size:28px;font-weight:800;color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.5)}
@@ -263,7 +263,6 @@ body.mouse #tools{opacity:1}
   <div class="mega tint-gold">THANK YOU</div>
   <img class="cut rim" src="img/trio.webp" alt="이룸·꿈송이·드림">
   <div class="vig"></div><div class="shade"></div>
-  <div class="year"><b data-count="2026">0</b><span>학년도, 모두 고생 많았어요</span></div>
   <div class="copy"><h2>한 해 정말 <em>수고했어요!</em></h2><p>이제 기다리던 겨울방학이에요</p></div>
 </section>
 
@@ -471,7 +470,7 @@ body.mouse #tools{opacity:1}
   function countUp(el){
     const to = +el.dataset.count, from = el.dataset.from ? +el.dataset.from : 0;
     const dur = 1300, t0 = performance.now();
-    const tick = t => { const p = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-p,3);
+    const tick = () => { const p = Math.max(0,Math.min(1,(performance.now()-t0)/dur)), e = 1-Math.pow(1-p,3);
       el.textContent = Math.round(from + (to-from)*e); if(p<1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
