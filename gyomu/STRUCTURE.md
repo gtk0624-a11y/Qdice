@@ -674,3 +674,9 @@ service cloud.firestore {
 ## v263 참석줍줍 연결 (js/chamseok.js) — 메뉴 「참석줍줍」 (#/cs)
 - 별도 앱 `../chamseok/`. 참석줍줍이 이 브라우저 localStorage `chamseok.cal`([{d,t,id}] 행사 날짜·회신 마감·자료 정리일)에 적은 것을 `allEvents()`에 kind '참석'으로 넣음. 이름·서명은 읽지 않고 S 에도 저장하지 않음(기기 연동 없음).
 - 목록을 누르면 `chamseok/#o=행사id`로 그 현황판이 열림.
+
+## v264 새 화면 디자인 4가지 + 기능 4가지 + 움직임 (js/look.js · look.css · look/)
+- 설정 맨 위 「화면 디자인」: night 야간 경기장 / poster 빨강 검정 포스터 / sky 하늘 섬 / block 색 블록 수첩 / '' 예전 화면 그대로. `S.profile.look`. 처음 한 번만 고르기 창(`A.lookPick`)이 뜸(체험판 제외).
+- 새 디자인일 때만 `html[data-look]`이 붙고 look.css가 적용됨. 예전 스타일(profile.skin)과 저장 자료는 그대로. todayView 앞에 새 첫 화면을 끼우고 원래 오늘 화면은 `.lkrest`에 그대로 이어짐. 메뉴는 아래 막대(#lktab)·왼쪽(#lkside, block PC)·「전체」(`A.lkAll`).
+- 야간 경기장은 `tone()`이 main 안의 밝은 칸·글자색을 화면에서만 어둡게 바꿈(적어 둔 글은 그대로, contenteditable은 밝은 종이).
+- 기능(`S.profile.lkOff{pct,wk,hab,goal,fx}`로 끔): 오늘 한 일 % / 주간 시간표에 끌어 놓기(일정에 `sd` 날짜·`sp` 교시만 적고 기한 date는 안 바꿈, 오늘 화면 시간표에도 나옴) / 습관 `S.habits[{id,name}]`·`S.hlog[{id:'습관|날짜'}]` / 올해 목표 `S.goals[{id,t,per}]`·`S.glog[{id:'목표|그 주 월요일|칸'}]` / 움직이는 효과(기기의 「동작 줄이기」를 켜면 자동으로 꺼짐).
