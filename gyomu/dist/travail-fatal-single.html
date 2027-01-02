@@ -1767,7 +1767,714 @@ span.gm{cursor:default}.gm em{font-style:normal;color:#888;font-size:11px}
 .gllg .gm{cursor:default}
 .glmode{display:inline-flex;border:1px solid #0002;border-radius:9px;overflow:hidden}.glmode button{border:0;background:#fff;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:inherit}.glmode button.on{background:var(--ink);color:#fff}
 @media print{.glwrap{overflow:visible}.gltb{min-width:0}}
+
+/* 새 화면 디자인 4가지의 모양 (look.js와 짝). html[data-look]이 있을 때만 적용되어 예전 화면에는 영향이 없습니다. */
+html[data-skin][data-plain][data-look][data-lkf] *{font-family:'Pretendard Variable',Pretendard,sans-serif}
+html[data-skin][data-plain][data-look] body,html[data-skin][data-plain][data-look] body #app{max-width:none!important;padding:0!important;margin:0!important;background:transparent!important}
+html[data-skin][data-plain][data-look] :is(.mast,.nav,#ytfab,#scfab,#chatbub,.tfbrief,.cheer){display:none!important}
+html[data-skin][data-plain][data-look] body:not(.lkdw) #dwbar{display:none!important}
+html[data-skin][data-plain][data-look] #app main{max-width:none!important;margin:0!important;padding:0 0 120px!important}
+html[data-skin][data-plain][data-look] .lkrest,html[data-skin][data-plain][data-look] body:not([data-pg=today]) main{max-width:1160px!important;margin:0 auto!important;padding-left:24px!important;padding-right:24px!important}
+html[data-skin][data-plain][data-look] .lkrest{padding-top:40px!important}
+html[data-look] .lki{width:52px;height:52px;object-fit:contain;flex:none}
+html[data-look] .lkh{position:relative;min-height:100vh;overflow:hidden;box-sizing:border-box;word-break:keep-all}
+html[data-look] .lkd strong{display:block;font-weight:800;line-height:.95;letter-spacing:-.04em;font-size:148px}
+html[data-look] .lkd strong i{font-style:normal}
+html[data-look] .lkd p{margin:14px 0 0;font-size:20px;font-weight:600}
+html[data-look] .lkd em{font-style:normal}
+html[data-look] .lkdate{display:none}
+html[data-look] .lkt{display:flex;align-items:center;gap:14px}
+html[data-look] .lkt>div{flex:1;min-width:0}
+html[data-look] .lkt b{display:block;font-size:17px;font-weight:700;letter-spacing:-.02em}
+html[data-look] .lkt small{display:block;font-size:13.5px;margin-top:3px}
+html[data-look] .lkc{flex:none;width:30px;height:30px;border-radius:50%;padding:0;background:none;display:grid;place-items:center;cursor:pointer}
+html[data-look] .lkc svg{width:18px;opacity:0;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+html[data-look] .lkc.on svg{opacity:1}
+html[data-look] #lktab{position:fixed;z-index:50;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:4px;box-sizing:border-box}
+html[data-look] #lktab a{width:78px;text-align:center;text-decoration:none!important;font-size:13px;font-weight:600;padding:8px 0 9px}
+html[data-look] #lktab .lki{width:36px;height:36px;display:block;margin:0 auto 2px}
+html[data-look] .lkph{display:flex;align-items:center;gap:14px;padding:34px 0 18px}
+html[data-look] .lkph h2{margin:0!important;font-size:38px!important;font-weight:800!important;letter-spacing:-.04em;border:0!important}
+html[data-skin][data-plain][data-look=night] #app{--cl-bg:#070D1E;--cl-card:#131D3D;--cl-ink:#F4F1E8;--cl-mu:#A9B4D6;--cl-line:#2B3966;--cl-soft:#0F1732;--pl-line2:#22305A;--pl-head:#17224A;--pl-pt:#FFB92E;--cl-acc:#FFB92E;--ink:#F4F1E8!important;--ink2:#F4F1E8!important;--mu:#A9B4D6!important;--rule:#2B3966!important;--rule2:#22305A!important;--paper:#131D3D!important;--paper2:#131D3D!important;--card2:#131D3D!important;--cover:#F4F1E8!important;color-scheme:dark;color:#F4F1E8}
+html[data-skin][data-plain][data-look=night]{background:#070D1E}
+html[data-skin][data-plain][data-look=night] .lkh{color:#F7F3E9;padding:64px 72px}
+html[data-skin][data-plain][data-look=night] .lkbg{position:absolute;inset:0}
+html[data-skin][data-plain][data-look=night] .lkbg img{width:100%;height:100%;object-fit:cover;object-position:80% 60%}
+html[data-skin][data-plain][data-look=night] .lkbg::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,11,28,.72),rgba(6,11,28,.25) 58%,transparent 72%),linear-gradient(0deg,#070D1E,transparent 16%)}
+html[data-skin][data-plain][data-look=night] .lkd{position:relative}
+html[data-skin][data-plain][data-look=night] .lkd em{color:#FFB92E}
+html[data-skin][data-plain][data-look=night] .lkd p{color:#D9DEEF}
+html[data-skin][data-plain][data-look=night] .lkl{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;width:800px;margin-top:38px}
+html[data-skin][data-plain][data-look=night] .lkt{background:linear-gradient(180deg,rgba(38,54,110,.94),rgba(22,33,76,.94));border-radius:18px;padding:12px 16px 12px 14px;box-shadow:inset 0 1px 0 rgba(160,180,255,.26),0 12px 24px rgba(0,0,0,.38)}
+html[data-skin][data-plain][data-look=night] .lkt small{color:#A9B7E2}
+html[data-skin][data-plain][data-look=night] .lkc{border:2px solid #7C8FD0;color:#14204A}
+html[data-skin][data-plain][data-look=night] .lkc.on{background:#FFB92E;border-color:#FFB92E;box-shadow:0 0 20px rgba(255,185,46,.75)}
+html[data-skin][data-plain][data-look=night] .lkt.on{box-shadow:inset 0 1px 0 rgba(255,214,130,.5),0 12px 24px rgba(0,0,0,.38)}
+html[data-skin][data-plain][data-look=night] #lktab{background:rgba(18,28,66,.95);border-radius:26px;padding:4px 12px;box-shadow:inset 0 1px 0 rgba(160,180,255,.28),0 18px 40px rgba(0,0,0,.5)}
+html[data-skin][data-plain][data-look=night] #lktab a{color:#BAC5EA}
+html[data-skin][data-plain][data-look=night] #lktab a.on{color:#FFB92E}
+html[data-skin][data-plain][data-look=poster]{--pl-pt:#E4211B;--cl-line:#111;--pl-head:#fff;--pl-line2:#D8D8D8;background:#fff}
+html[data-skin][data-plain][data-look=poster] .lkh{display:grid;grid-template-columns:46% 1fr}
+html[data-skin][data-plain][data-look=poster] .lkred{background:#E4211B;position:relative;padding:56px 0 0 60px;color:#fff}
+html[data-skin][data-plain][data-look=poster] .lkd{position:relative;z-index:0}
+html[data-skin][data-plain][data-look=poster] .lkd strong{font-size:272px;font-weight:900;letter-spacing:-.065em;line-height:.82;white-space:nowrap}
+html[data-skin][data-plain][data-look=poster] .lkd p{font-size:24px;font-weight:700;margin-top:30px}
+html[data-skin][data-plain][data-look=poster] .lkd .kpc{display:none}
+html[data-skin][data-plain][data-look=poster] .lkjump{position:absolute;inset:0;z-index:3;pointer-events:none}
+html[data-skin][data-plain][data-look=poster] .lkjump .ch{position:absolute;height:590px;right:40px;bottom:16px}
+html[data-skin][data-plain][data-look=poster] .lkjump .lki{position:absolute;width:128px;height:128px}
+html[data-skin][data-plain][data-look=poster] .f1{right:-62px;bottom:70px;transform:rotate(12deg);width:150px!important;height:150px!important}
+html[data-skin][data-plain][data-look=poster] .f2{left:70px;bottom:130px;width:170px!important;height:170px!important;transform:rotate(-8deg)}
+html[data-skin][data-plain][data-look=poster] .f3{right:-56px;bottom:370px;transform:rotate(-10deg)}
+html[data-skin][data-plain][data-look=poster] .f4{left:200px;bottom:330px;display:none}
+html[data-skin][data-plain][data-look=poster] .lkw{padding:60px 64px 120px 120px}
+html[data-skin][data-plain][data-look=poster] .lkdate{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #111;padding-bottom:14px}
+html[data-skin][data-plain][data-look=poster] .lkdate b{font-size:32px;font-weight:900;letter-spacing:-.04em}
+html[data-skin][data-plain][data-look=poster] .lkdate em{font-style:normal;font-size:42px;font-weight:900;color:#E4211B;letter-spacing:-.04em}
+html[data-skin][data-plain][data-look=poster] .lkt{border-bottom:1.5px solid #111;padding:10px 2px}
+html[data-skin][data-plain][data-look=poster] .lkt b{font-size:18px;font-weight:800;color:#111}
+html[data-skin][data-plain][data-look=poster] .lkt small{color:#555}
+html[data-skin][data-plain][data-look=poster] .lkt.on b{color:#8b8b8b;text-decoration:line-through;text-decoration-thickness:2px}
+html[data-skin][data-plain][data-look=poster] .lkc{border-radius:8px;border:2.5px solid #111;color:#fff}
+html[data-skin][data-plain][data-look=poster] .lkc.on{background:#E4211B;border-color:#E4211B}
+html[data-skin][data-plain][data-look=poster] #lktab{left:0;right:0;bottom:0;transform:none;background:#111;justify-content:center;gap:10px}
+html[data-skin][data-plain][data-look=poster] #lktab .lki{display:none}
+html[data-skin][data-plain][data-look=poster] #lktab a{color:#B9B9B9;font-size:15px;padding:20px 0 20px;border-top:5px solid transparent}
+html[data-skin][data-plain][data-look=poster] #lktab a.on{color:#fff;border-top-color:#E4211B;font-weight:800}
+html[data-skin][data-plain][data-look=sky]{--cl-line:#CFE6EE;--pl-line2:#DDEEF4;--pl-head:#F0F9FC;--pl-pt:#E8663C;background:#DDF3FA}
+html[data-skin][data-plain][data-look=sky] .lkh{padding:56px 72px;color:#fff}
+html[data-skin][data-plain][data-look=sky] .lkbg{position:absolute;inset:0}
+html[data-skin][data-plain][data-look=sky] .lkbg img{width:100%;height:100%;object-fit:cover;object-position:100% 40%}
+html[data-skin][data-plain][data-look=sky] .lkbg::after{content:'';position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(0deg,#DDF3FA,transparent)}
+html[data-skin][data-plain][data-look=sky] .lkd{position:relative;text-shadow:0 4px 18px rgba(0,74,120,.35)}
+html[data-skin][data-plain][data-look=sky] .lkd strong{font-size:136px}
+html[data-skin][data-plain][data-look=sky] .lkd em{color:#FFF0A0}
+html[data-skin][data-plain][data-look=sky] .lkp{position:relative;margin-top:30px}
+html[data-look] .lkp svg{position:absolute;inset:0;overflow:visible}
+html[data-look] .lkp path{fill:none;stroke:#fff;stroke-width:15;stroke-linecap:round;stroke-dasharray:.1 27}
+html[data-look] .lks{position:absolute;display:flex;align-items:center;gap:10px;transform:translate(-47px,-47px)}
+html[data-look] .lks.r{flex-direction:row-reverse;transform:translate(calc(-100% + 47px),-47px);text-align:right}
+html[data-look] .lks .st{width:94px;height:88px;border-radius:50%;border:0;background:radial-gradient(ellipse at 50% 32%,#fff,#EDF5F8);box-shadow:0 9px 0 #BFD5DF,0 18px 20px rgba(0,70,110,.24);display:grid;place-items:center;flex:none;padding:0}
+html[data-look] .lks .lki{width:58px;height:58px}
+html[data-look] .lks.on .st{background:radial-gradient(ellipse at 50% 32%,#FFE683,#FFCB2E);box-shadow:0 9px 0 #DB9A11,0 18px 20px rgba(0,70,110,.24)}
+html[data-look] .lks .lb{background:#fff;color:#12394A;border-radius:14px;padding:10px 14px;box-shadow:0 8px 18px rgba(0,70,110,.16);max-width:136px;box-sizing:border-box}
+html[data-look] .lks b{display:block;font-size:15.5px;font-weight:700;line-height:1.3;letter-spacing:-.02em}
+html[data-look] .lks small{font-size:13px;color:#4F7383;display:block;margin-top:3px}
+html[data-skin][data-plain][data-look=sky] #lktab{background:#fff;border-radius:26px;padding:4px 12px;box-shadow:0 16px 36px rgba(0,80,120,.25)}
+html[data-skin][data-plain][data-look=sky] #lktab a{color:#4F7383}
+html[data-skin][data-plain][data-look=sky] #lktab a.on{color:#12394A;font-weight:800}
+html[data-skin][data-plain][data-look=block]{--pl-pt:#111;--cl-line:#1A1A1A;--pl-line2:#DADAD5;--pl-head:#fff;background:#ECECE7}
+html[data-skin][data-plain][data-look=block] #lktab{display:none}
+html[data-look] #lkside{position:fixed;left:0;top:0;bottom:0;width:168px;box-sizing:border-box;padding:26px 14px;display:flex;flex-direction:column;gap:1px}
+html[data-look] #lkside h1{font-size:25px!important;font-weight:900!important;letter-spacing:-.05em;margin:0 0 16px 12px!important}
+html[data-look] #lkside a{color:#333;text-decoration:none;font-size:14.5px;font-weight:600;padding:8.5px 12px;border-radius:10px}
+html[data-look] #lkside a.on{background:#111;color:#fff}
+html[data-look] .bk{padding:24px 24px 0 180px;color:#111;letter-spacing:-.02em;word-break:keep-all}
+html[data-look] .bkt small{font-size:15px;font-weight:600;color:#555}
+html[data-look] .bkt h2{font-size:30px!important;font-weight:800!important;margin:2px 0 16px!important;border:0!important;letter-spacing:-.045em}
+html[data-look] .bkt mark{background:#111;color:#fff;border-radius:9px;padding:1px 11px;font-size:25px;margin-left:5px}
+html[data-look] .bkr{display:grid;grid-template-columns:206px minmax(0,1fr) 262px;grid-template-rows:repeat(4,auto);grid-auto-flow:row;gap:12px}
+html[data-look] :is(.bkr,.lkx) .w{border-radius:20px;padding:15px 17px;box-sizing:border-box;min-width:0}
+html[data-look] :is(.bkr,.lkx) .w h3{margin:0;font-size:15px;font-weight:700}
+html[data-look] :is(.bkr,.lkx) .w strong{font-size:50px;font-weight:600;letter-spacing:-.06em;line-height:1}
+html[data-look] :is(.bkr,.lkx) .w strong small{font-size:18px;font-weight:600;letter-spacing:-.02em;margin-left:3px}
+html[data-look] :is(.bkr,.lkx) .w p{margin:8px 0 0;font-size:13px;font-weight:600}
+html[data-look] .bkr .or{grid-area:1/1;background:#FF8A3C}
+html[data-look] .bkr .kblue{grid-area:2/1;background:#6C96FF}
+html[data-look] .bkr .ye{grid-area:3/1;background:#FFDD45}
+html[data-look] .bkr .pi{grid-area:4/1;background:#FF9CC5}
+html[data-look] .bkw{grid-area:1/2/5/3}
+html[data-look] .bkr .ktd{grid-area:1/3/3/4}
+html[data-look] .bkr .gr{grid-area:3/3;background:#5FD39A}
+html[data-look] .bkr .kup{grid-area:4/3}
+html[data-look] .w.or strong{display:block;margin:12px 0 12px}
+html[data-look] .or .sg{display:flex;gap:4px}
+html[data-look] .or .sg i{flex:1;height:18px;border-radius:6px;background:rgba(0,0,0,.16)}
+html[data-look] .or .sg i.on{background:#111}
+html[data-look] .kblue .br{display:flex;gap:7px;height:112px;margin-top:10px}
+html[data-look] .kblue .br span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;position:relative;background:rgba(255,255,255,.34);border-radius:8px;overflow:hidden}
+html[data-look] .kblue .br i{background:#111;display:block;border-radius:8px}
+html[data-look] .kblue .br b{position:absolute;left:0;right:0;bottom:5px;text-align:center;color:#fff;font-size:11px;font-weight:700}
+html[data-look] .ye .co{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:12px 0 12px}
+html[data-look] .ye .co i{aspect-ratio:1;border-radius:50%;border:1.5px solid #111;box-sizing:border-box}
+html[data-look] .ye .co i.on{background:#111}
+html[data-look] .w.ye strong{font-size:38px!important}
+html[data-look] .w.ye strong small{font-size:14px!important}
+html[data-look] .kdc{display:flex;gap:22px;margin:10px 0 10px}
+html[data-look] .kdc span{font-size:13px;font-weight:600}
+html[data-look] .kdc strong{display:block;font-size:42px!important}
+html[data-look] .kstp button{border:0;background:#111;color:#fff;border-radius:99px;font-size:13px;font-weight:700;padding:7px 12px;margin-right:5px}
+html[data-look] .bkr .kstp{display:flex!important;padding:0!important;border:0!important;background:none!important}
+html[data-look] .bkr .wh,html[data-look] .bkw{background:#fff;border:1.6px solid #1A1A1A;border-radius:20px}
+html[data-look] .bkw{padding:14px 16px;display:flex;flex-direction:column;box-sizing:border-box;min-width:0}
+html[data-look] .bkh{display:flex;align-items:center;gap:10px;font-size:17px;margin-bottom:8px}
+html[data-look] .bkh>b{white-space:nowrap}
+html[data-look] .bkh .grow{flex:1}
+html[data-look] .kseg{display:flex;border:1.5px solid #1A1A1A;border-radius:99px;padding:2px}
+html[data-look] .kseg>*{border:0;background:none;color:inherit;text-decoration:none!important;cursor:pointer;font-size:13px;font-weight:700;padding:4px 11px;border-radius:99px;white-space:nowrap}
+html[data-look] .kseg .on{background:#111;color:#fff}
+html[data-look] .bkadd{background:#111;color:#fff;border:0;border-radius:99px;font-size:13px;font-weight:700;padding:8px 14px;white-space:nowrap}
+html[data-look] .bkg{display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr));grid-template-rows:38px 62px;grid-auto-rows:minmax(64px,1fr);flex:1}
+html[data-look] .bkg .dh{text-align:center;font-size:15px;font-weight:600;align-self:center}
+html[data-look] .bkg .dh b{font-weight:700;display:inline-block;min-width:27px;line-height:27px;border-radius:50%}
+html[data-look] .bkg .dh.tdy b{background:#FF5B3A;color:#fff}
+html[data-look] .ktm{font-size:11px;color:#666;padding-top:7px;border-top:1px solid #DADAD5}
+html[data-look] .ktm b{display:block;font-size:15px;color:#111}
+html[data-look] .kal,html[data-look] .ksl{border-top:1px solid #DADAD5;border-left:1px solid #DADAD5;padding:4px;min-width:0;position:relative}
+html[data-look] .kdue{color:#111;display:block;font-size:12px;font-weight:600;background:#EDEDE8;border-radius:7px;padding:4px 7px;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-look] .ksl .kbl{color:#111;display:block;height:100%;box-sizing:border-box;border-radius:11px;padding:7px 9px;font-size:12.5px;font-weight:600;line-height:1.3}
+html[data-look] .ksl .kbl b{color:#111;display:block;font-size:16px;font-weight:800}
+html[data-look] .kbl.c0{background:#FF9CC5}
+html[data-look] .kbl.c1{background:#FFDD45}
+html[data-look] .kbl.c2{background:#8FB0FF}
+html[data-look] .kbl.c3{background:#5FD39A}
+html[data-look] .kbl.c4{background:#FFA566}
+html[data-look] .ksl .kt{background:#fff;border:1.6px solid #111}
+html[data-look] .ksl.gh::before{content:'';position:absolute;inset:4px;border:2px dashed #777;border-radius:11px}
+html[data-look] .ktl{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:600;padding:8.5px 0;border-bottom:1px solid #E2E2DD;line-height:1.3}
+html[data-look] .ktl:last-child{border:0}
+html[data-look] .ktl span{min-width:0}
+html[data-look] .ktl.on span{color:#999;text-decoration:line-through}
+html[data-look] .ktl .lkc{width:24px;height:24px;border:2px solid #111;color:#fff}
+html[data-look] .ktl .lkc svg{width:14px}
+html[data-look] .ktl .lkc.on{background:#111}
+html[data-look] .ktl mark{background:#FFDD45;border-radius:7px;padding:2px 7px;font-size:12.5px;font-weight:800;flex:none}
+html[data-look] .w.wh h3{margin-bottom:6px!important}
+html[data-look] .gr .ttl{font-size:16px!important;font-weight:700!important;margin:10px 0 12px!important}
+html[data-look] .ksp{display:flex;gap:4px}
+html[data-look] .ksp span{flex:1;font-size:12px;font-weight:700;text-align:center}
+html[data-look] .ksp i{display:block;height:24px;border-radius:7px;background:rgba(0,0,0,.15);margin-bottom:5px}
+html[data-look] .ksp .on i{background:#111}
+html[data-skin][data-plain][data-look=block] .lkrest{margin-left:180px!important}
+html[data-skin][data-plain][data-look] .ncwork,html[data-skin][data-plain][data-look] .ncsoon,html[data-skin][data-plain][data-look] .hpcard,html[data-skin][data-plain][data-look] .pmemo,html[data-skin][data-plain][data-look] .dmemo{border-radius:18px!important}
+html[data-skin][data-plain][data-look] .ncg .ncc{transition:none}
+html[data-skin][data-plain][data-look=night] :is(.btn,input,select,textarea,.pmemo,.ncsub,.row,.hpcard,details.ncwork>summary,details.ncsoon>summary,.soon,.cols,.nctabs,.ncsoon,.drawer,.box,.card){background:#152048!important;color:#F4F1E8!important;border-color:#2B3966!important}
+html[data-skin][data-plain][data-look=night] .btn.pri{background:#FFB92E!important;color:#14204A!important;border-color:#FFB92E!important}
+html[data-skin][data-plain][data-look=night] .nctabs,html[data-skin][data-plain][data-look=night] .nctabs button,html[data-skin][data-plain][data-look=night] .bh{background:transparent!important;border-color:transparent!important;color:#A9B4D6!important}
+html[data-skin][data-plain][data-look=night] .nctabs button.on{color:#FFB92E!important;border-bottom-color:#FFB92E!important}
+html[data-skin][data-plain][data-look=night] :is(main) :is(h2,h3,h4,summary,.calt){color:#F4F1E8}
+html[data-skin][data-plain][data-look=night] .ncw{background:#1B2857!important;border-color:#2B3966!important}
+html[data-skin][data-plain][data-look=night] .ncw span{color:#C4CDEE!important}
+html[data-skin][data-plain][data-look=night] .ncg{border-color:#2B3966!important;background:#111A3A}
+html[data-skin][data-plain][data-look=night] .ncc{background:#111A3A!important;border-color:#22305A!important}
+html[data-skin][data-plain][data-look=night] .ncc .n{color:#E9ECF8!important}
+html[data-skin][data-plain][data-look=night] .ncc.om{background:#0B1230!important}
+html[data-skin][data-plain][data-look=night] .ncc.om .n{color:#5A6898!important}
+html[data-skin][data-plain][data-look=night] .ncc.su .n{color:#FF9C8C!important}
+html[data-skin][data-plain][data-look=night] .ncc.sa .n{color:#8FB5FF!important}
+html[data-skin][data-plain][data-look=night] .ncc.tdy .n{background:#FFB92E!important;color:#14204A!important}
+html[data-skin][data-plain][data-look=night] .ncc.sel{box-shadow:inset 0 0 0 2px #FFB92E!important}
+html[data-skin][data-plain][data-look=poster] .lkph{background:#E4211B;color:#fff;margin:0 calc(50% - 50vw);padding:40px calc(50vw - 50% + 0px) 30px}
+html[data-skin][data-plain][data-look=poster] .lkph h2{color:#fff!important;font-size:64px!important;font-weight:900!important;letter-spacing:-.06em}
+html[data-skin][data-plain][data-look=poster] .lkph .lki{display:none}
+html[data-skin][data-plain][data-look=poster] .ncw{border:0!important;border-bottom:3px solid #111!important;border-radius:0}
+html[data-skin][data-plain][data-look=poster] .ncg{border:0!important;border-radius:0}
+html[data-skin][data-plain][data-look=poster] .ncc{border-left:0!important;border-right:0!important;border-color:#111!important}
+html[data-skin][data-plain][data-look=poster] .ncc.om{background:#fff!important}
+html[data-skin][data-plain][data-look=poster] .ncc.om .n{color:#c4c4c4}
+html[data-skin][data-plain][data-look=poster] .ncc.tdy .n{background:#E4211B!important;color:#fff!important}
+html[data-skin][data-plain][data-look=poster] .ncc.sel{box-shadow:none!important}
+html[data-skin][data-plain][data-look=poster] .btn.pri{background:#E4211B!important;border-color:#E4211B!important;color:#fff!important}
+html[data-skin][data-plain][data-look=sky] :is(.btn,input,.pmemo,.ncsub,.row){border-color:#CFE6EE!important;border-radius:14px!important;color:#12394A!important}
+html[data-skin][data-plain][data-look=sky] .btn.pri{background:#FFCB2E!important;border-color:#FFCB2E!important;color:#12394A!important}
+html[data-skin][data-plain][data-look=sky] .ncw{border-color:transparent!important;background:#fff!important;border-radius:20px 20px 0 0}
+html[data-skin][data-plain][data-look=sky] .ncg{border:0!important;border-radius:0 0 20px 20px}
+html[data-skin][data-plain][data-look=sky] .ncc.tdy .n{background:#FFCB2E!important;color:#12394A!important}
+html[data-skin][data-plain][data-look=sky] .ncc.sel{box-shadow:inset 0 0 0 2.5px #FFCB2E!important;border-radius:12px}
+html[data-skin][data-plain][data-look=sky] .ncc.om{background:#F6FBFD!important}
+html[data-skin][data-plain][data-look=sky] :is(h2,h3,.calt){color:#12394A!important}
+html[data-skin][data-plain][data-look=sky] .nctabs button.on{color:#12394A!important;border-color:#FFCB2E!important}
+html[data-skin][data-plain][data-look=block] .ncw,html[data-skin][data-plain][data-look=block] .ncg{border-width:1.6px!important}
+html[data-skin][data-plain][data-look=block] .ncc.sel{box-shadow:none!important}
+html[data-skin][data-plain][data-look=block] .ncc.tdy .n{background:#FF5B3A!important}
+html[data-skin][data-plain][data-look=block] .ncg .ncard{background:var(--bc,#FFDD45)!important}
+@media(max-width:759px){html[data-skin][data-plain][data-look] .lkrest,html[data-skin][data-plain][data-look] body:not([data-pg=today]) main{padding-left:16px!important;padding-right:16px!important}
+html[data-look] .lkh{min-height:0;padding-bottom:20px!important}
+html[data-look] .lkd .kpc{display:none}
+html[data-look] .lkt{gap:10px}
+html[data-look] .lki{width:44px;height:44px}
+html[data-look] .lkph{padding:54px 0 14px}
+html[data-look] .lkph .lki{width:46px;height:46px}
+html[data-look] .lkph h2{font-size:30px!important}
+html[data-look] #lktab{left:12px;right:12px;bottom:14px;transform:none;justify-content:space-around}
+html[data-look] #lktab a{flex:1;width:auto}
+html[data-look] #lktab .lki{width:34px;height:34px}
+html[data-skin][data-plain][data-look=night] .lkh{padding:64px 16px 0}
+html[data-skin][data-plain][data-look=night] .lkd strong,html[data-skin][data-plain][data-look=sky] .lkd strong{font-size:72px}
+html[data-look] .lkd p{font-size:16px;margin-top:10px;max-width:170px}
+html[data-skin][data-plain][data-look=night] .lkbg{bottom:auto;height:360px;overflow:hidden}
+html[data-skin][data-plain][data-look=night] .lkbg img{position:absolute;width:auto;height:600px;max-width:none;left:-500px;top:-8px}
+html[data-skin][data-plain][data-look=night] .lkbg::after{background:linear-gradient(0deg,#070D1E 4%,transparent 45%),linear-gradient(90deg,rgba(6,11,28,.5),transparent 55%)}
+html[data-skin][data-plain][data-look=night] .lkdate{display:flex;justify-content:space-between;position:relative;margin-top:64px;font-size:20px;text-shadow:0 2px 10px #000}
+html[data-skin][data-plain][data-look=night] .lkdate em{font-style:normal;font-weight:800;color:#FFB92E}
+html[data-skin][data-plain][data-look=night] .lkl{width:auto;grid-template-columns:1fr;gap:9px;margin-top:12px}
+html[data-skin][data-plain][data-look=night] .lkt{padding:8px 14px 8px 10px}
+html[data-skin][data-plain][data-look=poster] .lkh{display:block}
+html[data-skin][data-plain][data-look=poster] .lkred{padding:72px 0 0 18px;height:296px;box-sizing:border-box}
+html[data-skin][data-plain][data-look=poster] .lkd strong{font-size:136px}
+html[data-skin][data-plain][data-look=poster] .lkd p{font-size:17px;margin-top:16px}
+html[data-skin][data-plain][data-look=poster] .lkjump .ch{height:272px;right:18px;bottom:-34px}
+html[data-skin][data-plain][data-look=poster] .f1,html[data-skin][data-plain][data-look=poster] .f3{display:none}
+html[data-skin][data-plain][data-look=poster] .f2{width:74px!important;height:74px!important;left:166px;bottom:-26px}
+html[data-skin][data-plain][data-look=poster] .lkw{padding:26px 18px 0}
+html[data-skin][data-plain][data-look=poster] .lkdate{padding-bottom:10px}
+html[data-skin][data-plain][data-look=poster] .lkdate b{font-size:25px}
+html[data-skin][data-plain][data-look=poster] .lkdate em{font-size:30px}
+html[data-skin][data-plain][data-look=poster] .lkt{padding:8px 0}
+html[data-skin][data-plain][data-look=poster] .lkt b{font-size:17px}
+html[data-skin][data-plain][data-look=poster] #lktab{left:0;right:0;bottom:0}
+html[data-skin][data-plain][data-look=poster] #lktab a{padding:16px 0 26px}
+html[data-skin][data-plain][data-look=poster] .lkph{margin:0 -16px;padding:64px 18px 20px}
+html[data-skin][data-plain][data-look=sky] .lkh{padding:60px 0 0}
+html[data-skin][data-plain][data-look=sky] .lkd{padding-left:18px}
+html[data-skin][data-plain][data-look=sky] .lkbg{bottom:auto;height:400px;overflow:hidden}
+html[data-skin][data-plain][data-look=sky] .lkbg img{position:absolute;max-width:none;width:auto;height:430px;left:-372px;top:-10px}
+html[data-skin][data-plain][data-look=sky] .lkbg::after{height:150px}
+html[data-skin][data-plain][data-look=sky] .lkp{margin-top:84px}
+html[data-look] .lks .lb{max-width:186px}
+html[data-look] .lks{width:max-content}
+html[data-look] .lks .st{width:84px;height:78px}
+html[data-look] .lks{transform:translate(-42px,-42px)}
+html[data-look] .lks.r{transform:translate(calc(-100% + 42px),-42px)}
+html[data-look] .lks .lki{width:52px;height:52px}
+html[data-skin][data-plain][data-look=block] #lktab{display:flex;background:#111;border-radius:24px;padding:3px 6px}
+html[data-look] #lktab svg{width:24px;height:24px;display:block;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+html[data-skin][data-plain][data-look=block] #lktab a{color:#9A9A95}
+html[data-skin][data-plain][data-look=block] #lktab a.on{color:#FFDD45}
+html[data-look] .bk{padding:56px 14px 0}
+html[data-look] .bkt h2{font-size:24px!important;margin-bottom:12px!important}
+html[data-look] .bkt mark{font-size:20px;padding:1px 9px}
+html[data-look] .bkr{grid-template-columns:1fr 1fr;grid-template-rows:none;gap:10px}
+html[data-look] .bkr>*{grid-area:auto!important}
+html[data-look] .bkr .ktd,html[data-look] .bkw,html[data-look] .bkr .gr,html[data-look] .bkr .kup{grid-column:1/-1!important}
+html[data-look] .bkr .ktd{order:-1}
+html[data-look] .bkr .or{order:-2;grid-column:1/-1!important;display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-items:center}
+html[data-look] .w.or h3{grid-column:1/-1}
+html[data-look] .w.or strong{margin:4px 0!important;grid-row:2/4}
+html[data-look] .w.or p{margin:5px 0 0!important}
+html[data-look] .bkh .kseg:first-of-type,html[data-look] .bkh .kseg>*:not(.on){display:none}
+html[data-skin][data-plain][data-look=block] .lkrest{margin-left:0!important}
+html[data-look] .bkg{grid-template-columns:30px repeat(5,minmax(0,1fr));grid-template-rows:34px 30px;grid-auto-rows:48px}
+html[data-look] .ksl .kbl{padding:5px 6px;font-size:10.5px}
+html[data-look] .ksl .kbl b{color:#111;font-size:13px}
+html[data-look] .kdue{font-size:10px;padding:3px 4px}
+html[data-look] .ktm{font-size:9px}
+html[data-skin][data-plain][data-look] .ncg .ncc{min-height:62px!important}
+}
+html[data-skin][data-plain][data-look=night] body{background:#070D1E!important}
+html[data-skin][data-plain][data-look=sky] body{background:#DDF3FA!important}
+html[data-skin][data-plain][data-look=block] body{background:#ECECE7!important}
+html[data-skin][data-plain][data-look=poster] body{background:#fff!important}
+html[data-skin][data-plain][data-look] .nctabs{background:transparent!important;border:0!important;flex-wrap:wrap}
+html[data-skin][data-plain][data-look] .nctabs button{background:transparent!important;border-color:transparent!important}
+html[data-skin][data-plain][data-look] .nctabs .btn{border:1px solid var(--cl-line)!important;background:var(--cl-card)!important;border-radius:12px!important;height:auto}
+html[data-skin][data-plain][data-look=night] .nctabs .btn.pri{background:#FFB92E!important;color:#14204A!important}
+html[data-skin][data-plain][data-look=poster] .nctabs .btn.pri{background:#E4211B!important;color:#fff!important}
+html[data-skin][data-plain][data-look=sky] .nctabs .btn.pri{background:#FFCB2E!important}
+html[data-skin][data-plain][data-look=block] .nctabs .btn.pri{background:#111!important;color:#fff!important}
+html[data-skin][data-plain][data-look=night] .nctabs button.on{border-bottom:3px solid #FFB92E!important}
+html[data-skin][data-plain][data-look=poster] .nctabs button.on{border-bottom:4px solid #E4211B!important;font-weight:800}
+html[data-skin][data-plain][data-look=sky] .nctabs button.on{border-bottom:3px solid #FFCB2E!important}
+html[data-skin][data-plain][data-look=block] .nctabs button.on{background:#111!important;color:#fff!important;border-radius:99px!important}
+html[data-skin][data-plain][data-look=sky] .ncg,html[data-skin][data-plain][data-look=block] .ncg{background:#fff}
+@media(max-width:759px){html[data-skin][data-plain][data-look] body .ncg .ncc .ncard:nth-of-type(n+5){display:none!important}
+html[data-skin][data-plain][data-look] #ncLy,html[data-skin][data-plain][data-look] .nctabs .btn:not(.pri){display:none!important}
+}
+html[data-skin][data-plain][data-look=night] #lktab{background:#16224E}
+html[data-skin][data-plain][data-look] body:not([data-pg=today]) #app main{padding-left:24px!important;padding-right:24px!important;max-width:1160px!important;margin:0 auto!important}
+html[data-skin][data-plain][data-look=night] main details,html[data-skin][data-plain][data-look=night] main details>summary{background:#152048!important;color:#F4F1E8!important;border-color:#2B3966!important}
+html[data-skin][data-plain][data-look] main details{border-radius:16px!important}
+html[data-skin][data-plain][data-look] #chatfab{width:72px;height:72px;bottom:26px;z-index:55}
+html[data-skin][data-plain][data-look=poster] #chatfab{bottom:84px}
+html[data-skin][data-plain][data-look=block] #chatfab{left:46px;right:auto;bottom:14px}
+html[data-skin][data-plain][data-look] .nctabs button:not(.btn){border-top:0!important;border-left:0!important;border-right:0!important}
+html[data-skin][data-plain][data-look=sky] .lks{width:max-content}
+html[data-look] .lks small{white-space:nowrap}
+@media(max-width:759px){html[data-skin][data-plain][data-look] body:not([data-pg=today]) #app main{padding-left:16px!important;padding-right:16px!important}
+html[data-skin][data-plain][data-look=sky] .lkh{padding-top:46px}
+html[data-skin][data-plain][data-look=sky] .lkbg{height:430px}
+html[data-skin][data-plain][data-look=sky] .lkbg img{height:490px;left:-366px;top:0}
+html[data-skin][data-plain][data-look=sky] .lkp{margin-top:128px}
+html[data-skin][data-plain][data-look=sky] .lkd p{margin-top:8px;max-width:none}
+}
+html[data-skin][data-plain][data-look=night] body .ncg .ncard{background:color-mix(in srgb,var(--kc,#999) 26%,#1B2857)!important}
+html[data-skin][data-plain][data-look=night] body .ncg .ncard .nct b{color:#F4F1E8!important}
+html[data-skin][data-plain][data-look=block] body .ncg .ncard{background:var(--kc,#FFDD45)!important;border-left:0!important;filter:saturate(2.6) brightness(.97)}
+html[data-skin][data-plain][data-look=block] body .ncg .ncard .nct b{color:#111!important}
+@media(max-width:759px){html[data-skin][data-plain][data-look=night] body .ncg .ncard{background:var(--kc)!important}
+html[data-skin][data-plain][data-look=sky] .lkd p{max-width:120px;line-height:1.35}
+html[data-skin][data-plain][data-look=sky] .lkp{margin-top:108px}
+}
+html[data-look] .lknm{cursor:pointer}
+html[data-look] .lkd p{text-wrap:balance}
+html[data-look] .lkadd,html[data-look] .lkmore,html[data-look] .lkdd{font:inherit;cursor:pointer;border:0;border-radius:99px;font-size:14px;font-weight:700;padding:10px 18px}
+html[data-look] .lkdd{font-size:13px;padding:5px 12px;vertical-align:middle;background:rgba(255,255,255,.18);color:inherit}
+html[data-look] .lkfoot{position:relative;display:flex;gap:8px;margin-top:16px}
+html[data-look] .lkno{position:relative;font-size:17px;font-weight:600;margin:26px 0 0}
+html[data-look] .lkhid{display:none!important}
+html[data-skin][data-plain][data-look] #app .cp{padding-bottom:120px!important;text-align:center}
+html[data-look] .lktop{position:absolute;z-index:6;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:14px 24px;box-sizing:border-box;font-size:14px;color:inherit;pointer-events:none}
+html[data-look] .lktop>*{pointer-events:auto}
+html[data-look] .lktop .grow{flex:1;pointer-events:none}
+html[data-skin][data-plain][data-look] #app{position:relative}
+html[data-look] .lkname{color:inherit!important;text-decoration:none!important;font-weight:800;font-size:16px;letter-spacing:-.03em}
+html[data-skin][data-plain][data-look] .lktop #tfclock{position:static!important;display:flex!important;align-items:center;gap:8px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;color:inherit!important;width:auto!important;max-width:none!important;min-width:0!important;transform:none!important;float:none!important}
+html[data-skin][data-plain][data-look] .lktop #tfclock>*{color:inherit!important;font-size:14px!important;font-weight:600!important;margin:0!important;padding:0!important;background:none!important;border:0!important;line-height:1.3!important;white-space:nowrap}
+html[data-skin][data-plain][data-look] .lktop #tfclock .ct{font-size:16px!important;font-weight:800!important}
+html[data-skin][data-plain][data-look] .lktop #tfclock :is(.cd2,.cc){display:none!important}
+html[data-skin][data-plain][data-look] .lktop #tfSy{position:static!important;background:rgba(127,127,127,.16)!important;color:inherit!important;border:0!important;border-radius:99px!important;padding:6px 12px!important;font-size:13px!important;font-weight:600!important;margin:0!important;cursor:pointer;height:auto!important}
+html[data-skin][data-plain][data-look=night] .lktop{color:#F4F1E8}
+html[data-skin][data-plain][data-look=poster] .lktop{color:#111}
+html[data-skin][data-plain][data-look=poster] .lkname{color:#fff!important}
+html[data-skin][data-plain][data-look=poster] body:not([data-pg=today]) .lktop{color:#fff}
+html[data-skin][data-plain][data-look=sky] .lktop{color:#12394A}
+html[data-skin][data-plain][data-look=sky] body[data-pg=today] .lktop{color:#fff;text-shadow:0 1px 8px rgba(0,60,100,.5)}
+html[data-skin][data-plain][data-look=sky] body[data-pg=today] .lktop #tfSy{background:rgba(0,70,120,.45)!important;text-shadow:none}
+html[data-skin][data-plain][data-look=block] .lktop{color:#111}
+html[data-look] #lktab button{font:inherit;width:78px;text-align:center;font-size:13px;font-weight:600;padding:8px 0 9px;background:none;border:0;cursor:pointer;color:inherit}
+html[data-skin][data-plain][data-look=night] #lktab button{color:#BAC5EA}
+html[data-skin][data-plain][data-look=night] #lktab button.on{color:#FFB92E}
+html[data-skin][data-plain][data-look=sky] #lktab button{color:#4F7383}
+html[data-skin][data-plain][data-look=sky] #lktab button.on{color:#12394A;font-weight:800}
+html[data-skin][data-plain][data-look=poster] #lktab button{color:#B9B9B9;font-size:15px;padding:20px 0;border-top:5px solid transparent}
+html[data-skin][data-plain][data-look=poster] #lktab button.on{color:#fff;border-top-color:#E4211B;font-weight:800}
+html[data-skin][data-plain][data-look=block] #lktab button{color:#9A9A95}
+html[data-skin][data-plain][data-look=block] #lktab button.on{color:#FFDD45}
+html[data-look] #lktab span{white-space:nowrap}
+html[data-look] #lkside{z-index:20;overflow-y:auto;background:#ECECE7}
+html[data-look] #lkside button{font:inherit;text-align:left;border:0;background:none;color:#333;font-size:14.5px;font-weight:600;padding:8.5px 12px;cursor:pointer}
+html[data-look] #lkside a:hover{background:#DEDED8}
+html[data-look] #lkside a.on:hover{background:#111}
+html[data-look] .lkph{position:relative;min-height:84px;padding-top:58px!important;padding-right:130px!important;box-sizing:border-box}
+html[data-look] .lkph-c{position:absolute;right:8px;bottom:0;height:118px;object-fit:contain;object-position:bottom;clip-path:inset(0 0 0 0)}
+html[data-skin][data-plain][data-look=poster] .lkph{margin:0 calc(50% - 50vw) 18px!important;padding:64px calc(50vw - 50%) 26px!important}
+html[data-skin][data-plain][data-look=poster] .lkph-c{right:calc(50vw - 50% + 8px);height:150px}
+html[data-skin][data-plain][data-look=block] .lkph-c{height:106px}
+html[data-skin][data-plain][data-look=block] body:not([data-pg=today]) #app>*:not(.lktop){margin-left:168px!important}
+html[data-skin][data-plain][data-look=block] body:not([data-pg=today]) #app main{margin-right:auto!important}
+html[data-skin][data-plain][data-look=block] .lktop{left:180px;width:auto}
+html[data-skin][data-plain][data-look=block] .lkname{display:none}
+html[data-skin][data-plain][data-look] body[data-pg=cal] #app main{display:flex;flex-direction:column}
+html[data-skin][data-plain][data-look] body[data-pg=cal] #app main>*{max-width:100%;box-sizing:border-box}
+html[data-skin][data-plain][data-look] body[data-pg=cal] #app main>:is(details.pmemo,.pmemo,.qabar,.cqbox,#cqres,.foldbar){order:5}
+html[data-skin][data-plain][data-look] body[data-pg=cal] #app main>.pgfiles{order:6}
+html[data-skin][data-plain][data-look] body[data-pg=cal] #app main>:is(.btn,button,a){align-self:flex-start}
+html[data-skin][data-plain][data-look] body[data-pg=cal] #app main>.lkph{max-width:none}
+html[data-skin][data-plain][data-look=night] .lkadd{background:#FFB92E;color:#14204A}
+html[data-skin][data-plain][data-look=night] .lkmore{background:rgba(38,54,110,.94);color:#F4F1E8}
+html[data-skin][data-plain][data-look=poster] .lkadd{background:#E4211B;color:#fff;border-radius:0}
+html[data-skin][data-plain][data-look=poster] .lkmore{background:#111;color:#fff;border-radius:0}
+html[data-skin][data-plain][data-look=poster] .lkdd{border-radius:0;background:#111;color:#fff}
+html[data-skin][data-plain][data-look=sky] .lkadd{background:#FFCB2E;color:#12394A}
+html[data-skin][data-plain][data-look=sky] .lkmore{background:#fff;color:#12394A}
+html[data-skin][data-plain][data-look=sky] .lkdd{background:rgba(0,70,120,.4)}
+html[data-skin][data-plain][data-look=sky] .lkfoot{margin-top:24px}
+html[data-skin][data-plain][data-look=block] .lkdd{background:#fff;border:1.5px solid #111}
+html[data-skin][data-plain][data-look=block] .lkadd{background:#111;color:#fff;font-size:12.5px;padding:5px 11px;float:right;margin-top:-3px}
+html[data-skin][data-plain][data-look=block] .lkmore{background:#ECECE7;color:#111;font-size:13px;padding:7px 14px;margin-top:8px}
+html[data-skin][data-plain][data-look=poster] .lkd{--k:1}
+html[data-skin][data-plain][data-look=poster] .lkd[data-n="4"]{--k:.76}
+html[data-skin][data-plain][data-look=poster] .lkd:is([data-n="5"],[data-n="6"]){--k:.6}
+html[data-skin][data-plain][data-look=poster] .lkd strong{font-size:calc(min(272px,18.9vw)*var(--k))!important}
+html[data-skin][data-plain][data-look=poster] .lkred{min-height:max(100vh,760px);padding-top:84px;padding-left:min(60px,4vw);box-sizing:border-box}
+html[data-skin][data-plain][data-look=poster] .lkw{padding-top:78px}
+html[data-skin][data-plain][data-look=poster] .lkjump .ch{position:absolute;max-height:56vh}
+html[data-skin][data-plain][data-look=poster] .lkjump{bottom:auto;height:max(100vh,760px)}
+html[data-look] .lks .lknm{cursor:pointer}
+html[data-look] .bkch{position:absolute;right:30px;top:52px;height:96px}
+html[data-look] .bk{position:relative;padding-top:56px}
+html[data-look] .bkt{padding-right:130px}
+html[data-look] .w h3 a{color:inherit!important;text-decoration:none!important}
+html[data-look] .br b.lo{color:#111!important}
+html[data-look] .kblue .br p{align-self:center}
+html[data-look] .bkw button,html[data-look] .w button{font-family:inherit}
+html[data-skin][data-plain][data-look]{--kp:#fff;--ki:#111;--kl:#DADAD5;--km:#666;--ka:#111;--kat:#fff;--kr:20px;--kb:1.6px solid #1A1A1A;--ks:#EDEDE8}
+html[data-skin][data-plain][data-look=night]{--kp:#121C3E;--ki:#F4F1E8;--kl:#2B3966;--km:#A9B4D6;--ka:#FFB92E;--kat:#14204A;--kb:1px solid #2B3966;--ks:#1D2A5C}
+html[data-skin][data-plain][data-look=poster]{--kr:0px;--kb:0;--kl:#111;--ka:#E4211B;--ks:#F1F1F1}
+html[data-skin][data-plain][data-look=sky]{--ki:#12394A;--kl:#D5EAF1;--km:#4F7383;--ka:#FFCB2E;--kat:#12394A;--kb:0;--ks:#EAF6FA}
+html[data-look] .bkw,html[data-look] .bkr .khab,html[data-look] .bkr .kgoal,html[data-look] .lkx .w{background:var(--kp)!important;color:var(--ki)!important;border:var(--kb)!important;border-radius:var(--kr)!important}
+html[data-look] .lkx{max-width:1160px;margin:0 auto;padding:28px 24px 0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;box-sizing:border-box;color:var(--ki);letter-spacing:-.02em;word-break:keep-all}
+html[data-look] .lkx.nowk{grid-template-columns:1fr}
+html[data-look] .lkxr{display:grid;gap:14px;align-content:start;min-width:0}
+html[data-look] .lkx.nowk .lkxr{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+html[data-skin][data-plain][data-look=poster] .lkx .bkw,html[data-skin][data-plain][data-look=poster] .lkx .w{border-top:4px solid #111!important;padding-left:0;padding-right:0}
+html[data-skin][data-plain][data-look=sky] .lkx :is(.bkw,.w){box-shadow:0 8px 24px rgba(0,80,120,.1)}
+html[data-look] .bkw .kseg{border-color:var(--ki)}
+html[data-look] .bkw .kseg .on{background:var(--ka);color:var(--kat)}
+html[data-look] .bkw .bkadd{background:var(--ka);color:var(--kat);cursor:pointer}
+html[data-look] .bkg .dh{color:var(--ki)}
+html[data-look] .bkw .ktm{color:var(--km);border-color:var(--kl)}
+html[data-look] .bkw .ktm b{color:var(--ki)}
+html[data-look] .bkw :is(.kal,.ksl){border-color:var(--kl)}
+html[data-look] .bkw .kal small{font-size:11px;color:var(--km)}
+html[data-look=night] .bkg .dh.tdy b{background:#FFB92E;color:#14204A}
+html[data-look=sky] .bkg .dh.tdy b{background:#FFCB2E;color:#12394A}
+html[data-look=poster] .bkg .dh.tdy b{background:#E4211B}
+html[data-look] .bkw .kdue{background:var(--ks);color:var(--ki);border:0;width:100%;text-align:left;box-sizing:border-box;cursor:pointer}
+html[data-look] .bkw .ksl{cursor:default;display:flex;flex-direction:column;gap:3px}
+html[data-look] .bkw .ksl .kbl{flex:1;height:auto;min-height:0;width:100%;text-align:left;border:0}
+html[data-look] .ksl[data-act]{cursor:pointer}
+@media(hover:hover){html[data-look] .ksl[data-act]:hover{background:var(--ks)}
+}
+html[data-look] .bkw .ksl .kt{background:var(--kp);color:var(--ki);border:1.6px solid var(--ki)!important;cursor:grab;overflow-wrap:anywhere;touch-action:manipulation}
+html[data-look] .bkw .ksl .kt.dn{opacity:.5;text-decoration:line-through}
+html[data-look=poster] .bkw .ksl .kbl{border-radius:0}
+html[data-look=poster] .kbl:is(.c0,.c1,.c2,.c3,.c4){background:#111;color:#fff}
+html[data-look=poster] .ksl .kbl:is(.c0,.c1,.c2,.c3,.c4) b{color:#fff}
+html[data-look=poster] .kbl.c1,html[data-look=poster] .kbl.c3{background:#E4211B!important}
+html[data-look=night] .kbl.c0{background:#FFC24D}
+html[data-look=night] .kbl.c1{background:#8FB0FF}
+html[data-look=night] .kbl.c2{background:#FF9E7A}
+html[data-look=night] .kbl.c3{background:#7FD8B0}
+html[data-look=night] .kbl.c4{background:#C9B4FF}
+html[data-look=sky] .kbl.c0{background:#FFE07A}
+html[data-look=sky] .kbl.c1{background:#A9E3C3}
+html[data-look=sky] .kbl.c2{background:#FFC2A3}
+html[data-look=sky] .kbl.c3{background:#B6DDF7}
+html[data-look=sky] .kbl.c4{background:#E0CBF5}
+html[data-look] .ksl.gh{background:var(--ks)}
+html[data-look] .ksl.gh::before{border-color:var(--ka)!important}
+html[data-look] .ktray.gh{outline:2px dashed var(--ka)}
+html[data-look] .ktray{display:flex;flex-wrap:wrap;align-items:center;gap:7px;border-top:1px solid var(--kl);margin-top:8px;padding-top:11px;font-size:13px}
+html[data-look] .ktray>span{color:var(--km);font-weight:600}
+html[data-look] .kchip{border:0;background:var(--ks);color:var(--ki);border-radius:99px;font-size:13px;font-weight:700;padding:8px 13px;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html[data-look=poster] .kchip{border-radius:0}
+html[data-look] .ktray>b{font-size:14px}
+html[data-look] .kt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html[data-look] .lkdrag,html[data-look] .lkdrag *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+html[data-look] .lkmv{opacity:.35}
+html[data-look] .lkghost{position:fixed;z-index:90;left:0;top:0;background:#111;color:#fff;border-radius:12px;padding:10px 13px;font-size:13.5px;font-weight:700;box-shadow:0 16px 30px rgba(0,0,0,.32);width:128px;box-sizing:border-box;pointer-events:none;will-change:transform}
+html[data-look=night] .lkghost{background:#FFB92E;color:#14204A}
+html[data-look=poster] .lkghost{background:#E4211B;border-radius:0}
+html[data-look=sky] .lkghost{background:#FFCB2E;color:#12394A}
+html[data-look] .w .kadd{float:right;border:0;background:none;color:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0;opacity:.75}
+html[data-look] .w .hn{border:0;background:none;color:inherit;text-align:left;font-size:14px;font-weight:700;padding:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-look] .hbg{display:grid;grid-template-columns:minmax(56px,1fr) repeat(7,27px);gap:7px 4px;align-items:center;margin-top:12px}
+html[data-look] .hd{font-size:12px;font-weight:700;text-align:center;color:var(--km)}
+html[data-look] .hd.tdy{color:var(--ki);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+html[data-look] .w .hc{width:27px;height:27px;border-radius:50%;border:2px solid var(--km);background:none;padding:0;cursor:pointer;box-sizing:border-box;position:relative}
+html[data-look] .w .hc.on{background:var(--ka);border-color:var(--ka)}
+html[data-look] .w .hc::before{content:'';position:absolute;inset:-7px -3px}
+html[data-look=poster] .w .hc{border-radius:0;border-color:#111}
+html[data-look=poster] .w .hc.on{border-color:#E4211B}
+html[data-look] .gl{margin-top:13px;display:grid;gap:5px}
+html[data-look] .gl small{font-size:12.5px;color:var(--km);font-weight:600}
+html[data-look] .gl>div{display:flex;gap:7px}
+html[data-look] .w.kgoal .gl .hc{width:32px;height:32px}
+html[data-look] .lkx .w.or .sg i{background:var(--ks)}
+html[data-look] .lkx .w.or .sg i.on{background:var(--ka)}
+html[data-look] .lkx .w.or strong{color:inherit}
+html[data-look=night] .lkx .w.or strong{color:#FFB92E}
+html[data-look=poster] .lkx .w.or strong{color:#E4211B;font-weight:900}
+html[data-look] .bkr .khab{grid-area:5/1/6/3}
+html[data-look] .bkr .kgoal{grid-area:5/3}
+html[data-look] .bkr.nowk{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none}
+html[data-look] .bkr.nowk>*{grid-area:auto!important}
+html[data-look] .bkr.nowk :is(.ktd,.kup,.khab,.kgoal){grid-column:span 2!important}
+html[data-look] .bkr.nowk .gr{grid-column:span 4!important}
+html[data-look] .bkr .khab .hbg{grid-template-columns:minmax(80px,220px) repeat(7,34px);gap:8px 8px}
+html[data-look] .bkr:not(:has(.kgoal)) .khab{grid-column:1/-1}
+html[data-look] .bkr:not(:has(.khab)) .kgoal{grid-column:1/-1}
+html[data-look=block] .bkr{--ka:#111}
+html[data-look=block] .khab .hc.on{background:#FF8A3C;border-color:#FF8A3C}
+html[data-look=block] .kgoal .hc.on{background:#5FD39A;border-color:#5FD39A}
+html[data-skin][data-plain][data-look] #alarmbar{bottom:112px!important;left:20px!important}
+html[data-skin][data-plain][data-look=block] #alarmbar{bottom:20px!important;left:188px!important}
+html[data-skin][data-plain][data-look] #chatfab{bottom:26px!important;right:22px}
+html[data-skin][data-plain][data-look=poster] #chatfab{bottom:92px!important}
+html[data-skin][data-plain][data-look=block] #chatfab{left:auto!important;right:22px!important;bottom:22px!important}
+html[data-skin][data-plain][data-look] #dwbar{z-index:60!important;bottom:112px!important;left:20px!important}
+html[data-skin][data-plain][data-look=block] #dwbar{bottom:20px!important;left:188px!important}
+html[data-skin][data-plain][data-look] #toast{bottom:120px!important;z-index:95}
+html[data-look] .lkalld{max-width:720px}
+html[data-look] .lkmenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+html[data-look] .lkmenu a{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none!important;color:#1b1b1b!important;font-size:14px;font-weight:700;padding:13px 6px;border-radius:16px;background:#F3F3EF;text-align:center;word-break:keep-all;letter-spacing:-.03em}
+html[data-look] .lkmenu a.on{outline:2.5px solid #111}
+html[data-look] .lkmenu svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+html[data-look] .lkmenu .lki{width:42px;height:42px}
+html[data-look] .lktools{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 4px}
+html[data-look] .lktools button{font:inherit;font-size:14px;font-weight:600;border:1.5px solid #cfcfc8;background:#fff;color:#222;border-radius:99px;padding:9px 15px;cursor:pointer}
+html[data-look] .lkch{display:grid;gap:7px;max-height:44vh;overflow:auto;margin:10px 0}
+html[data-look] .lkch.two{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+html[data-look] .lkch button{font:inherit;font-size:15px;font-weight:600;text-align:left;border:0;background:#F1F1EC;color:#1b1b1b;border-radius:12px;padding:12px 14px;cursor:pointer}
+html[data-look] .lkch small{float:right;color:#666;font-weight:500}
+.lkset{border:1px solid rgba(127,127,127,.35);border-radius:16px;padding:16px 18px 18px;margin:0 0 18px}
+.lkst{font-size:19px}
+.lkset p{margin:4px 0 12px}
+.lkpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lkpick button{font:inherit;cursor:pointer;padding:0 0 9px;border:0;background:#F1F1EC;color:#1b1b1b;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.lkpick img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.lkpick b{display:block;font-size:14px;margin-top:8px;letter-spacing:-.03em;word-break:keep-all}
+.lkpick button.on{outline:3px solid #E4211B;outline-offset:1px}
+.lkpick .old{grid-column:1/-1;padding:3px 0 11px}
+.lkfeat{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px}
+.lkfeat label{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;cursor:pointer;width:auto}
+.lkfeat input{width:19px!important;height:19px!important;min-height:0!important;margin:0!important}
+html[data-look] .lkfx{position:fixed;inset:0;z-index:200;pointer-events:none;overflow:hidden;contain:strict}
+html[data-look] .lkfx i{position:absolute;top:-12vh;bottom:-12vh;left:-35vw;width:170vw;background:var(--c);transform:skewX(-14deg);will-change:transform}
+html[data-look] .lkfx i:nth-child(1){--c:var(--f1)}
+html[data-look] .lkfx i:nth-child(2){--c:var(--f2)}
+html[data-look] .lkfx i:nth-child(3){--c:var(--f3)}
+html[data-look=night]{--f1:#FFB92E;--f2:#2A3F8C;--f3:#0A1330}
+html[data-look=poster]{--f1:#111;--f2:#fff;--f3:#E4211B}
+html[data-look=sky]{--f1:#FFCB2E;--f2:#fff;--f3:#4FC0EE}
+html[data-look=block]{--f1:#FFDD45;--f2:#6C96FF;--f3:#FF8A3C}
+html[data-look] .lkfx.in i{animation:lkin .17s cubic-bezier(.3,.1,.5,1) both}
+html[data-look] .lkfx.in i:nth-child(2){animation-duration:.19s}
+html[data-look] .lkfx.in i:nth-child(3){animation-duration:.21s}
+html[data-look] .lkfx.out i{animation:lkout .42s cubic-bezier(.5,0,.2,1) both}
+html[data-look] .lkfx.out i:nth-child(2){animation-delay:.07s}
+html[data-look] .lkfx.out i:nth-child(1){animation-delay:.13s}
+@keyframes lkin{from{transform:translate3d(-185vw,0,0) skewX(-14deg)}to{transform:translate3d(0,0,0) skewX(-14deg)}}
+@keyframes lkout{from{transform:translate3d(0,0,0) skewX(-14deg)}to{transform:translate3d(185vw,0,0) skewX(-14deg)}}
+@keyframes lkfly1{from{opacity:0;transform:translate3d(-70px,18px,0) skewX(8deg)}to{opacity:1;transform:none}}
+@keyframes lkup{from{opacity:0;transform:translate3d(0,38px,0)}to{opacity:1;transform:none}}
+@keyframes lkpopin{from{opacity:0;scale:.4}60%{scale:1.1}to{opacity:1;scale:1}}
+@keyframes lkjumpin{from{transform:translate3d(-60%,70%,0) rotate(-16deg)}60%{transform:translate3d(3%,-7%,0) rotate(4deg)}to{transform:none}}
+@keyframes lkbar{from{transform:scaleY(0)}to{transform:none}}
+@keyframes lkdash{from{stroke-dashoffset:270;opacity:0}to{stroke-dashoffset:0;opacity:1}}
+html[data-look] .lkgo .lkt{animation:lkfly1 .42s cubic-bezier(.2,.9,.25,1.1) calc(.14s + var(--i)*.05s) both}
+html[data-look] .lkgo .lks{animation:lkpopin .42s cubic-bezier(.2,.9,.3,1.2) calc(.12s + var(--i)*.07s) both}
+html[data-look] .lkgo .lkp path{animation:lkdash .9s ease-out .1s both}
+html[data-look] .lkgo .lkd strong{animation:lkfly1 .45s cubic-bezier(.2,.9,.25,1.1) .06s both}
+html[data-look] .lkgo .lkjump .ch{animation:lkjumpin .62s cubic-bezier(.2,.8,.3,1) .1s both}
+html[data-look] .lkgo .bkr>.w,html[data-look] .lkgo .lkx .w,html[data-look] .lkgo .bkw{animation:lkup .42s cubic-bezier(.2,.9,.25,1.08) .12s both}
+html[data-look] .lkgo .bkr>*:nth-child(2){animation-delay:.17s}
+html[data-look] .lkgo .bkr>*:nth-child(3){animation-delay:.22s}
+html[data-look] .lkgo .bkr>*:nth-child(4){animation-delay:.27s}
+html[data-look] .lkgo .bkr>*:nth-child(n+5){animation-delay:.3s}
+html[data-look] .lkgo .kblue .br i{animation:lkbar .5s ease-out .4s both;transform-origin:bottom}
+html[data-look] .lkgo .lkph h2{animation:lkfly1 .4s cubic-bezier(.2,.9,.25,1.1) .08s both}
+html[data-look] .lkgo .lkph-c,html[data-look] .lkgo .bkch{animation:lkup .45s cubic-bezier(.2,.9,.25,1.2) .16s both}
+html[data-skin] .lkgo:not([data-pg=today]) #app main>*:not(.lkph):nth-child(-n+9){animation:lkup .36s ease-out .12s backwards}
+html[data-look] .lkz{animation:lkwz .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes lkwz{0%{translate:0}35%{translate:16px 0}100%{translate:0}}
+html[data-look] .lkpop{position:fixed;z-index:210;width:0;height:0;pointer-events:none}
+html[data-look] .lkpop i{position:absolute;left:-2.5px;top:-7px;width:5px;height:14px;border-radius:3px;background:var(--pc);transform:rotate(var(--a)) translateY(calc(var(--s)*-.5));animation:lkburst .55s cubic-bezier(.1,.7,.3,1) both}
+html[data-look] .lkpop i:nth-child(even){--pc:var(--f3)}
+html[data-look] .lkpop i:nth-child(odd){--pc:var(--f1)}
+html[data-look=night] .lkpop i:nth-child(even){--pc:#fff}
+html[data-look] .lkpop u{position:absolute;inset:calc(var(--s)*-.5);border-radius:50%;border:3px solid var(--f1);animation:lkring .5s ease-out both}
+@keyframes lkburst{from{transform:rotate(var(--a)) translateY(calc(var(--s)*-.4)) scaleY(.4);opacity:1}to{transform:rotate(var(--a)) translateY(calc(var(--s)*-1.5)) scaleY(.2);opacity:0}}
+@keyframes lkring{from{scale:.5;opacity:1}to{scale:1.9;opacity:0}}
+html[data-look] .lkfly{position:fixed;inset:0;z-index:215;pointer-events:none;overflow:hidden}
+html[data-look] .lkfly img{position:absolute;left:0;bottom:6vh;height:min(46vh,420px);animation:lkrun 1.9s cubic-bezier(.3,.3,.6,.9) both}
+html[data-look] .lkfly b{position:absolute;left:50%;top:28%;font-size:min(13vw,92px);font-weight:900;letter-spacing:-.06em;white-space:nowrap;color:#fff;background:var(--f3);padding:.06em .3em;animation:lkword 1.9s cubic-bezier(.2,.9,.3,1) both}
+html[data-look=night] .lkfly b{background:#FFB92E;color:#14204A}
+@keyframes lkrun{0%{transform:translate3d(-60vw,10vh,0) rotate(-10deg)}50%{transform:translate3d(38vw,-14vh,0) rotate(5deg)}100%{transform:translate3d(125vw,6vh,0) rotate(14deg)}}
+@keyframes lkword{0%{transform:translate3d(-160vw,0,0) skewX(-14deg)}22%,72%{transform:translate3d(-50%,0,0) skewX(-8deg)}100%{transform:translate3d(130vw,0,0) skewX(-14deg)}}
+html[data-look] body:has(.lkgo){overflow-x:clip}
+html[data-skin][data-plain][data-look] #app{overflow-x:clip}
+@media(min-width:760px) and (max-width:1180px){html[data-skin][data-plain][data-look=night] .lkl{width:min(800px,62vw);grid-template-columns:1fr}
+html[data-skin][data-plain][data-look=night] .lkh{padding:64px 36px}
+html[data-skin][data-plain][data-look=sky] .lkh{padding:56px 36px}
+html[data-skin][data-plain][data-look=poster] .lkw{padding-left:84px;padding-right:32px}
+html[data-skin][data-plain][data-look=poster] .lkjump .ch{height:min(46vh,430px);right:-10px}
+html[data-look] .bkr{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none}
+html[data-look] .bkr>*{grid-area:auto!important}
+html[data-look] .bkr :is(.bkw,.khab){grid-column:1/-1!important}
+html[data-look] .bkr :is(.ktd,.kup,.gr,.kgoal){grid-column:span 2!important}
+html[data-look] .lkx{grid-template-columns:1fr}
+html[data-look] .lkxr{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+html[data-look] #lktab a,html[data-look] #lktab button{width:72px}
+}
+@media(max-width:759px){html[data-look] .lktop{padding:12px 16px;gap:8px}
+html[data-skin][data-plain][data-look=block] .lktop{left:0}
+html[data-skin][data-plain][data-look=block] .lkname{display:inline}
+html[data-skin][data-plain][data-look] .lktop #tfclock .cs{display:none!important}
+html[data-skin][data-plain][data-look] .lktop #tfclock .cb{max-width:26vw;overflow:hidden;text-overflow:ellipsis}
+html[data-skin][data-plain][data-look] .lktop #tfSy{padding:5px 9px!important;font-size:12px!important}
+html[data-skin][data-plain][data-look=poster] .lktop{color:#fff}
+html[data-look] #lktab button{flex:1;width:auto}
+html[data-skin][data-plain][data-look=poster] #lktab button{padding:16px 0 26px}
+html[data-skin][data-plain][data-look=poster] #lktab :is(a,button){font-size:14px}
+html[data-look] .lkph{padding-top:52px!important;padding-right:96px!important;min-height:0}
+html[data-look] .lkph-c{height:86px}
+html[data-skin][data-plain][data-look=poster] .lkph{margin:0 -24px 14px!important;padding:58px 110px 18px 24px!important}
+html[data-skin][data-plain][data-look=poster] .lkph h2{font-size:clamp(34px,11vw,52px)!important}
+html[data-skin][data-plain][data-look=poster] .lkph-c{right:14px;height:104px}
+html[data-skin][data-plain][data-look] body:not([data-pg=today]) #app main{padding-left:16px!important;padding-right:16px!important}
+html[data-skin][data-plain][data-look=poster] .lkph{margin:0 -16px 14px!important;padding-left:16px!important}
+html[data-skin][data-plain][data-look=block] body:not([data-pg=today]) #app>*:not(.lktop){margin-left:0!important}
+html[data-skin][data-plain][data-look=poster] .lkred{min-height:0;height:316px;padding-top:62px;padding-left:18px}
+html[data-skin][data-plain][data-look=poster] .lkjump{height:auto;bottom:0}
+html[data-skin][data-plain][data-look=poster] .lkjump .ch{max-height:none;height:250px}
+html[data-skin][data-plain][data-look=poster] .lkd strong{font-size:calc(136px*var(--k))!important}
+html[data-skin][data-plain][data-look=poster] .lkd p{max-width:210px}
+html[data-skin][data-plain][data-look=poster] .lkw{padding-top:34px}
+html[data-skin][data-plain][data-look=poster] .lkd .lkdd{display:inline-block;margin-top:8px}
+html[data-look] .lkd .lkdd{display:table;margin-top:9px;font-size:12px}
+html[data-skin][data-plain][data-look=sky] .lkfoot{padding:0 18px}
+html[data-skin][data-plain][data-look=sky] .lkno{padding:90px 18px 20px;color:#12394A}
+html[data-skin][data-plain][data-look=night] .lkno{padding-top:10px}
+html[data-look] .bkch{height:78px;right:12px;top:46px}
+html[data-look] .bkt{padding-right:84px}
+html[data-look] .bkt .lkdd{display:table;margin-top:7px}
+html[data-look] .lkx{grid-template-columns:minmax(0,1fr);padding:22px 16px 0}
+html[data-look] .bkr :is(.khab,.kgoal){grid-column:1/-1!important}
+html[data-look] .bkr.nowk{grid-template-columns:1fr 1fr}
+html[data-look] .bkr.nowk>*{grid-column:auto}
+html[data-look] .bkr.nowk :is(.ktd,.kup,.gr,.or){grid-column:1/-1!important}
+html[data-look] .bkw{padding:13px 10px}
+html[data-look] .bkh{flex-wrap:wrap;gap:7px;font-size:16px}
+html[data-look] .bkh .kmon{display:none}
+html[data-skin][data-plain][data-look] .bkh .kseg:not(.kmon){display:flex}
+html[data-skin][data-plain][data-look] .bkh .kseg:not(.kmon)>*{display:block!important;padding:6px 9px;font-size:12px}
+html[data-look] .bkh .bkadd{font-size:12px;padding:8px 11px}
+html[data-look] .bkg{grid-template-rows:34px auto;grid-auto-rows:minmax(48px,auto)}
+html[data-look] .ksl .kbl{line-height:1.25;border-radius:8px;overflow:hidden}
+html[data-look] .bkw :is(.kal,.ksl){padding:2px}
+html[data-look] .kdue{font-size:11px!important}
+html[data-look] .ksl .kbl,html[data-look] .kbl.kt{font-size:11px!important}
+html[data-look] .ktray .kchip{padding:10px 13px}
+html[data-look] .hbg{grid-template-columns:minmax(56px,1fr) repeat(7,30px)!important;gap:9px 5px!important}
+html[data-look] .w .hc{width:30px;height:30px}
+html[data-look] .w.kgoal .gl .hc{width:36px;height:36px}
+html[data-skin][data-plain][data-look] #alarmbar{bottom:106px!important;left:10px!important}
+html[data-skin][data-plain][data-look] #chatfab{width:58px!important;height:58px!important;bottom:104px!important;right:10px!important}
+html[data-skin][data-plain][data-look=block] #chatfab{bottom:98px!important;right:10px!important}
+html[data-skin][data-plain][data-look] #dwbar{left:10px!important;bottom:106px!important}
+.lkpick{grid-template-columns:1fr 1fr}
+html[data-look] .lkmenu{grid-template-columns:repeat(3,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html[data-look] *{animation:none!important}
+}
+@media print{html[data-look] .lkh,html[data-look] .lkx,html[data-look] .bk,html[data-look] .lktop,html[data-look] .lkph,html[data-look] #lktab,html[data-look] #lkside,html[data-look] .lkfx,html[data-look] .lkpop{display:none!important}
+}
+html[data-look] .lkx .bkw{grid-area:auto}
+html[data-look] .ksl .kbl b{white-space:nowrap}
+html[data-skin][data-plain][data-look] body[data-pg=today] #alarmbar{display:none!important}
+html[data-look] body:has(#demostrip) #lkside{top:32px}
+@media(max-width:759px){html[data-look] .bkr .pi{grid-column:1/-1!important}
+html[data-skin][data-plain][data-look] #pstLayer{z-index:45!important}
+}
+@media(max-width:760px){html[data-skin][data-plain][data-look] body #pstLayer{inset:auto 0 96px 0!important}
+}
+html[data-look] .bkw .kseg>a:not(.on){color:var(--ki)!important}
+html[data-skin][data-plain][data-look=night] .ncg .ncard{background:color-mix(in srgb,var(--kc,#8FB0FF) 62%,#fff)!important;border-color:transparent!important}
+html[data-skin][data-plain][data-look=night] .ncg .ncard b{color:#14204A!important}
+html[data-skin][data-plain][data-look=night] .ncg .ncard.dn{opacity:.5}
+html[data-skin][data-plain][data-look=poster] :is(main details,main details>summary,.btn,input,select,textarea,.qk){border-radius:0!important}
+@media(max-width:759px){html[data-skin][data-plain][data-look] #alarmbar{display:none!important}
+}
+html[data-skin][data-plain][data-look=night] #app main *{transition:none!important}
+@media(max-width:759px){html[data-skin][data-plain][data-look] .nlist{flex-wrap:wrap!important;overflow:visible!important;display:flex!important}
+html[data-skin][data-plain][data-look] .nlist>*{white-space:nowrap;width:auto!important;flex:0 0 auto!important;max-width:100%}
+html[data-skin][data-plain][data-look] .nlist>a{flex:1 1 100%!important;white-space:normal}
+}
+@media(min-width:760px){html[data-look] .lkph{padding-top:72px!important}
+html[data-look] .lkph-c{height:104px!important}
+html[data-skin][data-plain][data-look=poster] .lkph{padding-top:82px!important}
+html[data-skin][data-plain][data-look=poster] .lkph-c{height:134px!important}
+html[data-skin][data-plain][data-look] body[data-pg=today] .lktop #tfclock{padding:7px 14px!important;border-radius:99px!important}
+html[data-skin][data-plain][data-look=night] body[data-pg=today] .lktop :is(#tfclock,#tfSy){background:rgba(7,13,30,.72)!important}
+html[data-skin][data-plain][data-look=sky] body[data-pg=today] .lktop :is(#tfclock,#tfSy){background:rgba(0,70,120,.5)!important;text-shadow:none}
+}
+html.lkwait body{visibility:hidden}
+@media print{.lkh,.lkx,.bk,.lktop,.lkph,#lktab,#lkside,.lkfx,.lkpop,.lkset{display:none!important}}
 </style>
+
+<script>/* 새 디자인을 쓰는 분은 예전 화면이 잠깐 비치지 않게 다 그린 뒤 보여 줌 */(function(){try{var k=!window.TF_DEMO&&(JSON.parse(localStorage.getItem("travailfatal.v1")||"{}").profile||{}).look;if(!k)return;var r=document.documentElement;r.classList.add("lkwait");r.style.background={night:"#070D1E",poster:"#E4211B",sky:"#4FC0EE",block:"#ECECE7"}[k]||"";setTimeout(function(){r.classList.remove("lkwait")},3000)}catch(e){}})()</script>
 </head>
 <body>
 <div id="app"><p style="padding:40px">불러오는 중…</p></div>
@@ -6867,7 +7574,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v263', _cmFt = footer;
+const TF_VER = 'v264', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span> · <span class="mu" id="tfSyInfo">${window.TF_SYINFO ? TF_SYINFO() : ''}</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */
@@ -10224,6 +10931,258 @@ function csView() {
   const _ae = allEvents;
   allEvents = function () { const e = _ae.apply(this, arguments); csCal().forEach(x => e.push({ date: x.d, t: x.t, kind: '참석', done: false })); return e; };
   window.addEventListener('storage', e => { if (e.key === 'chamseok.cal' && /^#\/(cs|cal|today)?$/.test(location.hash || '#/') && !document.querySelector('dialog[open]')) try { TF.render(); } catch (x) { } });
+})();
+
+/* look.js — 새 화면 디자인 4가지(설정 맨 위 「화면 디자인」에서 고름) + 기능 4가지 + 움직임 효과
+   night 야간 경기장 · poster 빨강 검정 포스터 · sky 하늘 섬 · block 색 블록 수첩 · '' 예전 화면 그대로
+   저장: S.profile.look(디자인) S.profile.lkOff{pct,wk,hab,goal,fx}(끈 기능)
+        S.habits[{id,name}] S.hlog[{id:'습관|날짜'}] S.goals[{id,t,per}] S.glog[{id:'목표|그 주 월요일|칸'}]
+        할 일을 시간표에 놓으면 그 일정에 sd(날짜)·sp(교시)만 적습니다. 기한(date)은 바뀌지 않습니다.
+   예전 화면의 데이터·스타일(profile.skin)은 건드리지 않습니다. 모양은 look.css, 그림은 look/ 폴더. */
+(function () {
+  const R = document.documentElement, AS = /\/dist\//.test(location.pathname) ? '../look/' : 'look/', DW = '일월화수목금토';
+  const LOOKS = [['night', '야간 경기장'], ['poster', '빨강 검정 포스터'], ['sky', '하늘 섬 오르기'], ['block', '색 블록 수첩']];
+  const FEATS = [['pct', '오늘 한 일 %'], ['wk', '주간 시간표에 끌어 놓기'], ['hab', '이번 주 습관 칸'], ['goal', '올해 목표와 이번 주 횟수'], ['fx', '움직이는 효과']];
+  const look = () => { const k = S && S.setup && S.profile && S.profile.look; return LOOKS.some(x => x[0] === k) ? k : ''; };
+  const has = k => !((S.profile.lkOff || {})[k]);
+  const PRE = () => ({ night: 'n', poster: 'p', sky: 's' })[look()] || '';
+  const phone = () => innerWidth < 760;
+  const ic = (n, c) => PRE() ? `<img class="lki ${c || ''}" src="${AS}${PRE()}-${n}.webp" alt="">` : '';
+  const ICON = { today: 'clip', cal: 'cal', class: 'board', eval: 'target', budget: 'coins', notes: 'pen', pages: 'book', lib: 'horn', files: 'folder', rule: 'book', yp: 'clock', work: 'chart', wlog: 'pen', hub: 'chart', dg: 'clip', cs: 'horn', cm: 'board', set: 'gear', all: 'folder' };
+  const SVG = { today: 'M4 12l8-8 8 8v8h-5v-6H9v6H4z', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', class: 'M3 5h18v11H3zM8 20l4-4 4 4', eval: 'M12 3a9 9 0 1 0 .01 0M12 8a4 4 0 1 0 .01 0', budget: 'M4 7h16v11H4zM4 11h16M15 15h2', notes: 'M5 20l1-4L16 6l3 3L9 19z', work: 'M4 8h16v11H4zM9 8V5h6v3', all: 'M4 7h16M4 12h16M4 17h16', x: 'M5 5h14v14H5zM9 10h6M9 14h6' };
+  const curPg = () => { const p = (location.hash || '#/today').split('/')[1] || 'today'; return p === 'note' ? 'notes' : p === 'page' ? 'pages' : p; };
+  const clean = s => String(s || '').replace(/^📝\s*/, '').replace(/ 🔁$/, '').replace(/ \((수행평가|연수)\)$/, '');
+  const kindIc = e => { const t = e.t || ''; return /회의|협의|안내/.test(t) ? 'horn' : /예산|품의|정산/.test(t) || e.kind === '예산' ? 'coins' : /채점|수행|평가|시험/.test(t) || e.kind === '평가' ? 'target' : /진도|수업/.test(t) || e.kind === '수업' ? 'board' : e.kind === '연수' || /연수/.test(t) ? 'clock' : /공문|제출|자료/.test(t) ? 'folder' : /일지|기록|상담/.test(t) || e.kind === '기록' ? 'pen' : e.kind === '할 일' ? 'clip' : 'cal'; };
+  const day = s => new Date(s + 'T00:00:00');
+  const plus = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return ymd(d); };
+  const monday = s => plus(s, -((day(s).getDay() + 6) % 7));
+  const dateTx = () => { const d = day(today()); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${DW[d.getDay()]}요일`; };
+
+  /* ───── 오늘 목록·디데이 ───── */
+  const list = () => {
+    const t = today(), a = allEvents().filter(e => e.date === t && e.kind !== '디데이' && !e.note), ids = new Set(a.map(e => e.id).filter(Boolean));
+    S.items.forEach(i => { if (i.cat === 'todo' && !i.done && !i.rep && !ids.has(i.id) && (!i.date || i.date < t)) a.push({ id: i.id, t: i.title, kind: i.tag || '할 일', date: i.date, done: false }); });
+    return a.sort((x, y) => !!x.done - !!y.done);
+  };
+  const near = () => {
+    const a = allEvents().filter(e => !e.done && !e.note && dd(e.date) >= 0).sort((x, y) => dd(x.date) - dd(y.date)), n = a.filter(e => e.kind === '디데이')[0] || a.filter(e => dd(e.date) > 0)[0];
+    if (!n) return { n: `${day(today()).getDate()}일`, t: '' };
+    const k = dd(n.date); return { n: k ? 'D-' + k : 'D-DAY', t: clean(n.t) + (k ? '까지' : '') };
+  };
+  const sub = e => `${esc(e.kind || '일정')} · ${e.done ? '끝냄' : !e.date ? '기한 없음' : dd(e.date) < 0 ? `${-dd(e.date)}일 지남` : '오늘까지'}`;
+  const ck = e => e.id ? `<button class="lkc ${e.done ? 'on' : ''}" data-act="tog" data-id="${esc(e.id)}" aria-pressed="${!!e.done}" aria-label="완료 표시"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.5L19 7.5"/></svg></button>` : '';
+  const nm = e => e.id ? `<span class="lknm" role="button" tabindex="0" data-act="ncOpen" data-id="${esc(e.id)}">${esc(clean(e.t))}</span>` : esc(clean(e.t));
+  const addB = '<button class="lkadd" data-act="lkAdd">+ 할 일</button>';
+  const bigD = () => { const D = near(), L = list(), dn = L.filter(e => e.done).length; return `<div class="lkd" data-n="${D.n.length}"><strong>${D.n.replace(/-/g, '<i>-</i>')}</strong><p>${D.t ? esc(D.t) : ''}<span class="kpc">${D.t ? ' · ' : ''}${dateTx()}<em> · ${dn} / ${L.length}</em></span> <button class="lkdd" data-act="lkDday">디데이 정하기</button></p></div>`; };
+  const more = (L, n) => L.length > n ? `<button class="lkmore" data-act="lkMore">${UI.lkall ? '접기' : `${L.length - n}개 더 보기`}</button>` : '';
+  const hero = () => {
+    const LK = look(), A0 = list(), cap = LK === 'sky' ? (phone() ? 7 : 9) : LK === 'night' ? (phone() ? 7 : 8) : 8, L = UI.lkall ? A0 : A0.slice(0, cap), dn = A0.filter(e => e.done).length;
+    const cards = L.map((e, i) => `<div class="lkt ${e.done ? 'on' : ''}" style="--i:${i}" data-lid="${esc(e.id || '')}">${ic(kindIc(e))}<div><b>${nm(e)}</b><small>${sub(e)}</small></div>${ck(e)}</div>`).join('') || '<p class="lkno">오늘은 비어 있어요. 할 일을 넣어 보세요.</p>';
+    const date = `<div class="lkdate"><b>${dateTx()}</b><em>${dn} / ${A0.length}</em></div>`, foot = `<div class="lkfoot">${addB}${more(A0, cap)}</div>`;
+    if (LK === 'night') return `<section class="lkh"><div class="lkbg"><img src="${AS}night.webp" alt=""></div>${bigD()}${date}<div class="lkl">${cards}</div>${foot}</section>`;
+    if (LK === 'poster') return `<section class="lkh"><div class="lkred">${bigD()}<div class="lkjump"><img class="ch" src="${AS}jump.webp" alt="">${ic('clock', 'f1')}${ic('pen', 'f2')}${ic('horn', 'f3')}</div></div><div class="lkw">${date}<div class="lkl">${cards}</div>${foot}</div></section>`;
+    /* 하늘 섬: 구름 돌을 밟고 오르기 */
+    const ph = phone(), W = ph ? Math.min(innerWidth, 480) : innerWidth < 1180 ? 560 : 820, cols = W > 600 ? 3 : 2, gap = 268;
+    const pos = L.map((e, i) => { if (ph) return { x: i % 2 ? W - 84 : 84, y: 56 + i * 104, r: i % 2 }; const r = Math.floor(i / cols), c = i % cols, k = r % 2 ? cols - 1 - c : c; return { x: 56 + k * gap + (r % 2 ? 26 : 0), y: 60 + r * 158 + (k === 1 ? 26 : 0) }; });
+    let path = ''; pos.forEach((p, i) => { if (!i) { path = `M${p.x} ${p.y}`; return; } const q = pos[i - 1], s = q.x > W / 2 ? 90 : -70; path += ph ? ` C${q.x} ${q.y + 62} ${p.x} ${p.y - 62} ${p.x} ${p.y}` : p.y - q.y > 90 ? ` C${q.x + s} ${q.y + 50} ${p.x + s} ${p.y - 50} ${p.x} ${p.y}` : ` L${p.x} ${p.y}`; });
+    const H = pos.length ? pos[pos.length - 1].y + 80 : 0;
+    return `<section class="lkh"><div class="lkbg"><img src="${AS}sky.webp" alt=""></div>${bigD()}${L.length ? `<div class="lkp" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}"><path d="${path}"/></svg>${L.map((e, i) => `<div class="lks ${e.done ? 'on' : ''} ${pos[i].r ? 'r' : ''}" data-lid="${esc(e.id || '')}" style="--i:${i};left:${pos[i].x}px;top:${pos[i].y}px"><button class="st" ${e.id ? `data-act="tog" data-id="${esc(e.id)}" aria-pressed="${!!e.done}" aria-label="완료 표시"` : 'disabled'}>${ic(kindIc(e))}</button><div class="lb"><b>${nm(e)}</b><small>${sub(e)}</small></div></div>`).join('')}</div>` : '<p class="lkno">오늘은 비어 있어요. 할 일을 넣어 보세요.</p>'}${foot}</section>`;
+  };
+
+  /* ───── 주간 시간표에 끌어 놓기 ───── */
+  const wkMon = () => { const t = today(), w = day(t).getDay(); return plus(monday(t), (w === 0 || w === 6 ? 7 : 0) + (UI.lkw || 0) * 7); };
+  const placed = (d, p) => S.items.filter(i => (i.sd === d && +i.sp === p) || (!i.sd && i.date === d && typeof cusPers === 'function' && i.src !== '학사' && cusPers(i).includes(p)));
+  const split = t => { const c = (S.profile.classes || []).find(x => x && t.includes(x)) || (/\d+-\d+/.exec(t) || [])[0]; return c ? [c, t.replace(c, '').replace(/^[\s·(]+|[\s·)]+$/g, '')] : [t.split(/\s+/)[0], t.replace(/^\S+\s*/, '')]; };
+  const week = () => {
+    const mon = wkMon(), PR = ttBase(), off = UI.lkw || 0, ds = [0, 1, 2, 3, 4].map(k => plus(mon, k)), ev = allEvents();
+    const cs = [...new Set(Object.values(S.timetable).filter(Boolean).map(t => split(t)[0]))].sort(), col = t => 'c' + (Math.max(0, cs.indexOf(split(t)[0])) % 5);
+    let h = `<div class="bkw"><div class="bkh"><b>${md(ds[0])} ~ ${md(ds[4])}</b><span class="kseg kmon"><button class="on" type="button">주</button><a href="#/cal">월</a></span><span class="grow"></span><span class="kseg"><button type="button" data-act="lkWeek" data-d="-1" class="${off < 0 ? 'on' : ''}">지난주</button><button type="button" data-act="lkWeek" data-d="0" class="${off ? '' : 'on'}">이번 주</button><button type="button" data-act="lkWeek" data-d="1" class="${off > 0 ? 'on' : ''}">다음 주</button></span><button class="bkadd" data-act="ncNew">일정 추가</button></div><div class="bkg"><span></span>${ds.map((d, k) => `<span class="dh ${d === today() ? 'tdy' : ''}">${DW[k + 1]} <b>${+d.slice(8)}</b></span>`).join('')}<span class="ktm">기한</span>${ds.map(d => { const E = ev.filter(e => e.date === d && !e.note && !e.done && d >= today()); return `<div class="kal">${E.slice(0, 2).map(e => e.id ? `<button type="button" class="kdue" data-act="ncOpen" data-id="${esc(e.id)}">${esc(clean(e.t))}</button>` : `<span class="kdue">${esc(clean(e.t))}</span>`).join('')}${E.length > 2 ? `<small>+${E.length - 2}</small>` : ''}</div>`; }).join('')}`;
+    PR.forEach(p => { h += `<span class="ktm"><b>${p.p}</b>${p.s != null ? clkHM(p.s) : ''}</span>` + ds.map((d, k) => { const t = S.timetable[(k + 1) + '-' + p.p], I = placed(d, p.p); return `<div class="ksl ${t ? 'full' : ''}" data-sd="${d}" data-sp="${p.p}" ${t ? '' : 'data-act="lkSlot" role="button" tabindex="0"'} aria-label="${DW[k + 1]}요일 ${p.p}교시">${t ? `<span class="kbl ${col(t)}"><b>${esc(split(t)[0])}</b>${esc(split(t)[1])}</span>` : ''}${I.map(i => `<button type="button" class="kbl kt ${i.done ? 'dn' : ''}" data-act="lkPut" data-id="${esc(i.id)}" data-drag="${esc(i.id)}">${esc(i.title)}</button>`).join('')}</div>`; }).join(''); });
+    h += '</div>';
+    const T = pool(); h += `<div class="ktray" data-tray="1"><b>넣을 일</b>${T.length ? T.slice(0, 12).map(i => `<button type="button" class="kchip" data-drag="${esc(i.id)}" data-act="lkWhen" data-id="${esc(i.id)}">${esc(i.title)}</button>`).join('') : '<span>모두 넣었어요</span>'}</div>`;
+    return h + '</div>';
+  };
+  const pool = () => S.items.filter(i => !i.done && !i.sd && !i.rep && i.src !== '학사' && (i.cat === 'todo' || i.tag) && (!i.date || dd(i.date) <= 21) && !(typeof cusPers === 'function' && i.date && cusPers(i).length)).sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
+  if (typeof cusSlot === 'function') { const _c = cusSlot; cusSlot = function (ds, p) { return _c.apply(this, arguments) + (S.items || []).filter(i => i.sd === ds && +i.sp === +p).map(i => `<span class="slev ${i.done ? 'dn' : ''}" title="${esc(i.title)}">${esc(i.title)}</span>`).join(''); }; }
+
+  /* ───── 오늘 한 일 % · 습관 · 목표 ───── */
+  const wPct = () => { const L = list(), dn = L.filter(e => e.done).length, pc = L.length ? Math.round(dn / L.length * 100) : 0; return `<div class="w or"><h3>오늘 한 일</h3><strong>${pc}<small>%</small></strong><div class="sg">${L.slice(0, 14).map(e => `<i class="${e.done ? 'on' : ''}"></i>`).join('') || '<i></i>'}</div><p>${L.length ? `${L.length}개 가운데 ${dn}개 끝냄` : '오늘 할 일이 없어요'}</p></div>`; };
+  const arr = k => Array.isArray(S[k]) ? S[k] : []; /* 읽기만 해서는 자료를 바꾸지 않음(연동이 괜히 돌지 않게) */
+  const wHab = () => {
+    const mon = monday(today()), ds = [0, 1, 2, 3, 4, 5, 6].map(k => plus(mon, k)), on = new Set(arr('hlog').map(x => x.id)), H = arr('habits');
+    return `<div class="w khab"><h3>이번 주 습관<button type="button" class="kadd" data-act="lkHabit">+ 추가</button></h3>${H.length ? `<div class="hbg"><span></span>${ds.map(d => `<span class="hd ${d === today() ? 'tdy' : ''}">${DW[day(d).getDay()]}</span>`).join('')}${H.map(h => `<button type="button" class="hn" data-act="lkHabit" data-id="${esc(h.id)}">${esc(h.name)}</button>${ds.map(d => `<button type="button" class="hc ${on.has(h.id + '|' + d) ? 'on' : ''}" data-act="lkHtog" data-id="${esc(h.id + '|' + d)}" aria-pressed="${on.has(h.id + '|' + d)}" aria-label="${esc(h.name)} ${DW[day(d).getDay()]}요일"></button>`).join('')}`).join('')}</div>` : '<p>물 마시기, 스트레칭처럼 매일 할 것을 넣고 요일마다 눌러 채우세요.</p>'}</div>`;
+  };
+  const wGoal = () => {
+    const mon = monday(today()), L = arr('glog'), G = arr('goals'), y = today().slice(0, 4);
+    return `<div class="w kgoal"><h3>올해 목표<button type="button" class="kadd" data-act="lkGoal">+ 추가</button></h3>${G.length ? G.map(g => { const pre = g.id + '|' + mon + '|', on = new Set(L.filter(x => x.id.startsWith(pre)).map(x => x.id)), all = L.filter(x => x.id.startsWith(g.id + '|' + y)).length; return `<div class="gl"><button type="button" class="hn" data-act="lkGoal" data-id="${esc(g.id)}">${esc(g.t)}</button><small>이번 주 ${on.size} / ${g.per} · 올해 ${all}번</small><div>${Array.from({ length: g.per }, (_, i) => `<button type="button" class="hc ${on.has(pre + i) ? 'on' : ''}" data-act="lkGtog" data-id="${esc(pre + i)}" aria-pressed="${on.has(pre + i)}" aria-label="${i + 1}번째"></button>`).join('')}</div></div>`; }).join('') : '<p>「주 3번 달리기」처럼 올해 목표를 넣으면 이번 주에 채울 칸이 생겨요.</p>'}</div>`;
+  };
+  const extra = () => { const wk = has('wk') ? week() : '', r = [has('pct') ? wPct() : '', has('hab') ? wHab() : '', has('goal') ? wGoal() : ''].join(''); return wk || r ? `<section class="lkx ${wk ? '' : 'nowk'}">${wk}${r ? `<div class="lkxr">${r}</div>` : ''}</section>` : ''; };
+
+  /* ───── 색 블록 수첩 ───── */
+  const block = () => {
+    const L = list(), B = btot(), used = B.a ? Math.round(B.s / B.a * 100) : 0, dc = S.docs[today()] || { recv: 0, done: 0 }, D = near(), A0 = S.assess.find(a => (a.step || 0) < 5), wk = has('wk');
+    const up = upcoming(30).filter(e => dd(e.date) > 0 && e.kind !== '디데이'), h3 = (t, pg) => `<h3><a href="#/${pg}">${t}</a></h3>`, man = B.b / 10000;
+    return `<section class="bk"><header class="bkt"><div><small>${dateTx()}</small><h2>${esc(D.t || '오늘')} <mark>${D.n}</mark> <button class="lkdd" data-act="lkDday">디데이 정하기</button></h2></div><img class="bkch" src="${AS}read.webp" alt=""></header><div class="bkr ${wk ? '' : 'nowk'}">
+    ${has('pct') ? wPct() : ''}
+    <div class="w kblue">${h3('반별 진도', 'class')}<div class="br">${S.lessons.length ? S.lessons.slice(0, 6).map(l => `<span><i style="height:${lessonPct(l)}%"></i><b class="${lessonPct(l) > 14 ? '' : 'lo'}">${esc(l.cls)}</b></span>`).join('') : '<p>수업 메뉴에서 진도를 넣으면 보여요.</p>'}</div></div>
+    <div class="w ye">${h3('예산', 'budget')}<div class="co">${Array.from({ length: 40 }, (_, i) => `<i class="${i < used / 2.5 ? 'on' : ''}"></i>`).join('')}</div><strong>${won(Math.abs(man) >= 1 ? Math.round(man) : B.b)}<small>${Math.abs(man) >= 1 ? '만 원' : '원'} 남음</small></strong></div>
+    <div class="w pi"><h3>공문</h3><div class="kdc"><span><strong>${dc.recv}</strong>받음</span><span><strong>${dc.done}</strong>처리</span></div><div class="kstp"><button data-act="docs" data-k="recv" data-d="1">받음 +1</button><button data-act="docs" data-k="done" data-d="1">처리 +1</button></div></div>
+    ${wk ? week() : ''}
+    <div class="w wh ktd"><h3>오늘 할 일${addB}</h3>${L.slice(0, UI.lkall ? 99 : 8).map(e => `<div class="ktl ${e.done ? 'on' : ''}" data-lid="${esc(e.id || '')}">${ck(e)}<span>${nm(e)}</span></div>`).join('') || '<p>오늘은 비어 있어요.</p>'}${more(L, 8)}</div>
+    <div class="w gr">${h3('수행평가', 'eval')}<p class="ttl">${A0 ? esc(A0.title) : '진행 중인 평가가 없어요'}</p><div class="ksp">${ASSESS_STEPS.slice(0, 5).map((s, i) => `<span class="${A0 && i < (A0.step || 0) ? 'on' : ''}"><i></i>${s}</span>`).join('')}</div></div>
+    <div class="w wh kup">${h3('다가오는 기한', 'cal')}${up.slice(0, 5).map(e => `<div class="ktl"><mark>D-${dd(e.date)}</mark><span>${nm(e)}</span></div>`).join('') || '<p>한 달 안에 기한이 없어요.</p>'}</div>
+    ${has('hab') ? wHab() : ''}${has('goal') ? wGoal() : ''}</div></section>`;
+  };
+
+  /* ───── 화면에 끼우기 ───── */
+  { const _t = todayView; todayView = function () { const h = _t.apply(this, arguments), k = look(); if (!k) return h; return (k === 'block' ? block() : hero() + extra()) + `<div class="lkrest">${h}</div>`; }; }
+  const pickBox = dlg => `<div class="lkpick">${LOOKS.map(([k, v]) => `<button type="button" data-act="lkSet" data-k="${k}" class="${look() === k ? 'on' : ''}"><img src="${AS}t-${k}.webp" alt="" loading="lazy"><b>${v}</b></button>`).join('')}<button type="button" data-act="lkSet" data-k="" class="old ${look() ? '' : 'on'}"><b>예전 화면 그대로</b></button></div>${dlg ? '' : `<div class="lkfeat">${FEATS.map(([k, v]) => `<label><input type="checkbox" data-lkf="${k}" ${has(k) ? 'checked' : ''}> ${v}</label>`).join('')}</div>`}`;
+  { const _s = setView; setView = function () { const box = `<section class="lkset"><b class="lkst">화면 디자인</b><p class="mu">누르면 바로 바뀝니다. 적어 둔 내용은 그대로예요. 아래 네 기능과 움직임은 새 디자인에서 보입니다.</p>${pickBox()}</section>`, h = _s.apply(this, arguments), i = h.indexOf('<div class="qk">'); return i < 0 ? box + h : h.slice(0, i) + box + h.slice(i); }; }
+  { const _m = memoApply; memoApply = function () { const r = _m.apply(this, arguments), k = look(); if (k) { R.dataset.look = k; R.dataset.skin = 'clean'; R.dataset.plain = '1'; delete R.dataset.bgimg; if (S.profile.bfont) delete R.dataset.lkf; else R.dataset.lkf = '1'; font(); } else { delete R.dataset.look; delete R.dataset.lkf; } return r; }; }
+  const font = () => { if (document.getElementById('lkfont')) return; const l = document.createElement('link'); l.id = 'lkfont'; l.rel = 'stylesheet'; l.href = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css'; document.head.appendChild(l); };
+  const menu = () => [...document.querySelectorAll('nav.nav a[href^="#/"]')].map(a => [a.getAttribute('href').slice(2), a.textContent.trim()]);
+  const short = s => s === '수업 및 시간표' ? '수업' : s;
+  const tabs = () => { const M = menu(), own = ((S.order || {}).nav || []).length, pref = ['today', 'cal', 'class', 'eval', 'budget', 'notes', 'work'], L = own ? M.filter(x => x[0] !== 'set') : pref.map(k => M.find(x => x[0] === k)).filter(Boolean); return L.slice(0, phone() ? 4 : innerWidth < 1000 ? 6 : 7); };
+  const svg = k => `<svg viewBox="0 0 24 24"><path d="${SVG[k] || SVG.x}"/></svg>`;
+  const el = (id, tag) => { let n = document.getElementById(id); if (!n) { n = document.createElement(tag); n.id = id; document.body.appendChild(n); } return n; };
+  const CH = { lib: 'call', files: 'call', dg: 'call', cs: 'call', work: 'call', hub: 'call', budget: 'call', wlog: 'call' };
+  const decorate = () => {
+    const k = look(), pg = curPg(); document.body.dataset.pg = pg;
+    if (!k) { ['lktab', 'lkside'].forEach(i => { const n = document.getElementById(i); if (n) n.remove(); }); document.body.classList.remove('lkdw'); return; }
+    const app = document.getElementById('app'), m = app.querySelector('main'); if (!m) return;
+    const M = menu(), T = tabs(), me = T.some(x => x[0] === pg);
+    el('lktab', 'nav').innerHTML = T.map(([p, v]) => `<a href="#/${p}" class="${p === pg ? 'on' : ''}">${PRE() ? ic(ICON[p] || 'clip') : svg(p)}<span>${esc(short(v))}</span></a>`).join('') + `<button type="button" data-act="lkAll" class="${me ? '' : 'on'}">${PRE() ? ic('folder') : svg('all')}<span>전체</span></button>`;
+    if (k === 'block' && !phone()) el('lkside', 'aside').innerHTML = `<h1>${esc(titleOf())}</h1>${M.map(([p, v]) => `<a href="#/${p}" class="${p === pg ? 'on' : ''}">${esc(v)}</a>`).join('')}<button type="button" data-act="lkAll">도구 모음</button>`; else { const n = document.getElementById('lkside'); if (n) n.remove(); }
+    /* 맨 위 작은 줄: 이름 · 시계 · 연동 */
+    const bar = document.createElement('div'); bar.className = 'lktop'; bar.innerHTML = `<a class="lkname" href="#/today">${esc(titleOf())}</a><span class="grow"></span>`; app.prepend(bar); const m2 = app.querySelector('.mast2'); if (m2) m2.className = 'mast2x'; /* 시계를 옮기는 타이머가 숨은 머리말로 되가져가지 않게 */ dock();
+    if (pg !== 'today') {
+      const name = (M.find(x => x[0] === pg) || [])[1] || ({ cm: '학급 관리', arch: '보관함' })[pg] || '', nn = s => String(s).replace(/[^가-힣a-z0-9]/gi, '');
+      m.insertAdjacentHTML('afterbegin', `<header class="lkph">${ic(ICON[pg] || 'clip')}<h2>${esc(name)}</h2><img class="lkph-c" src="${AS}${CH[pg] || 'read'}.webp" alt=""></header>`);
+      const h = [...m.querySelectorAll('.bh h2')][0]; if (h && name) { const a = nn(h.textContent), b = nn(name); if (a && (a === b || b.includes(a) || a.startsWith(b))) { h.classList.add('lkhid'); const q = h.closest('.bh'); if (q && q.children.length === 1) q.classList.add('lkhid'); } }
+    }
+    tone();
+  };
+  const dock = () => { const bar = document.querySelector('.lktop'); if (!bar || !look()) return; ['tfclock', 'tfSy'].forEach(i => { const n = document.getElementById(i); if (n && n.parentNode !== bar) bar.appendChild(n); }); };
+  if (typeof clkDock === 'function') { const _d = clkDock; clkDock = function () { if (look()) { document.body.classList.remove('clk-docked'); return dock(); } return _d.apply(this, arguments); }; }
+  let lastPg = null, lastLook = null;
+  { const _r = render; render = function () { const r = _r.apply(this, arguments); if (document.body.classList.contains('drgbody')) return r; decorate(); const pg = location.hash + '', k = look(); if (k && (pg !== lastPg || k !== lastLook)) enter(); lastPg = pg; lastLook = k; return r; }; TF.render = render; }
+  let rz = 0, rw = innerWidth; addEventListener('resize', () => { if (!look() || innerWidth === rw) return; clearTimeout(rz); rz = setTimeout(() => { rw = innerWidth; const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) || document.querySelector('dialog[open]')) return; render(); }, 250); });
+
+  /* ───── 야간 경기장: 밝은 칸·어두운 글자를 밤 화면에 맞게 (적어 둔 글 자체는 안 바뀜) ───── */
+  let done = [], mo = null, tq = 0;
+  const set = (e, p, v) => { done.push([e, p, e.style.getPropertyValue(p), e.style.getPropertyPriority(p)]); e.style.setProperty(p, v, 'important'); };
+  const untone = () => { done.forEach(([e, p, v, w]) => { if (v) e.style.setProperty(p, v, w); else e.style.removeProperty(p); }); done = []; };
+  const rgb = s => { const q = /color\(srgb ([^)]+)\)/.exec(s || ''); if (q) { const a = q[1].split(/[\s/]+/).map(parseFloat); return [a[0] * 255, a[1] * 255, a[2] * 255, a[3] === undefined ? 1 : a[3]]; } const m = /rgba?\(([^)]+)\)/.exec(s || ''); if (!m) return null; const a = m[1].split(/[\s,/]+/).map(parseFloat); return [a[0], a[1], a[2], a[3] === undefined ? 1 : a[3]]; };
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+  const con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const SKIP = '.lkh,.lkx,.lkph,canvas,svg,iframe,img,video,option,optgroup';
+  function tone() {
+    if (mo) mo.disconnect(); untone(); const m = document.querySelector('#app main'); if (look() !== 'night' || !m || matchMedia('print').matches) return;
+    const P = [21, 32, 72, 1], eff = new Map([[m, [7, 13, 30, 1]]]), W = [];
+    const walk = (e, pb) => {
+      if (e.matches(SKIP)) return;
+      const c = getComputedStyle(e), bg = rgb(c.backgroundColor), gi = c.backgroundImage !== 'none' ? c.backgroundImage : ''; let b = pb, own = false;
+      if (bg && bg[3] > .03) { b = [0, 1, 2].map(i => bg[i] * bg[3] + pb[i] * (1 - bg[3])); own = true; }
+      if (/gradient/.test(gi)) { const g = rgb(gi); if (g && g[3] > .6) { b = g; own = true; } }
+      const ed = e.isContentEditable || e.matches('[contenteditable]');
+      if (ed) { b = [251, 250, 244]; W.push([e, 'background', '#FBFAF4'], [e, 'color', '#232323']); return; }
+      if (own) { const mx = Math.max(b[0], b[1], b[2]), mn = Math.min(b[0], b[1], b[2]); if ((lum(b) > .3 || bg && bg[3] > .15 && lum(bg) > .5) && mx - mn < 42 && !e.closest('.ncard,.pst')) { b = P; W.push([e, 'background-color', '#152048']); if (gi) W.push([e, 'background-image', 'none']); } }
+      const t = rgb(c.color); if (t && con(t, b) < 4.3) { const dk = lum(b) < .2, red = t[0] > 130 && t[0] > t[1] * 1.7 && t[0] > t[2] * 1.5, blu = t[2] > 120 && t[2] > t[0] * 1.5; W.push([e, 'color', dk ? red ? '#FF9C8C' : blu ? '#9DBBFF' : '#F4F1E8' : '#14204A']); }
+      if (parseFloat(c.borderTopWidth) + parseFloat(c.borderBottomWidth) + parseFloat(c.borderLeftWidth) > 0) { const l = rgb(c.borderBottomColor); if (l && l[3] > .1 && lum(l) > .55 && lum(b) < .2) W.push([e, 'border-color', '#2B3966']); }
+      for (const k of e.children) walk(k, b);
+    };
+    for (const k of m.children) walk(k, eff.get(m));
+    W.forEach(x => set(x[0], x[1], x[2]));
+    if (!mo) mo = new MutationObserver(() => { if (tq) return; tq = requestAnimationFrame(() => { tq = 0; tone(); }); });
+    mo.observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'aria-pressed', 'hidden'] });
+  }
+  addEventListener('beforeprint', () => { if (!look()) return; if (mo) mo.disconnect(); untone(); delete R.dataset.look; });
+  addEventListener('afterprint', () => { if (!look()) return; memoApply(); tone(); });
+
+  /* ───── 슝슝 효과: 비스듬히 넘어가는 전환 · 차례로 날아드는 카드 · 완료할 때 톡 터지기 ───── */
+  const fx = () => !!look() && has('fx') && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let et = 0, covered = null;
+  const sheetFx = cls => { const d = document.createElement('div'); d.className = 'lkfx ' + cls; d.innerHTML = '<i></i><i></i><i></i>'; document.body.appendChild(d); return d; };
+  function enter() {
+    if (!fx()) { if (covered) { covered.remove(); covered = null; } return; }
+    const d = covered || (lastPg !== null ? sheetFx('') : null); covered = null; if (d) { d.className = 'lkfx out'; setTimeout(() => d.remove(), 620); }
+    const b = document.body; b.classList.remove('lkgo'); void b.offsetWidth; b.classList.add('lkgo'); clearTimeout(et); et = setTimeout(() => b.classList.remove('lkgo'), 1300);
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="#/"]');
+    if (!a || a.dataset.act || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || !fx() || a.getAttribute('href') === location.hash) return;
+    const dl = a.closest('dialog'); if (dl) return; /* 메뉴판은 닫힌 뒤에 넘어감 */
+    e.preventDefault(); if (covered) return; go(a.getAttribute('href'));
+  });
+  function go(h) { if (!fx() || h === location.hash) { location.hash = h; return; } covered = sheetFx('in'); setTimeout(() => { location.hash = h; }, 170); setTimeout(() => { if (covered) { covered.remove(); covered = null; } }, 900); }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-act="tog"],[data-act="lkHtog"],[data-act="lkGtog"]'); if (!b || !fx() || b.getAttribute('aria-pressed') === 'true') return;
+    const r = b.getBoundingClientRect(), id = b.dataset.id, t = b.dataset.act === 'tog'; pop(r.left + r.width / 2, r.top + r.height / 2, Math.max(r.width, 30));
+    setTimeout(() => { if (!t) return; document.querySelectorAll(`[data-lid="${CSS.escape(id)}"]`).forEach(x => x.classList.add('lkz')); const L = list(); if (L.length > 1 && L.every(x => x.done) && L.some(x => x.id === id)) fly(); }, 30);
+  }, true);
+  function pop(x, y, s) { const d = document.createElement('div'); d.className = 'lkpop'; d.style.cssText = `left:${x}px;top:${y}px;--s:${s}px`; d.innerHTML = Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36}deg"></i>`).join('') + '<u></u>'; document.body.appendChild(d); setTimeout(() => d.remove(), 700); }
+  function fly() { const d = document.createElement('div'); d.className = 'lkfly'; d.innerHTML = `<b>오늘 할 일 끝!</b><img src="${AS}jump.webp" alt="">`; document.body.appendChild(d); setTimeout(() => d.remove(), 2100); }
+
+  /* ───── 끌어 놓기: 마우스는 바로, 손가락은 꾹 누른 뒤 ───── */
+  let D = null, justDrag = 0;
+  const over = (x, y) => { const t = document.elementFromPoint(x, y); return t && t.closest ? t.closest('.ksl[data-sd],.ktray') : null; };
+  const begin = () => { D.on = true; document.body.classList.add('drgbody', 'lkdrag'); const g = D.g = document.createElement('div'); g.className = 'lkghost'; g.textContent = D.b.textContent; document.body.appendChild(g); D.b.classList.add('lkmv'); if (D.touch && navigator.vibrate) try { navigator.vibrate(15); } catch (e) { } move(D.x, D.y); };
+  const move = (x, y) => { D.x = x; D.y = y; D.g.style.transform = `translate(${x - 60}px,${y - (D.touch ? 62 : 22)}px) rotate(-3deg)`; const o = over(x, y); if (o !== D.o) { if (D.o) D.o.classList.remove('gh'); if (o) o.classList.add('gh'); D.o = o; } const pad0 = 70; if (y < pad0) scrollBy(0, -12); else if (y > innerHeight - pad0) scrollBy(0, 12); };
+  const end = ok => { const d = D; D = null; if (!d) return; clearTimeout(d.tm); if (!d.on) return; justDrag = Date.now(); document.body.classList.remove('drgbody', 'lkdrag'); d.g.remove(); d.b.classList.remove('lkmv'); if (d.o) d.o.classList.remove('gh'); if (ok && d.o) { if (d.o.dataset.sd) put(d.id, d.o.dataset.sd, +d.o.dataset.sp, d.x, d.y); else put(d.id); } else if (TF.render) TF.render(); };
+  const put = (id, sd, sp, x, y) => { const i = S.items.find(v => v.id === id); if (!i) return; if (sd) { i.sd = sd; i.sp = sp; } else { delete i.sd; delete i.sp; } commit(); if (sd && x && fx()) pop(x, y, 46); };
+  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-drag]'); if (!b || e.button || !look()) return; D = { b, id: b.dataset.drag, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, touch: e.pointerType !== 'mouse', pid: e.pointerId }; if (D.touch) D.tm = setTimeout(() => { if (D && !D.on) begin(); }, 280); });
+  document.addEventListener('pointermove', e => { if (!D || e.pointerId !== D.pid) return; if (!D.on) { const far = Math.hypot(e.clientX - D.sx, e.clientY - D.sy); if (D.touch) { if (far > 9) { clearTimeout(D.tm); D = null; } return; } if (far < 5) return; begin(); } e.preventDefault(); move(e.clientX, e.clientY); });
+  document.addEventListener('pointerup', e => { if (D && e.pointerId === D.pid) { if (D.on) { D.x = e.clientX; D.y = e.clientY; } end(true); } });
+  document.addEventListener('pointercancel', () => end(false));
+  document.addEventListener('touchmove', e => { if (D && D.on) e.preventDefault(); }, { passive: false });
+  document.addEventListener('contextmenu', e => { if (D && D.touch || e.target.closest && e.target.closest('[data-drag]') && Date.now() - justDrag < 800) e.preventDefault(); });
+  document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('[data-drag]')) e.preventDefault(); });
+  document.addEventListener('click', e => { if (Date.now() - justDrag < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+  /* ───── 동작 ───── */
+  const box = (html, cls) => { const d = document.createElement('dialog'); d.className = 'dlg ' + (cls || ''); d.innerHTML = html; document.body.appendChild(d); d.addEventListener('close', () => d.remove()); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.close(); }); d.showModal(); return d; };
+  const slotNm = (d, p) => `${md(d)}(${DW[day(d).getDay()]}) ${p}교시`;
+  const edit = (k, log, title, fields, mk, el0) => { /* 습관·목표 추가/고치기/지우기 */
+    const o = el0.dataset.id && arr(k).find(x => x.id === el0.dataset.id), d = box(`<form method="dialog"><h3>${title} ${o ? '고치기' : '추가'}</h3>${fields(o || {})}<div class="btns"><button value="ok" class="pri">저장</button>${o ? '<button value="del" formnovalidate>지우기</button>' : ''}<button value="x" formnovalidate>취소</button></div></form>`);
+    d.querySelector('input').focus(); d.addEventListener('close', () => { if (d.returnValue === 'del' && o) { S[k] = arr(k).filter(x => x !== o); S[log] = arr(log).filter(x => !x.id.startsWith(o.id + '|')); commit(); } else if (d.returnValue === 'ok') { const f = Object.fromEntries(new FormData(d.querySelector('form'))), v = mk(f); if (!v) return; if (o) Object.assign(o, v); else S[k] = arr(k).concat(Object.assign({ id: uid() }, v)); commit(); } });
+  };
+  const flip = (k, id) => { const L = arr(k), i = L.findIndex(x => x.id === id); if (i >= 0) L.splice(i, 1); else L.push({ id }); S[k] = L; commit(); };
+  Object.assign(A, {
+    lkSet(el0) { S.profile.look = el0.dataset.k; const d = el0.closest('dialog'); if (d) d.close(); commit(); if (!d) window.scrollTo(0, 0); },
+    lookPick() { const d = box(`<h3>화면 디자인 고르기</h3><p class="mu">누르면 바로 바뀝니다. 적어 둔 내용은 그대로이고, 설정에서 언제든 다시 바꿀 수 있어요.</p>${pickBox(1)}<div class="btns"><button type="button" data-x="1">닫기</button></div>`, 'wide'); d.addEventListener('close', () => { if (S.profile.look === undefined) { S.profile.look = ''; save(); } }); },
+    lkMore() { UI.lkall = !UI.lkall; render(); },
+    lkWeek(el0) { const n = +el0.dataset.d; UI.lkw = n ? (UI.lkw || 0) + n : 0; render(); },
+    lkAdd() { ask('할 일 추가', [{ k: 't', label: '할 일', req: 1 }, { k: 'd', label: '기한', type: 'date', val: today() }], o => { if (!o.t.trim()) return; S.items.push({ id: uid(), title: o.t.trim(), date: o.d || today(), cat: 'todo', done: false }); commit(); }, '추가'); },
+    lkDday() { const L = (S.dday || []).filter(x => x.date && dd(x.date) >= 0).sort((a, b) => a.date.localeCompare(b.date)), c = L[0]; ask('디데이 정하기', [{ k: 't', label: '이름', val: c ? c.title : '', ph: '예: 학년말 성적 마감', req: 1 }, { k: 'd', label: '날짜', type: 'date', val: c ? c.date : '', req: 1 }], o => { if (!o.t.trim() || !o.d) return; if (c) { c.title = o.t.trim(); c.date = o.d; } else (S.dday = S.dday || []).push({ id: uid(), title: o.t.trim(), date: o.d }); commit(); }); },
+    lkHabit(el0) { edit('habits', 'hlog', '습관', o => `<label>습관 이름<input name="name" required maxlength="20" value="${esc(o.name || '')}" placeholder="예: 스트레칭"></label>`, f => f.name.trim() && { name: f.name.trim() }, el0); },
+    lkGoal(el0) { edit('goals', 'glog', '올해 목표', o => `<label>목표<input name="t" required maxlength="30" value="${esc(o.t || '')}" placeholder="예: 달리기"></label><label>일주일에 몇 번<select name="per">${[1, 2, 3, 4, 5, 6, 7].map(n => `<option value="${n}" ${n === (o.per || 3) ? 'selected' : ''}>${n}번</option>`).join('')}</select></label>`, f => f.t.trim() && { t: f.t.trim(), per: +f.per }, el0); },
+    lkHtog(el0) { flip('hlog', el0.dataset.id); }, lkGtog(el0) { flip('glog', el0.dataset.id); },
+    lkSlot(el0) { /* 빈 교시를 누르면 넣을 일을 고름 */
+      const { sd, sp } = el0.dataset, T = pool(), d = box(`<form method="dialog"><h3>${slotNm(sd, sp)}에 넣을 일</h3><div class="lkch">${T.slice(0, 30).map(i => `<button type="button" data-pk="${esc(i.id)}">${esc(i.title)}<small>${i.date ? md(i.date) + '까지' : ''}</small></button>`).join('')}</div><label>새로 적기<input name="n" maxlength="60" placeholder="예: 상담 일지 쓰기"></label><div class="btns"><button value="ok" class="pri">넣기</button><button value="x">취소</button></div></form>`);
+      d.addEventListener('click', e => { const b = e.target.closest('[data-pk]'); if (b) { d.close(); put(b.dataset.pk, sd, +sp); } });
+      d.addEventListener('close', () => { if (d.returnValue !== 'ok') return; const t = d.querySelector('[name=n]').value.trim(); if (t) { S.items.push({ id: uid(), title: t, date: sd, cat: 'todo', done: false, sd, sp: +sp }); commit(); } });
+    },
+    lkPut(el0) { const i = S.items.find(x => x.id === el0.dataset.id); if (!i) return; const d = box(`<h3>${esc(i.title)}</h3><p class="mu">${i.sd ? slotNm(i.sd, i.sp) : ''}${i.date ? ` · ${md(i.date)}까지` : ''}</p><div class="btns"><button type="button" class="pri" data-g="done">${i.done ? '완료 취소' : '완료'}</button>${i.sd ? '<button type="button" data-g="out">시간표에서 빼기</button>' : ''}<button type="button" data-g="open">자세히</button><button type="button" data-x="1">닫기</button></div>`); d.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; d.close(); if (b.dataset.g === 'done') { i.done = !i.done; commit(); } else if (b.dataset.g === 'out') put(i.id); else A.ncOpen(el0, e); }); },
+    lkWhen(el0) { /* 끌지 않고 눌렀을 때: 이번 주 빈 교시에서 고름 */
+      const i = S.items.find(x => x.id === el0.dataset.id), mon = wkMon(), B = []; if (!i) return; for (let k = 0; k < 5; k++) ttBase().forEach(p => { const d0 = plus(mon, k); if (d0 >= today() && !S.timetable[(k + 1) + '-' + p.p] && !placed(d0, p.p).length) B.push([d0, p.p]); });
+      const d = box(`<h3>${esc(i.title)}</h3><p class="mu">넣을 빈 시간을 고르세요.</p><div class="lkch two">${B.map(([a, b]) => `<button type="button" data-s="${a}|${b}">${slotNm(a, b)}</button>`).join('') || '<p>이번 주에는 남은 빈 시간이 없어요. 다음 주로 넘겨 보세요.</p>'}</div><div class="btns"><button type="button" data-x="1">닫기</button></div>`); d.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; d.close(); const s = b.dataset.s.split('|'); put(i.id, s[0], +s[1]); });
+    },
+    lkAll() { /* 전체 메뉴판 */
+      const clk = id => { const n = document.getElementById(id); if (n) n.click(); }, T = [['서랍', () => { const on = document.body.classList.toggle('lkdw'); if (on) { const s = document.querySelector('#dwbar summary'); if (s && !s.parentNode.open) s.click(); } }], ...(document.getElementById('scfab') ? [['손글씨 사진으로 넣기', () => clk('scfab')]] : []), ...(document.getElementById('ytfab') ? [['음악', () => clk('ytfab')]] : []), ['메신저 붙여넣기', () => A.ibx && A.ibx(document.body)], ['메뉴 고르기', () => A.navPick && A.navPick(document.body)], ['화면 순서', () => A.ordPick && A.ordPick(document.body)], ['제목 고치기', () => A.editTitle && A.editTitle(document.body)], ['화면 디자인', () => A.lookPick()]];
+      const d = box(`<h3>전체</h3><div class="lkmenu">${menu().map(([p, v]) => `<a href="#/${p}" class="${p === curPg() ? 'on' : ''}">${PRE() ? ic(ICON[p] || 'clip') : svg(p)}<span>${esc(v)}</span></a>`).join('')}</div><div class="lktools">${T.map((t, i) => `<button type="button" data-t="${i}">${t[0]}</button>`).join('')}</div><div class="btns"><button type="button" data-x="1">닫기</button></div>`, 'wide lkalld');
+      d.addEventListener('click', e => { const a = e.target.closest('.lkmenu a'), b = e.target.closest('[data-t]'); if (a) { e.preventDefault(); const h = a.getAttribute('href'); d.close(); setTimeout(() => go(h), 130); } else if (b) { d.close(); setTimeout(T[+b.dataset.t][1], 130); } });
+    }
+  });
+  { const _k = A.skinToggle; A.skinToggle = function () { if (look()) { S.profile.look = ''; commit(); return toast('예전 화면으로 바꿨습니다. 새 디자인은 바로 위에서 다시 고를 수 있어요.'); } return _k.apply(this, arguments); }; }
+  document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.lkf; if (!k) return; const o = S.profile.lkOff = Object.assign({}, S.profile.lkOff); if (e.target.checked) delete o[k]; else o[k] = 1; commit(); });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.ksl[data-act]')) { e.preventDefault(); A.lkSlot(e.target); } });
+  document.addEventListener('click', e => { if (document.body.classList.contains('lkdw') && !e.target.closest('#dwbar,dialog')) document.body.classList.remove('lkdw'); });
+
+  /* 새 디자인이 처음 들어온 날 한 번만 고르기 창을 띄웁니다 */
+  if (S.setup) render();
+  R.classList.remove('lkwait'); R.style.background = '';
+  const first = () => { if (!S.setup || S.profile.look !== undefined || window.TF_DEMO) return; if (document.querySelector('dialog[open]') || document.hidden) return void setTimeout(first, 4000); A.lookPick(); };
+  setTimeout(first, 3500);
 })();
 </script>
 </body>
