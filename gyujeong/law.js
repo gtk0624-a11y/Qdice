@@ -1,10 +1,10 @@
 /* =====================================================================
-   도디쌤의 규정줍줍 — ⚖ 법령 원문 찾기 (law.js, v2.2)
+   도디쌤의 규정줍줍 — ⚖ 법령 원문 찾기 (law.js, v2.3)
    © 김정환 · M.A.D.T (Moral And Digital Teacher)
    · 국가법령정보센터(법제처) Open API로 법령·자치법규 '원문'을 받아 조항 번호와 함께 보여 줍니다.
    · 없는 조항은 만들지 않습니다. 법제처에서 받은 글만 보여 주고, 못 찾으면 "못 찾음"이라고 말합니다.
    · 브라우저는 법제처를 바로 부를 수 없어서 '중계'(relay/apps-script.gs 또는 relay/supabase-gyujeong-law.ts)를 거칩니다.
-   · 인증키(OC)·중계 주소는 이 컴퓨터 브라우저(localStorage)에만 저장합니다.
+   · 법제처 연결(내장 중계)은 기본으로 켜져 있어 열자마자 바로 조회됩니다. 인증키(OC)·중계 주소를 직접 넣으면 그것이 우선이고, 넣은 값은 이 컴퓨터 브라우저(localStorage)에만 저장합니다.
    · 받은 법령 원문은 IndexedDB의 kv 칸('law:종류:이름')에 저장해 두고 14일마다 새로 받습니다.
    · 조문 JSON 풀이(항·호·목 평탄화)와 헤더 처리 방식은 korean-law-mcp(MIT, chrisryugj)를 참고했습니다.
    ===================================================================== */
@@ -16,8 +16,41 @@ const esc=G.esc;
 const C=s=>String(s||'').replace(/[\s·ㆍ‧∙•・.]/g,'');
 const KEY_OC='gj.lawOC', KEY_RELAY='gj.lawRelay', KEY_LIST='gj.lawList';
 const DEFAULT_RELAY='https://script.google.com/macros/s/AKfycbxTNKAXVXPWTdpMfSihY-LLvBoMMHDI1WNTVBHok4DPx-PMMiHEDVKxt9J-p8QIfG6slw/exec';   // 기본 중계 주소(비어 있으면 선생님이 만든 Apps Script 주소를 씀)
-/* [자주 고칠 곳] 처음에 받아 둘 법령 목록 — kind: law(법률·시행령) / ordin(자치법규·조례) */
+/* [자주 고칠 곳] 처음에 받아 둘 법령 목록 — kind: law(법률·시행령) / ordin(자치법규·조례)
+   v2.3: 교무·학생부(학생인권부)·행정 실무 핵심 24종 — 이름은 모두 법제처 API로 검색·조문 확인을 마친 것 */
 const DEFAULT_LIST=[
+  /* 교육·학교 기본 */
+  {q:'초·중등교육법',kind:'law'},
+  {q:'초·중등교육법 시행령',kind:'law'},
+  {q:'교육기본법',kind:'law'},
+  {q:'공교육 정상화 촉진 및 선행교육 규제에 관한 특별법',kind:'law'},
+  /* 학교폭력·학생인권 */
+  {q:'학교폭력예방 및 대책에 관한 법률',kind:'law'},
+  {q:'학교폭력예방 및 대책에 관한 법률 시행령',kind:'law'},
+  {q:'경기도 학생인권 조례',kind:'ordin'},
+  /* 교권·인사·복무·청렴 */
+  {q:'교원의 지위 향상 및 교육활동 보호를 위한 특별법',kind:'law'},
+  {q:'교원의 지위 향상 및 교육활동 보호를 위한 특별법 시행령',kind:'law'},
+  {q:'경기도교육청 교원의 교권과 교육활동 보호에 관한 조례',kind:'ordin'},
+  {q:'교육공무원법',kind:'law'},
+  {q:'국가공무원법',kind:'law'},
+  {q:'국가공무원 복무규정',kind:'law'},
+  {q:'부정청탁 및 금품등 수수의 금지에 관한 법률',kind:'law'},
+  /* 학생 안전·복지·보건·특수교육 */
+  {q:'아동학대범죄의 처벌 등에 관한 특례법',kind:'law'},
+  {q:'아동복지법',kind:'law'},
+  {q:'학교안전사고 예방 및 보상에 관한 법률',kind:'law'},
+  {q:'학교보건법',kind:'law'},
+  {q:'장애인 등에 대한 특수교육법',kind:'law'},
+  /* 개인정보·정보공개·행정 */
+  {q:'개인정보 보호법',kind:'law'},
+  {q:'개인정보 보호법 시행령',kind:'law'},
+  {q:'공공기관의 정보공개에 관한 법률',kind:'law'},
+  {q:'행정업무의 운영 및 혁신에 관한 규정',kind:'law'},
+  {q:'민원 처리에 관한 법률',kind:'law'}
+];
+/* v2.2까지의 기본 6종 — 이 목록이 저장(gj.lawList)에 남아 있으면 새 기본 목록을 자동으로 채워 준다 */
+const OLD_DEFAULT_LIST=[
   {q:'초·중등교육법',kind:'law'},
   {q:'초·중등교육법 시행령',kind:'law'},
   {q:'학교폭력예방 및 대책에 관한 법률',kind:'law'},
@@ -29,16 +62,27 @@ const REFRESH_MS=14*24*3600*1000;
 const ls={get:k=>{ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } },set:(k,v)=>{ try{ if(v) localStorage.setItem(k,v); else localStorage.removeItem(k); }catch(e){} }};
 const oc=()=>ls.get(KEY_OC).trim();
 const relay=()=>(ls.get(KEY_RELAY).trim()||DEFAULT_RELAY);
-const on=()=>!!(oc() && relay());
-function list(){ try{ const a=JSON.parse(ls.get(KEY_LIST)||'null'); if(Array.isArray(a)) return a.filter(x=>x&&x.q); }catch(e){} return DEFAULT_LIST.slice(); }
+const on=()=>!!relay();   /* v2.3: 중계(기본 내장)만 있으면 켜짐 — 인증키를 비워 두면 중계 서버의 기본 인증키로 조회 */
+function list(){
+  try{ const a=JSON.parse(ls.get(KEY_LIST)||'null');
+    if(Array.isArray(a)){ const f=a.filter(x=>x&&x.q);
+      /* v2.3: 저장 목록에 예전 기본 6종이 모두 있으면(빠진 게 없으면) 새 기본 법령 중 없는 것만 채워 넣는다.
+         선생님이 빼 둔 법령·직접 넣은 법령은 그대로 둔다. */
+      if(f.length && OLD_DEFAULT_LIST.every(o=>f.some(x=>C(x.q)===C(o.q)))){
+        const add=DEFAULT_LIST.filter(d=>!f.some(x=>C(x.q)===C(d.q)));
+        if(add.length){ const m=f.concat(add); saveList(m); return m; }
+      }
+      return f; } }catch(e){}
+  return DEFAULT_LIST.slice();
+}
 function saveList(a){ ls.set(KEY_LIST,JSON.stringify(a)); }
 
 /* ---------- 1. 중계 부르기 ---------- */
 function err(code,msg){ const e=new Error(msg||code); e.code=code; return e; }
 async function call(ep,params){
   const base=relay(); if(!base) throw err('no-relay');
-  const k=oc(); if(!k) throw err('no-oc');
-  const u=new URL(base); u.searchParams.set('ep',ep); u.searchParams.set('OC',k);
+  const k=oc();   /* 비어 있으면 OC를 안 보냄 → 중계 서버의 기본 인증키로 조회 */
+  const u=new URL(base); u.searchParams.set('ep',ep); if(k) u.searchParams.set('OC',k);
   Object.keys(params).forEach(n=>{ if(params[n]!=null && params[n]!=='') u.searchParams.set(n,params[n]); });
   let r; try{ r=await fetch(u.toString(),{cache:'no-store'}); }catch(e){ throw err('net','중계에 연결하지 못했어요'); }
   const text=await r.text();
@@ -207,17 +251,26 @@ let loadP=null; const tried=new Set();
 function ensureLoaded(){
   if(loadP) return loadP;
   loadP=(async()=>{ let got=0, lastErr=null;
-    for(const e of list()){ const ck='law:'+e.kind+':'+C(e.q); if(MEM[ck]||tried.has(ck)) continue; let L=null; try{ L=await G.DB.get(ck); }catch(x){} if(L){ MEM[ck]=L; continue; }
-      tried.add(ck); try{ await getLaw(e.q,e.kind,{force:true}); got++; }catch(x){ if(x.code!=='not-found'){ lastErr=x; tried.delete(ck); break; } } }
+    const todo=list().filter(e=>{ const ck='law:'+e.kind+':'+C(e.q); return !MEM[ck] && !tried.has(ck); });
+    const need=[];
+    for(const e of todo){ const ck='law:'+e.kind+':'+C(e.q); let L=null; try{ L=await G.DB.get(ck); }catch(x){} if(L){ MEM[ck]=L; continue; } need.push(e); }
+    /* 받아 둔 것이 없는 법령은 3개씩 나란히 받는다 (24종이어도 기다리는 시간이 6종 때와 비슷) */
+    let idx=0, stop=false;
+    async function worker(){ while(!stop && idx<need.length){ const e=need[idx++]; const ck='law:'+e.kind+':'+C(e.q); if(MEM[ck]||tried.has(ck)) continue;
+      tried.add(ck); try{ await getLaw(e.q,e.kind,{force:true}); got++; }catch(x){ if(x.code!=='not-found'){ lastErr=x; tried.delete(ck); stop=true; } } } }
+    await Promise.all([worker(),worker(),worker()]);
     if(got) LAW._corpus=null;
     if(lastErr && !(await loadedLaws()).length) throw lastErr;
   })().finally(()=>{ loadP=null; });
   return loadP;
 }
 async function downloadAll(onProg){
-  const L=list(); const bad=[]; let i=0, lastErr=null;
-  for(const e of L){ i++; if(onProg) onProg(i,L.length,e.q);
-    try{ await getLaw(e.q,e.kind,{force:true}); }catch(x){ if(x.code==='not-found') bad.push(e.q); else { lastErr=x; break; } } }
+  const L=list(); const bad=[]; let done=0, idx=0, lastErr=null;
+  async function worker(){ while(!lastErr && idx<L.length){ const e=L[idx++]; const n=done+1;
+    if(onProg) onProg(n,L.length,e.q);
+    try{ await getLaw(e.q,e.kind,{force:true}); }catch(x){ if(x.code==='not-found') bad.push(e.q); else lastErr=x; }
+    done++; } }
+  await Promise.all([worker(),worker(),worker()]);
   LAW._corpus=null;
   if(lastErr) throw lastErr;
   return bad;
@@ -241,7 +294,7 @@ async function direct(ref){
 let relayCode='';
 function state(){
   const s=$('lawState'); if(!s) return;
-  s.innerHTML= on()? '✅ 켜짐 (인증키·중계 주소 저장됨)' : !oc()&&!relay()? '꺼짐 — 인증키와 중계 주소를 넣어 주세요' : !oc()? '인증키가 비어 있어요' : '중계 주소가 비어 있어요';
+  s.innerHTML= !relay()? '꺼짐 — 중계 주소가 비어 있어요' : oc()? '✅ 켜짐 (내 인증키 사용)' : '✅ 기본 연결로 켜짐 — 열자마자 바로 조회돼요 (내 인증키를 넣으면 내 키로 바뀜)';
   if($('lawOcIn')) $('lawOcIn').value=oc(); if($('lawRelayIn')) $('lawRelayIn').value=ls.get(KEY_RELAY);
   renderList();
 }
@@ -257,10 +310,9 @@ async function test(){
     const u=new URL(relay()); u.searchParams.set('ping','1');
     const r=await fetch(u.toString(),{cache:'no-store'}); const j=JSON.parse(await r.text());
     if(!j.ok) throw err('net');
-    if(!oc()){ s.innerHTML='✅ 중계는 연결됐어요. 이제 인증키를 넣어 주세요.'; return; }
     const it=await searchNames('초·중등교육법','law');
     if(!it.length) throw err('none','검색 결과가 비었어요');
-    s.innerHTML='✅ 법제처 연결 성공! 법령을 받아 둘게요…';
+    s.innerHTML='✅ 법제처 연결 성공!'+(oc()?'':' (기본 연결)')+' 법령을 받아 둘게요…';
     const bad=await downloadAll((i,n,q)=>{ s.innerHTML='⬇ 법령 받는 중 ('+i+'/'+n+') '+esc(q); });
     s.innerHTML='✅ 준비 끝! 이제 질문하면 관련 법령 원문이 함께 나와요.'+(bad.length?'<br>⚠ 못 찾은 이름: '+bad.map(esc).join(', ')+' (✕로 빼고 정확한 이름으로 다시 넣어 주세요)':'');
     renderList();
