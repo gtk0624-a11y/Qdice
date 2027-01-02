@@ -15,7 +15,7 @@ const $=id=>document.getElementById(id);
 const esc=G.esc;
 const C=s=>String(s||'').replace(/[\s·ㆍ‧∙•・.]/g,'');
 const KEY_OC='gj.lawOC', KEY_RELAY='gj.lawRelay', KEY_LIST='gj.lawList';
-const DEFAULT_RELAY='';   // 기본 중계 주소(비어 있으면 선생님이 만든 Apps Script 주소를 씀)
+const DEFAULT_RELAY='https://script.google.com/macros/s/AKfycbxTNKAXVXPWTdpMfSihY-LLvBoMMHDI1WNTVBHok4DPx-PMMiHEDVKxt9J-p8QIfG6slw/exec';   // 기본 중계 주소(비어 있으면 선생님이 만든 Apps Script 주소를 씀)
 /* [자주 고칠 곳] 처음에 받아 둘 법령 목록 — kind: law(법률·시행령) / ordin(자치법규·조례) */
 const DEFAULT_LIST=[
   {q:'초·중등교육법',kind:'law'},
