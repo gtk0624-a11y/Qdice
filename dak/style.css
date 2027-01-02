@@ -1,6 +1,6 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#101636;font-family:'Galmuri11','Malgun Gothic',sans-serif;color:#0b1f4b;word-break:keep-all;user-select:none;-webkit-user-select:none}
-#cv{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #hud{position:fixed;left:6px;right:6px;top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;z-index:2;pointer-events:none}
 #hud>*{pointer-events:auto}
 .tag{background:#0b1f4be6;color:#fff;border:3px solid #8fb0ee;padding:5px 8px;font-size:13px;line-height:1.5}
@@ -22,7 +22,7 @@ h2{font-size:18px;line-height:1.5}p{font-size:14px;line-height:1.7}.small{font-s
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
 input,textarea,select{font-family:inherit;font-size:15px;border:3px solid #0b1f4b;padding:8px;width:100%;background:#fff;color:#0b1f4b;user-select:text;-webkit-user-select:text}
 textarea{resize:none;line-height:1.7;flex:none}
-img.px{image-rendering:pixelated}
+img.px{image-rendering:auto;filter:drop-shadow(0 4px 6px #0005)}
 .pick{background:#fff;padding:6px}.pick.on{background:#ffd428;outline:4px solid #d8483f}
 .late{opacity:0;animation:in .4s forwards}@keyframes in{to{opacity:1}}
 .chat{height:34vh;overflow-y:auto;text-align:left;background:#fff;border:3px solid #0b1f4b;padding:6px;font-size:13px;line-height:1.7;user-select:text}

@@ -245,7 +245,7 @@ function hunt(){if(!playing()||me.stun)return;const t=prey();if(!t)return toast(
 /* ⑥ 그리기 */
 function label(t,x,y,col='#fff',size=11){g.font=`${size}px Galmuri11,sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=Math.max(3,size/6);g.strokeStyle='#0b1f4b';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
 function stamp(name,x,y,h,{flip=false,alpha=1,bob=0,shadow=true}={}){const im=SPR[name].img,w=im.width*h/im.height;g.save();g.globalAlpha=alpha;if(shadow){g.fillStyle='#0005';g.beginPath();g.ellipse(x,y,w*.34,4,0,0,7);g.fill()}g.translate(x,y-bob);if(flip)g.scale(-1,1);g.drawImage(im,-w/2,-h,w,h);g.restore()}
-const BOY=new Image(),GIRL=new Image();BOY.src='boy.png';GIRL.src='girl.png';
+const BOY=new Image(),GIRL=new Image();BOY.src='img/boy.webp?v=3d1';GIRL.src='img/girl.webp?v=3d1';
 function person(img,x,y,walk,dir,h){if(!img.complete||!img.naturalWidth)return;const w=img.width*h/img.height,bob=walk?Math.abs(Math.sin(walk))*3:Math.sin(frameT*2);g.fillStyle='#0005';g.beginPath();g.ellipse(x,y,w*.32,4,0,0,7);g.fill();g.save();g.translate(x,y-bob);if(dir<0)g.scale(-1,1);g.rotate(walk?Math.sin(walk)*.05:0);g.drawImage(img,-w/2,-h,w,h);g.restore()}
 function body(p,x,y,walk,dir,mine){const n=chNo(),bob=walk?Math.abs(Math.sin(walk))*4:0,h=pids().length>15?.85:1;
  const gh=mine?me.ghost>0:others[p]?.gh,al=gh?(mine?.4:.1):(mine&&me.safe&&Math.sin(frameT*20)>0?.4:1);
@@ -255,7 +255,7 @@ function body(p,x,y,walk,dir,mine){const n=chNo(),bob=walk?Math.abs(Math.sin(wal
  if(!(gh&&!mine))label(nick(p),x,y-(n===2||n===4?44:66)*h,mine?'#ffe27a':'#fff')}
 function draw(){
  const vw=cv.width,vh=cv.height,tv=MODE==='teacher',n=chNo()||(phase()[0]==='w'&&/\d/.test(phase()[1])?+phase()[1]:1);
- g.setTransform(1,0,0,1,0,0);g.fillStyle='#101636';g.fillRect(0,0,vw,vh);g.imageSmoothingEnabled=false;
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='#101636';g.fillRect(0,0,vw,vh);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  if(chNo()===3&&!tv){drawRhythm(vw,vh);overlay(vw,vh);return}
  const s=tv?Math.max(vw/W,vh/H):Math.max(Math.max(vw/W,vh/H),Math.min(vw,vh)/340);
  cam.s=s;cam.x=tv||W*s<=vw?(W-vw/s)/2:clamp(me.x-vw/s/2,0,W-vw/s);cam.y=tv||H*s<=vh?(H-vh/s)/2:clamp(me.y-40-vh/s/2,0,H-vh/s);
@@ -280,7 +280,7 @@ function draw(){
  if(tv&&chNo())board(vw,vh);
  overlay(vw,vh)}
 function drawRhythm(vw,vh){const lw=laneW(),y0=hitY(),sk=me.shake>0?Math.sin(frameT*75)*10*Math.min(1,me.shake*2):0;
- const bg=BG[1];if(bg.complete&&bg.naturalWidth){const s=Math.max(vw/bg.width,vh/bg.height);g.drawImage(bg,(vw-bg.width*s)/2,(vh-bg.height*s)/2,bg.width*s,bg.height*s)}
+ const bg=BG[2];if(bg.complete&&bg.naturalWidth){const s=Math.max(vw/bg.width,vh/bg.height);g.drawImage(bg,(vw-bg.width*s)/2,(vh-bg.height*s)/2,bg.width*s,bg.height*s)}
  g.fillStyle='#050a22b0';g.fillRect(0,0,vw,vh);g.save();g.translate(sk,0);
  const th=Math.min(vh*.36,300);stamp('tree',vw/2,y0-8,th,{alpha:.35+.1*me.hp,bob:Math.sin(frameT*2)*3,shadow:false});
  for(let i=0;i<3;i++){const x=laneX(i);g.fillStyle=lit[i]>0?'#ffd42855':i%2?'#ffffff14':'#ffffff0c';g.fillRect(x-lw/2+3,0,lw-6,vh);lit[i]=Math.max(0,lit[i]-.016)}
@@ -379,7 +379,7 @@ function writeScreen(){const c=cfg(),k='dak_essay_'+ROOM+ME,old=ls.get(k)||S.ess
  on('#help',()=>{modal(`<h2>📖 개념·사상가</h2>${LEARN.map(L=>`<b>${L.title}</b>${cards(L)}`).join('')}<button id="back">글로 돌아가기</button>`,'wide');on('#back',writeScreen)})}
 function intro(){const ph=phase(),n=chNo();
  if(/^w\d$/.test(ph))return wrapCard(+ph[1]);
- if(ph==='lobby')modal(`<img class="px" src="k_full.png" style="height:100px;align-self:center" alt=""><h2>${esc(nick(ME))}, 환생 대기 중</h2><p>화면을 누른 채 끌면 움직입니다.<br>선생님이 시작할 때까지 돌아다녀 보세요.</p><button id="ok">돌아다니기</button>`);
+ if(ph==='lobby')modal(`<img class="px" src="img/k_full.webp?v=3d1" style="height:100px;align-self:center" alt=""><h2>${esc(nick(ME))}, 환생 대기 중</h2><p>화면을 누른 채 끌면 움직입니다.<br>선생님이 시작할 때까지 돌아다녀 보세요.</p><button id="ok">돌아다니기</button>`);
  else if(n){const c=CH[n-1],wolf=n===4&&isWolf(ME),extra=n===2?`<p style="color:#ffb36b">1장에서 한 사람당 평균 <b>${S.meta.cut||0}</b>번 베고 잡았습니다. 그래서 사냥꾼이 <b>${clamp(2+Math.round((S.meta.cut||0)/6),3,7)}명</b> 왔습니다.</p>`:n===4?`<h2 style="color:#ffd428">당신은 ${wolf?'🐺 늑대':'🐇 토끼'}</h2>`:'';
   modal(`<div class="small">${c.genre} · ${c.sub}</div><h2>${c.name}</h2>${pic(['house','chicken','tree',wolf?'wolf':'rabbit'][n-1],72)}${extra}${rewardLine}<p>${c.goal}</p><p class="small">👆 ${c.how}</p><button id="ok">▶ 시작</button>`,'dark')}
  else if(ph==='vote')return voteScreen();
@@ -412,7 +412,7 @@ function bossUI(){if(!started||!S.meta)return;const b=bossNow();
  const list=BOSS[b.ch],[who,taunt,opts,ans,why]=list[b.i%list.length],el=now()-b.t0,res=S.boss[b.id]||{},tv=MODE==='teacher',mine=res[ME];
  if(el<BOSS_ANSWER){const sig=b.id+'q'+(mine??'')+(tv?Object.keys(res).length:'');
   if(bossSig!==sig){if(!bossSig){[0,150,300,450].forEach((t,i)=>setTimeout(()=>beep(200+i*130,.18,'sawtooth',.18),t));buzz([200,100,200])}bossSig=sig;chatOpen=false;joy=null;$('#pad').style.display='none';
-   modal(`<h2 style="color:#ff6b5e;font-size:22px">⚡ ${who} 난입!</h2><p style="font-size:18px">“${taunt}”</p>${opts.map((o,i)=>tv?`<div class="tag">${'①②③④'[i]} ${o}</div>`:`<button class="${mine===i?'':'w'} s" data-b="${i}" ${mine!=null?'disabled':''}>${'①②③④'[i]} ${o}</button>`).join('')}<div id="bsec" style="font-size:32px"></div><div class="small">${tv?`답한 학생 ${Object.keys(res).length}/${pids().length}`:mine!=null?'숨죽이고 기다리세요…':'빨리 맞힐수록 점수가 큽니다!'}</div>`,'dark');
+   modal(`${thinkerImg(who)}<h2 style="color:#ff6b5e;font-size:22px">⚡ ${who} 난입!</h2><p style="font-size:18px">“${taunt}”</p>${opts.map((o,i)=>tv?`<div class="tag">${'①②③④'[i]} ${o}</div>`:`<button class="${mine===i?'':'w'} s" data-b="${i}" ${mine!=null?'disabled':''}>${'①②③④'[i]} ${o}</button>`).join('')}<div id="bsec" style="font-size:32px"></div><div class="small">${tv?`답한 학생 ${Object.keys(res).length}/${pids().length}`:mine!=null?'숨죽이고 기다리세요…':'빨리 맞힐수록 점수가 큽니다!'}</div>`,'dark');
    on('[data-b]',e=>{const v=+e.dataset.b;S.boss[b.id]=Object.assign({},res,{[ME]:v});db.set(P(`boss/${b.id}/${ME}`),v);if(v===ans&&bossPaid!==b.id){bossPaid=b.id;bump.raw=1;bump('score',100+Math.round((BOSS_ANSWER-(now()-b.t0))/150));bump.raw=0;bump('quiz');bossItem=pickItem(1,true);bossItem[1]();logItem('사상가',bossItem)}beep(520,.1)})}
   const sec=Math.ceil((BOSS_ANSWER-el)/1000);if($('#bsec')&&bossSec!==sec){bossSec=sec;$('#bsec').textContent=sec;thump();if(sec<=5)beep(1000,.1)}return}
  if(bossSig!==b.id+'r'){bossSig=b.id+'r';const v=Object.values(res),hitn=v.filter(x=>x===ans).length;
@@ -526,7 +526,7 @@ setInterval(()=>{if(started&&S.meta)ui()},400);
 const TITLE=`<h1>이번 생은 닭<br><small style="font-size:.6em">원 밖의 너</small></h1>`;
 const FOOT='<div class="small">© 김정환 · M.A.D.T (Moral And Digital Teacher)</div>';
 function join(){let av='boy';
- modal(`${TITLE}<div class="row"><button class="pick on" data-av="boy"><img class="px" src="boy.png" style="height:86px" alt="남학생"></button><button class="pick" data-av="girl"><img class="px" src="girl.png" style="height:86px" alt="여학생"></button></div>
+ modal(`${TITLE}<div class="row"><button class="pick on" data-av="boy"><img class="px" src="img/boy.webp?v=3d1" style="height:86px" alt="남학생"></button><button class="pick" data-av="girl"><img class="px" src="img/girl.webp?v=3d1" style="height:86px" alt="여학생"></button></div>
  ${ROOM?`<b>방 코드 ${ROOM}</b>`:'<input id="code" maxlength="6" placeholder="방 코드" autocapitalize="characters">'}<input id="nick" maxlength="8" placeholder="번호와 별명 (예: 7번콩)"><button id="go">▶ 환생하기</button><div class="row"><button class="w s" id="solo">혼자 맛보기</button><button class="w s" id="tc">교사 화면</button></div>${FOOT}`);
  on('[data-av]',b=>{av=b.dataset.av;document.querySelectorAll('[data-av]').forEach(x=>x.classList.toggle('on',x===b))});
  on('#solo',()=>location.href='?mode=solo');on('#tc',()=>location.href='?mode=teacher');
