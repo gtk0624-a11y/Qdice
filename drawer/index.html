@@ -100,9 +100,12 @@ body.edit .row .star{display:none}
 body.edit .editbar button{background:var(--brand2);border-color:var(--brand2);color:#fff}
 .sec{font-size:14px;color:var(--ink);margin:12px 2px 8px}
 </style>
+<link rel="stylesheet" href="look.css?v=7">
+<script>try{var k=localStorage.getItem("drawer.look");k=k===null?"night":JSON.parse(k);if(/^(night|poster|sky|block)$/.test(k))document.documentElement.dataset.look=k}catch(e){document.documentElement.dataset.look="night"}</script>
 </head>
 <body>
 <div class="app">
+  <div class="hero" id="hero"><div class="bg"></div><img class="ch" id="hch" alt=""><img class="fl f1" id="hf1" alt=""><img class="fl f2" id="hf2" alt=""><p class="tt"><span>도디쌤</span><span>서랍</span><small class="ct" id="hct"></small></p></div>
   <header>
     <div class="top">
       <h1>🗄️ 도디쌤 서랍</h1>
@@ -118,7 +121,8 @@ body.edit .editbar button{background:var(--brand2);border-color:var(--brand2);co
   <main id="list"></main>
 </div>
 <button class="fab" id="btnAdd">＋ 추가</button>
-<div class="wm">© 김정환 · M.A.D.T (Moral And Digital Teacher) · v6</div>
+<nav class="dock" id="dock" aria-label="분류"></nav>
+<div class="wm">© 김정환 · M.A.D.T (Moral And Digital Teacher) · v7</div>
 <div id="toast"></div>
 
 <!-- 추가·수정 창 -->
@@ -128,6 +132,8 @@ body.edit .editbar button{background:var(--brand2);border-color:var(--brand2);co
   <input id="fUrl" type="text" placeholder="https://..." autocomplete="off">
   <label for="fName">이름 (비우면 사이트 주소로 표시)</label>
   <input id="fName" type="text" placeholder="예: 업무포털" autocomplete="off">
+  <label class="pl" id="pickLb">3D 아이콘</label>
+  <div class="pickrow" id="pickRow"></div>
   <label for="fIcon">아이콘 이모지 (선택)</label>
   <input id="fIcon" type="text" placeholder="예: 📝" maxlength="4" autocomplete="off">
   <label for="fCat">분류</label>
@@ -138,6 +144,9 @@ body.edit .editbar button{background:var(--brand2);border-color:var(--brand2);co
 <!-- 설정 창 -->
 <dialog id="dlgSet">
   <h2>⚙️ 설정</h2>
+  <label>화면 디자인 (누르면 바로 바뀝니다)</label>
+  <div class="picks"></div>
+  <label class="opt"><input type="checkbox" id="optFx"> 움직이는 효과</label>
   <label class="opt"><input type="checkbox" id="optClose"> 사이트를 연 뒤 서랍 창 자동으로 닫기</label>
   <label>백업 (다른 컴퓨터로 옮기거나, 만일을 대비할 때)</label>
   <div class="btns" style="margin-top:4px">
@@ -149,12 +158,20 @@ body.edit .editbar button{background:var(--brand2);border-color:var(--brand2);co
   <div class="btns"><button class="ok" id="setOk" type="button">확인</button></div>
 </dialog>
 
+<!-- 처음 한 번: 디자인 고르기 -->
+<dialog id="dlgLook">
+  <h2>서랍 디자인을 골라 주세요</h2>
+  <div class="picks"></div>
+  <div class="hint">넣어 둔 사이트는 그대로입니다. 나중에 ⚙️ 설정에서 언제든 바꿀 수 있어요.</div>
+  <div class="btns"><button class="ok" id="lookOk" type="button">이걸로 쓰기</button></div>
+</dialog>
+
 <script>
 "use strict";
 /* ====== 기본 설정 ====== */
 const CATS = ["수업","업무","개인","기타"];
 const CAT_COLOR = {"수업":"#2563eb","업무":"#059669","개인":"#ea580c","기타":"#6b7280"};
-const LS = {fav:"drawer.fav", recent:"drawer.recent", mine:"drawer.mine", closeAfter:"drawer.closeAfter", sized:"drawer.sized"};
+const LS = {fav:"drawer.fav", recent:"drawer.recent", mine:"drawer.mine", closeAfter:"drawer.closeAfter", sized:"drawer.sized", look:"drawer.look", fx:"drawer.fx"};
 const RECENT_MAX = 3;     // 최근 사용 표시 개수
 const MAX_ITEMS = 500;    // 가져오기 때 최대 개수 (안전장치)
 
@@ -191,10 +208,81 @@ function normalize(o, idx){
   return {
     id: "m:" + url, idx, url, name,
     cat: CATS.includes(o["분류"]) ? o["분류"] : "기타",
-    icon: String(o["아이콘"] || "").trim()
+    icon: String(o["아이콘"] || "").trim(),
+    pic: PICS.includes(o["그림"]) || o["그림"] === "emoji" ? o["그림"] : ""
   };
 }
 function allItems(){ const seen = new Set(); return mine.map((o, i) => normalize(o, i)).filter(it => { if(!it.url || seen.has(favKey(it.id))) return false; seen.add(favKey(it.id)); return true; }); }
+
+/* ====== 새 디자인 (모양은 look.css, 그림은 look/ 폴더) ====== */
+const LOOKS = [["night","야간 경기장"],["poster","빨강 검정 포스터"],["sky","하늘 섬 오르기"],["block","색 블록"]];
+const PRE = {night:"n", poster:"p", sky:"s", block:"s"};
+const THEME = {night:"#070d1e", poster:"#e4211b", sky:"#4fc0ee", block:"#ececE7"};
+const CAT3D = {"수업":"board","업무":"folder","개인":"cal","기타":"clip"};
+const BLOCKC = {"수업":"#ff9d5c","업무":"#8fb0ff","개인":"#ffdd45","기타":"#62d79c"};
+const PICS = ["board","book","pen","target","cal","clock","clip","folder","coins","chart","horn","gear"];
+const PICN = {board:"칠판",book:"책",pen:"펜",target:"과녁",cal:"달력",clock:"시계",clip:"체크판",folder:"폴더",coins:"동전",chart:"그래프",horn:"확성기",gear:"톱니"};
+/* 이름을 보고 3D 아이콘 고르기 (위에서부터 먼저 맞는 것) */
+const PICRULE = [
+  [/예산|품의|정산|가계|축의|은행|돈|donworry|gagyebu/i,"coins"],[/일정|달력|캘린더|학사|플래너|calendar|pcal/i,"cal"],
+  [/타이머|시계|시간|예약|방문|timer|yeyak/i,"clock"],[/평가|시험|채점|문항|투표|추첨|뽑기|감독|심사|퀴즈|게임/i,"target"],
+  [/통신문|공지|알림|동의|참석|메신저|메일|카카오|mail/i,"horn"],[/규정|독서|도서|책|연수|사전|노션|notion/i,"book"],
+  [/참관|일지|기록|생기부|공문|문서|글쓰기|맞춤법|docs/i,"pen"],[/통계|현황|리그|전광판|분석|sheets/i,"chart"],
+  [/드라이브|자료|파일|보관|drive/i,"folder"],[/수업|교실|칠판|학급|반별|도덕|e학습터|클래스|classroom/i,"board"],
+  [/설정|도구|ai|gpt|claude|gemini|메이커/i,"gear"],[/업무|나이스|체크|할 ?일|포털/i,"clip"]];
+const PICCAT = {"수업":["board","book","pen","target"],"업무":["folder","clip","chart","horn"],"개인":["cal","clock","book","coins"],"기타":["clip","folder","gear"]};
+function autoPic(it){ for(const [re, p] of PICRULE) if(re.test(it.name)) return p; let h = 0; for(const c of it.name) h = (h * 31 + c.codePointAt(0)) >>> 0; const a = PICCAT[it.cat]; return a[h % a.length]; }
+let look = load(LS.look, null); const firstLook = look === null;
+if(look === null) look = "night"; if(!LOOKS.some(x => x[0] === look)) look = "";
+let fxOn = load(LS.fx, true) !== false;
+const pic = n => "look/" + PRE[look] + "-" + n + ".webp";
+const fx = () => !!look && fxOn && !matchMedia("(prefers-reduced-motion:reduce)").matches;
+function img(src, cls){ const i = el("img", cls); i.src = src; i.alt = ""; return i; }
+let enterT = 0;
+function enter(){ const R = document.documentElement; clearTimeout(enterT); R.classList.remove("enter"); if(!fx()) return; void R.offsetWidth; R.classList.add("enter"); enterT = setTimeout(() => R.classList.remove("enter"), 2000); }
+function wipe(){ if(!fx()) return; const d = el("div", "fx"); d.append(el("i"), el("i"), el("i")); layer().appendChild(d); setTimeout(() => d.remove(), 950); }
+function layer(){ return document.querySelector("dialog[open]") || document.body; }
+function pop(x, y){ if(!fx()) return; const d = el("div", "pop"); d.style.left = x + "px"; d.style.top = y + "px"; for(let i = 0; i < 10; i++){ const b = el("b"); b.style.setProperty("--a", i * 36 + "deg"); d.appendChild(b); } document.body.appendChild(d); setTimeout(() => d.remove(), 560); }
+function popAt(e){ const r = e.currentTarget.getBoundingClientRect(); pop(r.left + r.width / 2, r.top + r.height / 2); }
+function runner(){ if(!fx()) return; const i = img("look/jump.webp", "runner"); document.body.appendChild(i); setTimeout(() => i.remove(), 1150); }
+function applyLook(){
+  const R = document.documentElement;
+  if(look) R.dataset.look = look; else delete R.dataset.look;
+  if(fx()) R.dataset.fx = "1"; else delete R.dataset.fx;
+  document.querySelector('meta[name="theme-color"]').content = THEME[look] || "#1e3a8a";
+  if(look && !$("pfont")){ const l = el("link"); l.id = "pfont"; l.rel = "stylesheet"; l.href = "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"; document.head.appendChild(l); }
+  $("q").placeholder = look && innerWidth < 380 ? "🔍 이름으로 찾기" : "🔍 이름으로 찾기 (Enter = 첫 번째 열기)";
+  if(look === "poster"){ $("hch").src = "look/jump.webp"; $("hf1").src = pic("folder"); $("hf2").src = pic("horn"); }
+  if(look === "block") $("hch").src = "look/read.webp";
+  document.querySelectorAll(".picks").forEach(p => { p.textContent = ""; LOOKS.concat([["", "예전 화면 그대로"]]).forEach(([k, v]) => {
+    const b = el("button", (k ? "" : "old") + (k === look ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", k === look);
+    if(k) b.appendChild(img("look/d-" + k + ".webp")); b.appendChild(el("span", "", v));
+    b.addEventListener("click", () => { if(k === look) return; look = k; save(LS.look, look); wipe(); applyLook(); if(!look) tab = "전체"; render(); enter(); }); p.appendChild(b); }); });
+}
+function dock(){
+  const d = $("dock"); d.textContent = ""; if(!look) return;
+  [["전체","book"]].concat(CATS.map(c => [c, CAT3D[c]])).forEach(([c, p]) => {
+    const b = el("button", tab === c ? "on" : ""); b.type = "button"; b.setAttribute("aria-pressed", tab === c); b.append(img(pic(p)), c);
+    b.addEventListener("click", () => { tab = c; q = ""; $("q").value = ""; render(); window.scrollTo(0, 0); enter(); }); d.appendChild(b); });
+  const a = el("button"); a.type = "button"; a.append(img(pic("pen")), "추가"); a.addEventListener("click", () => openForm(null)); d.appendChild(a);
+}
+/* 하늘 섬: 즐겨찾기 돌 사이를 잇는 점선 */
+function drawPath(){
+  const g = document.querySelector(".path"); if(!g) return;
+  const old = g.querySelector("svg"); if(old) old.remove();
+  const N = "http://www.w3.org/2000/svg", sv = document.createElementNS(N, "svg"), pa = document.createElementNS(N, "path"), b = g.getBoundingClientRect(); let d = "", y0 = 0, x0 = 0;
+  g.querySelectorAll(".row").forEach((r, i) => { const x = i % 2 ? b.width - 39 : 39, y = r.offsetTop + r.offsetHeight / 2; d += i ? `C${x0} ${y0 + 62} ${x} ${y - 62} ${x} ${y}` : `M${x} ${y}`; x0 = x; y0 = y; });
+  pa.setAttribute("d", d); sv.appendChild(pa); g.prepend(sv);
+}
+let rz = 0; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawPath, 120); });
+let formPic = "";
+function drawPicks(){
+  const w = $("pickRow"); w.textContent = ""; $("pickLb").style.display = look ? "" : "none"; if(!look) return;
+  [["", "자동"]].concat(PICS.map(p => [p, PICN[p]]), [["emoji", "이모지"]]).forEach(([k, v]) => {
+    const b = el("button", k === formPic ? "on" : ""); b.type = "button"; b.title = v; b.setAttribute("aria-label", v); b.setAttribute("aria-pressed", k === formPic);
+    if(PICS.includes(k)) b.appendChild(img(pic(k))); else b.textContent = v;
+    b.addEventListener("click", () => { formPic = k; drawPicks(); if(k === "emoji") $("fIcon").focus(); }); w.appendChild(b); });
+}
 
 /* ====== 동작 ====== */
 function openItem(it){
@@ -221,7 +309,8 @@ function openForm(it){
   $("fUrl").value = it ? it.url : "";
   $("fName").value = it ? (mine[it.idx]["이름"] || "") : "";
   $("fIcon").value = it ? it.icon : "";
-  $("fCat").value = it ? it.cat : "기타";
+  $("fCat").value = it ? it.cat : (look && CATS.includes(tab) ? tab : "기타");
+  formPic = it ? it.pic : ""; drawPicks();
   $("dlgAdd").showModal(); $("fUrl").focus();
 }
 
@@ -235,7 +324,9 @@ function setFav(it, on){
   save(LS.fav, Array.from(fav));
 }
 function toggleFav(it){ setFav(it, !isFav(it)); render(); }
-function makeIcon(it){ const ic = el("div", "ic", it.icon || Array.from(it.name)[0] || "?"); ic.style.background = CAT_COLOR[it.cat]; return ic; }
+function makeIcon(it){
+  if(look && !(it.pic === "emoji" && it.icon)){ const d = el("div", "ic d3"); d.appendChild(img(pic(PICS.includes(it.pic) ? it.pic : autoPic(it)))); return d; }
+  const ic = el("div", "ic", it.icon || Array.from(it.name)[0] || "?"); ic.style.background = CAT_COLOR[it.cat]; return ic; }
 function makeTile(it){
   const t = el("div", "tile"); t.tabIndex = 0; t.setAttribute("role","button"); t.title = it.name + " — " + it.url;
   t.appendChild(makeIcon(it)); t.appendChild(el("div", "tn", it.name));
@@ -252,56 +343,63 @@ function makeRow(it){
   const info = el("div", "info");
   info.appendChild(el("div", "name", it.name));
   info.appendChild(el("div", "desc", hostOf(it.url)));
-  r.appendChild(makeIcon(it)); r.appendChild(info);
+  const lb = el("div", "lb"); r.appendChild(makeIcon(it)); lb.appendChild(info); r.appendChild(lb);
   const st = el("button", "star" + (isFav(it) ? " on" : ""), isFav(it) ? "★" : "☆");
   st.type = "button"; st.setAttribute("aria-label", "즐겨찾기"); st.title = "즐겨찾기";
-  st.addEventListener("click", e => { e.stopPropagation(); toggleFav(it); });
+  st.addEventListener("click", e => { e.stopPropagation(); if(!isFav(it)) popAt(e); toggleFav(it); });
   const acts = el("div", "acts");
   const ed = el("button", "del", "✎"); ed.type = "button"; ed.title = "수정"; ed.setAttribute("aria-label", "수정");
   ed.addEventListener("click", e => { e.stopPropagation(); openForm(it); });
   const de = el("button", "del", "✕"); de.type = "button"; de.title = "서랍에서 빼기"; de.setAttribute("aria-label", "빼기");
   de.addEventListener("click", e => { e.stopPropagation(); removeItem(it); });
   acts.appendChild(ed); acts.appendChild(de);
-  r.appendChild(st); r.appendChild(acts);
-  r.addEventListener("click", () => openItem(it));
+  lb.appendChild(st); lb.appendChild(acts);
+  r.addEventListener("click", e => { if(e.clientX || e.clientY) pop(e.clientX, e.clientY); openItem(it); });
   r.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openItem(it); } });
   return r;
 }
 function matches(it){ if(!q) return true; return (it.name + " " + it.url).toLowerCase().includes(q.toLowerCase()); }
 function emptyMsg(text){ const d = el("div", "empty", text); d.style.whiteSpace = "pre-line"; return d; }
 const OPEN_KEY = "drawer.open";
-function render(){
-  const items = allItems(), box = $("list"); box.textContent = "";
+function render(){ draw(); dock(); document.querySelectorAll("#list .row").forEach((x, i) => x.style.setProperty("--i", Math.min(i, 14))); if(look === "sky") drawPath(); }
+function draw(){
+  const items = allItems(), list = $("list"); list.textContent = ""; list.className = "";
+  const hc = $("hct"); hc.textContent = ""; hc.append("즐겨찾기 ", el("b", "", String(items.filter(isFav).length)), " · 전체 ", el("b", "", String(items.length)));
+  let box = list;
   $("qclear").style.display = q ? "block" : "none";
   document.body.classList.toggle("edit", !!editMode);
   const rb = $("recentbar"); rb.textContent = "";
   if(!items.length){
     rb.style.display = "none";
-    box.appendChild(emptyMsg("🗄️ 서랍이 비어 있습니다.\n\n아래 ＋ 추가 버튼을 눌러\n자주 가는 사이트의 주소를 넣어 보세요."));
+    box.appendChild(emptyMsg("🗄️ 서랍이 비어 있습니다.\n\n아래 추가 버튼을 눌러\n자주 가는 사이트의 주소를 넣어 보세요."));
     return;
   }
-  const pool = items.filter(matches);
+  const one = look && !q && tab !== "전체";      // 아래 막대에서 분류를 고른 상태
+  const pool = items.filter(matches).filter(i => !one || i.cat === tab);
   /* 최근 사용: 머리말 아래 한 줄 */
   const rc = q ? [] : recent.map(id => items.find(i => i.id === id)).filter(Boolean);
   rb.style.display = rc.length ? "flex" : "none";
   if(rc.length){ rb.appendChild(el("span", "", "🕘")); rc.forEach(i => { const c = el("button", "chip", i.name); c.type = "button"; c.title = i.url; c.addEventListener("click", () => openItem(i)); rb.appendChild(c); }); }
-  if(!pool.length){ box.appendChild(emptyMsg("검색 결과가 없습니다.")); return; }
+  if(!pool.length){ box.appendChild(emptyMsg(one ? "「" + tab + "」 분류에 넣은 사이트가 없습니다." : "검색 결과가 없습니다.")); return; }
+  if(look && !q && !one){ list.className = "two"; box = el("div", "fv"); list.appendChild(box); }
   /* 즐겨찾기: 큰 타일(전부 한눈에) — 검색 중이면 결과에 포함된 것만 */
-  const fv = pool.filter(isFav);
-  const orphan = q ? [] : Array.from(fav).filter(f => !items.some(i => favKey(i.id) === favKey(f)));
-  if(fv.length){ const h = el("div", "sec", "⭐ 즐겨찾기 (" + fv.length + ")"); box.appendChild(h); const g = el("div", "favlist"); fv.forEach(i => g.appendChild(makeRow(i))); box.appendChild(g); }
-  else if(!q) box.appendChild(emptyMsg("⭐ 아래 목록의 ☆ 를 누르면 여기에 모입니다."));
+  const fv = one ? [] : pool.filter(isFav);
+  const orphan = q || one ? [] : Array.from(fav).filter(f => !items.some(i => favKey(i.id) === favKey(f)));
+  if(fv.length){ const h = el("div", "sec", (look ? "즐겨찾기 " + fv.length : "⭐ 즐겨찾기 (" + fv.length + ")")); box.appendChild(h); const g = el("div", "favlist favbox" + (look === "sky" ? " path" : "")); fv.forEach(i => g.appendChild(makeRow(i))); box.appendChild(g); }
+  else if(!q && !one) box.appendChild(emptyMsg("⭐ 아래 목록의 ☆ 를 누르면 여기에 모입니다."));
   if(orphan.length){ const w = el("div", "orph"); w.appendChild(el("div", "", "⚠️ 즐겨찾기 " + orphan.length + "개가 서랍에서 찾아지지 않습니다 (주소를 고쳤거나 뺀 사이트): " + orphan.map(f => String(f).replace(/^m:/, "")).join(", "))); const b = el("button", "", "정리하기"); b.type = "button"; b.addEventListener("click", () => { orphan.forEach(f => fav.delete(f)); save(LS.fav, Array.from(fav)); render(); }); w.appendChild(b); box.appendChild(w); }
+  if(list.className){ box = el("div", "gp"); list.appendChild(box); }
   /* 분류별 접이식 목록(즐겨찾기도 제자리에 그대로 보임) */
   const openMap = load(OPEN_KEY, {});
   const cats = CATS.concat(Array.from(new Set(pool.map(i => i.cat))).filter(c => !CATS.includes(c)));
   cats.forEach(c => {
     const g = pool.filter(i => i.cat === c); if(!g.length) return;
-    const d = el("details", "grp"); d.open = q ? true : openMap[c] !== false;
+    const d = el("details", "grp"); d.style.setProperty("--c", BLOCKC[c] || "#ddd"); d.open = q || one ? true : openMap[c] !== false;
     const sm = el("summary", ""); const dot = el("span", "dot"); dot.style.background = CAT_COLOR[c] || "#6b7280";
-    sm.appendChild(dot); sm.appendChild(el("span", "", c)); sm.appendChild(el("span", "cnt", String(g.length))); sm.appendChild(el("span", "arr", "▸"));
+    sm.appendChild(dot); if(look) sm.appendChild(img(pic(CAT3D[c] || "clip"), "ci")); sm.appendChild(el("span", "", c)); sm.appendChild(el("span", "cnt", String(g.length))); sm.appendChild(el("span", "arr", "▸"));
     d.appendChild(sm); g.forEach(i => d.appendChild(makeRow(i)));
-    d.addEventListener("toggle", () => { if(q) return; const m = load(OPEN_KEY, {}); m[c] = d.open; save(OPEN_KEY, m); });
+    d.addEventListener("toggle", () => { if(q || one) return; const m = load(OPEN_KEY, {}); m[c] = d.open; save(OPEN_KEY, m); });
+    sm.addEventListener("click", () => { if(!d.open) d.classList.add("opn"); });
     box.appendChild(d);
   });
   const eb = el("div", "editbar"); const eb2 = el("button", "", editMode ? "✔ 편집 끝내기" : "✎ 편집(수정·빼기)"); eb2.type = "button";
@@ -328,6 +426,7 @@ $("addOk").addEventListener("click", () => {
   if(!url){ toast("올바른 주소를 입력해 주세요. (예: https://example.com)"); return; }
   if(mine.some((o, i) => i !== editIdx && safeUrl(o["주소"]) === url)){ toast("이미 들어 있는 주소입니다."); return; }
   const obj = {"이름": $("fName").value.trim(), "주소": url, "분류": $("fCat").value, "아이콘": $("fIcon").value.trim()};
+  if(formPic) obj["그림"] = formPic;
   if(editIdx >= 0){
     const oldId = "m:" + safeUrl(mine[editIdx]["주소"]);
     mine[editIdx] = obj;
@@ -341,11 +440,17 @@ $("addOk").addEventListener("click", () => {
   }
   save(LS.mine, mine);
   $("dlgAdd").close(); tab = "전체"; render();
+  if(editIdx < 0) runner();
   toast(editIdx >= 0 ? "저장했습니다." : "넣었습니다.");
 });
 
+$("fIcon").addEventListener("input", e => { const k = e.target.value.trim() ? "emoji" : ""; if(look && formPic !== k && (k || formPic === "emoji")){ formPic = k; drawPicks(); } });
+
 /* ====== 설정 · 백업 ====== */
-$("btnSet").addEventListener("click", () => { $("optClose").checked = !!closeAfter; $("dlgSet").showModal(); });
+$("optFx").addEventListener("change", e => { fxOn = e.target.checked; save(LS.fx, fxOn); applyLook(); });
+$("lookOk").addEventListener("click", () => $("dlgLook").close());
+$("dlgLook").addEventListener("close", () => { save(LS.look, look); enter(); });
+$("btnSet").addEventListener("click", () => { $("optClose").checked = !!closeAfter; $("optFx").checked = fxOn; $("dlgSet").showModal(); });
 $("setOk").addEventListener("click", () => {
   closeAfter = $("optClose").checked; save(LS.closeAfter, closeAfter);
   $("dlgSet").close();
@@ -374,7 +479,8 @@ $("fileImport").addEventListener("change", e => {
         if(!o || typeof o !== "object") return;
         const url = safeUrl(o["주소"]);
         if(!url || mine.some(x => safeUrl(x["주소"]) === url)) return;
-        mine.push({"이름": String(o["이름"] || "").trim().slice(0, 60), "주소": url, "분류": CATS.includes(o["분류"]) ? o["분류"] : "기타", "아이콘": String(o["아이콘"] || "").trim().slice(0, 4)});
+        const g = PICS.includes(o["그림"]) || o["그림"] === "emoji" ? {"그림": o["그림"]} : {};
+        mine.push({"이름": String(o["이름"] || "").trim().slice(0, 60), "주소": url, "분류": CATS.includes(o["분류"]) ? o["분류"] : "기타", "아이콘": String(o["아이콘"] || "").trim().slice(0, 4), ...g});
         added++;
       });
       if(Array.isArray(data.fav)) data.fav.forEach(x => { if(typeof x === "string" && x.startsWith("m:")) fav.add(x); });
@@ -389,7 +495,8 @@ $("fileImport").addEventListener("change", e => {
 });
 
 /* ====== 시작 ====== */
-render();
+applyLook(); render(); enter();
+if(firstLook) $("dlgLook").showModal();
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}   // 브라우저가 내 목록을 함부로 지우지 않도록 요청
 
 /* 설치형 앱으로 처음 열렸을 때 작은 창으로 한 번만 줄이기 (지원 안 하면 조용히 무시) */
