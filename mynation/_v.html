@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>v</title><style>html,body{margin:0;background:#fff;overflow:hidden;height:100%}img{position:absolute;left:0;top:0}</style><img id="i" alt=""><script>
+const p=new URLSearchParams(location.search),i=document.getElementById('i'),n=+p.get('n')||1,x=+p.get('x')||0,y=+p.get('y')||0;
+i.onload=()=>{const W=innerWidth,H=innerHeight,s=Math.min(W*n/i.naturalWidth,H*n/i.naturalHeight);i.style.width=i.naturalWidth*s+'px';i.style.left=(-x*W)+'px';i.style.top=(-y*H)+'px';document.title='ok '+i.naturalWidth+'x'+i.naturalHeight;};
+i.onerror=()=>{document.title='err'};i.src=p.get('u');</script>
