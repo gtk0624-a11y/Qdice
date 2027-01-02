@@ -338,6 +338,13 @@ body:has(.tv) #foot{display:none}
 .btn.danger{background:#c0392b;color:#fff;animation:evshake .6s infinite}
 @media (max-width:900px){ .tvbody{grid-template-columns:1fr!important;display:grid} .tvbody>*{min-width:0;max-width:100%} .tvtop{flex-wrap:wrap} }
 
+
+/* 3D 그림체 */
+img.e3{width:1.25em;height:1.25em;object-fit:contain;vertical-align:-.26em;display:inline-block;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+.hero3{margin:-6px -6px 14px;border-radius:14px;overflow:hidden;aspect-ratio:16/6.2;background:#cfe6f5}
+.hero3 img{width:100%;height:100%;object-fit:cover;display:block}
+.ld3{flex:none;display:inline-block;border-radius:50%;padding:3px;background:conic-gradient(var(--c1) 0 50%,var(--c2) 0);box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.ld3 img{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fffdf5,#f3e6c8);object-fit:cover;object-position:50% 8%;display:block}
 </style>
 </head>
 <body>
@@ -768,6 +775,21 @@ const sfx = k => { try{ SFX[k]&&SFX[k](); }catch(e){} };
 const $app = document.getElementById('app');
 { const D0=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML'); Object.defineProperty($app,'innerHTML',{configurable:true,get(){ return D0.get.call(this); },set(h){ if(this._h===h&&this.firstChild) return; this._h=h; D0.set.call(this,h); }}); }
 { const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML'); let last=null; Object.defineProperty($app,'innerHTML',{configurable:true,get(){return d.get.call(this);},set(v){ if(v===last) return; last=v; d.set.call(this,v); }}); }
+/* ---------- 3D 그림체 (2027-01) : 그림은 img/ 폴더, 화면 글자 속 이모지를 3D 그림으로 바꿔 보여 줌 ---------- */
+const IMG3='img/';
+const E3={'🗳️':'vote','👑':'crown','🎩':'tophat','🗿':'statue','📈':'up','📋':'plan','⚙️':'gear','🌾':'wheat','⛰️':'mount','⚓':'anchor','🏝️':'island','🏜️':'desert','🌽':'corn','⛏️':'pick','🏖️':'beach','🛢️':'oil',
+ '💎':'gem','🧠':'brain','🪨':'rock','🐜':'ant','🚩':'flag','🌐':'globe','🦉':'owl','🎨':'palette','🫂':'hug','😌':'calm','🦸':'hero','🕊️':'dove','⚖️':'scale','🤲':'hands','🪙':'coin','📚':'books',
+ '🦠':'virus','📉':'down','🪧':'sign','🎖️':'medal','🧳':'suitcase','💻':'laptop','🌋':'volcano','🕵️':'detect','⚔️':'clash','🎉':'party','🌊':'wave','🌍':'earth','🍞':'bread','🚀':'rocket','🤖':'robot','💧':'drop',
+ '🛡️':'shield','💰':'money','🤝':'shake','🏆':'trophy','🎭':'masks','🪖':'helmet','🔥':'fire','🚢':'ship','🏛️':'parl','💀':'skull','⚡':'bolt','📜':'doc','🎲':'dice','🎴':'cards','⭐':'star','🏗️':'crane',
+ '🚜':'tank','🧱':'bricks','🎰':'slot','🏙️':'city','🎯':'target','🚨':'siren','🏴‍☠️':'pirate','🦾':'arm','🗺️':'map','🌪️':'tornado','🚚':'truck','🏚️':'ruin','💡':'bulb','🎁':'gift','🏁':'finish'};
+const E3N={}; for(const k in E3) E3N[k.replace(/\uFE0F/g,'')]=E3[k];
+const E3RE=new RegExp(Object.keys(E3N).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\uFE0F?').join('|'),'gu');
+const E3SKIP=/^<(\/?)(svg|option|textarea|title|script|style|select|foreignObject)\b/i;
+function e3img(m){ const f=E3N[m.replace(/\uFE0F/g,'')]; return f?`<img class="e3" src="${IMG3}${f}.webp" alt="${m}" draggable="false">`:m; }
+let _e3in=null,_e3out=null;
+function emo3(h){ if(typeof h!=='string'||!h) return h; if(h===_e3in) return _e3out; let d=0; const out=h.split(/(<[^>]*>)/).map(t=>{ if(t.charCodeAt(0)===60){ const m=t.match(E3SKIP); if(m&&!/\/>$/.test(t)) d+=m[1]?-1:1; if(d<0) d=0; return t; } return d?t:t.replace(E3RE,e3img); }).join(''); _e3in=h; _e3out=out; return out; }
+{ const P=Object.getOwnPropertyDescriptor($app,'innerHTML'); Object.defineProperty($app,'innerHTML',{configurable:true,get(){ return P.get.call(this); },set(v){ P.set.call(this,emo3(v)); }}); }
+const HERO3=`<div class="hero3"><img src="${IMG3}hero.webp" alt="" draggable="false"></div>`;
 let toastTimer=null;
 function toast(msg){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.remove(),2600); }
 function flagHTML(f,size=''){ f=Object.assign({c1:'#e63946',c2:'#1d3557',sym:'⭐'},f||{}); return `<span class="flag ${size}"><i style="background:${esc(f.c1)}"></i><i style="background:${esc(f.c2)}"></i><span>${esc(f.sym)}</span></span>`; }
@@ -809,12 +831,13 @@ function terrArt(t,i,x,y){
   return g;
 }
 function castleSVG(cx,cy,c1,c2,power,dead){
-  const sc=power>66?6:power>45?5:4; const w=18*sc, f=dead?'#777':c1, f2=dead?'#999':c2; const x=Math.round(cx-w/2), y=Math.round(cy-12*sc/2-6);
-  return spr(SP_CASTLE,{R:f2,r:f,k:'#2a1a0e',w:'#e5dcc4',W:'#b9ad8e',n:'#2a1a0e',d:'#5a3515'},x,y,sc)
-   +`<rect x="${cx-1}" y="${y-30}" width="3" height="32" fill="#2a1a0e"/><g class="wave"><rect x="${cx+2}" y="${y-30}" width="22" height="9" fill="${f}"/><rect x="${cx+2}" y="${y-21}" width="22" height="6" fill="${f2}"/></g>`;
+  const w=power>66?112:power>45?98:84, f=dead?'#777':c1, f2=dead?'#999':c2; const x=Math.round(cx-w/2), y=Math.round(cy-w/2-4);
+  const src=dead?'c_ruin':(power>55?'c_big':'c_small');
+  return `<image href="${IMG3}${src}.webp" x="${x}" y="${y}" width="${w}" height="${w}"/>`
+   +`<rect x="${cx-1}" y="${y-14}" width="3" height="32" fill="#2a1a0e"/><g class="wave"><rect x="${cx+2}" y="${y-14}" width="22" height="9" fill="${f}"/><rect x="${cx+2}" y="${y-5}" width="22" height="6" fill="${f2}"/></g>`;
 }
 const SP_LEADER=["..hhhh..",".hhhhhh.",".hssssh.",".ssksks.",".ssssss.","..ssss..",".ffwwff.","ffffgfff","fffgffff","ffffffff"];
-function leaderHTML(n,px=5){ const f=n.flag||{c1:'#e63946',c2:'#1d3557'}; return `<svg viewBox="0 0 40 50" width="${8*px}" height="${10*px}" shape-rendering="crispEdges" style="flex:none">${spr(SP_LEADER,{h:'#2a1a0e',s:'#f2c9a0',k:'#2a1a0e',f:f.c1,g:f.c2,w:'#fff'},0,0,px)}</svg>`; }
+function leaderHTML(n,px=5){ const f=n.flag||{c1:'#e63946',c2:'#1d3557'}; const g=(n.t&&n.t.gov)||'demo'; const z=Math.round(14*px); return `<span class="ld3" style="width:${z}px;height:${z}px;--c1:${esc(f.c1)};--c2:${esc(f.c2)}"><img src="${IMG3}ld_${esc(g)}.webp" alt="" draggable="false"></span>`; }
 const SP_ARMY=["........", "..kfffkk", "..kfffk.", ".kkkkkkk", "kffffffk", "kkkkkkkk", "k.k.k.k.", "........"];
 function mapHTML(D,o={}){
   const {cols,rows,W,H}=WH(D); const TWm=130, THm=76, S=.5;
@@ -822,14 +845,14 @@ function mapHTML(D,o={}){
   const VW=W*TWm, VH=H*THm;
   const mv={}; (o.moves||[]).forEach(m=>mv[m.id]=m);
   let h=`<svg class="wmap ${tv?'big':'mini'}" viewBox="-10 -10 ${VW+20} ${VH+20}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
-   <defs><pattern id="sea" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#2a6fa8"/><rect width="20" height="20" fill="#2f78b3"/><rect x="20" y="20" width="20" height="20" fill="#2f78b3"/></pattern></defs>
+   <defs><pattern id="sea" width="260" height="260" patternUnits="userSpaceOnUse"><rect width="260" height="260" fill="#2f78b3"/><image href="${IMG3}t_sea.webp" width="260" height="260" preserveAspectRatio="xMidYMid slice"/></pattern></defs>
    <rect x="-10" y="-10" width="${VW+20}" height="${VH+20}" fill="url(#sea)"/>`;
   const plates=[]; const armyAt={}; for(const n of nationsList(D)){ if(n.army&&n.alive!==false) armyAt[n.army.tile]=n; }
   for(let id=0;id<W*H;id++){
     const x=(id%W)*TWm, y=Math.floor(id/W)*THm; const sidCap=cm[id]; const ow=own[id]; const lord=ow?N[ow]:null; const t=tileTerr(D,id,cm);
     const base={plain:'#9ccb4f',mount:'#b0a089',coast:'#86c9b0',island:'#8fd3bb',desert:'#ecc97a'}[t]||'#9ccb4f';
-    h+=`<g class="tl ${o.pop&&o.pop.includes(ow)?'pop':''}" data-tile="${id}"><rect x="${x}" y="${y}" width="${TWm}" height="${THm}" fill="${base}"/><g transform="translate(${x+(TWm-100)/2} ${y}) scale(${S})">${terrArt(t,id,0,0)}</g>`;
-    { const trk=(!ow&&!sidCap)?tileRes(id,cm):null; if(trk){ const ro=opt('res',trk); if(ro) h+=`<g><circle cx="${x+TWm-22}" cy="${y+20}" r="17" fill="#fff8dd" stroke="#3a1d0c" stroke-width="3"/><text x="${x+TWm-22}" y="${y+28}" font-size="22" text-anchor="middle">${ro.e}</text></g>`; } }
+    h+=`<g class="tl ${o.pop&&o.pop.includes(ow)?'pop':''}" data-tile="${id}"><rect x="${x}" y="${y}" width="${TWm}" height="${THm}" fill="${base}"/><image href="${IMG3}t_${t}.webp" x="${x}" y="${y}" width="${TWm}" height="${THm}" preserveAspectRatio="xMidYMid slice" ${id%2?`transform="matrix(-1 0 0 1 ${2*x+TWm} 0)"`:''}/>`;
+    { const trk=(!ow&&!sidCap)?tileRes(id,cm):null; if(trk){ const ro=opt('res',trk); if(ro) h+=`<g><circle cx="${x+TWm-22}" cy="${y+20}" r="17" fill="#fff8dd" stroke="#3a1d0c" stroke-width="3"/>${E3N[ro.e.replace(/\uFE0F/g,'')]?`<image href="${IMG3}${E3N[ro.e.replace(/\uFE0F/g,'')]}.webp" x="${x+TWm-36}" y="${y+6}" width="28" height="28"/>`:`<text x="${x+TWm-22}" y="${y+28}" font-size="22" text-anchor="middle">${ro.e}</text>`}</g>`; } }
     if(lord) h+=`<rect x="${x}" y="${y}" width="${TWm}" height="${THm}" fill="${esc(lord.flag.c1)}" opacity="${sidCap?.4:.62}"/><rect x="${x+2}" y="${y+2}" width="${TWm-4}" height="${THm-4}" fill="none" stroke="${esc(lord.flag.c1)}" stroke-width="6" ${sidCap&&ow!==sidCap?'stroke-dasharray="10 5"':''}/>`;
     else h+=`<rect x="${x}" y="${y}" width="${TWm}" height="${THm}" fill="none" stroke="rgba(60,30,0,.25)" stroke-width="1"/>`;
     if(sidCap){ const n=N[sidCap]; const dead=n.alive===false; const power=(n.ind.mil+n.ind.eco)/2;
@@ -838,7 +861,7 @@ function mapHTML(D,o={}){
       h+=`<g transform="translate(${x+4} ${y+4})"><rect width="${(rk[sidCap]||0)>9?36:28}" height="26" fill="#8b1a1a" stroke="#f6e3a8" stroke-width="2"/><text x="${(rk[sidCap]||0)>9?18:14}" text-anchor="middle" y="20" font-size="18" font-weight="800" fill="#f6e3a8">${rk[sidCap]||''}</text></g>`;
       if(ow&&ow!==sidCap) h+=`<text x="${x+TWm-4}" y="${y+14}" text-anchor="end" font-size="12" font-weight="800" fill="#fff" stroke="#000" stroke-width=".6">👑</text>`;
     } else if(lord){ h+=`<rect x="${x+8}" y="${y+10}" width="2" height="22" fill="#2a1a0e"/><rect x="${x+10}" y="${y+10}" width="16" height="9" fill="${esc(lord.flag.c1)}"/><rect x="${x+10}" y="${y+19}" width="16" height="5" fill="${esc(lord.flag.c2)}"/>`; }
-    const a=armyAt[id]; if(a){ const me=o.me===a.sid; h+=`<g transform="translate(${x+TWm-40} ${y+8})">${me?`<rect x="-3" y="-3" width="38" height="46" fill="none" stroke="#ffd34d" stroke-width="3"/>`:''}${spr(SP_ARMY,{k:'#2a1a0e',s:'#f2c9a0',f:a.flag.c1},0,0,4)}<rect x="-2" y="34" width="36" height="12" fill="#2a1a0e"/><text x="16" y="44" text-anchor="middle" font-size="10" font-weight="800" fill="#ffe08a" font-family="Pretendard,sans-serif">${UNITS[unitOf(a)].e}${Math.round(a.army.troops)}</text></g>`; }
+    const a=armyAt[id]; if(a){ const me=o.me===a.sid; h+=`<g transform="translate(${x+TWm-40} ${y+8})">${me?`<rect x="-3" y="-3" width="38" height="46" fill="none" stroke="#ffd34d" stroke-width="3"/>`:''}<circle cx="16" cy="17" r="15" fill="${esc(a.flag.c1)}" opacity=".55"/><image href="${IMG3}u_${unitOf(a)}.webp" x="-2" y="-2" width="36" height="36"/><rect x="-2" y="34" width="36" height="12" fill="#2a1a0e"/><text x="16" y="44" text-anchor="middle" font-size="10" font-weight="800" fill="#ffe08a" font-family="Pretendard,sans-serif">${UNITS[unitOf(a)].e}${Math.round(a.army.troops)}</text></g>`; }
     const m=mv[id]; if(m){ const c={claim:'#2ecc71',own:'#3a86ff',attack:'#e74c3c',block:'#888'}[m.kind]||'#fff'; h+=`<rect class="hl" data-act="mvtile" data-tile="${id}" x="${x+2}" y="${y+2}" width="${TWm-4}" height="${THm-4}" fill="${c}" fill-opacity=".38" stroke="${c}" stroke-width="4"/><text x="${x+TWm/2}" y="${y+THm/2+8}" text-anchor="middle" font-size="26" pointer-events="none">${{claim:'🚩',own:'👣',attack:'⚔️',block:'🕊️'}[m.kind]}</text>`; }
     if(o.ev&&(o.ev.to===id||o.ev.from===id)) h+=`<rect x="${x+1}" y="${y+1}" width="${TWm-2}" height="${THm-2}" fill="none" stroke="${o.ev.to===id?'#ffd34d':'#fff'}" stroke-width="5" class="evring"/>`;
     if(sidCap&&o.delta&&o.delta[sidCap]) h+=`<foreignObject x="${x}" y="${y+18}" width="${TWm}" height="40"><div xmlns="http://www.w3.org/1999/xhtml" class="dchips c">${deltaChips(o.delta[sidCap],2)}</div></foreignObject>`;
@@ -1270,14 +1293,14 @@ function nav(canNext,label='다음 →'){ return `<div class="navbar"><div class
 function optBtn(f,o,sel){ return `<button class="opt ${sel?'sel':''}" data-act="set" data-f="${f}" data-v="${o.k}"><div class="e">${o.e}</div><div class="t">${esc(o.n)}</div><div class="d">${esc(o.d)}</div>${o.pro?`<div class="pc">👍 ${esc(o.pro)}<br>👎 ${esc(o.con)}</div>`:''}</button>`; }
 function chipBtn(f,o,sel){ return `<button class="chip ${sel?'sel':''}" data-act="set" data-f="${f}" data-v="${o.k}" title="${esc(o.d||'')}">${o.e} ${esc(o.n)}</button>`; }
 
-function vJoinRoom(){ return `<div class="wrap"><div class="card center"><h2>🏛️ ${GAME_NAME}</h2><p class="muted">누구로 들어오시나요?</p>
+function vJoinRoom(){ return `<div class="wrap"><div class="card center">${HERO3}<h2>🏛️ ${GAME_NAME}</h2><p class="muted">누구로 들어오시나요?</p>
   <div class="grid g3" style="text-align:left;margin-top:12px">
    <div class="card"><h3 style="margin-top:0">🎒 학생용</h3><p class="muted">선생님이 알려준 방 코드로 입장</p><input class="field" data-bind="room" maxlength="8" style="text-align:center;font-size:24px;letter-spacing:5px;text-transform:uppercase"><div style="margin-top:10px"><button class="btn acc" data-act="enterRoom">입장</button></div></div>
    <div class="card"><h3 style="margin-top:0">👩‍🏫 교사용</h3><p class="muted">방을 만들고 TV로 게임을 진행 (PIN 필요)</p><a class="btn acc" href="?mode=teacher">교사 화면 열기</a></div>
    <div class="card"><h3 style="margin-top:0">🧪 체험용</h3><p class="muted">내 나라만 만들면 봇 29개국이 함께해요. 게임 화면(TV)과 내 화면이 같이 나옵니다 (저장 안 됨)</p><a class="btn ghost" href="?trial=1">체험 시작</a></div>
   </div></div></div>`; }
 function vJoin(){
-  return `<div class="wrap"><div class="card"><h2>🏛️ ${GAME_NAME}</h2><div class="tip">나만의 나라를 세우고, 위기를 넘기고, 세계 정상회담에서 살아남으세요! <b>방 ${ROOM}</b></div>
+  return `<div class="wrap"><div class="card">${HERO3}<h2>🏛️ ${GAME_NAME}</h2><div class="tip">나만의 나라를 세우고, 위기를 넘기고, 세계 정상회담에서 살아남으세요! <b>방 ${ROOM}</b></div>
    <label class="lb">번호</label><input class="field" inputmode="numeric" data-bind="num" value="${esc(S.num)}" maxlength="3" placeholder="예) 7">
    <label class="lb">이름</label><input class="field" data-bind="name" value="${esc(S.name)}" maxlength="8" placeholder="예) 김꿈송">
    <label class="lb">모둠 <span class="muted">(없으면 비워 두세요)</span></label><select class="field" data-bind="grp"><option value="">-</option>${[1,2,3,4,5,6,7,8].map(x=>`<option ${S.grp==x?'selected':''}>${x}</option>`).join('')}</select>
