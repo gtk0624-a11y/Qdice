@@ -1,7 +1,7 @@
 /* 도디쌤 서랍 - 서비스워커
    네트워크를 먼저 시도하고(항상 최신 목록), 인터넷이 안 될 때만 저장된 복사본을 보여줍니다. */
-const CACHE = "dosam-drawer-v6";
-const SHELL = ["./", "./index.html", "./manifest.json", "./icon-32.png", "./icon-192.png", "./icon-512.png"];
+const CACHE = "dosam-drawer-v7";
+const SHELL = ["./", "./index.html", "./manifest.json", "./look.css?v=7", "./icon-32.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
