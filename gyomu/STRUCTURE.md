@@ -682,3 +682,5 @@ service cloud.firestore {
 - 기능(`S.profile.lkOff{pct,wk,hab,goal,fx}`로 끔): 오늘 한 일 % / 주간 시간표에 끌어 놓기(일정에 `sd` 날짜·`sp` 교시만 적고 기한 date는 안 바꿈, 오늘 화면 시간표에도 나옴) / 습관 `S.habits[{id,name}]`·`S.hlog[{id:'습관|날짜'}]` / 올해 목표 `S.goals[{id,t,per}]`·`S.glog[{id:'목표|그 주 월요일|칸'}]` / 움직이는 효과(기기의 「동작 줄이기」를 켜면 자동으로 꺼짐).
 
 - v265: 휴대폰 월간 캘린더 칸에 일정 이름을 두 줄까지 보여 줌(칸마다 4개, 나머지는 `.ncmob` +N). 여러 날 일정(`.ncard.sp`)은 한 줄. 날짜를 누르면 뜨는 하루 창은 휴대폰에서 일정 목록이 맨 위.
+
+- v266: 규정줍줍이 업무파탈 디자인을 따라감. gyujeong/look.js·look.css는 저장소의 /gyujeong/ 것과 똑같은 파일(고치면 두 곳 모두 복사). 안에서는 그림을 ../look/ 에서 함께 쓰고(index.html의 data-as), 바깥 html[data-look]을 읽어 저절로 바뀜. 새 디자인일 때 규정줍줍 메뉴는 화면 가득(look.css 끝 v266), 이 메뉴에서만 알림 막대(#alarmbar)를 숨겨 입력칸을 가리지 않음. 예전 화면이면 예전 그대로.
