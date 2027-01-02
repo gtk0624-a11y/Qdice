@@ -1678,7 +1678,8 @@ html body .ncg .ncard .ncdn,.ncg .ncard .ncm,.ncg .ncard .ncpin,.ncg .ncard .ncx
 html body .ncg .ncard.dn .nct b,html[data-skin] body .ncg .ncard.dn .nct b{text-decoration:line-through;opacity:.5}
 html body .ncg .ncmore,html[data-skin] body .ncg .ncmore{font-size:11px;color:#787774;padding:0 4px;line-height:16px;font-weight:600;white-space:nowrap;display:block!important}
 @media(max-width:760px){html body .ncg .ncc,html[data-skin] body .ncg .ncc{height:auto!important;min-height:70px!important;padding:2px!important}html body .ncg .ncard,html[data-skin] body .ncg .ncard{height:18px!important;padding:0 3px!important}html body .ncg .ncard .nct b,html[data-skin] body .ncg .ncard .nct b{font-size:10.5px!important;line-height:18px}html body .ncg .ncmore{font-size:10px}html body .ncg .ncplus,html[data-skin] body .ncg .ncplus,html body .ncg .ncc .ncplus,html[data-skin] body .ncg .ncc .ncplus{display:none!important}}
-@media(max-width:559px){html body .ncg .ncc,html[data-skin] body .ncg .ncc{height:auto!important;min-height:58px!important;gap:3px!important}html body .ncg .ncard,html[data-skin] body .ncg .ncard{height:6px!important;padding:0!important;border-left-width:0!important;border-radius:3px!important;background:var(--kc,#999)!important}html body .ncg .ncard .nct,html[data-skin] body .ncg .ncard .nct{display:none!important}html body .ncg .ncmore,html[data-skin] body .ncg .ncmore{display:none!important}}
+/* v265 폰 월간: 색 막대 대신 일정 이름(두 줄까지)과 +N을 보여 줌. 여러 날 일정은 첫날·주 첫날에 세 줄, 이어지는 날은 한 줄 */
+@media(max-width:559px){html body .ncg .ncc,html[data-skin] body .ncg .ncc{height:auto!important;min-height:64px!important;gap:2px!important;padding:2px 1px!important;min-width:0!important}html body .ncg .ncard,html[data-skin] body .ncg .ncard{display:block!important;height:auto!important;min-height:0!important;padding:2px 2px 2px 3px!important;margin:0!important;border:0!important;border-radius:4px!important;overflow:hidden!important;background:color-mix(in srgb,var(--kc,#999) 78%,#fff)!important}html body .ncg .ncard .nct,html[data-skin] body .ncg .ncard .nct{display:block!important}html body .ncg .ncard .nct b,html[data-skin] body .ncg .ncard .nct b{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal!important;word-break:break-all!important;overflow:hidden!important;text-overflow:clip;font-size:11px!important;font-weight:600!important;line-height:1.25!important;letter-spacing:-.05em;color:#1d1d1d!important;max-height:2.5em}html body .ncg .ncard.sp .nct b,html[data-skin] body .ncg .ncard.sp .nct b{-webkit-line-clamp:1;max-height:1.25em}html body .ncg .ncard .nct b .ncduet,html[data-skin] body .ncg .ncard .nct b .ncduet{display:none}html body .ncg .ncard.sp0 .nct b,html[data-skin] body .ncg .ncard.sp0 .nct b{-webkit-line-clamp:3;max-height:3.75em}html body .ncg .ncmob{display:block;font-size:11px;font-weight:700;line-height:1.3;padding-left:3px}html body .ncg .ncc .ncard:nth-of-type(n+6),html[data-skin] body .ncg .ncc .ncard:nth-of-type(n+6){display:none!important}.daypg[open]{display:flex;flex-direction:column}.daypg>*{flex:none}.daypg>.dph{order:-2}.daypg>#dpList{order:-1;margin-bottom:10px}}@media(min-width:560px){.ncmob{display:none!important}}
 
 /* v257 월간 칩 hover 팝업: 전체 제목 + 완료/삭제 */
 html body .ncg .nchov,html[data-skin] body .ncg .nchov{display:none!important}
@@ -1948,8 +1949,8 @@ html[data-look] .ksp .on i{background:#111}
 html[data-skin][data-plain][data-look=block] .lkrest{margin-left:180px!important}
 html[data-skin][data-plain][data-look] .ncwork,html[data-skin][data-plain][data-look] .ncsoon,html[data-skin][data-plain][data-look] .hpcard,html[data-skin][data-plain][data-look] .pmemo,html[data-skin][data-plain][data-look] .dmemo{border-radius:18px!important}
 html[data-skin][data-plain][data-look] .ncg .ncc{transition:none}
-html[data-skin][data-plain][data-look=night] :is(.btn,input,select,textarea,.pmemo,.ncsub,.row,.hpcard,details.ncwork>summary,details.ncsoon>summary,.soon,.cols,.nctabs,.ncsoon,.drawer,.box,.card){background:#152048!important;color:#F4F1E8!important;border-color:#2B3966!important}
-html[data-skin][data-plain][data-look=night] .btn.pri{background:#FFB92E!important;color:#14204A!important;border-color:#FFB92E!important}
+html[data-skin][data-plain][data-look=night] #app :is(.btn,input,select,textarea,.pmemo,.ncsub,.row,.hpcard,details.ncwork>summary,details.ncsoon>summary,.soon,.cols,.nctabs,.ncsoon,.drawer,.box,.card){background:#152048!important;color:#F4F1E8!important;border-color:#2B3966!important}
+html[data-skin][data-plain][data-look=night] #app .btn.pri{background:#FFB92E!important;color:#14204A!important;border-color:#FFB92E!important}
 html[data-skin][data-plain][data-look=night] .nctabs,html[data-skin][data-plain][data-look=night] .nctabs button,html[data-skin][data-plain][data-look=night] .bh{background:transparent!important;border-color:transparent!important;color:#A9B4D6!important}
 html[data-skin][data-plain][data-look=night] .nctabs button.on{color:#FFB92E!important;border-bottom-color:#FFB92E!important}
 html[data-skin][data-plain][data-look=night] :is(main) :is(h2,h3,h4,summary,.calt){color:#F4F1E8}
@@ -2077,7 +2078,7 @@ html[data-skin][data-plain][data-look=poster] .nctabs button.on{border-bottom:4p
 html[data-skin][data-plain][data-look=sky] .nctabs button.on{border-bottom:3px solid #FFCB2E!important}
 html[data-skin][data-plain][data-look=block] .nctabs button.on{background:#111!important;color:#fff!important;border-radius:99px!important}
 html[data-skin][data-plain][data-look=sky] .ncg,html[data-skin][data-plain][data-look=block] .ncg{background:#fff}
-@media(max-width:759px){html[data-skin][data-plain][data-look] body .ncg .ncc .ncard:nth-of-type(n+5){display:none!important}
+@media(max-width:759px){html[data-skin][data-plain][data-look] body .ncg .ncc .ncard:nth-of-type(n+6){display:none!important}
 html[data-skin][data-plain][data-look] #ncLy,html[data-skin][data-plain][data-look] .nctabs .btn:not(.pri){display:none!important}
 }
 html[data-skin][data-plain][data-look=night] #lktab{background:#16224E}
@@ -2097,12 +2098,11 @@ html[data-skin][data-plain][data-look=sky] .lkbg img{height:490px;left:-366px;to
 html[data-skin][data-plain][data-look=sky] .lkp{margin-top:128px}
 html[data-skin][data-plain][data-look=sky] .lkd p{margin-top:8px;max-width:none}
 }
-html[data-skin][data-plain][data-look=night] body .ncg .ncard{background:color-mix(in srgb,var(--kc,#999) 26%,#1B2857)!important}
-html[data-skin][data-plain][data-look=night] body .ncg .ncard .nct b{color:#F4F1E8!important}
+html[data-skin][data-plain][data-look=night] body .ncg .ncard{background:color-mix(in srgb,var(--kc,#999) 88%,#8FB0FF)!important}
+html[data-skin][data-plain][data-look=night] body .ncg .ncard .nct b{color:#14204A!important}
 html[data-skin][data-plain][data-look=block] body .ncg .ncard{background:var(--kc,#FFDD45)!important;border-left:0!important;filter:saturate(2.6) brightness(.97)}
 html[data-skin][data-plain][data-look=block] body .ncg .ncard .nct b{color:#111!important}
-@media(max-width:759px){html[data-skin][data-plain][data-look=night] body .ncg .ncard{background:var(--kc)!important}
-html[data-skin][data-plain][data-look=sky] .lkd p{max-width:120px;line-height:1.35}
+@media(max-width:759px){html[data-skin][data-plain][data-look=sky] .lkd p{max-width:120px;line-height:1.35}
 html[data-skin][data-plain][data-look=sky] .lkp{margin-top:108px}
 }
 html[data-look] .lknm{cursor:pointer}
@@ -2453,7 +2453,7 @@ html[data-skin][data-plain][data-look] #pstLayer{z-index:45!important}
 html[data-look] .bkw .kseg>a:not(.on){color:var(--ki)!important}
 html[data-skin][data-plain][data-look=night] .ncg .ncard{background:color-mix(in srgb,var(--kc,#8FB0FF) 62%,#fff)!important;border-color:transparent!important}
 html[data-skin][data-plain][data-look=night] .ncg .ncard b{color:#14204A!important}
-html[data-skin][data-plain][data-look=night] .ncg .ncard.dn{opacity:.5}
+html[data-skin][data-plain][data-look=night] .ncg .ncard.dn{opacity:.68}
 html[data-skin][data-plain][data-look=poster] :is(main details,main details>summary,.btn,input,select,textarea,.qk){border-radius:0!important}
 @media(max-width:759px){html[data-skin][data-plain][data-look] #alarmbar{display:none!important}
 }
@@ -2472,6 +2472,9 @@ html[data-skin][data-plain][data-look=sky] body[data-pg=today] .lktop :is(#tfclo
 }
 html.lkwait body{visibility:hidden}
 @media print{.lkh,.lkx,.bk,.lktop,.lkph,#lktab,#lkside,.lkfx,.lkpop,.lkset{display:none!important}}
+
+html[data-look=night] .ncmob{color:#FFB92E}
+@media(max-width:559px){html[data-skin][data-plain][data-look] body[data-pg=cal] #app main{padding-left:8px!important;padding-right:8px!important}html[data-skin][data-plain][data-look=poster] body[data-pg=cal] .lkph{margin:0 -8px 14px!important}html[data-skin][data-plain][data-look=block] body .ncg .ncard{filter:saturate(1.8)}}
 </style>
 
 <script>/* 새 디자인을 쓰는 분은 예전 화면이 잠깐 비치지 않게 다 그린 뒤 보여 줌 */(function(){try{var k=!window.TF_DEMO&&(JSON.parse(localStorage.getItem("travailfatal.v1")||"{}").profile||{}).look;if(!k)return;var r=document.documentElement;r.classList.add("lkwait");r.style.background={night:"#070D1E",poster:"#E4211B",sky:"#4FC0EE",block:"#ECECE7"}[k]||"";setTimeout(function(){r.classList.remove("lkwait")},3000)}catch(e){}})()</script>
@@ -5931,7 +5934,7 @@ function ncCard(e) {
   const pin = `<button class="ncpin" data-act="ncPin" ${e.note ? `data-note="${e.note}"` : it ? `data-id="${it.id}"` : `data-t="${esc(e.t)}" data-d="${e.date}"`} title="포스트잇으로 붙이기" aria-label="포스트잇으로 붙이기">📌</button>`;
   const att = e.note ? `data-act="ncOpen" data-note="${e.note}"` : it ? `data-act="ncOpen" data-id="${it.id}"` : `data-act="ncOpen" data-d="${e.date}"`;
   const hov = ncHov(e);
-  return `<div class="ncard ${e.done ? 'dn' : ''}" style="--kc:${NC_COL(e.kind)}" title="${esc((e.t || '') + (e.kind ? ' · ' + e.kind : ''))}" ${att} role="button" tabindex="0"><div class="nct"><b>${it && it.duet ? '<span class="ncduet" title="듀엣으로 알려줘">💬</span>' : ''}${esc(e.t || memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim() || '제목 없음')}</b>${pin}${ncDelBtn(e, 'ncpin ncx')}</div>${it ? `<div class="ncdn">${ck}<span>완료</span></div>` : ''}<div class="ncm"><i style="background:${NC_COL(e.kind)}">${esc(e.kind)}</i>${memo ? `<span>${esc(memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim())}</span>` : ''}${it && it.memo ? ncLinks(it.memo) : ''}</div>${hov}</div>`;
+  return `<div class="ncard ${e.done ? 'dn' : ''} ${e.span ? (it && it.date === e.date || new Date(e.date + 'T00:00:00').getDay() === (typeof tfWs === 'function' ? tfWs() : 1) || e.date.endsWith('-01') ? 'sp0' : 'sp') : ''}" style="--kc:${NC_COL(e.kind)}" title="${esc((e.t || '') + (e.kind ? ' · ' + e.kind : ''))}" ${att} role="button" tabindex="0"><div class="nct"><b>${it && it.duet ? '<span class="ncduet" title="듀엣으로 알려줘">💬</span>' : ''}${esc(e.t || memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim() || '제목 없음')}</b>${pin}${ncDelBtn(e, 'ncpin ncx')}</div>${it ? `<div class="ncdn">${ck}<span>완료</span></div>` : ''}<div class="ncm"><i style="background:${NC_COL(e.kind)}">${esc(e.kind)}</i>${memo ? `<span>${esc(memo.replace(/(?:https?:\/\/|www\.)\S+/g, '').trim())}</span>` : ''}${it && it.memo ? ncLinks(it.memo) : ''}</div>${hov}</div>`;
 }
 /* v246 노션식 월간: 칸마다 한 줄 칩 3개(폰은 색 막대 4개)만 보이고 나머지는 +N개 더보기(누르면 아래 그날 목록) */
 const ncK = () => 999;
@@ -5946,7 +5949,7 @@ function ncMonth() {
   const ws = typeof tfWs === 'function' ? tfWs() : 1, off = (first.getDay() - ws + 7) % 7;
   const cellH = (dt, om) => {
     const ds = ymd(dt), d = dt.getDate(), e = by[ds] || [], wd = dt.getDay(), mm = dt.getMonth() + 1;
-    return `<div class="ncc ${om ? 'om' : ''} ${ds === today() ? 'tdy' : ''} ${ds === UI.day ? 'sel' : ''} ${wd === 0 ? 'su' : wd === 6 ? 'sa' : ''}" data-act="calDay" data-d="${ds}"><div class="ncn"><span class="n">${om && d === 1 || om && dt.getTime() === lead0 ? mm + '/' : ''}${d}</span>${(S.dayMemo || {})[ds] ? '<span title="날짜 메모">📝</span>' : ''}${UI.ncclip ? `<button class="ncplus ncpaste" data-act="ncPaste" data-d="${ds}" title="복사한 일정 붙여넣기">📋</button>` : ''}<button class="ncplus" data-act="ncAdd" data-d="${ds}" aria-label="${mm}월 ${d}일에 추가">＋</button></div>${e.slice(0, ncK()).map(ncCard).join('')}${e.length > ncK() ? `<span class="ncmore">+${e.length - ncK()}개 더보기</span>` : ''}</div>`;
+    return `<div class="ncc ${om ? 'om' : ''} ${ds === today() ? 'tdy' : ''} ${ds === UI.day ? 'sel' : ''} ${wd === 0 ? 'su' : wd === 6 ? 'sa' : ''}" data-act="calDay" data-d="${ds}"><div class="ncn"><span class="n">${om && d === 1 || om && dt.getTime() === lead0 ? mm + '/' : ''}${d}</span>${(S.dayMemo || {})[ds] ? '<span title="날짜 메모">📝</span>' : ''}${UI.ncclip ? `<button class="ncplus ncpaste" data-act="ncPaste" data-d="${ds}" title="복사한 일정 붙여넣기">📋</button>` : ''}<button class="ncplus" data-act="ncAdd" data-d="${ds}" aria-label="${mm}월 ${d}일에 추가">＋</button></div>${e.slice(0, ncK()).map(ncCard).join('')}${e.length > 4 ? `<span class="ncmob">+${e.length - 4}</span>` : ''}${e.length > ncK() ? `<span class="ncmore">+${e.length - ncK()}개 더보기</span>` : ''}</div>`;
   };
   const lead0 = off ? new Date(Y, M - 1, 1 - off).getTime() : 0;
   for (let i = off; i > 0; i--) cells += cellH(new Date(Y, M - 1, 1 - i), true);
@@ -7574,7 +7577,7 @@ buildChunks = function () {
 };
 
 /* 화면 맨 아래에 버전 표시 — 옛 화면을 보고 있는지 바로 알 수 있게 */
-const TF_VER = 'v264', _cmFt = footer;
+const TF_VER = 'v265', _cmFt = footer;
 footer = function () { return _cmFt.apply(this, arguments).replace('</footer>', ` · <span class="mu">버전 ${TF_VER} (학급 관리 포함)</span> · <span class="mu" id="tfSyInfo">${window.TF_SYINFO ? TF_SYINFO() : ''}</span></footer>`); };
 
 /* 새 버전 알림: 옛 화면이 남아 있으면 한 번 눌러 새로 받게 함 */
