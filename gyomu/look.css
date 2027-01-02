@@ -178,8 +178,8 @@ html[data-look] .ksp .on i{background:#111}
 html[data-skin][data-plain][data-look=block] .lkrest{margin-left:180px!important}
 html[data-skin][data-plain][data-look] .ncwork,html[data-skin][data-plain][data-look] .ncsoon,html[data-skin][data-plain][data-look] .hpcard,html[data-skin][data-plain][data-look] .pmemo,html[data-skin][data-plain][data-look] .dmemo{border-radius:18px!important}
 html[data-skin][data-plain][data-look] .ncg .ncc{transition:none}
-html[data-skin][data-plain][data-look=night] :is(.btn,input,select,textarea,.pmemo,.ncsub,.row,.hpcard,details.ncwork>summary,details.ncsoon>summary,.soon,.cols,.nctabs,.ncsoon,.drawer,.box,.card){background:#152048!important;color:#F4F1E8!important;border-color:#2B3966!important}
-html[data-skin][data-plain][data-look=night] .btn.pri{background:#FFB92E!important;color:#14204A!important;border-color:#FFB92E!important}
+html[data-skin][data-plain][data-look=night] #app :is(.btn,input,select,textarea,.pmemo,.ncsub,.row,.hpcard,details.ncwork>summary,details.ncsoon>summary,.soon,.cols,.nctabs,.ncsoon,.drawer,.box,.card){background:#152048!important;color:#F4F1E8!important;border-color:#2B3966!important}
+html[data-skin][data-plain][data-look=night] #app .btn.pri{background:#FFB92E!important;color:#14204A!important;border-color:#FFB92E!important}
 html[data-skin][data-plain][data-look=night] .nctabs,html[data-skin][data-plain][data-look=night] .nctabs button,html[data-skin][data-plain][data-look=night] .bh{background:transparent!important;border-color:transparent!important;color:#A9B4D6!important}
 html[data-skin][data-plain][data-look=night] .nctabs button.on{color:#FFB92E!important;border-bottom-color:#FFB92E!important}
 html[data-skin][data-plain][data-look=night] :is(main) :is(h2,h3,h4,summary,.calt){color:#F4F1E8}
@@ -307,7 +307,7 @@ html[data-skin][data-plain][data-look=poster] .nctabs button.on{border-bottom:4p
 html[data-skin][data-plain][data-look=sky] .nctabs button.on{border-bottom:3px solid #FFCB2E!important}
 html[data-skin][data-plain][data-look=block] .nctabs button.on{background:#111!important;color:#fff!important;border-radius:99px!important}
 html[data-skin][data-plain][data-look=sky] .ncg,html[data-skin][data-plain][data-look=block] .ncg{background:#fff}
-@media(max-width:759px){html[data-skin][data-plain][data-look] body .ncg .ncc .ncard:nth-of-type(n+5){display:none!important}
+@media(max-width:759px){html[data-skin][data-plain][data-look] body .ncg .ncc .ncard:nth-of-type(n+6){display:none!important}
 html[data-skin][data-plain][data-look] #ncLy,html[data-skin][data-plain][data-look] .nctabs .btn:not(.pri){display:none!important}
 }
 html[data-skin][data-plain][data-look=night] #lktab{background:#16224E}
@@ -327,12 +327,11 @@ html[data-skin][data-plain][data-look=sky] .lkbg img{height:490px;left:-366px;to
 html[data-skin][data-plain][data-look=sky] .lkp{margin-top:128px}
 html[data-skin][data-plain][data-look=sky] .lkd p{margin-top:8px;max-width:none}
 }
-html[data-skin][data-plain][data-look=night] body .ncg .ncard{background:color-mix(in srgb,var(--kc,#999) 26%,#1B2857)!important}
-html[data-skin][data-plain][data-look=night] body .ncg .ncard .nct b{color:#F4F1E8!important}
+html[data-skin][data-plain][data-look=night] body .ncg .ncard{background:color-mix(in srgb,var(--kc,#999) 88%,#8FB0FF)!important}
+html[data-skin][data-plain][data-look=night] body .ncg .ncard .nct b{color:#14204A!important}
 html[data-skin][data-plain][data-look=block] body .ncg .ncard{background:var(--kc,#FFDD45)!important;border-left:0!important;filter:saturate(2.6) brightness(.97)}
 html[data-skin][data-plain][data-look=block] body .ncg .ncard .nct b{color:#111!important}
-@media(max-width:759px){html[data-skin][data-plain][data-look=night] body .ncg .ncard{background:var(--kc)!important}
-html[data-skin][data-plain][data-look=sky] .lkd p{max-width:120px;line-height:1.35}
+@media(max-width:759px){html[data-skin][data-plain][data-look=sky] .lkd p{max-width:120px;line-height:1.35}
 html[data-skin][data-plain][data-look=sky] .lkp{margin-top:108px}
 }
 html[data-look] .lknm{cursor:pointer}
@@ -683,7 +682,7 @@ html[data-skin][data-plain][data-look] #pstLayer{z-index:45!important}
 html[data-look] .bkw .kseg>a:not(.on){color:var(--ki)!important}
 html[data-skin][data-plain][data-look=night] .ncg .ncard{background:color-mix(in srgb,var(--kc,#8FB0FF) 62%,#fff)!important;border-color:transparent!important}
 html[data-skin][data-plain][data-look=night] .ncg .ncard b{color:#14204A!important}
-html[data-skin][data-plain][data-look=night] .ncg .ncard.dn{opacity:.5}
+html[data-skin][data-plain][data-look=night] .ncg .ncard.dn{opacity:.68}
 html[data-skin][data-plain][data-look=poster] :is(main details,main details>summary,.btn,input,select,textarea,.qk){border-radius:0!important}
 @media(max-width:759px){html[data-skin][data-plain][data-look] #alarmbar{display:none!important}
 }
@@ -702,3 +701,6 @@ html[data-skin][data-plain][data-look=sky] body[data-pg=today] .lktop :is(#tfclo
 }
 html.lkwait body{visibility:hidden}
 @media print{.lkh,.lkx,.bk,.lktop,.lkph,#lktab,#lkside,.lkfx,.lkpop,.lkset{display:none!important}}
+
+html[data-look=night] .ncmob{color:#FFB92E}
+@media(max-width:559px){html[data-skin][data-plain][data-look] body[data-pg=cal] #app main{padding-left:8px!important;padding-right:8px!important}html[data-skin][data-plain][data-look=poster] body[data-pg=cal] .lkph{margin:0 -8px 14px!important}html[data-skin][data-plain][data-look=block] body .ncg .ncard{filter:saturate(1.8)}}
