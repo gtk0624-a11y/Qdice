@@ -341,7 +341,7 @@ body:has(.tv) #foot{display:none}
 
 /* 3D 그림체 */
 img.e3{width:1.25em;height:1.25em;object-fit:contain;vertical-align:-.26em;display:inline-block;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
-.hero3{margin:-6px -6px 14px;border-radius:14px;overflow:hidden;aspect-ratio:16/6.2;background:#cfe6f5}
+.hero3{margin:-6px -6px 12px;border-radius:14px;overflow:hidden;aspect-ratio:16/5;background:#cfe6f5}
 .hero3 img{width:100%;height:100%;object-fit:cover;display:block}
 .ld3{flex:none;display:inline-block;border-radius:50%;padding:3px;background:conic-gradient(var(--c1) 0 50%,var(--c2) 0);box-shadow:0 3px 8px rgba(0,0,0,.18)}
 .ld3 img{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fffdf5,#f3e6c8);object-fit:cover;object-position:50% 8%;display:block}
@@ -784,7 +784,7 @@ const E3={'🗳️':'vote','👑':'crown','🎩':'tophat','🗿':'statue','📈'
  '🚜':'tank','🧱':'bricks','🎰':'slot','🏙️':'city','🎯':'target','🚨':'siren','🏴‍☠️':'pirate','🦾':'arm','🗺️':'map','🌪️':'tornado','🚚':'truck','🏚️':'ruin','💡':'bulb','🎁':'gift','🏁':'finish'};
 const E3N={}; for(const k in E3) E3N[k.replace(/\uFE0F/g,'')]=E3[k];
 const E3RE=new RegExp(Object.keys(E3N).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\uFE0F?').join('|'),'gu');
-const E3SKIP=/^<(\/?)(svg|option|textarea|title|script|style|select|foreignObject)\b/i;
+const E3SKIP=/^<(\/?)(svg|option|textarea|title|script|style|select|foreignObject|x-e)\b/i;
 function e3img(m){ const f=E3N[m.replace(/\uFE0F/g,'')]; return f?`<img class="e3" src="${IMG3}${f}.webp" alt="${m}" draggable="false">`:m; }
 let _e3in=null,_e3out=null;
 function emo3(h){ if(typeof h!=='string'||!h) return h; if(h===_e3in) return _e3out; let d=0; const out=h.split(/(<[^>]*>)/).map(t=>{ if(t.charCodeAt(0)===60){ const m=t.match(E3SKIP); if(m&&!/\/>$/.test(t)) d+=m[1]?-1:1; if(d<0) d=0; return t; } return d?t:t.replace(E3RE,e3img); }).join(''); _e3in=h; _e3out=out; return out; }
@@ -792,7 +792,7 @@ function emo3(h){ if(typeof h!=='string'||!h) return h; if(h===_e3in) return _e3
 const HERO3=`<div class="hero3"><img src="${IMG3}hero.webp" alt="" draggable="false"></div>`;
 let toastTimer=null;
 function toast(msg){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.remove(),2600); }
-function flagHTML(f,size=''){ f=Object.assign({c1:'#e63946',c2:'#1d3557',sym:'⭐'},f||{}); return `<span class="flag ${size}"><i style="background:${esc(f.c1)}"></i><i style="background:${esc(f.c2)}"></i><span>${esc(f.sym)}</span></span>`; }
+function flagHTML(f,size=''){ f=Object.assign({c1:'#e63946',c2:'#1d3557',sym:'⭐'},f||{}); return `<span class="flag ${size}"><i style="background:${esc(f.c1)}"></i><i style="background:${esc(f.c2)}"></i><span><x-e>${esc(f.sym)}</x-e></span></span>`; }
 function barsHTML(v,mini=false){ return `<div class="bars ${mini?'mini':''}">${IND.map(i=>`<div class="bar"><span>${mini?i.e:i.e+' '+i.n}</span><span class="tr"><i style="width:${clamp(v[i.k],0,100)}%;background:${i.c}"></i></span><span class="n">${Math.round(v[i.k])}</span></div>`).join('')}</div>`; }
 function deltaChips(d,max=4){ if(!d) return ''; const ks=Object.keys(d).filter(k=>IK[k]&&d[k]).sort((a,b)=>Math.abs(d[b])-Math.abs(d[a])).slice(0,max); return ks.map(k=>`<span class="dc ${d[k]>0?'up':'dn'}">${IK[k].e}${d[k]>0?'▲':'▼'}${Math.abs(d[k])}</span>`).join(''); }
 function traitChips(t){ return ['gov','eco','terr','res','folk','conscr','stance'].map(k=>{ const o=opt(k,t[k]); return o?`<span class="tchip ${o.r?'r-'+o.r:''}">${o.e} ${esc(o.n)}</span>`:''; }).join(''); }
@@ -1311,7 +1311,7 @@ function vBirth(){
   return `<div class="wrap">${stepBar()}<div class="card"><h2>🌱 나라가 태어나요</h2>
    <label class="lb">나라 이름</label><input class="field" data-bind="nname" value="${esc(S.nname||'')}" maxlength="10" placeholder="예) 꿈결 공화국">
    <label class="lb">국기</label><div class="row">${flagHTML(f,'lg')}<div><div class="muted">위쪽 색</div><div class="sw">${COLORS.map(c=>`<button style="background:${c}" class="${f.c1===c?'sel':''}" data-act="flag" data-k="c1" data-v="${c}"></button>`).join('')}</div><div class="muted" style="margin-top:6px">아래쪽 색</div><div class="sw">${COLORS.map(c=>`<button style="background:${c}" class="${f.c2===c?'sel':''}" data-act="flag" data-k="c2" data-v="${c}"></button>`).join('')}</div></div></div>
-   <div class="sym" style="margin-top:8px"><div class="sw">${SYMS.map(s=>`<button class="${f.sym===s?'sel':''}" data-act="flag" data-k="sym" data-v="${s}">${s}</button>`).join('')}</div></div>
+   <div class="sym" style="margin-top:8px"><div class="sw">${SYMS.map(s=>`<button class="${f.sym===s?'sel':''}" data-act="flag" data-k="sym" data-v="${s}"><x-e>${s}</x-e></button>`).join('')}</div></div>
    <label class="lb">건국 신화 <span class="muted">(15자 이상 · <b>40자 이상이면 ✨신의 가호</b>: 룰렛 1번 다시 돌리기!)</span></label><textarea class="field" data-bind="myth" placeholder="우리 나라는 어떻게 세워졌나요? 영토·국민·주권이 드러나게 써 보세요.">${esc(S.myth||'')}</textarea><div class="muted"><span id="mythn">${(S.myth||'').length}</span>자</div></div>${nav((S.nname||'').trim().length>=2&&(S.myth||'').trim().length>=15)}</div>`;
 }
 function vGov(){ return `<div class="wrap">${stepBar()}<div class="card"><h2>🏛️ 우리 나라의 정치 체제는?</h2><p class="muted">선택마다 장점과 단점이 있어요. 위기 때 이 선택이 나라를 지킬 수도, 무너뜨릴 수도 있어요!</p><div class="grid g2">${GOV.map(o=>optBtn('gov',o,S.t.gov===o.k)).join('')}</div></div>${nav(!!S.t.gov)}</div>`; }
